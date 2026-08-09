@@ -1,0 +1,10 @@
+schema_version = 1
+experiment_id = "brec-line-growth-audit-v1"
+mode = "analytic_orders_through_3"
+brec_path = ".cache/brec/brec_nonGNN.npy"
+brec_sha256 = "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208"
+start = 0
+end = 400
+max_depth = 3
+paper_k = [3, 4, 5]
+output = "results/brec_growth.json"

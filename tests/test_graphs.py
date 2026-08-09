@@ -1,0 +1,83 @@
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from ilg_tower.graphs import (
+    GraphResourceError,
+    IndexedGraph,
+    LineGraphLimits,
+    index_graph,
+    iterated_line_graph,
+    line_graph_once,
+)
+
+
+def test_index_graph_normalizes_labels_duplicates_and_isolates() -> None:
+    graph = index_graph(
+        [("b", "a"), ("a", "b"), ("b", "c")],
+        nodes=["isolated", "a", "b", "c"],
+    )
+
+    assert graph.order == 4
+    assert graph.edge_count == 2
+    assert graph.degrees.tolist() == [0, 1, 2, 1]
+    assert list(graph.iter_edges()) == [(1, 2), (2, 3)]
+    assert not graph.endpoints.flags.writeable
+
+
+def test_simple_graph_validation_rejects_loops_and_direct_duplicates() -> None:
+    with pytest.raises(ValueError, match="loops"):
+        index_graph([(0, 0)])
+    with pytest.raises(ValueError, match="duplicate"):
+        IndexedGraph(2, np.asarray([(0, 1), (0, 1)]))
+    with pytest.raises(ValueError, match="u < v"):
+        IndexedGraph(2, np.asarray([(1, 0)]))
+
+
+def test_endpoint_native_path_tower() -> None:
+    path = index_graph([(0, 1), (1, 2), (2, 3)])
+    levels = iterated_line_graph(path, 2)
+
+    assert [level.graph.order for level in levels] == [4, 3, 2]
+    assert [level.graph.edge_count for level in levels] == [3, 2, 1]
+    assert levels[0].vertex_endpoints is None
+    np.testing.assert_array_equal(levels[1].vertex_endpoints, path.endpoints)
+    np.testing.assert_array_equal(levels[2].vertex_endpoints, levels[1].graph.endpoints)
+    assert levels[1].vertex_endpoints is path.endpoints
+
+
+def test_triangle_and_claw_have_the_same_first_line_graph() -> None:
+    triangle = index_graph([(0, 1), (1, 2), (0, 2)])
+    claw = index_graph([(0, 1), (0, 2), (0, 3)])
+
+    triangle_line = line_graph_once(triangle)
+    claw_line = line_graph_once(claw)
+
+    assert triangle_line.order == claw_line.order == 3
+    np.testing.assert_array_equal(triangle_line.endpoints, claw_line.endpoints)
+
+
+def test_line_size_is_guarded_before_construction() -> None:
+    complete_five = index_graph((left, right) for left in range(5) for right in range(left + 1, 5))
+    # L(K5) has 10 vertices and 5 * C(4,2) = 30 edges.
+    with pytest.raises(GraphResourceError, match="30 edges"):
+        line_graph_once(
+            complete_five,
+            limits=LineGraphLimits(max_vertices=10, max_edges=29),
+        )
+
+
+def test_root_is_also_checked_against_tower_limits() -> None:
+    graph = index_graph([(0, 1)], nodes=range(4))
+    with pytest.raises(GraphResourceError, match="root graph"):
+        iterated_line_graph(graph, 0, limits=LineGraphLimits(max_vertices=3))
+
+
+def test_graph_public_counts_and_depths_require_integers() -> None:
+    with pytest.raises(ValueError, match="order must be an integer"):
+        IndexedGraph(2.0, np.empty((0, 2), dtype=np.int64))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="depth must be an integer"):
+        iterated_line_graph(index_graph([]), 1.0)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="max_vertices must be an integer"):
+        LineGraphLimits(max_vertices=True)

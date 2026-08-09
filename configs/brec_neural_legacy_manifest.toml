@@ -1,0 +1,77 @@
+schema_version = 1
+experiment_id = "brec-ilg1-paper3wl-legacy-verified-359-of-400-v1"
+status = "legacy_verified_manifest"
+
+[dataset]
+name = "BREC"
+artifact = ".cache/brec/brec_nonGNN.npy"
+sha256 = "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208"
+main_pairs = 400
+
+[tower]
+depths = [1]
+paper_k = 3
+cumulative = false
+adaptive_depth = false
+max_vertices = 2000
+max_line_edges = 8000000
+max_tuple_states = 4000000
+max_replacement_messages = 8000000000
+
+[numerics]
+device = "cpu"
+model_dtype = "float64"
+loss_dtype = "float64"
+statistic_dtype = "float64"
+autocast = false
+
+[training]
+seeds = [400, 500, 600]
+epochs = 20
+learning_rate = 0.0001
+weight_decay = 0.0
+batch_pairs = 8
+num_relabels = 32
+
+[evaluation]
+protocol = "brec-release-compatible-rpc-v1"
+threshold = 72.34
+reliability_gate = true
+reliability_side_seed = 2022
+epsilon_matrix = 0.0000001
+epsilon_compare = 0.000001
+
+# This is evidence metadata from the prior repository, not a runnable
+# reproduction claim.  The current package does not contain this executor.
+[legacy]
+verified_score = 359
+verified_total = 400
+verification_source = "user-verified completed full BREC run in the prior ilg-wl repository"
+source_profile = "brec-ilg3-tuned-v1"
+executor_ported = false
+historical_backend = "exact-MLP with exact-color quotient"
+historical_readout = "five-round multiscale tuple readout"
+optimizer = "Adam"
+adam_beta1 = 0.9
+adam_beta2 = 0.999
+adam_epsilon = 0.00000001
+adam_amsgrad = false
+adam_maximize = false
+adam_foreach = false
+adam_fused = false
+zero_grad_set_to_none = false
+scheduler_enabled = false
+loss_threshold = 0.2
+covariance_ridge = true
+relabel_mode = "official-unique-original-first"
+statistic_convention = "release-code-unscaled-mean-quadratic"
+hotelling_q_multiplier = false
+seed_aggregation = "best-complete-seed"
+reliability_policy = "canonical-seed-2022-main-side"
+pair_seed_derivation = "deterministic hash of seed, model, and pair"
+missing_executor_components = [
+  "exact-color quotient construction and cache",
+  "legacy exact-MLP tuple update",
+  "legacy multiscale tuple readout",
+  "official relabeling and BREC train/evaluation loop",
+]

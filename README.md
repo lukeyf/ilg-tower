@@ -1,0 +1,170 @@
+# ILG Tower
+
+Efficient iterated-line-graph depth versus Weisfeiler--Leman dimension.
+
+This repository implements the model family
+
+$$
+\operatorname{ILG}^{r}\text{-}k\operatorname{WL}(G)
+=
+k\operatorname{WL}(L^r(G)),
+$$
+
+plus the cumulative signature across depths $0,\ldots,r$. It is a clean
+repository for the new line-depth work; the prior ILG-WL repository is not a
+dependency and has not been modified.
+
+## Main result and computational verdict
+
+The **Line-WL Tower Theorem** says that two finite simple graphs are
+isomorphic if their iterated line graphs are paper-3-WL equivalent at every
+depth. Here paper 3-WL means ordered-pair 2-FWL, equivalently the usual
+3-WL-level pair mechanism used by PPGN.
+
+The computational conclusion is deliberately conditional:
+
+- for bounded-degree inputs and a small fixed $r$, the transformed order
+  remains $O_r(n)$, so the pair model retains $O_r(n^2)$ state and
+  $O_r(n^3)$ replacement work;
+- root paper-$k$-WL uses $n^{k-1}$ tuple states and $n^k$ replacement
+  work;
+- line depth is therefore often the cheaper practical expressivity axis for
+  $r=1,2$, but it is **not** uniformly cheaper;
+- cubic CFI families can require $\Omega(n)$ line depth, where a literal
+  line tower reaches $2^{\Omega(n^2)}$ vertices, worse than the
+  $2^{\Theta(n\log n)}$ tuple scale of worst-case linear-dimensional root
+  WL.
+
+See the [theorem scope and conventions](docs/THEORY.md) and the
+[full complexity and literature analysis](docs/COMPLEXITY.md).
+
+## What is implemented
+
+- endpoint-native line graphs with exact pre-allocation limits;
+- collision-safe joint paper-$k$-WL for arbitrary $r$ and $k\ge3$;
+- exact-depth and cumulative ILG comparisons;
+- exact growth and tuple-resource forecasts;
+- an optimized paper-3 neural layer that exactly factors the original
+  unrestricted message MLP;
+- a PPGN/2-FGNN-style channelwise matrix-product backend;
+- cumulative depth readout, required for unrestricted simple graphs;
+- pinned BREC growth, exact-oracle, neural-planning, and scaling experiments;
+- resumable content-addressed experiment records with source provenance.
+
+The exact oracle supports arbitrary paper $k$. The optimized neural model
+currently specializes to paper $k=3$; higher-$k$ neural tensors are left as
+an explicit future baseline rather than hidden behind an impractical generic
+implementation.
+
+## Installation
+
+```bash
+python -m pip install -e '.[dev]'
+```
+
+For the neural model:
+
+```bash
+python -m pip install -e '.[dev,neural]'
+```
+
+## Exact comparison
+
+```python
+from ilg_tower import compare_ilg_tower
+
+left = [(0, 1), (1, 2), (2, 0)]  # triangle
+right = [(0, 1), (0, 2), (0, 3)]  # claw
+
+result = compare_ilg_tower(
+    left,
+    right,
+    left_nodes=range(4),  # retain the triangle's isolate
+    right_nodes=range(4),
+    paper_k=3,
+    max_depth=2,
+)
+assert result.distinguished
+assert result.first_separating_depth == 0
+```
+
+The cumulative form is intentional. A deepest-only line graph forgets
+isolated vertices and merges the componentwise $K_3/K_{1,3}$ Whitney
+choice.
+
+The CLI consumes graph JSON files of the form
+`{"nodes": [...], "edges": [[u,v], ...]}`:
+
+```bash
+ilg-tower growth graph.json --depth 3 --paper-k 3
+ilg-tower compare left.json right.json --depth 2 --signature cumulative
+```
+
+## Optimized neural model
+
+```python
+from ilg_tower import index_graph
+from ilg_tower.neural import CumulativeILG3Model, uncolored_level_inputs
+
+graph = index_graph([(0, 1), (1, 2), (2, 3)], nodes=range(4))
+levels = uncolored_level_inputs(graph, max_depth=2)
+
+model = CumulativeILG3Model(
+    object_dim=1,
+    hidden_dim=32,
+    output_dim=16,
+    max_depth=2,
+    refinement_layers=5,
+    backend="factored",  # exact recurrence optimization
+)
+embedding = model(levels)
+```
+
+Available pair backends:
+
+- `factored`: output/gradient-equivalent affine factorization of the current
+  unrestricted joint-message model, reducing the leading width factor from
+  $O(N^3h^2)$ to $O(N^2h^2+N^3h)$;
+- `bilinear`: PPGN-style channelwise matrix multiplication with the
+  architecture-family 3-WL guarantee and optimized GEMM execution.
+
+These are distinct model families. The bilinear backend cannot inherit a
+score obtained by the frozen exact-MLP model without rerunning the benchmark.
+
+## BREC
+
+Download `Non-GNNs/brec_nonGNN.npy` from the official
+[BREC repository](https://github.com/GraphPKU/BREC) to
+`.cache/brec/brec_nonGNN.npy`. The loader requires SHA-256
+
+```text
+f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208
+```
+
+Then run:
+
+```bash
+python -m experiments.brec.audit_growth --config configs/brec_growth.toml
+python -m experiments.brec.run_exact --config configs/brec_exact.toml
+python -m experiments.neural.plan --config configs/brec_neural_optimized.toml
+```
+
+The legacy manifest records the user-verified 359/400 result from the prior
+implementation; it is evidence metadata, not a runnable reproduction claim.
+The optimized configuration is marked exploratory until it earns an
+independently reproduced score. The neural allocation planner is implemented,
+while the full training runner and persistent exact-color quotient port remain
+P0 work.
+
+See [experiments/README.md](experiments/README.md) for provenance and resume
+semantics.
+
+## Development
+
+```bash
+pytest
+ruff check .
+```
+
+No generated datasets, checkpoints, result records, or external BREC artifact
+are committed.

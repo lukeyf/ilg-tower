@@ -1,0 +1,9 @@
+schema_version = 1
+experiment_id = "structural-depth-versus-dimension-v1"
+families = ["path", "cycle", "cubic_prism", "star", "complete"]
+orders = [8, 16, 32, 64, 128]
+max_depth = 5
+paper_k = [3, 4, 5]
+max_vertices = 250000
+max_edges = 8000000
+output = "results/scaling.json"

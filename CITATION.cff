@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+title: "ILG Tower: Iterated line-graph depth and Weisfeiler-Leman dimension"
+message: "If you use this software, please cite the accompanying paper and this repository."
+type: software
+version: 0.1.0
+date-released: 2026-08-09
+license: MIT
+authors:
+  - name: "ILG Tower contributors"
