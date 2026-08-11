@@ -110,6 +110,23 @@ proposition; no theorem asserting it exists yet.
 #guard_msgs (whitespace := lax) in
 #print axioms ILGTower.EndpointStencil.odd_endpoint_closed_form
 
+/-! ## Path-stencil graph semantics -/
+
+/-- info: 'ILGTower.PathStencilEvaluator.real_windowRow_endpointStep_oneTwoOne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.PathStencilEvaluator.real_windowRow_endpointStep_oneTwoOne
+
+/-- info: 'ILGTower.PathStencilEvaluator.real_windowRow_alternatingStep' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.PathStencilEvaluator.real_windowRow_alternatingStep
+
+/-- info: 'ILGTower.PathStencilEvaluator.real_windowRow_alternatingStencil_reverse_even_full' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.PathStencilEvaluator.real_windowRow_alternatingStencil_reverse_even_full
+
 /-! ## Block quotient normalization -/
 
 /-- info: 'ILGTower.Algebra.BlockQuotient.inflate_mul_normalized' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -321,6 +338,38 @@ proposition; no theorem asserting it exists yet.
 #guard_msgs (whitespace := lax) in
 #print axioms
   ILGTower.EvenEndpointRowRecurrence.alternatingMatrix_succ_apply
+
+/-- info: 'ILGTower.EvenEndpointGeodesicSemantics.endpoint_alternatingMatrix_apply_of_geodesic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenEndpointGeodesicSemantics.endpoint_alternatingMatrix_apply_of_geodesic
+
+/-- info: 'ILGTower.EvenEndpointGeodesicSemantics.endpointMatrix_apply_of_geodesic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenEndpointGeodesicSemantics.endpointMatrix_apply_of_geodesic
+
+/-- info: 'ILGTower.EvenEndpointGeodesicSemantics.alternatingGeodesicValue_swap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenEndpointGeodesicSemantics.alternatingGeodesicValue_swap
+
+/-! ## Nested coherent root inflation -/
+
+/-- info: 'ILGTower.Algebra.RootTermInflation.rootInflateTerm_matrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.RootTermInflation.rootInflateTerm_matrix
+
+/-- info: 'ILGTower.Algebra.RootTermInflation.rootNormalizerTerm_matrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.RootTermInflation.rootNormalizerTerm_matrix
+
+/-- info: 'ILGTower.Algebra.RootTermInflation.BasisAlgebraBridge.map_rootNormalizerTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.RootTermInflation.BasisAlgebraBridge.map_rootNormalizerTerm
 
 /-! ## Second-line centre geometry -/
 

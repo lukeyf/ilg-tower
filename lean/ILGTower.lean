@@ -6,8 +6,10 @@ import ILGTower.Algebra.CoherentFunctionalCalculus
 import ILGTower.Algebra.CoherentTerm
 import ILGTower.Algebra.ForwardIncidence
 import ILGTower.Algebra.IteratedForwardIncidence
+import ILGTower.Algebra.RootTermInflation
 import ILGTower.Combinatorics.EndpointStencil
 import ILGTower.Combinatorics.KneserPairs
+import ILGTower.Combinatorics.PathStencilEvaluator
 import ILGTower.Graph.LineGeometry
 import ILGTower.Graph.LineHistoryConnected
 import ILGTower.Graph.LineHistorySupport
@@ -27,6 +29,7 @@ import ILGTower.WL.HighDegreeCenterQuotient
 import ILGTower.WL.CenterArmRelation
 import ILGTower.WL.EvenEndpointTerms
 import ILGTower.WL.EvenEndpointRowRecurrence
+import ILGTower.WL.EvenEndpointGeodesicSemantics
 import ILGTower.WL.TupleCompleteness
 
 /-!

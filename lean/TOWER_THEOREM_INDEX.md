@@ -49,6 +49,7 @@ unrestricted target.  Fully qualified declaration names can be passed to
 | Exact four-common-neighbour/Kneser characterization | `ILGTower.KneserCenterRelation.fourCommonNeighbor_iff_disjoint_and_same_center` | `ILGTower/Graph/KneserCenterRelation.lean` | Proved |
 | Degree-five centre-fibre closure | `ILGTower.KneserCenterRelation.reflexiveSquare_iff_same_center` | same | Proved |
 | All-distance endpoint-stencil recurrence | `ILGTower.EndpointStencil.state_closed_form`, `ILGTower.EndpointStencil.odd_endpoint_closed_form` | `ILGTower/Combinatorics/EndpointStencil.lean` | Proved algebraically; does not assert that the graph carriers exist |
+| Exact path-stencil evaluator | `ILGTower.PathStencilEvaluator.real_windowRow_endpointStep_oneTwoOne`, `ILGTower.PathStencilEvaluator.real_windowRow_alternatingStep` | `ILGTower/Combinatorics/PathStencilEvaluator.lean` | Proved on arbitrary-base shortest-path windows, with width-zero endpoint multiplicity and even reversal invariance |
 | Root adjacency as the `E A E` centre quotient | `ILGTower.CenterQuotientMediator.centerBlockSpreadSupport_iff_root_adj` | `ILGTower/Graph/CenterQuotientMediator.lean` | Proved under minimum degree at least two |
 | Coherent degree-five centre parabolic | `ILGTower.HighDegreeCenter.centerParabolicElement_coe_sameCenter` | `ILGTower/WL/HighDegreeCenter.lean` | Proved and transported by the stable basis bridge |
 | Coherent root-adjacency quotient mediator | `ILGTower.HighDegreeCenterQuotient.centerAdjacencyMediatorElement_coe_rootAdjacencyLift` | `ILGTower/WL/HighDegreeCenterQuotient.lean` | Proved under minimum degree five and transported by the stable basis bridge |
@@ -56,8 +57,10 @@ unrestricted target.  Fully qualified declaration names can be passed to
 | Coherent two-arm relation | `ILGTower.CenterArmRelation.centerArmElement_coe` | `ILGTower/WL/CenterArmRelation.lean` | Proved under minimum degree five and transported by the stable basis bridge |
 | Structural coherent centre compiler | `ILGTower.Algebra.CenterTermInflation.centerInflateTerm_matrix`, `ILGTower.Algebra.CenterTermInflation.BasisAlgebraBridge.map_centerInflateTerm` | `ILGTower/Algebra/CenterTermInflation.lean` | Exact centre-block matrix semantics under minimum degree five, with a reciprocal nonuniform normalizer inserted at every ordinary product; syntactic bridge transport is unconditional |
 | Exact irregular arm transfer | `ILGTower.Algebra.CenterArmTransfer.centerArmTransferMatrix_apply`, `ILGTower.Algebra.CenterArmTransfer.centerArmTransferTerm_matrix` | `ILGTower/Algebra/CenterArmTransfer.lean` | Proved for high-degree irregular roots: `(2I+PD)ι(M)` gives outer-centre-outer row weights `1,2,1`, with fibrewise normalization |
-| Fixed-depth endpoint term recurrence | `ILGTower.EvenEndpointTerms.endpoint_succ`, `ILGTower.EvenEndpointTerms.BasisAlgebraBridge.map_evenEndpointTerm` | `ILGTower/WL/EvenEndpointTerms.lean` | Proved as finite coherent syntax and transported at every fixed even depth; geodesic row semantics still requires the history-window theorem |
-| Actual-carrier endpoint row recurrence | `ILGTower.EvenEndpointRowRecurrence.endpointMatrix_succ_apply`, `ILGTower.EvenEndpointRowRecurrence.alternatingMatrix_succ_apply` | `ILGTower/WL/EvenEndpointRowRecurrence.lean` | Proved pointwise on the literal dependent carriers `L^(2m)(G)` under the local degree-five hypothesis; no geodesic interpretation is asserted |
+| Fixed-depth endpoint term recurrence | `ILGTower.EvenEndpointTerms.endpoint_succ`, `ILGTower.EvenEndpointTerms.BasisAlgebraBridge.map_evenEndpointTerm` | `ILGTower/WL/EvenEndpointTerms.lean` | Proved as finite coherent syntax and transported at every fixed even depth; its graph interpretation is supplied by the separately checked history-window and geodesic-semantics modules |
+| Actual-carrier endpoint row recurrence | `ILGTower.EvenEndpointRowRecurrence.endpointMatrix_succ_apply`, `ILGTower.EvenEndpointRowRecurrence.alternatingMatrix_succ_apply` | `ILGTower/WL/EvenEndpointRowRecurrence.lean` | Proved pointwise on the literal dependent carriers `L^(2m)(G)` under the local degree-five hypothesis; the recurrence module itself is algebraic, and the separate geodesic-semantics theorem identifies its saturated rows |
+| Endpoint and alternating geodesic semantics | `ILGTower.EvenEndpointGeodesicSemantics.endpoint_alternatingMatrix_apply_of_geodesic`, `ILGTower.EvenEndpointGeodesicSemantics.endpointMatrix_apply_of_geodesic` | `ILGTower/WL/EvenEndpointGeodesicSemantics.lean` | Proved simultaneously under the strict high-degree prefix: endpoint rows are exactly the two root endpoint indicators and alternating rows are the signed saturated-path rows |
+| Nested coherent root-block compiler | `ILGTower.Algebra.RootTermInflation.rootInflateTerm_matrix`, `ILGTower.Algebra.RootTermInflation.rootNormalizerTerm_matrix` | `ILGTower/Algebra/RootTermInflation.lean` | Proved at every even depth under the strict degree-five prefix, including the reciprocal normalizer of nonuniform composite fibres and syntactic bridge transport |
 
 The reused proof is
 `ILGProof.BackwardTransfer.backwardTransfer_stableSeparateCoordinateThreeWL`.
@@ -82,9 +85,9 @@ A complete formal proof must still connect the checked centre quotient to the
 deeper tuple-frame compiler and then add the global graph reduction.  The
 remaining major stages are:
 
-1. the saturated-history window theorem identifying the checked endpoint
-   recurrence with actual all-distance geodesic carriers, followed by common
-   anchors, padding/tag naturality, and the tuple-frame quotient;
+1. the normalized endpoint-row Gram and a coherent way to restrict it to
+   saturated histories, followed by common anchors, padding/tag naturality,
+   and the tuple-frame quotient;
 2. a checked finite-top implication from paper-3-WL on a sufficiently deep
    line graph to full-width tuple equivalence of a high-degree connected root;
 3. eventual high-degree reduction and inverse line-graph descent; and

@@ -123,21 +123,30 @@ histories are the side windows, up to reversal and swap.  The proof isolates
 the positive-depth interval rigidity and handles depth zero separately using
 actual centre--outer adjacency.
 
-The remaining semantic step is to define the graph evaluator that sends the
-polynomial monomial `z^i` to the root-centre fibre at the `i`th geodesic
-position, prove its even-length reversal invariance, and identify the checked
-simultaneous endpoint/alternating matrix recurrence with that evaluator.
-Until this is checked, the coherent recurrence is not yet identified with the
-two endpoint indicator row on every geodesic carrier.
+The graph evaluator that sends polynomial coefficient `i` to the `i`th
+geodesic position is checked, including the real `1,2,1` transition,
+alternating transition, width-zero endpoint multiplicity, and even reversal
+invariance.  A simultaneous induction now identifies the actual endpoint and
+alternating matrices with those rows on every saturated even history.  Thus
+the endpoint row is exactly the sum of its two root-endpoint indicators.
+
+The nested coherent compiler is also checked through every even depth, as is
+the reciprocal normalizer for the composite nonuniform root-centre fibres.
+The next semantic/compiler step is to take the normalized endpoint-row Gram,
+prove at positive depth that its value is the number `0,1,2` of common root
+endpoints, handle the depth-zero double endpoint separately, and construct a
+coherent restriction to the saturated-history carrier before calling the
+value-two cell a same-unordered-endpoint parabolic.
 
 ## Remaining central compiler
 
 The next theorem chain must be Lean-checked in this order:
 
-1. build the polynomial path-row evaluator and use saturated consecutive-
-   window alignment to identify the checked even/odd coherent recurrences
-   with endpoint rows on shortest-path history carriers;
-2. build same-unordered-endpoint parabolics at every finite graph distance;
+1. build the normalized endpoint-row Gram, prove its saturated positive-depth
+   endpoint-intersection semantics, and construct the coherent saturated
+   carrier needed for a same-unordered-endpoint parabolic;
+2. extend the even construction to odd distances through checked forward
+   incidence and align the two parity carriers;
 3. align carriers from different depths through canonical padding paths;
 4. build common endpoint anchors and aligned finite tags;
 5. recursively construct tuple-class parabolics with every coordinate

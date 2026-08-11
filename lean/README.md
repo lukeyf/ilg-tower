@@ -34,6 +34,8 @@ The current mechanically checked tower layer includes:
 - saturated consecutive-window alignment: the centre is the middle geodesic
   window and the two outer histories are the side windows, up to reversal and
   source/target swap, including a separate checked depth-zero argument;
+- an exact real path-stencil evaluator, its `1,2,1` and alternating
+  recurrences, and even-length reversal invariance;
 - the canonical centre fibres of `L²(G)`, their exact Kneser relation, and
   degree-five recovery by `I ∪ D ∪ D²`;
 - the exact `E A E` quotient whose masked positive support recovers root
@@ -44,7 +46,12 @@ The current mechanically checked tower layer includes:
 - the exact two-arm transfer for high-degree irregular roots and the
   transported two-state
   endpoint/alternating recurrence, including its pointwise equations on the
-  literal dependent carriers at every fixed even depth; and
+  literal dependent carriers at every fixed even depth;
+- simultaneous geodesic semantics: on every saturated even history the
+  endpoint row is exactly the sum of its two root-endpoint indicators and the
+  alternating row is the signed path row, with multiplicity two at depth zero;
+- coherent nested root-block inflation and the reciprocal normalizer for the
+  composite, nonuniform root-centre fibres; and
 - an axiom-footprint audit for the new headline declarations.
 
 `ILGTower.LineWLTowerStatement` is presently the exact **definition of the
