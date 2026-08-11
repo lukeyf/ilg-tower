@@ -237,6 +237,11 @@ open ILGTower.Algebra.CoherentTermRealization
 #print axioms
   exists_matrixEval_eq_of_mem_realizedGraphStableRoundCoherentAlgebra
 
+/-- info: 'ILGTower.Algebra.RecoveredCoherentTermElement.exists_recoveredCoherentTermElement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.RecoveredCoherentTermElement.exists_recoveredCoherentTermElement
+
 /-- info: 'ILGTower.Algebra.RecoveredForwardIncidenceTerm.exists_recoveredCompressionTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms
@@ -325,6 +330,68 @@ open ILGTower.Algebra.CoherentTermRealization
 #guard_msgs (whitespace := lax) in
 #print axioms
   ILGTower.OddHistoryWindows.exists_shortestPath_parent_window_alignment_zero
+
+/-! ## Odd endpoint Gram, completion, and recovered sharing -/
+
+open ILGTower.Algebra.RecoveredOddEndpointGramTerm
+
+/-- info: 'ILGTower.Algebra.OddCurrentLineTransport.oddLevel_eq_evenLevel_lineGraph' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.OddCurrentLineTransport.oddLevel_eq_evenLevel_lineGraph
+
+/-- info: 'ILGTower.Algebra.OddCurrentLineTransport.currentOddRow_gram' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.OddCurrentLineTransport.currentOddRow_gram
+
+/-- info: 'ILGTower.Algebra.OddCurrentLineTransport.exists_recoveredCurrentOddTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.OddCurrentLineTransport.exists_recoveredCurrentOddTerm
+
+/-- info: 'ILGTower.OddEndpointGram.oddEndpointRowMatrix_apply_of_geodesic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.OddEndpointGram.oddEndpointRowMatrix_apply_of_geodesic
+
+/-- info: 'ILGTower.OddEndpointGram.oddEndpointGramMatrix_eq_two_iff_unordered_endpoints' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.OddEndpointGram.oddEndpointGramMatrix_eq_two_iff_unordered_endpoints
+
+/-- info: 'ILGTower.OddEndpointParabolic.oddEndpointParabolicTerm_matrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.OddEndpointParabolic.oddEndpointParabolicTerm_matrix
+
+/-- info: 'ILGTower.OddEndpointParabolic.completedOddSameEndpoints_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.OddEndpointParabolic.completedOddSameEndpoints_equivalence
+
+/-- info: 'ILGTower.Algebra.RecoveredOddEndpointGramTerm.oddParentIncidenceMatrix_eq_currentParentIncidenceMatrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms oddParentIncidenceMatrix_eq_currentParentIncidenceMatrix
+
+/-- info: 'ILGTower.Algebra.RecoveredOddEndpointGramTerm.exists_recoveredOddEndpointGramTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.RecoveredOddEndpointGramTerm.exists_recoveredOddEndpointGramTerm
+
+/-- info: 'ILGTower.Algebra.RecoveredOddEndpointParabolicTerm.exists_recoveredOddEndpointParabolicTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.RecoveredOddEndpointParabolicTerm.exists_recoveredOddEndpointParabolicTerm
+
+/-- info: 'ILGTower.Algebra.RecoveredOddEndpointCompiler.exists_recoveredAlternatingGramElement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.RecoveredOddEndpointCompiler.exists_recoveredAlternatingGramElement
+
+/-- info: 'ILGTower.Algebra.RecoveredOddEndpointCompiler.exists_recoveredOddEndpointParabolicTerm_of_prefixes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.RecoveredOddEndpointCompiler.exists_recoveredOddEndpointParabolicTerm_of_prefixes
 
 /-! ## Square exact-distance and even-ancestry compilers -/
 

@@ -138,8 +138,7 @@ identify natural distance with the reachable `Exact` relation.  A separate
 supplied-term theorem proves that diagonal positivity/nonvanishing is exactly
 odd shortest-path saturation and that the masked selector is its zero--one
 diagonal matrix.  At depth one the selector is identity while the raw ordered
-endpoint score is two.  What remains here is the paired prefix-level assembly
-and odd endpoint/parabolic semantics, not the saturation criterion itself.
+endpoint score is two.
 
 The geometric and stencil inputs for that endpoint step are now checked too.
 A saturated odd history's two literal depth-`2m` parents have supports equal
@@ -148,7 +147,24 @@ up to swapping the chosen parent order.  Independently, the two corresponding
 alternating stencil rows cancel at every internal position and leave exactly
 the two outer endpoint indicators.  Both results include `m=0`; neither uses
 a degree hypothesis.  Their combination with the nonuniform root-centre
-normalizer is the next square odd endpoint-Gram step.
+normalizer is now checked: the odd row is `Bᵀ V`, its normalized Gram is
+`Bᵀ(V D Vᵀ)B`, and on saturated odd histories value two is exactly
+equality of the unordered outer endpoint pairs, uniformly including `m=0`.
+
+The recursive odd carrier is also explicitly identified with the line graph
+of the current recursive even carrier.  This turns the odd Gram into the
+pullback of a square current-level forward lift without transporting a
+rectangular incidence matrix.  Two-sided saturation masking followed by
+value-two selection and the complementary diagonal gives a checked global
+odd endpoint equivalence from supplied distance and Gram terms.  A root
+residual context supplies the shared distance term; a separate current-even
+residual context supplies the shared Gram term.  A generic recovered
+coherent-term theorem packages the fixed alternating-Gram syntax into the
+required element `Z` and proves its `Omega(Z)` equation, including the
+entrywise reciprocal normalizer.  Under the four explicit prefixes, one
+coherent syntax term then realizes the completed odd endpoint equivalence on
+both odd carriers.  Construction of the root and current-level residual
+contexts themselves is deliberately still an input.
 
 The compact-history part is checked as well.  The root footprint of a
 depth-`r` line history induces a connected root subgraph, has at most `r+1`
@@ -214,12 +230,14 @@ identify all quotient blocks across a bridge, or choose either endpoint.
 
 The next theorem chain must be Lean-checked in this order:
 
-1. turn the now-checked simple-path coverage and unoriented endpoint/root-
+1. derive the root and current-even residual contexts used by the checked odd
+   compiler from the tower equivalence and the required connectivity/Whitney
+   hypotheses at the chosen level;
+2. turn the now-checked simple-path coverage and unoriented endpoint/root-
    centre incidence into explicit quotient carriers and an orientation
    gadget, without inferring a quotient-block bijection from constancy alone;
-2. combine the checked shared odd base term with both line-rooted prefixes,
-   build odd endpoint/parabolic semantics, then align the two parity carriers;
-3. align carriers from different depths through canonical padding paths;
+3. align the checked even and odd endpoint carriers, then align carriers from
+   different depths through canonical padding paths;
 4. build common endpoint anchors and aligned finite tags;
 5. recursively construct tuple-class parabolics with every coordinate
    incidence and adjacency/equality cylinder;

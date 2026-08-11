@@ -51,6 +51,18 @@ The current mechanically checked tower layer includes:
 - the degree-free integer and real cancellation identity saying that the two
   shifted even alternating rows sum to precisely the two outer endpoint
   indicators, with repeated-vertex multiplicity preserved;
+- an explicit packaged cast from the recursive odd carrier to the line graph
+  of the current even carrier, together with the exact square factorization
+  `Bᵀ(A D Aᵀ)B` and recovered current-level transport that never maps a
+  rectangular incidence matrix;
+- the normalized odd endpoint Gram `Bᵀ(V D Vᵀ)B`: on saturated odd
+  histories it counts common outer endpoints, and value two is equality of
+  their unordered endpoint pairs uniformly from depth one onward;
+- a supplied-term completed odd endpoint equivalence
+  `valueSelector 2 (S qGram S) + (I-S)`, plus a conditional shared-term
+  theorem for two graphs from explicit root/current residual contexts and
+  four finite prefixes; the recovered current-level alternating-Gram element
+  and its `Omega` equation are constructed from the fixed coherent syntax;
 - compact root supports for literal line histories: connected induced support,
   size at most `r+1`, and exact saturation by a root shortest path whenever
   two support vertices are at distance `r`;
@@ -103,10 +115,12 @@ The current mechanically checked tower layer includes:
 `ILGTower.LineWLTowerStatement` is presently the exact **definition of the
 target proposition**.  The high-degree centre/quotient, even-depth square
 ancestry compiler, recovered odd ancestry and supplied-term saturation,
-coherent even saturation mask, completed unordered-endpoint parabolic,
-simple-path coverage, and unoriented endpoint/root-centre incidence are
-checked, but the odd endpoint and oriented tuple-frame compilers and global
-graph reduction have not yet been fully formalized.  Therefore no declaration
+coherent even saturation mask, completed even and conditional odd
+unordered-endpoint parabolics, simple-path coverage, and unoriented
+endpoint/root-centre incidence are checked.  The current-level recovered
+residual context is still an explicit input, and the oriented tuple-frame
+compiler and global graph reduction have not yet been fully formalized.
+Therefore no declaration
 asserts the unrestricted isomorphism conclusion, and the project contains no
 placeholder proof or custom axiom for it.
 
