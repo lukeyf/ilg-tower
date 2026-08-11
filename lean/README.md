@@ -37,7 +37,14 @@ The current mechanically checked tower layer includes:
 - the explicit odd carrier and raw factorization
   `C_(2m+1)^G = B_G C_(2m)^(L(G))`, plus exact odd ancestry-sandwich semantics
   from a supplied square first-forward-lift term under the line-rooted strict
-  degree-five prefix; this does not yet provide an odd saturation selector;
+  degree-five prefix;
+- in every residual backward-transfer context, one shared coherent term for
+  the two exact-root-distance forward lifts, with connectedness used exactly
+  to convert natural distance to reachable exact distance;
+- a supplied-term odd saturation selector whose diagonal is exactly the
+  shortest-path histories at depth `2m+1`; the general semantics requires the
+  line-rooted strict degree-five prefix, while the depth-one selector is
+  identity and its unnormalized score correctly remains two;
 - compact root supports for literal line histories: connected induced support,
   size at most `r+1`, and exact saturation by a root shortest path whenever
   two support vertices are at distance `r`;
@@ -89,11 +96,11 @@ The current mechanically checked tower layer includes:
 
 `ILGTower.LineWLTowerStatement` is presently the exact **definition of the
 target proposition**.  The high-degree centre/quotient, even-depth square
-ancestry compiler, recovered odd ancestry factorization, coherent saturation
-mask, completed unordered-endpoint parabolic, simple-path coverage, and
-unoriented endpoint/root-centre incidence are checked, but the odd saturation
-and oriented tuple-frame compilers and global graph reduction have not yet
-been fully formalized.  Therefore no declaration
+ancestry compiler, recovered odd ancestry and supplied-term saturation,
+coherent even saturation mask, completed unordered-endpoint parabolic,
+simple-path coverage, and unoriented endpoint/root-centre incidence are
+checked, but the odd endpoint and oriented tuple-frame compilers and global
+graph reduction have not yet been fully formalized.  Therefore no declaration
 asserts the unrestricted isomorphism conclusion, and the project contains no
 placeholder proof or custom axiom for it.
 

@@ -39,9 +39,11 @@ unrestricted target.  Fully qualified declaration names can be passed to
 | Exact iterated forward-lift recurrence | `ILGTower.Algebra.IteratedForwardIncidence.iteratedForwardLift_succ` | same | Proved as `C_(r+1)^T M C_(r+1) = B_r^T(C_r^T M C_r)B_r` |
 | Existential coherent-term realization | `ILGTower.Algebra.CoherentTermRealization.exists_matrixEval_eq_of_mem_graphStableCoherentAlgebra`, `ILGTower.Algebra.CoherentTermRealization.exists_matrixEval_eq_of_mem_realizedGraphStableRoundCoherentAlgebra` | `ILGTower/Algebra/CoherentTermRealization.lean` | Proved for graph-generated stable coherent algebras, including any supplied stabilization proof; existential and noncomputable, with no synthesis or size bound |
 | Recovered shared forward-incidence term | `ILGTower.Algebra.RecoveredForwardIncidenceTerm.exists_recoveredCompressionTerm`, `ILGTower.Algebra.RecoveredForwardIncidenceTerm.exists_recoveredForwardIncidenceTerm` | `ILGTower/Algebra/RecoveredForwardIncidenceTerm.lean` | Proved inside the full residual context: one square term realizes synchronized recovered compressions, and at `none/none` the two evaluations are `B_G^T Z B_G` and `B_H^T Omega(Z) B_H`; this is not arbitrary forward-incidence naturality under a bare bridge |
+| Shared exact-distance first-forward-lift term | `ILGTower.Algebra.RecoveredExactDistanceTerm.exists_exactDistanceForwardIncidenceTerm`, `ILGTower.Algebra.RecoveredExactDistanceTerm.exists_oddExactDistanceForwardIncidenceTerm` | `ILGTower/Algebra/RecoveredExactDistanceTerm.lean` | Proved at every distance in a residual context by transported root-profile cells; connectedness converts the two natural-distance matrices to reachable `Exact`, yielding exactly the same supplied-term equations used by the odd selector on G and H |
 | Coherent exact-distance layers | `ILGTower.Algebra.DistanceTerm.exactTerm_matrix`, `ILGTower.Algebra.DistanceTerm.exactTerm_matrix_eq_rootDistanceMatrix` | `ILGTower/Algebra/DistanceTerm.lean` | Proved by finite square syntax; disconnected pairs are handled through actual walk reachability rather than the natural-distance zero convention |
 | Square even-depth ancestry compiler | `ILGTower.Algebra.EvenForwardAncestryTerm.evenAncestryLiftTerm_matrix`, `ILGTower.Algebra.EvenForwardAncestryTerm.BasisAlgebraBridge.map_evenAncestryLiftTerm` | `ILGTower/Algebra/EvenForwardAncestryTerm.lean` | Proved under the strict degree-five prefix: the square term is exactly `C_(2m)^T M C_(2m)` on the dependent carrier and transports without rectangular provenance data |
 | Raw odd-depth ancestry factorization | `ILGTower.Algebra.OddForwardAncestry.oddHistoryEquiv`, `ILGTower.Algebra.OddForwardAncestry.oddAncestryMatrix_eq_firstIncidence_mul_evenAncestry`, `ILGTower.Algebra.OddForwardAncestry.evenAncestryLiftTerm_realizes_oddIteratedForwardLift` | `ILGTower/Algebra/OddForwardAncestry.lean` | Proved on an explicit carrier `L^(2m+1)(G)`: `C_(2m+1)^G = B_G C_(2m)^(L(G))`, and a supplied square term for `B_G^T M B_G` feeds the line-rooted even compiler under its strict degree-five prefix; existence/sharing of that supplied term is a separate recovered-context theorem |
+| Supplied-term odd shortest-path selector | `ILGTower.OddShortestPathSelector.oddSaturationScoreTerm_diag_pos_iff_isOddSaturated`, `ILGTower.OddShortestPathSelector.oddSaturationSelectorTerm_matrix`, `ILGTower.OddShortestPathSelector.oddSaturationSelectorTerm_zero_matrix` | `ILGTower/WL/OddShortestPathSelector.lean` | Proved under the supplied reachable-`Exact` first-lift equation and `Prefix G.lineGraph m 5`: the masked nonzero selector is exactly odd shortest-path saturation; at `m=0` it is identity although the raw ordered-pair score is two; no q-existence or bridge claim occurs in this module |
 | Compact root support of a line history | `ILGTower.LineHistorySupport.card_rootSupport_le_succ`, `ILGTower.LineHistorySupport.rootSupport_induce_connected` | `ILGTower/Graph/LineHistorySupport.lean`, `ILGTower/Graph/LineHistoryConnected.lean` | Proved: depth-`r` support is connected and has at most `r+1` vertices |
 | Shortest-path saturation | `ILGTower.LineHistorySupport.exists_shortestPath_support_eq_rootSupport`, `ILGTower.LineHistorySupport.exists_support_pair_dist_eq_depth_iff_exists_shortestPath` | `ILGTower/Graph/ShortestPathHistory.lean` | Proved: a distance-`r` endpoint pair forces the whole footprint to be exactly a shortest path |
 | Simple-path-to-history coverage | `ILGTower.GeodesicHistoryCoverage.exists_levelHistory_rootSupport_eq_walkSupport`, `ILGTower.GeodesicHistoryCoverage.exists_evenHistory_evenRootSupport_eq_walkSupport` | `ILGTower/Graph/GeodesicHistoryCoverage.lean` | Proved by an explicit recursive construction on the genuine dependent carriers: every simple length-`r` root walk is the exact support of a depth-`r` history; no shortestness or degree hypothesis is needed |
@@ -95,14 +97,15 @@ no theorem of this type, no `sorry`, and no custom axiom standing in for one.
 
 A complete formal proof must still turn the checked even endpoint parabolic
 and unoriented incidence into the deeper tuple-frame compiler, then add the
-global graph reduction.  Simple-path-to-history coverage and the raw odd
-ancestry/provenance ingredients are now checked.  The remaining major stages
-are:
+global graph reduction.  Simple-path-to-history coverage, raw odd ancestry,
+the residual shared exact-distance base term, and supplied-term odd saturation
+are now checked.  The remaining major stages are:
 
-1. build the odd saturation and endpoint semantics from the checked recovered
-   first-forward-lift term, orient both parity incidences, align common anchors
-   and padding/tag carriers, and construct the tuple-frame quotient without
-   assuming a quotient-block bijection from row/column constancy alone;
+1. combine the checked shared odd base equations with the two line-rooted
+   prefix hypotheses, build odd endpoint semantics, orient both parity
+   incidences, align common anchors and padding/tag carriers, and construct
+   the tuple-frame quotient without assuming a quotient-block bijection from
+   row/column constancy alone;
 2. a checked finite-top implication from paper-3-WL on a sufficiently deep
    line graph to full-width tuple equivalence of a high-degree connected root;
 3. eventual high-degree reduction and inverse line-graph descent; and

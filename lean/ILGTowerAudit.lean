@@ -247,6 +247,21 @@ open ILGTower.Algebra.CoherentTermRealization
 #print axioms
   ILGTower.Algebra.RecoveredForwardIncidenceTerm.exists_recoveredForwardIncidenceTerm
 
+/-- info: 'ILGTower.Algebra.RecoveredExactDistanceTerm.exists_exactDistanceForwardIncidenceTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.RecoveredExactDistanceTerm.exists_exactDistanceForwardIncidenceTerm
+
+/-- info: 'ILGTower.Algebra.RecoveredExactDistanceTerm.rootDistanceMatrix_eq_predicateMatrix_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.RecoveredExactDistanceTerm.rootDistanceMatrix_eq_predicateMatrix_exact
+
+/-- info: 'ILGTower.Algebra.RecoveredExactDistanceTerm.exists_oddExactDistanceForwardIncidenceTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.RecoveredExactDistanceTerm.exists_oddExactDistanceForwardIncidenceTerm
+
 /-! ## Odd-depth ancestry factorization -/
 
 /-- info: 'ILGTower.Algebra.OddForwardAncestry.oddAncestryMatrix_eq_firstIncidence_mul_evenAncestry' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -263,6 +278,28 @@ open ILGTower.Algebra.CoherentTermRealization
 #guard_msgs (whitespace := lax) in
 #print axioms
   ILGTower.Algebra.OddForwardAncestry.evenAncestryLiftTerm_realizes_oddIteratedForwardLift
+
+/-! ## Supplied-term odd saturation selector -/
+
+/-- info: 'ILGTower.OddShortestPathSelector.hasOddGeodesicDiameterPair_iff_isOddSaturated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.OddShortestPathSelector.hasOddGeodesicDiameterPair_iff_isOddSaturated
+
+/-- info: 'ILGTower.OddShortestPathSelector.oddSaturationScoreTerm_diag_pos_iff_isOddSaturated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.OddShortestPathSelector.oddSaturationScoreTerm_diag_pos_iff_isOddSaturated
+
+/-- info: 'ILGTower.OddShortestPathSelector.oddSaturationSelectorTerm_matrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.OddShortestPathSelector.oddSaturationSelectorTerm_matrix
+
+/-- info: 'ILGTower.OddShortestPathSelector.oddSaturationSelectorTerm_zero_matrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.OddShortestPathSelector.oddSaturationSelectorTerm_zero_matrix
 
 /-! ## Square exact-distance and even-ancestry compilers -/
 

@@ -10,6 +10,7 @@ import ILGTower.Algebra.EvenForwardAncestryTerm
 import ILGTower.Algebra.ForwardIncidence
 import ILGTower.Algebra.IteratedForwardIncidence
 import ILGTower.Algebra.OddForwardAncestry
+import ILGTower.Algebra.RecoveredExactDistanceTerm
 import ILGTower.Algebra.RecoveredForwardIncidenceTerm
 import ILGTower.Algebra.RootTermInflation
 import ILGTower.Combinatorics.EndpointStencil
@@ -42,6 +43,7 @@ import ILGTower.WL.EvenEndpointGram
 import ILGTower.WL.EvenShortestPathSelector
 import ILGTower.WL.EvenEndpointParabolic
 import ILGTower.WL.EvenEndpointIncidence
+import ILGTower.WL.OddShortestPathSelector
 import ILGTower.WL.TupleCompleteness
 
 /-!
@@ -56,7 +58,8 @@ coherent term transport, recursively nested even-level centre blocks, the
 exact forward-incidence endpoint-path calculus, square even-depth ancestry
 and exact-distance compilers, existential coherent-term realization,
 recovered square forward-incidence transport and the explicit odd ancestry
-factorization, the global saturated-history selector and
+factorization, the supplied-term odd saturation selector and recovered shared
+exact-distance base terms, the global even saturated-history selector and
 completed unordered-endpoint parabolic, simple-path-to-history coverage and
 the checked degree-five-prefix unoriented endpoint/root-centre incidence
 semantics, the statement of the unrestricted tower result, the

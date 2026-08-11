@@ -132,8 +132,14 @@ C_(2m+1)^G = B_G C_(2m)^(L(G)).
 Consequently, any supplied square first-forward-lift term feeds the checked
 even compiler rooted at `L(G)` and realizes the genuine odd ancestry
 sandwich, under the strict degree-five prefix on that line-rooted tower.  The
-current declaration deliberately stops before combining these ingredients
-into an odd saturation selector or odd endpoint parabolic.
+root-profile distance induction now supplies one shared such term for every
+exact distance in a residual context; connectedness is used precisely to
+identify natural distance with the reachable `Exact` relation.  A separate
+supplied-term theorem proves that diagonal positivity/nonvanishing is exactly
+odd shortest-path saturation and that the masked selector is its zero--one
+diagonal matrix.  At depth one the selector is identity while the raw ordered
+endpoint score is two.  What remains here is the paired prefix-level assembly
+and odd endpoint/parabolic semantics, not the saturation criterion itself.
 
 The compact-history part is checked as well.  The root footprint of a
 depth-`r` line history induces a connected root subgraph, has at most `r+1`
@@ -202,9 +208,8 @@ The next theorem chain must be Lean-checked in this order:
 1. turn the now-checked simple-path coverage and unoriented endpoint/root-
    centre incidence into explicit quotient carriers and an orientation
    gadget, without inferring a quotient-block bijection from constancy alone;
-2. use the checked odd carrier/factorization and recovered shared base term to
-   build odd saturation and endpoint semantics, then align the two parity
-   carriers;
+2. combine the checked shared odd base term with both line-rooted prefixes,
+   build odd endpoint/parabolic semantics, then align the two parity carriers;
 3. align carriers from different depths through canonical padding paths;
 4. build common endpoint anchors and aligned finite tags;
 5. recursively construct tuple-class parabolics with every coordinate
