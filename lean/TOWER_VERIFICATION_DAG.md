@@ -115,6 +115,26 @@ compiler.  Because the result is ordinary `CoherentTerm` syntax, every fixed
 even-depth ancestry sandwich is carried structurally by a basis-algebra
 bridge; no rectangular incidence relabeling is used in that theorem.
 
+The corresponding odd-depth algebraic/provenance ingredients are now checked
+without asserting a bare rectangular transport.  Every matrix in a
+graph-generated stable coherent algebra, including an explicitly supplied
+stabilization round, has an existential noncomputable coherent-term
+representative.  Inside the full residual backward-transfer context, a
+recovered root compression is therefore represented by one shared square
+term on the two line graphs; at the unsigned choices its values are exactly
+`B_G^T M B_G` and `B_H^T Omega(M) B_H`.  Separately, an explicit carrier
+equivalence and ancestry calculation prove
+
+```text
+C_(2m+1)^G = B_G C_(2m)^(L(G)).
+```
+
+Consequently, any supplied square first-forward-lift term feeds the checked
+even compiler rooted at `L(G)` and realizes the genuine odd ancestry
+sandwich, under the strict degree-five prefix on that line-rooted tower.  The
+current declaration deliberately stops before combining these ingredients
+into an odd saturation selector or odd endpoint parabolic.
+
 The compact-history part is checked as well.  The root footprint of a
 depth-`r` line history induces a connected root subgraph, has at most `r+1`
 vertices, and, whenever it contains two vertices at root distance `r`, is
@@ -182,8 +202,9 @@ The next theorem chain must be Lean-checked in this order:
 1. turn the now-checked simple-path coverage and unoriented endpoint/root-
    centre incidence into explicit quotient carriers and an orientation
    gadget, without inferring a quotient-block bijection from constancy alone;
-2. extend the construction to odd distances through checked forward
-   incidence and align the two parity carriers;
+2. use the checked odd carrier/factorization and recovered shared base term to
+   build odd saturation and endpoint semantics, then align the two parity
+   carriers;
 3. align carriers from different depths through canonical padding paths;
 4. build common endpoint anchors and aligned finite tags;
 5. recursively construct tuple-class parabolics with every coordinate

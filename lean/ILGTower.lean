@@ -4,10 +4,13 @@ import ILGTower.Algebra.CenterArmTransfer
 import ILGTower.Algebra.CenterTermInflation
 import ILGTower.Algebra.CoherentFunctionalCalculus
 import ILGTower.Algebra.CoherentTerm
+import ILGTower.Algebra.CoherentTermRealization
 import ILGTower.Algebra.DistanceTerm
 import ILGTower.Algebra.EvenForwardAncestryTerm
 import ILGTower.Algebra.ForwardIncidence
 import ILGTower.Algebra.IteratedForwardIncidence
+import ILGTower.Algebra.OddForwardAncestry
+import ILGTower.Algebra.RecoveredForwardIncidenceTerm
 import ILGTower.Algebra.RootTermInflation
 import ILGTower.Combinatorics.EndpointStencil
 import ILGTower.Combinatorics.KneserPairs
@@ -51,7 +54,9 @@ second-line root-centre fibres and their Kneser closure, the exact paper-3-WL
 predicate and full-width tuple completeness, normalized block quotients and
 coherent term transport, recursively nested even-level centre blocks, the
 exact forward-incidence endpoint-path calculus, square even-depth ancestry
-and exact-distance compilers, the global saturated-history selector and
+and exact-distance compilers, existential coherent-term realization,
+recovered square forward-incidence transport and the explicit odd ancestry
+factorization, the global saturated-history selector and
 completed unordered-endpoint parabolic, simple-path-to-history coverage and
 the checked degree-five-prefix unoriented endpoint/root-centre incidence
 semantics, the statement of the unrestricted tower result, the

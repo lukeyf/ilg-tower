@@ -1,7 +1,7 @@
 import ILGTower.Algebra.EvenForwardAncestryTerm
 
 /-!
-# Odd-depth forward ancestry from one supplied incidence term
+# Odd-depth forward ancestry from one supplied square forward-lift term
 
 An odd line depth has the canonical decomposition
 
@@ -14,9 +14,11 @@ the literal depth-`2m+1` ancestry matrix.
 
 If a supplied coherent term `q` has matrix semantics exactly
 `B_Gᵀ M B_G`, the existing even compiler rooted at `L(G)` therefore
-realizes the genuine odd-depth ancestry sandwich.  No claim is made here
-that such a `q` exists, is shared across a bridge, or is transported from a
-bare basis-algebra bridge; those are separate provenance obligations.
+realizes the genuine odd-depth ancestry sandwich under the explicit
+degree-five prefix on that line-rooted even tower.  Thus `q` is a square
+first-forward-lift term, not a rectangular incidence term.  No claim is made
+here that such a `q` exists, is shared across a bridge, or is transported from
+a bare basis-algebra bridge; those are separate provenance obligations.
 -/
 
 set_option autoImplicit false

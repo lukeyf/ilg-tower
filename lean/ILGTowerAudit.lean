@@ -223,6 +223,47 @@ proposition; no theorem asserting it exists yet.
 #print axioms
   ILGTower.Algebra.IteratedForwardIncidence.iteratedForwardLift_succ
 
+/-! ## Coherent realization and recovered forward incidence -/
+
+open ILGTower.Algebra.CoherentTermRealization
+
+/-- info: 'ILGTower.Algebra.CoherentTermRealization.exists_matrixEval_eq_of_mem_graphStableCoherentAlgebra' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.CoherentTermRealization.exists_matrixEval_eq_of_mem_graphStableCoherentAlgebra
+
+/-- info: 'ILGTower.Algebra.CoherentTermRealization.exists_matrixEval_eq_of_mem_realizedGraphStableRoundCoherentAlgebra' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  exists_matrixEval_eq_of_mem_realizedGraphStableRoundCoherentAlgebra
+
+/-- info: 'ILGTower.Algebra.RecoveredForwardIncidenceTerm.exists_recoveredCompressionTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.RecoveredForwardIncidenceTerm.exists_recoveredCompressionTerm
+
+/-- info: 'ILGTower.Algebra.RecoveredForwardIncidenceTerm.exists_recoveredForwardIncidenceTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.RecoveredForwardIncidenceTerm.exists_recoveredForwardIncidenceTerm
+
+/-! ## Odd-depth ancestry factorization -/
+
+/-- info: 'ILGTower.Algebra.OddForwardAncestry.oddAncestryMatrix_eq_firstIncidence_mul_evenAncestry' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.OddForwardAncestry.oddAncestryMatrix_eq_firstIncidence_mul_evenAncestry
+
+/-- info: 'ILGTower.Algebra.OddForwardAncestry.oddIteratedForwardLift_apply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.OddForwardAncestry.oddIteratedForwardLift_apply
+
+/-- info: 'ILGTower.Algebra.OddForwardAncestry.evenAncestryLiftTerm_realizes_oddIteratedForwardLift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.OddForwardAncestry.evenAncestryLiftTerm_realizes_oddIteratedForwardLift
+
 /-! ## Square exact-distance and even-ancestry compilers -/
 
 /-- info: 'ILGTower.Algebra.DistanceTerm.exactTerm_matrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
