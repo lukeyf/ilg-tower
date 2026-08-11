@@ -107,6 +107,14 @@ the exact genuine-line recurrence
 C_(r+1)^T M C_(r+1) = B_r^T (C_r^T M C_r) B_r.
 ```
 
+For even depths, the rectangular object is now eliminated from the transport
+interface.  A checked square two-line compiler realizes one congruence step
+using the normalized centre-arm transfer, and its iteration has exact matrix
+semantics `C_(2m)^T M C_(2m)`.  Finite coherent exact-distance terms feed this
+compiler.  Because the result is ordinary `CoherentTerm` syntax, every fixed
+even-depth ancestry sandwich is carried structurally by a basis-algebra
+bridge; no rectangular incidence relabeling is used in that theorem.
+
 The compact-history part is checked as well.  The root footprint of a
 depth-`r` line history induces a connected root subgraph, has at most `r+1`
 vertices, and, whenever it contains two vertices at root distance `r`, is
@@ -127,9 +135,11 @@ The corresponding semantic path selector is checked directly from the
 nonnegative ancestry sandwich.  Its diagonal is positive exactly when the
 history support contains a prescribed ordered root-relation pair; if that
 relation is concentrated at distance `r`, the selected history is exactly a
-shortest path.  This is an actual-matrix theorem.  Coherent membership and
-stable transport of the rectangular ancestry sandwich remain unproved and
-are not inferred from the semantic identity.
+shortest path.  This general result is an actual-matrix theorem and does not
+infer arbitrary rectangular provenance.  For the even exact-distance case,
+however, the square compiler above now supplies the coherent term and its
+stable transport.  Its diagonal nonzero selector is proved to be exactly the
+saturated-history predicate, uniformly including depth zero.
 
 The graph evaluator that sends polynomial coefficient `i` to the `i`th
 geodesic position is checked, including the real `1,2,1` transition,
@@ -144,18 +154,21 @@ The normalized endpoint-row Gram is now checked as the coherent term
 `U D Uᵀ`.  On two explicitly saturated positive-depth histories its value is
 the number `0,1,2` of common root endpoints, and value two is equality of the
 unordered endpoint pairs.  At depth zero the checked value is `4I`.  The
-global value-two cell is not called a parabolic: the remaining gate is a
-coherent, transported saturation mask excluding unrelated nonsaturated rows.
+checked saturation selector now masks this Gram on both sides.  Selecting
+value two at positive depth and adding the complementary diagonal produces a
+global equivalence relation: saturated histories are grouped by their
+unordered geodesic endpoints, nonsaturated histories are singleton classes,
+and the depth-zero branch is identity.  Its matrix term is transported by the
+ordinary basis-algebra bridge.
 
 ## Remaining central compiler
 
 The next theorem chain must be Lean-checked in this order:
 
-1. prove coherent membership and bridge transport for the ancestry-based
-   shortest-path mask (or supply an equivalent square-term construction),
-   then sandwich the checked endpoint Gram to obtain the genuine restricted
-   same-unordered-endpoint parabolic;
-2. extend the even construction to odd distances through checked forward
+1. prove path-to-history coverage and expose the incidence between saturated
+   endpoint classes and root-centre classes, without confusing unordered
+   endpoint blocks with an orientation choice;
+2. extend the construction to odd distances through checked forward
    incidence and align the two parity carriers;
 3. align carriers from different depths through canonical padding paths;
 4. build common endpoint anchors and aligned finite tags;

@@ -223,6 +223,32 @@ proposition; no theorem asserting it exists yet.
 #print axioms
   ILGTower.Algebra.IteratedForwardIncidence.iteratedForwardLift_succ
 
+/-! ## Square exact-distance and even-ancestry compilers -/
+
+/-- info: 'ILGTower.Algebra.DistanceTerm.exactTerm_matrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Algebra.DistanceTerm.exactTerm_matrix
+
+/-- info: 'ILGTower.Algebra.DistanceTerm.BasisAlgebraBridge.map_exactTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.DistanceTerm.BasisAlgebraBridge.map_exactTerm
+
+/-- info: 'ILGTower.Algebra.EvenForwardAncestryTerm.twoStepAncestryLiftMatrix_eq_sandwich' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.EvenForwardAncestryTerm.twoStepAncestryLiftMatrix_eq_sandwich
+
+/-- info: 'ILGTower.Algebra.EvenForwardAncestryTerm.evenAncestryLiftTerm_matrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.EvenForwardAncestryTerm.evenAncestryLiftTerm_matrix
+
+/-- info: 'ILGTower.Algebra.EvenForwardAncestryTerm.BasisAlgebraBridge.map_evenAncestryLiftTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.EvenForwardAncestryTerm.BasisAlgebraBridge.map_evenAncestryLiftTerm
+
 /-! ## Compact line histories and shortest-path saturation -/
 
 /-- info: 'ILGTower.LineHistorySupport.card_rootSupport_le_succ' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -354,6 +380,11 @@ proposition; no theorem asserting it exists yet.
 #print axioms
   ILGTower.EvenEndpointRowRecurrence.alternatingMatrix_succ_apply
 
+/-- info: 'ILGTower.EvenEndpointSupport.endpoint_alternatingMatrix_ne_zero_imp_mem_evenRootSupport' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenEndpointSupport.endpoint_alternatingMatrix_ne_zero_imp_mem_evenRootSupport
+
 /-- info: 'ILGTower.EvenEndpointGeodesicSemantics.endpoint_alternatingMatrix_apply_of_geodesic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms
@@ -388,6 +419,32 @@ proposition; no theorem asserting it exists yet.
 /-- info: 'ILGTower.EvenEndpointGram.endpointGramMatrix_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ILGTower.EvenEndpointGram.endpointGramMatrix_zero
+
+/-! ## Global even saturation and endpoint parabolic -/
+
+/-- info: 'ILGTower.EvenShortestPathSelector.evenSaturationSelectorTerm_matrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenShortestPathSelector.evenSaturationSelectorTerm_matrix
+
+/-- info: 'ILGTower.EvenShortestPathSelector.BasisAlgebraBridge.map_evenSaturationSelectorTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenShortestPathSelector.BasisAlgebraBridge.map_evenSaturationSelectorTerm
+
+/-- info: 'ILGTower.EvenEndpointParabolic.endpointParabolicTerm_matrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.EvenEndpointParabolic.endpointParabolicTerm_matrix
+
+/-- info: 'ILGTower.EvenEndpointParabolic.completedSameEndpoints_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenEndpointParabolic.completedSameEndpoints_equivalence
+
+/-- info: 'ILGTower.EvenEndpointParabolic.BasisAlgebraBridge.map_endpointParabolicTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenEndpointParabolic.BasisAlgebraBridge.map_endpointParabolicTerm
 
 /-! ## Nested coherent root inflation -/
 

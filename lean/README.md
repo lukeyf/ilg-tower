@@ -14,7 +14,7 @@ The current mechanically checked tower layer includes:
 - equivalence between all-depth and every finite cumulative signature;
 - an adapter to the fully checked one-step 3-WL backward-transfer theorem;
 - finite iteration of that backward step while all earlier roots are
-  connected and Whitney-general; and
+  connected and Whitney-general;
 - exact line-degree growth, finite nested-matching compactness, and
   full-width tuple completeness;
 - normalized nonuniform block quotients, exact centre-fibre sizes, and
@@ -25,6 +25,9 @@ The current mechanically checked tower layer includes:
   relabeling naturality with the missing provenance hypothesis left visible;
 - the dependent ancestry product on the literal carrier of every `L^r(G)`,
   including its `2^r` column mass and exact iterated forward-Gram recurrence;
+- finite coherent terms for reachable exact-distance layers, plus a square
+  two-line compiler whose iteration is exactly the genuine even-depth
+  ancestry sandwich `C_(2m)^T M C_(2m)` and transports structurally;
 - compact root supports for literal line histories: connected induced support,
   size at most `r+1`, and exact saturation by a root shortest path whenever
   two support vertices are at distance `r`;
@@ -53,20 +56,25 @@ The current mechanically checked tower layer includes:
 - simultaneous geodesic semantics: on every saturated even history the
   endpoint row is exactly the sum of its two root-endpoint indicators and the
   alternating row is the signed path row, with multiplicity two at depth zero;
+- support containment for arbitrary endpoint and alternating rows: a nonzero
+  coefficient can only lie above the history's actual root ancestry support;
 - the coherent normalized endpoint-row Gram, whose restricted positive-depth
   semantics is the number of common endpoints and whose value two identifies
   equal unordered endpoint pairs; the separate depth-zero value is `4I`;
+- a globally valid coherent saturation mask and completed endpoint parabolic:
+  saturated histories are grouped by their unordered geodesic endpoints,
+  nonsaturated histories are singleton classes, and depth zero is identity;
 - coherent nested root-block inflation and the reciprocal normalizer for the
   composite, nonuniform root-centre fibres; and
 - an axiom-footprint audit for the new headline declarations.
 
 `ILGTower.LineWLTowerStatement` is presently the exact **definition of the
-target proposition**.  The high-degree centre/quotient, all-even-distance
-endpoint semantics, and normalized endpoint Gram are checked, but the
-coherent saturation mask and tuple-frame compiler have not yet been fully
-formalized.  Therefore no declaration asserts the unrestricted isomorphism
-conclusion, and the project contains no placeholder proof or custom axiom for
-it.
+target proposition**.  The high-degree centre/quotient, even-depth square
+ancestry compiler, coherent saturation mask, and completed unordered-endpoint
+parabolic are checked, but the oriented tuple-frame compiler and global graph
+reduction have not yet been fully formalized.  Therefore no declaration
+asserts the unrestricted isomorphism conclusion, and the project contains no
+placeholder proof or custom axiom for it.
 
 The `ILGProof/` library below is vendored from the prior ILG--WL repository at
 the exact checked revision recorded in

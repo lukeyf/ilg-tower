@@ -4,6 +4,8 @@ import ILGTower.Algebra.CenterArmTransfer
 import ILGTower.Algebra.CenterTermInflation
 import ILGTower.Algebra.CoherentFunctionalCalculus
 import ILGTower.Algebra.CoherentTerm
+import ILGTower.Algebra.DistanceTerm
+import ILGTower.Algebra.EvenForwardAncestryTerm
 import ILGTower.Algebra.ForwardIncidence
 import ILGTower.Algebra.IteratedForwardIncidence
 import ILGTower.Algebra.RootTermInflation
@@ -30,8 +32,11 @@ import ILGTower.WL.HighDegreeCenterQuotient
 import ILGTower.WL.CenterArmRelation
 import ILGTower.WL.EvenEndpointTerms
 import ILGTower.WL.EvenEndpointRowRecurrence
+import ILGTower.WL.EvenEndpointSupport
 import ILGTower.WL.EvenEndpointGeodesicSemantics
 import ILGTower.WL.EvenEndpointGram
+import ILGTower.WL.EvenShortestPathSelector
+import ILGTower.WL.EvenEndpointParabolic
 import ILGTower.WL.TupleCompleteness
 
 /-!
@@ -43,8 +48,10 @@ tower and elementary line geometry, exact minimum-degree growth, the
 second-line root-centre fibres and their Kneser closure, the exact paper-3-WL
 predicate and full-width tuple completeness, normalized block quotients and
 coherent term transport, recursively nested even-level centre blocks, the
-exact forward-incidence endpoint-path calculus, the statement of the
-unrestricted tower result, the
+exact forward-incidence endpoint-path calculus, square even-depth ancestry
+and exact-distance compilers, the global saturated-history selector and
+completed unordered-endpoint parabolic, the statement of the unrestricted
+tower result, the
 checked adapter to the vendored one-step backward-transfer theorem, and the
 unconditional finite nested-matching plus explicitly conditional tower
 reductions.
