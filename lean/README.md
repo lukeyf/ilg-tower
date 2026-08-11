@@ -28,6 +28,9 @@ The current mechanically checked tower layer includes:
 - compact root supports for literal line histories: connected induced support,
   size at most `r+1`, and exact saturation by a root shortest path whenever
   two support vertices are at distance `r`;
+- exact ancestry-sandwich selector semantics: its nonnegative diagonal is
+  positive precisely when a history contains a prescribed root-relation pair,
+  and a distance-`r` relation therefore selects shortest-path histories;
 - an explicit adapter between the recursive even carriers and literal
   `L^(2m)(G)` histories, with exact source-centre-target support unions across
   every two-line window;
@@ -50,13 +53,17 @@ The current mechanically checked tower layer includes:
 - simultaneous geodesic semantics: on every saturated even history the
   endpoint row is exactly the sum of its two root-endpoint indicators and the
   alternating row is the signed path row, with multiplicity two at depth zero;
+- the coherent normalized endpoint-row Gram, whose restricted positive-depth
+  semantics is the number of common endpoints and whose value two identifies
+  equal unordered endpoint pairs; the separate depth-zero value is `4I`;
 - coherent nested root-block inflation and the reciprocal normalizer for the
   composite, nonuniform root-centre fibres; and
 - an axiom-footprint audit for the new headline declarations.
 
 `ILGTower.LineWLTowerStatement` is presently the exact **definition of the
-target proposition**.  The high-degree centre/quotient layer is checked, but
-the all-distance endpoint and tuple-frame compiler has not yet been fully
+target proposition**.  The high-degree centre/quotient, all-even-distance
+endpoint semantics, and normalized endpoint Gram are checked, but the
+coherent saturation mask and tuple-frame compiler have not yet been fully
 formalized.  Therefore no declaration asserts the unrestricted isomorphism
 conclusion, and the project contains no placeholder proof or custom axiom for
 it.

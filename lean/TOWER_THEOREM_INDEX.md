@@ -39,6 +39,7 @@ unrestricted target.  Fully qualified declaration names can be passed to
 | Exact iterated forward-lift recurrence | `ILGTower.Algebra.IteratedForwardIncidence.iteratedForwardLift_succ` | same | Proved as `C_(r+1)^T M C_(r+1) = B_r^T(C_r^T M C_r)B_r` |
 | Compact root support of a line history | `ILGTower.LineHistorySupport.card_rootSupport_le_succ`, `ILGTower.LineHistorySupport.rootSupport_induce_connected` | `ILGTower/Graph/LineHistorySupport.lean`, `ILGTower/Graph/LineHistoryConnected.lean` | Proved: depth-`r` support is connected and has at most `r+1` vertices |
 | Shortest-path saturation | `ILGTower.LineHistorySupport.exists_shortestPath_support_eq_rootSupport`, `ILGTower.LineHistorySupport.exists_support_pair_dist_eq_depth_iff_exists_shortestPath` | `ILGTower/Graph/ShortestPathHistory.lean` | Proved: a distance-`r` endpoint pair forces the whole footprint to be exactly a shortest path |
+| Ancestry-sandwich shortest-path selector | `ILGTower.ShortestPathCover.relationScore_pos_iff`, `ILGTower.ShortestPathCover.selectorMatrix_apply_eq_one_iff_shortestPath` | `ILGTower/Graph/ShortestPathCover.lean` | Exact semantic selector for a directed root relation concentrated at distance `r`; coherent membership and bridge transport of the rectangular ancestry sandwich are deliberately not asserted |
 | Recursive-even/literal-history adapter | `ILGTower.EvenHistoryWindows.evenHistoryEquiv`, `ILGTower.EvenHistoryWindows.exists_shortestPath_support_eq_evenRootSupport` | `ILGTower/Graph/EvenHistoryWindows.lean` | Proved: even carriers are identified with literal depth-`2m` histories and inherit compact shortest-path saturation |
 | Exact two-step support window | `ILGTower.EvenHistoryWindows.rootSupport_levelWindow`, `ILGTower.EvenHistoryWindows.evenRootSupport_succ_window` | same | Proved: successor support is exactly source union centre union target; this union statement deliberately forgets order and multiplicity |
 | Shortest-path distance-coordinate windows | `ILGTower.ShortestPathInterval.image_dist_pathWindow_eq_Icc`, `ILGTower.ShortestPathInterval.pathWindow_start_injective` | `ILGTower/Graph/ShortestPathInterval.lean` | Proved: path windows transport exactly to integer intervals, preserving the set-difference counts needed for rigidity |
@@ -60,6 +61,7 @@ unrestricted target.  Fully qualified declaration names can be passed to
 | Fixed-depth endpoint term recurrence | `ILGTower.EvenEndpointTerms.endpoint_succ`, `ILGTower.EvenEndpointTerms.BasisAlgebraBridge.map_evenEndpointTerm` | `ILGTower/WL/EvenEndpointTerms.lean` | Proved as finite coherent syntax and transported at every fixed even depth; its graph interpretation is supplied by the separately checked history-window and geodesic-semantics modules |
 | Actual-carrier endpoint row recurrence | `ILGTower.EvenEndpointRowRecurrence.endpointMatrix_succ_apply`, `ILGTower.EvenEndpointRowRecurrence.alternatingMatrix_succ_apply` | `ILGTower/WL/EvenEndpointRowRecurrence.lean` | Proved pointwise on the literal dependent carriers `L^(2m)(G)` under the local degree-five hypothesis; the recurrence module itself is algebraic, and the separate geodesic-semantics theorem identifies its saturated rows |
 | Endpoint and alternating geodesic semantics | `ILGTower.EvenEndpointGeodesicSemantics.endpoint_alternatingMatrix_apply_of_geodesic`, `ILGTower.EvenEndpointGeodesicSemantics.endpointMatrix_apply_of_geodesic` | `ILGTower/WL/EvenEndpointGeodesicSemantics.lean` | Proved simultaneously under the strict high-degree prefix: endpoint rows are exactly the two root endpoint indicators and alternating rows are the signed saturated-path rows |
+| Normalized endpoint-row Gram | `ILGTower.EvenEndpointGram.endpointGramTerm_matrix`, `ILGTower.EvenEndpointGram.endpointGramMatrix_eq_two_iff_unordered_endpoints`, `ILGTower.EvenEndpointGram.endpointGramMatrix_zero` | `ILGTower/WL/EvenEndpointGram.lean` | Coherent term and exact matrix semantics proved; value two means equal unordered endpoints only for two explicitly saturated positive-depth rows, while depth zero is `4I`; no global parabolic is claimed |
 | Nested coherent root-block compiler | `ILGTower.Algebra.RootTermInflation.rootInflateTerm_matrix`, `ILGTower.Algebra.RootTermInflation.rootNormalizerTerm_matrix` | `ILGTower/Algebra/RootTermInflation.lean` | Proved at every even depth under the strict degree-five prefix, including the reciprocal normalizer of nonuniform composite fibres and syntactic bridge transport |
 
 The reused proof is
@@ -85,9 +87,9 @@ A complete formal proof must still connect the checked centre quotient to the
 deeper tuple-frame compiler and then add the global graph reduction.  The
 remaining major stages are:
 
-1. the normalized endpoint-row Gram and a coherent way to restrict it to
-   saturated histories, followed by common anchors, padding/tag naturality,
-   and the tuple-frame quotient;
+1. coherent membership and bridge transport for the checked semantic
+   shortest-path mask, followed by its sandwich with the normalized endpoint
+   Gram, common anchors, padding/tag naturality, and the tuple-frame quotient;
 2. a checked finite-top implication from paper-3-WL on a sufficiently deep
    line graph to full-width tuple equivalence of a high-degree connected root;
 3. eventual high-degree reduction and inverse line-graph descent; and

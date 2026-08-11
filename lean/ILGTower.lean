@@ -16,6 +16,7 @@ import ILGTower.Graph.LineHistorySupport
 import ILGTower.Graph.LineTwoCenter
 import ILGTower.Graph.SaturatedWindowAlignment
 import ILGTower.Graph.ShortestPathInterval
+import ILGTower.Graph.ShortestPathCover
 import ILGTower.Graph.ShortestPathHistory
 import ILGTower.Graph.KneserCenterRelation
 import ILGTower.Graph.CenterQuotientMediator
@@ -30,6 +31,7 @@ import ILGTower.WL.CenterArmRelation
 import ILGTower.WL.EvenEndpointTerms
 import ILGTower.WL.EvenEndpointRowRecurrence
 import ILGTower.WL.EvenEndpointGeodesicSemantics
+import ILGTower.WL.EvenEndpointGram
 import ILGTower.WL.TupleCompleteness
 
 /-!

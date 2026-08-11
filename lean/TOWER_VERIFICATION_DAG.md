@@ -123,6 +123,14 @@ histories are the side windows, up to reversal and swap.  The proof isolates
 the positive-depth interval rigidity and handles depth zero separately using
 actual centre--outer adjacency.
 
+The corresponding semantic path selector is checked directly from the
+nonnegative ancestry sandwich.  Its diagonal is positive exactly when the
+history support contains a prescribed ordered root-relation pair; if that
+relation is concentrated at distance `r`, the selected history is exactly a
+shortest path.  This is an actual-matrix theorem.  Coherent membership and
+stable transport of the rectangular ancestry sandwich remain unproved and
+are not inferred from the semantic identity.
+
 The graph evaluator that sends polynomial coefficient `i` to the `i`th
 geodesic position is checked, including the real `1,2,1` transition,
 alternating transition, width-zero endpoint multiplicity, and even reversal
@@ -132,19 +140,21 @@ the endpoint row is exactly the sum of its two root-endpoint indicators.
 
 The nested coherent compiler is also checked through every even depth, as is
 the reciprocal normalizer for the composite nonuniform root-centre fibres.
-The next semantic/compiler step is to take the normalized endpoint-row Gram,
-prove at positive depth that its value is the number `0,1,2` of common root
-endpoints, handle the depth-zero double endpoint separately, and construct a
-coherent restriction to the saturated-history carrier before calling the
-value-two cell a same-unordered-endpoint parabolic.
+The normalized endpoint-row Gram is now checked as the coherent term
+`U D Uᵀ`.  On two explicitly saturated positive-depth histories its value is
+the number `0,1,2` of common root endpoints, and value two is equality of the
+unordered endpoint pairs.  At depth zero the checked value is `4I`.  The
+global value-two cell is not called a parabolic: the remaining gate is a
+coherent, transported saturation mask excluding unrelated nonsaturated rows.
 
 ## Remaining central compiler
 
 The next theorem chain must be Lean-checked in this order:
 
-1. build the normalized endpoint-row Gram, prove its saturated positive-depth
-   endpoint-intersection semantics, and construct the coherent saturated
-   carrier needed for a same-unordered-endpoint parabolic;
+1. prove coherent membership and bridge transport for the ancestry-based
+   shortest-path mask (or supply an equivalent square-term construction),
+   then sandwich the checked endpoint Gram to obtain the genuine restricted
+   same-unordered-endpoint parabolic;
 2. extend the even construction to odd distances through checked forward
    incidence and align the two parity carriers;
 3. align carriers from different depths through canonical padding paths;

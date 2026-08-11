@@ -243,6 +243,21 @@ proposition; no theorem asserting it exists yet.
 #print axioms
   ILGTower.LineHistorySupport.exists_support_pair_dist_eq_depth_iff_exists_shortestPath
 
+/-! ## Ancestry-sandwich shortest-path cover -/
+
+/-- info: 'ILGTower.ShortestPathCover.relationScore_pos_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.ShortestPathCover.relationScore_pos_iff
+
+/-- info: 'ILGTower.ShortestPathCover.selected_iff_exists_shortestPath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.ShortestPathCover.selected_iff_exists_shortestPath
+
+/-- info: 'ILGTower.ShortestPathCover.selectorMatrix_apply_eq_one_iff_shortestPath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.ShortestPathCover.selectorMatrix_apply_eq_one_iff_shortestPath
+
 /-! ## Even-carrier history windows -/
 
 /-- info: 'ILGTower.EvenHistoryWindows.exists_shortestPath_support_eq_evenRootSupport' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -353,6 +368,26 @@ proposition; no theorem asserting it exists yet.
 #guard_msgs (whitespace := lax) in
 #print axioms
   ILGTower.EvenEndpointGeodesicSemantics.alternatingGeodesicValue_swap
+
+/-! ## Normalized endpoint Gram -/
+
+/-- info: 'ILGTower.EvenEndpointGram.endpointGramTerm_matrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.EvenEndpointGram.endpointGramTerm_matrix
+
+/-- info: 'ILGTower.EvenEndpointGram.endpointGramMatrix_apply_of_geodesic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenEndpointGram.endpointGramMatrix_apply_of_geodesic
+
+/-- info: 'ILGTower.EvenEndpointGram.endpointGramMatrix_eq_two_iff_unordered_endpoints' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenEndpointGram.endpointGramMatrix_eq_two_iff_unordered_endpoints
+
+/-- info: 'ILGTower.EvenEndpointGram.endpointGramMatrix_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.EvenEndpointGram.endpointGramMatrix_zero
 
 /-! ## Nested coherent root inflation -/
 
