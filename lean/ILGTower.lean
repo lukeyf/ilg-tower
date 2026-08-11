@@ -17,6 +17,7 @@ import ILGTower.Graph.KneserCenterRelation
 import ILGTower.Graph.CenterQuotientMediator
 import ILGTower.Graph.CenterArmGeometry
 import ILGTower.Graph.DegreeGrowth
+import ILGTower.Graph.EvenHistoryWindows
 import ILGTower.Graph.NestedCenterBlocks
 import ILGTower.Theorem.ConditionalReduction
 import ILGTower.WL.HighDegreeCenter

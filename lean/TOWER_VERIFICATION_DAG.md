@@ -75,8 +75,8 @@ reciprocal middle-fibre normalizer.  The arm transfer
 (2I + P D) ι(M)
 ```
 
-is checked pointwise for irregular roots: its row is the source-outer row,
-twice the centre row, and the target-outer row.  Every term in the recurrence
+is checked pointwise for high-degree irregular roots: its row is the
+source-outer row, twice the centre row, and the target-outer row.  Every term in the recurrence
 is transported by the stable basis-algebra bridge without selecting a centre
 class or representative.  Evaluating these terms on the literal dependent
 carriers `L^(2m)(G)` gives checked pointwise successor equations for both the
@@ -100,27 +100,35 @@ supply the missing rectangular provenance data.
 
 The actual dependent ancestry product is now checked as well.  There is a
 matrix `C_r` from the root carrier to the literal carrier of `L^r(G)`, every
-column has nonnegative entries of total mass `2^r`, and its Gram lift obeys
+column has nonnegative entries of total mass `2^r`, and its congruence lift obeys
 the exact genuine-line recurrence
 
 ```text
 C_(r+1)^T M C_(r+1) = B_r^T (C_r^T M C_r) B_r.
 ```
 
-The compact-history part is now checked as well.  The root footprint of a
+The compact-history part is checked as well.  The root footprint of a
 depth-`r` line history induces a connected root subgraph, has at most `r+1`
 vertices, and, whenever it contains two vertices at root distance `r`, is
-exactly the support of a shortest root path between them.  The remaining
-semantic step is the *window theorem*: identify the three two-step parents of
-a saturated history with the overlapping subpaths required by the polynomial
-stencil.  Until that theorem is checked, the coherent recurrence is not yet
-identified with the two endpoint indicator row on every geodesic carrier.
+exactly the support of a shortest root path between them.  An explicit
+recursive-even/literal-history adapter and the exact two-step support identity
+
+```text
+support(successor) = support(source) ∪ support(centre) ∪ support(target)
+```
+
+are checked.  The remaining semantic step is *consecutive-window alignment*:
+for a saturated history, identify the centre with the middle path window and
+the two outer histories with the side windows, up to reversal and swap.  A
+bare union equality forgets that signed alignment.  Until it is checked, the
+coherent recurrence is not yet identified with the two endpoint indicator
+row on every geodesic carrier.
 
 ## Remaining central compiler
 
 The next theorem chain must be Lean-checked in this order:
 
-1. prove the saturated-history window theorem and use it to identify the
+1. prove saturated consecutive-window alignment and use it to identify the
    checked even/odd coherent recurrences with endpoint rows on shortest-path
    history carriers;
 2. build same-unordered-endpoint parabolics at every finite graph distance;

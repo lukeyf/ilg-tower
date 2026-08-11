@@ -28,16 +28,21 @@ The current mechanically checked tower layer includes:
 - compact root supports for literal line histories: connected induced support,
   size at most `r+1`, and exact saturation by a root shortest path whenever
   two support vertices are at distance `r`;
+- an explicit adapter between the recursive even carriers and literal
+  `L^(2m)(G)` histories, with exact source-centre-target support unions across
+  every two-line window;
 - the canonical centre fibres of `L²(G)`, their exact Kneser relation, and
   degree-five recovery by `I ∪ D ∪ D²`;
 - the exact `E A E` quotient whose masked positive support recovers root
   adjacency between those centre fibres;
 - a structural coherent-term compiler for nonuniform centre-block inflation,
-  including reciprocal normalization at every ordinary matrix product;
-- the exact irregular two-arm transfer and the transported two-state
+  with exact matrix semantics under the minimum-degree-five centre-recovery
+  hypothesis and reciprocal normalization at every ordinary matrix product;
+- the exact two-arm transfer for high-degree irregular roots and the
+  transported two-state
   endpoint/alternating recurrence, including its pointwise equations on the
   literal dependent carriers at every fixed even depth; and
-- an axiom-footprint audit for the new declarations.
+- an axiom-footprint audit for the new headline declarations.
 
 `ILGTower.LineWLTowerStatement` is presently the exact **definition of the
 target proposition**.  The high-degree centre/quotient layer is checked, but

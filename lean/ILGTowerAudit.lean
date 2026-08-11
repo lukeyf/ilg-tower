@@ -191,6 +191,11 @@ proposition; no theorem asserting it exists yet.
 #print axioms
   ILGTower.Algebra.IteratedForwardIncidence.sum_ancestryMatrix_column
 
+/-- info: 'ILGTower.Algebra.IteratedForwardIncidence.ancestryMatrix_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.IteratedForwardIncidence.ancestryMatrix_nonneg
+
 /-- info: 'ILGTower.Algebra.IteratedForwardIncidence.iteratedForwardLift_apply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms
@@ -220,6 +225,21 @@ proposition; no theorem asserting it exists yet.
 #guard_msgs (whitespace := lax) in
 #print axioms
   ILGTower.LineHistorySupport.exists_support_pair_dist_eq_depth_iff_exists_shortestPath
+
+/-! ## Even-carrier history windows -/
+
+/-- info: 'ILGTower.EvenHistoryWindows.exists_shortestPath_support_eq_evenRootSupport' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenHistoryWindows.exists_shortestPath_support_eq_evenRootSupport
+
+/-- info: 'ILGTower.EvenHistoryWindows.rootSupport_levelWindow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.EvenHistoryWindows.rootSupport_levelWindow
+
+/-- info: 'ILGTower.EvenHistoryWindows.evenRootSupport_succ_window' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.EvenHistoryWindows.evenRootSupport_succ_window
 
 /-! ## Coherent functional calculus and syntax transport -/
 
@@ -265,6 +285,11 @@ proposition; no theorem asserting it exists yet.
 #guard_msgs (whitespace := lax) in
 #print axioms
   ILGTower.EvenEndpointTerms.BasisAlgebraBridge.map_evenEndpointTerm
+
+/-- info: 'ILGTower.EvenEndpointTerms.BasisAlgebraBridge.map_evenAlternatingTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenEndpointTerms.BasisAlgebraBridge.map_evenAlternatingTerm
 
 /-- info: 'ILGTower.EvenEndpointRowRecurrence.endpointMatrix_succ_apply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
