@@ -1,12 +1,18 @@
 import ILGTower.Algebra.BlockQuotient
 import ILGTower.Algebra.CenterBlockInflation
+import ILGTower.Algebra.CenterArmTransfer
+import ILGTower.Algebra.CenterTermInflation
 import ILGTower.Algebra.CoherentFunctionalCalculus
 import ILGTower.Algebra.CoherentTerm
 import ILGTower.Algebra.ForwardIncidence
+import ILGTower.Algebra.IteratedForwardIncidence
 import ILGTower.Combinatorics.EndpointStencil
 import ILGTower.Combinatorics.KneserPairs
 import ILGTower.Graph.LineGeometry
+import ILGTower.Graph.LineHistoryConnected
+import ILGTower.Graph.LineHistorySupport
 import ILGTower.Graph.LineTwoCenter
+import ILGTower.Graph.ShortestPathHistory
 import ILGTower.Graph.KneserCenterRelation
 import ILGTower.Graph.CenterQuotientMediator
 import ILGTower.Graph.CenterArmGeometry
@@ -16,6 +22,8 @@ import ILGTower.Theorem.ConditionalReduction
 import ILGTower.WL.HighDegreeCenter
 import ILGTower.WL.HighDegreeCenterQuotient
 import ILGTower.WL.CenterArmRelation
+import ILGTower.WL.EvenEndpointTerms
+import ILGTower.WL.EvenEndpointRowRecurrence
 import ILGTower.WL.TupleCompleteness
 
 /-!

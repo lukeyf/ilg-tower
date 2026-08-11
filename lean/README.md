@@ -23,10 +23,20 @@ The current mechanically checked tower layer includes:
   normalized multiplication and injectivity back to the root matrix algebra;
 - exact one-line forward incidence, four-endpoint path counts, and explicit
   relabeling naturality with the missing provenance hypothesis left visible;
+- the dependent ancestry product on the literal carrier of every `L^r(G)`,
+  including its `2^r` column mass and exact iterated forward-Gram recurrence;
+- compact root supports for literal line histories: connected induced support,
+  size at most `r+1`, and exact saturation by a root shortest path whenever
+  two support vertices are at distance `r`;
 - the canonical centre fibres of `L²(G)`, their exact Kneser relation, and
-  degree-five recovery by `I ∪ D ∪ D²`; and
+  degree-five recovery by `I ∪ D ∪ D²`;
 - the exact `E A E` quotient whose masked positive support recovers root
-  adjacency between those centre fibres; and
+  adjacency between those centre fibres;
+- a structural coherent-term compiler for nonuniform centre-block inflation,
+  including reciprocal normalization at every ordinary matrix product;
+- the exact irregular two-arm transfer and the transported two-state
+  endpoint/alternating recurrence, including its pointwise equations on the
+  literal dependent carriers at every fixed even depth; and
 - an axiom-footprint audit for the new declarations.
 
 `ILGTower.LineWLTowerStatement` is presently the exact **definition of the

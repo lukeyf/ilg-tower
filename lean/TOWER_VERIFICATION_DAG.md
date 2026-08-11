@@ -1,6 +1,6 @@
 # Tower Theorem Lean verification DAG
 
-Status date: 2026-08-10.
+Status date: 2026-08-11.
 
 This file records the actual kernel-checked dependency boundary.  A box marked
 **checked** has a compiled Lean declaration and no placeholder/custom axiom.
@@ -53,7 +53,7 @@ without choosing a centre class or vertex representative.  The arbitrary
 entrywise-function constructor is noncomputable oracle data; only explicit
 support/equality/reciprocal functions are used in this proof layer.
 
-## Checked recurrence, pending carrier lift
+## Checked recurrence and compact-history carrier
 
 The endpoint stencil recurrence is checked for every depth:
 
@@ -65,16 +65,29 @@ v_{2m} = Σ_{i=0}^{2m} (-z)^i
 (1+z)v_{2m} = 1 + z^(2m+1).
 ```
 
-This is presently a theorem about integer polynomials.  It does **not** yet
-assert that the corresponding rows exist as coherent matrices at every line
-depth.
+The same two-state recurrence is now also realized as a finite coherent term
+at every fixed even depth.  Centre-block inflation is compiled structurally:
+identity becomes the same-centre parabolic, adjacency becomes the checked
+root-adjacency mediator, and every ordinary product receives the exact
+reciprocal middle-fibre normalizer.  The arm transfer
 
-The dependent graph/block skeleton beneath that realization is now checked:
+```text
+(2I + P D) ι(M)
+```
+
+is checked pointwise for irregular roots: its row is the source-outer row,
+twice the centre row, and the target-outer row.  Every term in the recurrence
+is transported by the stable basis-algebra bridge without selecting a centre
+class or representative.  Evaluating these terms on the literal dependent
+carriers `L^(2m)(G)` gives checked pointwise successor equations for both the
+endpoint and alternating matrices; this statement uses only the local
+degree-five hypothesis at the two-line step.
+
+The dependent graph/block skeleton beneath that realization is checked:
 the even levels are definitionally `L^(2m)(G)`, their two-step centre maps
 compose to a root projection, the nested same-root parabolic is the inflated
 root identity, and both direct and one-step inflations obey exact normalized
-multiplication.  What remains is to put the endpoint-stencil rows on these
-carriers and prove their coherent transport.
+multiplication.
 
 One-line forward incidence is also checked independently.  For the unsigned
 incidence matrix `B_G`, the entry of `B_Gᵀ M B_G` is exactly the sum of `M`
@@ -85,12 +98,31 @@ algebra transport theorem deliberately assumes both that relabeling and
 source coherent membership; a bare basis-algebra bridge still does not
 supply the missing rectangular provenance data.
 
+The actual dependent ancestry product is now checked as well.  There is a
+matrix `C_r` from the root carrier to the literal carrier of `L^r(G)`, every
+column has nonnegative entries of total mass `2^r`, and its Gram lift obeys
+the exact genuine-line recurrence
+
+```text
+C_(r+1)^T M C_(r+1) = B_r^T (C_r^T M C_r) B_r.
+```
+
+The compact-history part is now checked as well.  The root footprint of a
+depth-`r` line history induces a connected root subgraph, has at most `r+1`
+vertices, and, whenever it contains two vertices at root distance `r`, is
+exactly the support of a shortest root path between them.  The remaining
+semantic step is the *window theorem*: identify the three two-step parents of
+a saturated history with the overlapping subpaths required by the polynomial
+stencil.  Until that theorem is checked, the coherent recurrence is not yet
+identified with the two endpoint indicator row on every geodesic carrier.
+
 ## Remaining central compiler
 
 The next theorem chain must be Lean-checked in this order:
 
-1. realize the even/odd endpoint stencils on shortest-path history carriers
-   over the now-checked dependent even-level centre blocks;
+1. prove the saturated-history window theorem and use it to identify the
+   checked even/odd coherent recurrences with endpoint rows on shortest-path
+   history carriers;
 2. build same-unordered-endpoint parabolics at every finite graph distance;
 3. align carriers from different depths through canonical padding paths;
 4. build common endpoint anchors and aligned finite tags;

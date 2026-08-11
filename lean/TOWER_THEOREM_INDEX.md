@@ -35,6 +35,10 @@ unrestricted target.  Fully qualified declaration names can be passed to
 | Exact one-line forward incidence | `ILGTower.Algebra.ForwardIncidence.forwardIncidenceLift_apply_eq_endpointPairSum` | `ILGTower/Algebra/ForwardIncidence.lean` | Proved: `Bᵀ M B` is the four-endpoint-pair sum |
 | Predicate endpoint-path count and value-four selector | `ILGTower.Algebra.ForwardIncidence.forwardIncidenceLift_predicateMatrix_apply`, `ILGTower.Algebra.ForwardIncidence.forwardIncidenceLift_predicateMatrix_eq_four_iff` | same | Proved exactly |
 | Honest forward-incidence naturality boundary | `ILGTower.Algebra.ForwardIncidence.IncidenceRelabeling.forwardIncidenceLift_reindexRootMatrix_apply`, `ILGTower.Algebra.ForwardIncidence.BasisAlgebraBridge.map_forwardIncidenceLift_of_relabeling` | same | Proved only with an explicit incidence relabeling, color compatibility, and source coherent membership; no bare provenance claim |
+| Dependent ancestry product on `L^r(G)` | `ILGTower.Algebra.IteratedForwardIncidence.ancestryMatrix`, `ILGTower.Algebra.IteratedForwardIncidence.sum_ancestryMatrix_column` | `ILGTower/Algebra/IteratedForwardIncidence.lean` | Defined on actual line carriers; nonnegative column mass is exactly `2^r` |
+| Exact iterated forward-lift recurrence | `ILGTower.Algebra.IteratedForwardIncidence.iteratedForwardLift_succ` | same | Proved as `C_(r+1)^T M C_(r+1) = B_r^T(C_r^T M C_r)B_r` |
+| Compact root support of a line history | `ILGTower.LineHistorySupport.card_rootSupport_le_succ`, `ILGTower.LineHistorySupport.rootSupport_induce_connected` | `ILGTower/Graph/LineHistorySupport.lean`, `ILGTower/Graph/LineHistoryConnected.lean` | Proved: depth-`r` support is connected and has at most `r+1` vertices |
+| Shortest-path saturation | `ILGTower.LineHistorySupport.exists_shortestPath_support_eq_rootSupport`, `ILGTower.LineHistorySupport.exists_support_pair_dist_eq_depth_iff_exists_shortestPath` | `ILGTower/Graph/ShortestPathHistory.lean` | Proved: a distance-`r` endpoint pair forces the whole footprint to be exactly a shortest path |
 | Coherent entrywise functional calculus | `ILGTower.Algebra.CoherentFunctionalCalculus.basisLinearEquiv_entrywiseMap` | `ILGTower/Algebra/CoherentFunctionalCalculus.lean` | Proved; noncomputable semantic calculus |
 | Transport of finite-depth coherent expressions | `ILGTower.Algebra.CoherentTerm.BasisAlgebraBridge.map_eval` | `ILGTower/Algebra/CoherentTerm.lean` | Proved; arbitrary entrywise functions are oracle payloads, not an effective syntax claim |
 | Canonical root-centre fibres in `L²(G)` | `ILGTower.LineTwoCenter.centerFiberEquivIncidentEdgeTwoSubset` | `ILGTower/Graph/LineTwoCenter.lean` | Proved |
@@ -46,6 +50,10 @@ unrestricted target.  Fully qualified declaration names can be passed to
 | Coherent root-adjacency quotient mediator | `ILGTower.HighDegreeCenterQuotient.centerAdjacencyMediatorElement_coe_rootAdjacencyLift` | `ILGTower/WL/HighDegreeCenterQuotient.lean` | Proved under minimum degree five and transported by the stable basis bridge |
 | Exact second-line arm geometry | `ILGTower.CenterArmGeometry.centerArmMaskedMatrix_pos_iff_outer_of_degree_five` | `ILGTower/Graph/CenterArmGeometry.lean` | Proved; the masked `A E` support is exactly the two outer-endpoint centre fibres |
 | Coherent two-arm relation | `ILGTower.CenterArmRelation.centerArmElement_coe` | `ILGTower/WL/CenterArmRelation.lean` | Proved under minimum degree five and transported by the stable basis bridge |
+| Structural coherent centre compiler | `ILGTower.Algebra.CenterTermInflation.centerInflateTerm_matrix`, `ILGTower.Algebra.CenterTermInflation.BasisAlgebraBridge.map_centerInflateTerm` | `ILGTower/Algebra/CenterTermInflation.lean` | Proved with a reciprocal nonuniform normalizer inserted at every ordinary product |
+| Exact irregular arm transfer | `ILGTower.Algebra.CenterArmTransfer.centerArmTransferMatrix_apply`, `ILGTower.Algebra.CenterArmTransfer.centerArmTransferTerm_matrix` | `ILGTower/Algebra/CenterArmTransfer.lean` | Proved: `(2I+PD)ι(M)` gives outer-centre-outer row weights `1,2,1`, with fibrewise normalization |
+| Fixed-depth endpoint term recurrence | `ILGTower.EvenEndpointTerms.endpoint_succ`, `ILGTower.EvenEndpointTerms.BasisAlgebraBridge.map_evenEndpointTerm` | `ILGTower/WL/EvenEndpointTerms.lean` | Proved as finite coherent syntax and transported at every fixed even depth; geodesic row semantics still requires the history-window theorem |
+| Actual-carrier endpoint row recurrence | `ILGTower.EvenEndpointRowRecurrence.endpointMatrix_succ_apply`, `ILGTower.EvenEndpointRowRecurrence.alternatingMatrix_succ_apply` | `ILGTower/WL/EvenEndpointRowRecurrence.lean` | Proved pointwise on the literal dependent carriers `L^(2m)(G)` under the local degree-five hypothesis; no geodesic interpretation is asserted |
 
 The reused proof is
 `ILGProof.BackwardTransfer.backwardTransfer_stableSeparateCoordinateThreeWL`.
@@ -70,9 +78,9 @@ A complete formal proof must still connect the checked centre quotient to the
 deeper tuple-frame compiler and then add the global graph reduction.  The
 remaining major stages are:
 
-1. all-distance endpoint carriers over the checked recursive even-level
-   centre blocks, common anchors, padding/tag naturality, and the tuple-frame
-   quotient;
+1. the saturated-history window theorem identifying the checked endpoint
+   recurrence with actual all-distance geodesic carriers, followed by common
+   anchors, padding/tag naturality, and the tuple-frame quotient;
 2. a checked finite-top implication from paper-3-WL on a sufficiently deep
    line graph to full-width tuple equivalence of a high-degree connected root;
 3. eventual high-degree reduction and inverse line-graph descent; and
