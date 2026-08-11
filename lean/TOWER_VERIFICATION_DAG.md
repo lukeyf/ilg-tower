@@ -117,20 +117,26 @@ recursive-even/literal-history adapter and the exact two-step support identity
 support(successor) = support(source) ∪ support(centre) ∪ support(target)
 ```
 
-are checked.  The remaining semantic step is *consecutive-window alignment*:
-for a saturated history, identify the centre with the middle path window and
-the two outer histories with the side windows, up to reversal and swap.  A
-bare union equality forgets that signed alignment.  Until it is checked, the
-coherent recurrence is not yet identified with the two endpoint indicator
-row on every geodesic carrier.
+are checked.  Consecutive-window alignment is now checked too: for a
+saturated history, the centre is the middle path window and the two outer
+histories are the side windows, up to reversal and swap.  The proof isolates
+the positive-depth interval rigidity and handles depth zero separately using
+actual centre--outer adjacency.
+
+The remaining semantic step is to define the graph evaluator that sends the
+polynomial monomial `z^i` to the root-centre fibre at the `i`th geodesic
+position, prove its even-length reversal invariance, and identify the checked
+simultaneous endpoint/alternating matrix recurrence with that evaluator.
+Until this is checked, the coherent recurrence is not yet identified with the
+two endpoint indicator row on every geodesic carrier.
 
 ## Remaining central compiler
 
 The next theorem chain must be Lean-checked in this order:
 
-1. prove saturated consecutive-window alignment and use it to identify the
-   checked even/odd coherent recurrences with endpoint rows on shortest-path
-   history carriers;
+1. build the polynomial path-row evaluator and use saturated consecutive-
+   window alignment to identify the checked even/odd coherent recurrences
+   with endpoint rows on shortest-path history carriers;
 2. build same-unordered-endpoint parabolics at every finite graph distance;
 3. align carriers from different depths through canonical padding paths;
 4. build common endpoint anchors and aligned finite tags;

@@ -12,6 +12,8 @@ import ILGTower.Graph.LineGeometry
 import ILGTower.Graph.LineHistoryConnected
 import ILGTower.Graph.LineHistorySupport
 import ILGTower.Graph.LineTwoCenter
+import ILGTower.Graph.SaturatedWindowAlignment
+import ILGTower.Graph.ShortestPathInterval
 import ILGTower.Graph.ShortestPathHistory
 import ILGTower.Graph.KneserCenterRelation
 import ILGTower.Graph.CenterQuotientMediator

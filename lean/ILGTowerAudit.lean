@@ -241,6 +241,27 @@ proposition; no theorem asserting it exists yet.
 #guard_msgs (whitespace := lax) in
 #print axioms ILGTower.EvenHistoryWindows.evenRootSupport_succ_window
 
+/-! ## Saturated consecutive-window alignment -/
+
+/-- info: 'ILGTower.ShortestPathInterval.image_dist_pathWindow_eq_Icc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.ShortestPathInterval.image_dist_pathWindow_eq_Icc
+
+/-- info: 'ILGTower.ShortestPathInterval.pathWindow_start_injective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.ShortestPathInterval.pathWindow_start_injective
+
+/-- info: 'ILGTower.SaturatedWindowAlignment.three_support_card_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.SaturatedWindowAlignment.three_support_card_rigidity
+
+/-- info: 'ILGTower.SaturatedWindowAlignment.exists_shortestPath_window_alignment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.SaturatedWindowAlignment.exists_shortestPath_window_alignment
+
 /-! ## Coherent functional calculus and syntax transport -/
 
 /-- info: 'ILGTower.Algebra.CoherentFunctionalCalculus.basisLinearEquiv_entrywiseMap' depends on axioms: [propext, Classical.choice, Quot.sound] -/

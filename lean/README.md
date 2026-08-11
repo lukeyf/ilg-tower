@@ -31,6 +31,9 @@ The current mechanically checked tower layer includes:
 - an explicit adapter between the recursive even carriers and literal
   `L^(2m)(G)` histories, with exact source-centre-target support unions across
   every two-line window;
+- saturated consecutive-window alignment: the centre is the middle geodesic
+  window and the two outer histories are the side windows, up to reversal and
+  source/target swap, including a separate checked depth-zero argument;
 - the canonical centre fibres of `L²(G)`, their exact Kneser relation, and
   degree-five recovery by `I ∪ D ∪ D²`;
 - the exact `E A E` quotient whose masked positive support recovers root
