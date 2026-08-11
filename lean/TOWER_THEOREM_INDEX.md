@@ -41,6 +41,7 @@ unrestricted target.  Fully qualified declaration names can be passed to
 | Square even-depth ancestry compiler | `ILGTower.Algebra.EvenForwardAncestryTerm.evenAncestryLiftTerm_matrix`, `ILGTower.Algebra.EvenForwardAncestryTerm.BasisAlgebraBridge.map_evenAncestryLiftTerm` | `ILGTower/Algebra/EvenForwardAncestryTerm.lean` | Proved under the strict degree-five prefix: the square term is exactly `C_(2m)^T M C_(2m)` on the dependent carrier and transports without rectangular provenance data |
 | Compact root support of a line history | `ILGTower.LineHistorySupport.card_rootSupport_le_succ`, `ILGTower.LineHistorySupport.rootSupport_induce_connected` | `ILGTower/Graph/LineHistorySupport.lean`, `ILGTower/Graph/LineHistoryConnected.lean` | Proved: depth-`r` support is connected and has at most `r+1` vertices |
 | Shortest-path saturation | `ILGTower.LineHistorySupport.exists_shortestPath_support_eq_rootSupport`, `ILGTower.LineHistorySupport.exists_support_pair_dist_eq_depth_iff_exists_shortestPath` | `ILGTower/Graph/ShortestPathHistory.lean` | Proved: a distance-`r` endpoint pair forces the whole footprint to be exactly a shortest path |
+| Simple-path-to-history coverage | `ILGTower.GeodesicHistoryCoverage.exists_levelHistory_rootSupport_eq_walkSupport`, `ILGTower.GeodesicHistoryCoverage.exists_evenHistory_evenRootSupport_eq_walkSupport` | `ILGTower/Graph/GeodesicHistoryCoverage.lean` | Proved by an explicit recursive construction on the genuine dependent carriers: every simple length-`r` root walk is the exact support of a depth-`r` history; no shortestness or degree hypothesis is needed |
 | Ancestry-sandwich shortest-path selector | `ILGTower.ShortestPathCover.relationScore_pos_iff`, `ILGTower.ShortestPathCover.selectorMatrix_apply_eq_one_iff_shortestPath` | `ILGTower/Graph/ShortestPathCover.lean` | Exact semantic selector for a directed root relation concentrated at distance `r`; coherent membership and bridge transport of the rectangular ancestry sandwich are deliberately not asserted |
 | Recursive-even/literal-history adapter | `ILGTower.EvenHistoryWindows.evenHistoryEquiv`, `ILGTower.EvenHistoryWindows.exists_shortestPath_support_eq_evenRootSupport` | `ILGTower/Graph/EvenHistoryWindows.lean` | Proved: even carriers are identified with literal depth-`2m` histories and inherit compact shortest-path saturation |
 | Exact two-step support window | `ILGTower.EvenHistoryWindows.rootSupport_levelWindow`, `ILGTower.EvenHistoryWindows.evenRootSupport_succ_window` | same | Proved: successor support is exactly source union centre union target; this union statement deliberately forgets order and multiplicity |
@@ -67,6 +68,7 @@ unrestricted target.  Fully qualified declaration names can be passed to
 | Normalized endpoint-row Gram | `ILGTower.EvenEndpointGram.endpointGramTerm_matrix`, `ILGTower.EvenEndpointGram.endpointGramMatrix_eq_two_iff_unordered_endpoints`, `ILGTower.EvenEndpointGram.endpointGramMatrix_zero` | `ILGTower/WL/EvenEndpointGram.lean` | Coherent term and exact matrix semantics proved; value two means equal unordered endpoints only for two explicitly saturated positive-depth rows, while depth zero is `4I`; the later saturation/completion module supplies the global parabolic |
 | Global even shortest-path selector | `ILGTower.EvenShortestPathSelector.evenSaturationSelectorTerm_matrix`, `ILGTower.EvenShortestPathSelector.BasisAlgebraBridge.map_evenSaturationSelectorTerm` | `ILGTower/WL/EvenShortestPathSelector.lean` | Proved under the strict degree-five prefix by the square exact-distance ancestry score; the diagonal selector is exact at every depth, including identity at depth zero |
 | Completed unordered-endpoint parabolic | `ILGTower.EvenEndpointParabolic.endpointParabolicTerm_matrix`, `ILGTower.EvenEndpointParabolic.completedSameEndpoints_equivalence`, `ILGTower.EvenEndpointParabolic.BasisAlgebraBridge.map_endpointParabolicTerm` | `ILGTower/WL/EvenEndpointParabolic.lean` | Proved globally on the even carrier: saturated histories share a class exactly by unordered geodesic endpoints, nonsaturated histories are singleton classes, and depth zero is equality |
+| Saturated endpoint/root-centre incidence | `ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_apply_of_geodesic`, `ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_zero`, `ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_row_const`, `ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_column_const`, `ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_normalized_rowSum` | `ILGTower/WL/EvenEndpointIncidence.lean` | Proved under the strict degree-five prefix: saturated rows are the two endpoint indicators, depth zero is `2I`, and the square masked term is constant on completed-endpoint row classes and same-root column classes; its normalized same-root-class incidence mass is two or zero, but it constructs no quotient type, orientation, or block identification |
 | Nested coherent root-block compiler | `ILGTower.Algebra.RootTermInflation.rootInflateTerm_matrix`, `ILGTower.Algebra.RootTermInflation.rootNormalizerTerm_matrix` | `ILGTower/Algebra/RootTermInflation.lean` | Proved at every even depth under the strict degree-five prefix, including the reciprocal normalizer of nonuniform composite fibres and syntactic bridge transport |
 
 The reused proof is
@@ -88,13 +90,15 @@ no theorem of this type, no `sorry`, and no custom axiom standing in for one.
 
 ## Remaining proof boundary
 
-A complete formal proof must still connect the checked even endpoint
-parabolic to the deeper tuple-frame compiler and then add the global graph
-reduction.  The remaining major stages are:
+A complete formal proof must still turn the checked even endpoint parabolic
+and unoriented incidence into the deeper tuple-frame compiler, then add the
+global graph reduction.  Simple-path-to-history coverage is now checked.  The
+remaining major stages are:
 
-1. path-to-history coverage, oriented endpoint incidence, odd-distance
-   alignment, common anchors, padding/tag naturality, and the tuple-frame
-   quotient built from the now-checked even endpoint parabolic;
+1. orient the checked endpoint incidence, extend it to odd distances, align
+   common anchors and padding/tag carriers, and construct the tuple-frame
+   quotient without assuming a quotient-block bijection from row/column
+   constancy alone;
 2. a checked finite-top implication from paper-3-WL on a sufficiently deep
    line graph to full-width tuple equivalence of a high-degree connected root;
 3. eventual high-degree reduction and inverse line-graph descent; and

@@ -13,6 +13,7 @@ import ILGTower.Combinatorics.EndpointStencil
 import ILGTower.Combinatorics.KneserPairs
 import ILGTower.Combinatorics.PathStencilEvaluator
 import ILGTower.Graph.LineGeometry
+import ILGTower.Graph.GeodesicHistoryCoverage
 import ILGTower.Graph.LineHistoryConnected
 import ILGTower.Graph.LineHistorySupport
 import ILGTower.Graph.LineTwoCenter
@@ -37,6 +38,7 @@ import ILGTower.WL.EvenEndpointGeodesicSemantics
 import ILGTower.WL.EvenEndpointGram
 import ILGTower.WL.EvenShortestPathSelector
 import ILGTower.WL.EvenEndpointParabolic
+import ILGTower.WL.EvenEndpointIncidence
 import ILGTower.WL.TupleCompleteness
 
 /-!
@@ -50,8 +52,9 @@ predicate and full-width tuple completeness, normalized block quotients and
 coherent term transport, recursively nested even-level centre blocks, the
 exact forward-incidence endpoint-path calculus, square even-depth ancestry
 and exact-distance compilers, the global saturated-history selector and
-completed unordered-endpoint parabolic, the statement of the unrestricted
-tower result, the
+completed unordered-endpoint parabolic, simple-path-to-history coverage and
+the checked degree-five-prefix unoriented endpoint/root-centre incidence
+semantics, the statement of the unrestricted tower result, the
 checked adapter to the vendored one-step backward-transfer theorem, and the
 unconditional finite nested-matching plus explicitly conditional tower
 reductions.

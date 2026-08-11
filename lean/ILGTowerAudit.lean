@@ -269,6 +269,18 @@ proposition; no theorem asserting it exists yet.
 #print axioms
   ILGTower.LineHistorySupport.exists_support_pair_dist_eq_depth_iff_exists_shortestPath
 
+/-! ## Path-to-history coverage -/
+
+/-- info: 'ILGTower.GeodesicHistoryCoverage.exists_levelHistory_rootSupport_eq_walkSupport' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.GeodesicHistoryCoverage.exists_levelHistory_rootSupport_eq_walkSupport
+
+/-- info: 'ILGTower.GeodesicHistoryCoverage.exists_evenHistory_evenRootSupport_eq_walkSupport' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.GeodesicHistoryCoverage.exists_evenHistory_evenRootSupport_eq_walkSupport
+
 /-! ## Ancestry-sandwich shortest-path cover -/
 
 /-- info: 'ILGTower.ShortestPathCover.relationScore_pos_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -445,6 +457,36 @@ proposition; no theorem asserting it exists yet.
 #guard_msgs (whitespace := lax) in
 #print axioms
   ILGTower.EvenEndpointParabolic.BasisAlgebraBridge.map_endpointParabolicTerm
+
+/-! ## Saturated endpoint incidence -/
+
+/-- info: 'ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_apply_of_geodesic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_apply_of_geodesic
+
+/-- info: 'ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_zero
+
+/-- info: 'ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_row_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_row_const
+
+/-- info: 'ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_column_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_column_const
+
+/-- info: 'ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_normalized_rowSum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenEndpointIncidence.endpointIncidenceMatrix_normalized_rowSum
+
+/-- info: 'ILGTower.EvenEndpointIncidence.BasisAlgebraBridge.map_endpointIncidenceTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenEndpointIncidence.BasisAlgebraBridge.map_endpointIncidenceTerm
 
 /-! ## Nested coherent root inflation -/
 

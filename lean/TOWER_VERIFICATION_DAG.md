@@ -118,8 +118,11 @@ bridge; no rectangular incidence relabeling is used in that theorem.
 The compact-history part is checked as well.  The root footprint of a
 depth-`r` line history induces a connected root subgraph, has at most `r+1`
 vertices, and, whenever it contains two vertices at root distance `r`, is
-exactly the support of a shortest root path between them.  An explicit
-recursive-even/literal-history adapter and the exact two-step support identity
+exactly the support of a shortest root path between them.  Conversely, every
+simple root path of length `r` is now constructed as the exact root support of
+a genuine depth-`r` history; an exact even-carrier corollary covers length
+`2m`.  An explicit recursive-even/literal-history adapter and the exact
+two-step support identity
 
 ```text
 support(successor) = support(source) ∪ support(centre) ∪ support(target)
@@ -161,13 +164,24 @@ unordered geodesic endpoints, nonsaturated histories are singleton classes,
 and the depth-zero branch is identity.  Its matrix term is transported by the
 ordinary basis-algebra bridge.
 
+Under the strict degree-five prefix, the masked square endpoint-incidence term
+`S U` is also checked.  It is zero on nonsaturated rows and is exactly the two
+endpoint indicators on saturated rows, with the correct doubled value at
+depth zero.  Its rows are constant on the completed endpoint equivalence and
+its columns on the nested same-root equivalence.  Reciprocal root-fibre
+summation therefore gives normalized same-root-class incidence mass two on
+saturated rows and zero otherwise; at depth zero the value two is
+multiplicity on the single root class.  This is only the constancy needed for
+an unoriented descent: it does not yet construct quotient carrier types,
+identify all quotient blocks across a bridge, or choose either endpoint.
+
 ## Remaining central compiler
 
 The next theorem chain must be Lean-checked in this order:
 
-1. prove path-to-history coverage and expose the incidence between saturated
-   endpoint classes and root-centre classes, without confusing unordered
-   endpoint blocks with an orientation choice;
+1. turn the now-checked simple-path coverage and unoriented endpoint/root-
+   centre incidence into explicit quotient carriers and an orientation
+   gadget, without inferring a quotient-block bijection from constancy alone;
 2. extend the construction to odd distances through checked forward
    incidence and align the two parity carriers;
 3. align carriers from different depths through canonical padding paths;

@@ -31,6 +31,9 @@ The current mechanically checked tower layer includes:
 - compact root supports for literal line histories: connected induced support,
   size at most `r+1`, and exact saturation by a root shortest path whenever
   two support vertices are at distance `r`;
+- the converse carrier construction: every simple root path of length `r`
+  occurs as the exact support of a genuine vertex of `L^r(G)`, with an exact
+  recursive-even carrier corollary at length `2m`;
 - exact ancestry-sandwich selector semantics: its nonnegative diagonal is
   positive precisely when a history contains a prescribed root-relation pair,
   and a distance-`r` relation therefore selects shortest-path histories;
@@ -64,15 +67,22 @@ The current mechanically checked tower layer includes:
 - a globally valid coherent saturation mask and completed endpoint parabolic:
   saturated histories are grouped by their unordered geodesic endpoints,
   nonsaturated histories are singleton classes, and depth zero is identity;
+- under the strict degree-five prefix, a square saturated-endpoint/root-centre
+  incidence term constant on the checked row and column equivalences, whose
+  normalized same-root-class incidence mass is exactly two on saturated rows
+  and zero otherwise; at depth zero this is multiplicity two on one class,
+  and the layer deliberately asserts neither orientation nor a quotient-block
+  bijection;
 - coherent nested root-block inflation and the reciprocal normalizer for the
   composite, nonuniform root-centre fibres; and
 - an axiom-footprint audit for the new headline declarations.
 
 `ILGTower.LineWLTowerStatement` is presently the exact **definition of the
 target proposition**.  The high-degree centre/quotient, even-depth square
-ancestry compiler, coherent saturation mask, and completed unordered-endpoint
-parabolic are checked, but the oriented tuple-frame compiler and global graph
-reduction have not yet been fully formalized.  Therefore no declaration
+ancestry compiler, coherent saturation mask, completed unordered-endpoint
+parabolic, simple-path coverage, and unoriented endpoint/root-centre incidence
+are checked, but the oriented tuple-frame compiler and global graph reduction
+have not yet been fully formalized.  Therefore no declaration
 asserts the unrestricted isomorphism conclusion, and the project contains no
 placeholder proof or custom axiom for it.
 
