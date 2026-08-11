@@ -5,12 +5,12 @@ import ILGTower.WL.OddShortestPathSelector
 # The two even-depth windows below a saturated odd history
 
 An odd history at literal line depth `2m+1` is an unordered pair of two
-literal depth-`2m` histories.  This file exposes a canonical orientation of
+literal depth-`2m` histories.  This file exposes a chosen orientation of
 that pair and proves that its two root supports cover the odd root support.
 
 When the odd history is saturated, the two parent supports are exactly the
 two consecutive `2m+1`-vertex windows of a shortest root path of length
-`2m+1`, up to swapping the canonical orientation of the unordered pair.
+`2m+1`, up to swapping the chosen orientation of the unordered pair.
 The statement includes `m = 0`: in that case the parents are the two root
 vertices of an actual edge and the windows are the endpoint singletons.
 
@@ -43,27 +43,27 @@ local instance oddWindowAdjDecidable
 
 /-! ## The two literal parents -/
 
-/-- The first parent selected by the canonical orientation of the unordered
+/-- The first parent selected by the chosen orientation of the unordered
 literal depth-`2m+1` line vertex. -/
 noncomputable def oddFirstParent
     (G : FiniteSimpleGraph.{u}) (m : Nat) (h : OddVertex G m) :
     LevelVertex G (2 * m) :=
   (oddHistoryEquiv G m h).1.out.1
 
-/-- The second parent selected by the canonical orientation of the unordered
+/-- The second parent selected by the chosen orientation of the unordered
 literal depth-`2m+1` line vertex. -/
 noncomputable def oddSecondParent
     (G : FiniteSimpleGraph.{u}) (m : Nat) (h : OddVertex G m) :
     LevelVertex G (2 * m) :=
   (oddHistoryEquiv G m h).1.out.2
 
-/-- Root support of the canonically first literal parent. -/
+/-- Root support of the chosen first literal parent. -/
 noncomputable def oddFirstParentSupport
     (G : FiniteSimpleGraph.{u}) (m : Nat) (h : OddVertex G m) :
     Finset G.Vertex :=
   rootSupport G (2 * m) (oddFirstParent G m h)
 
-/-- Root support of the canonically second literal parent. -/
+/-- Root support of the chosen second literal parent. -/
 noncomputable def oddSecondParentSupport
     (G : FiniteSimpleGraph.{u}) (m : Nat) (h : OddVertex G m) :
     Finset G.Vertex :=
@@ -206,7 +206,7 @@ private theorem exists_sidePathWindow_of_connected_subset_of_card
 
 /-- **Saturated odd-window alignment.**  The literal parents of a saturated
 odd history are the two consecutive depth-`2m` root-support windows of one
-shortest path, up to the canonical orientation of the unordered parent
+shortest path, up to the chosen orientation of the unordered parent
 pair.  The proof has no positivity hypothesis on `m`. -/
 theorem exists_shortestPath_parent_window_alignment_of_isOddSaturated
     (G : FiniteSimpleGraph.{u}) (m : Nat) (h : OddVertex G m)

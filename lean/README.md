@@ -45,6 +45,12 @@ The current mechanically checked tower layer includes:
   shortest-path histories at depth `2m+1`; the general semantics requires the
   line-rooted strict degree-five prefix, while the depth-one selector is
   identity and its unnormalized score correctly remains two;
+- exact saturated odd-parent alignment: the two literal depth-`2m` parents
+  are the consecutive windows `[0,2m]` and `[1,2m+1]` of one shortest root
+  path, up to swapping their chosen order, uniformly including `m=0`;
+- the degree-free integer and real cancellation identity saying that the two
+  shifted even alternating rows sum to precisely the two outer endpoint
+  indicators, with repeated-vertex multiplicity preserved;
 - compact root supports for literal line histories: connected induced support,
   size at most `r+1`, and exact saturation by a root shortest path whenever
   two support vertices are at distance `r`;

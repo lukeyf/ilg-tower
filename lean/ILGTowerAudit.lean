@@ -301,6 +301,31 @@ open ILGTower.Algebra.CoherentTermRealization
 #print axioms
   ILGTower.OddShortestPathSelector.oddSaturationSelectorTerm_zero_matrix
 
+/-! ## Odd parent-window alignment and stencil cancellation -/
+
+/-- info: 'ILGTower.OddPathStencil.real_windowRow_oddPathStencil_apply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.OddPathStencil.real_windowRow_oddPathStencil_apply
+
+/-- info: 'ILGTower.OddPathStencil.real_windowRow_oddPathStencil' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.OddPathStencil.real_windowRow_oddPathStencil
+
+/-- info: 'ILGTower.OddHistoryWindows.oddRootSupport_eq_parentSupport_union' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.OddHistoryWindows.oddRootSupport_eq_parentSupport_union
+
+/-- info: 'ILGTower.OddHistoryWindows.exists_shortestPath_parent_window_alignment_of_isOddSaturated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.OddHistoryWindows.exists_shortestPath_parent_window_alignment_of_isOddSaturated
+
+/-- info: 'ILGTower.OddHistoryWindows.exists_shortestPath_parent_window_alignment_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.OddHistoryWindows.exists_shortestPath_parent_window_alignment_zero
+
 /-! ## Square exact-distance and even-ancestry compilers -/
 
 /-- info: 'ILGTower.Algebra.DistanceTerm.exactTerm_matrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/

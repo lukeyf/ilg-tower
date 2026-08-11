@@ -15,6 +15,7 @@ import ILGTower.Algebra.RecoveredForwardIncidenceTerm
 import ILGTower.Algebra.RootTermInflation
 import ILGTower.Combinatorics.EndpointStencil
 import ILGTower.Combinatorics.KneserPairs
+import ILGTower.Combinatorics.OddPathStencil
 import ILGTower.Combinatorics.PathStencilEvaluator
 import ILGTower.Graph.LineGeometry
 import ILGTower.Graph.GeodesicHistoryCoverage
@@ -31,6 +32,7 @@ import ILGTower.Graph.CenterArmGeometry
 import ILGTower.Graph.DegreeGrowth
 import ILGTower.Graph.EvenHistoryWindows
 import ILGTower.Graph.NestedCenterBlocks
+import ILGTower.Graph.OddHistoryWindows
 import ILGTower.Theorem.ConditionalReduction
 import ILGTower.WL.HighDegreeCenter
 import ILGTower.WL.HighDegreeCenterQuotient
@@ -62,7 +64,8 @@ factorization, the supplied-term odd saturation selector and recovered shared
 exact-distance base terms, the global even saturated-history selector and
 completed unordered-endpoint parabolic, simple-path-to-history coverage and
 the checked degree-five-prefix unoriented endpoint/root-centre incidence
-semantics, the statement of the unrestricted tower result, the
+semantics, saturated odd-parent window alignment and the exact two-window
+alternating cancellation, the statement of the unrestricted tower result, the
 checked adapter to the vendored one-step backward-transfer theorem, and the
 unconditional finite nested-matching plus explicitly conditional tower
 reductions.

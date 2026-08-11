@@ -141,6 +141,15 @@ diagonal matrix.  At depth one the selector is identity while the raw ordered
 endpoint score is two.  What remains here is the paired prefix-level assembly
 and odd endpoint/parabolic semantics, not the saturation criterion itself.
 
+The geometric and stencil inputs for that endpoint step are now checked too.
+A saturated odd history's two literal depth-`2m` parents have supports equal
+to the consecutive windows `[0,2m]` and `[1,2m+1]` of one shortest root path,
+up to swapping the chosen parent order.  Independently, the two corresponding
+alternating stencil rows cancel at every internal position and leave exactly
+the two outer endpoint indicators.  Both results include `m=0`; neither uses
+a degree hypothesis.  Their combination with the nonuniform root-centre
+normalizer is the next square odd endpoint-Gram step.
+
 The compact-history part is checked as well.  The root footprint of a
 depth-`r` line history induces a connected root subgraph, has at most `r+1`
 vertices, and, whenever it contains two vertices at root distance `r`, is
