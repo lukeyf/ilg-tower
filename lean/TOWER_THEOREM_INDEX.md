@@ -1,0 +1,92 @@
+# Line-WL Tower theorem: Lean declaration index
+
+This file separates what the Lean kernel currently checks from the final
+unrestricted target.  Fully qualified declaration names can be passed to
+`#check`, `#print`, or `#print axioms`.
+
+## Checked tower infrastructure
+
+| Mathematical role | Declaration | Source | Status |
+| --- | --- | --- | --- |
+| Packaged finite simple graph | `ILGTower.FiniteSimpleGraph` | `ILGTower/Graph/IteratedLineGraph.lean` | Definition |
+| One line step | `ILGTower.FiniteSimpleGraph.lineGraph` | same | Definition using mathlib's `SimpleGraph.lineGraph` |
+| Depth-`r` line graph | `ILGTower.FiniteSimpleGraph.iteratedLineGraph` | same | Definition |
+| Additive iteration law | `ILGTower.FiniteSimpleGraph.iteratedLineGraph_add` | same | Proved |
+| Isomorphism survives every depth | `ILGTower.FiniteSimpleGraph.Isomorphic.iteratedLineGraph` | same | Proved |
+| Exact line-degree formula and connectivity transfer | `ILGTower.LineGeometry.lineGraph_degree_mk`, `ILGTower.LineGeometry.lineGraph_connected` | `ILGTower/Graph/LineGeometry.lean` | Proved |
+| Explicit iterated minimum-degree lower bound | `ILGTower.DegreeGrowth.pow_mul_minDegree_sub_two_add_two_le_iteratedLineGraph_minDegree` | `ILGTower/Graph/DegreeGrowth.lean` | Proved, with nonempty-edge hypotheses at every used level |
+| Stable paper-3-WL equivalence | `ILGTower.ThreeWLEquivalent` | `ILGTower/Theorem/Statement.lean` | Definition backed by the vendored exact stable-signature model |
+| Exact-depth predicate | `ILGTower.LevelThreeWLEquivalent` | same | Definition |
+| Cumulative predicate | `ILGTower.CumulativeThreeWLEquivalent` | same | Definition |
+| Every-depth predicate | `ILGTower.AllDepthThreeWLEquivalent` | same | Definition |
+| All-depth/cumulative equivalence | `ILGTower.allDepthThreeWLEquivalent_iff_all_cumulative` | same | Proved |
+| One-step backward transfer for Whitney-general roots | `ILGTower.threeWLEquivalent_of_lineGraph_of_whitneyGeneral` | same | Proved by the vendored zero-placeholder Theorem 1 |
+| Backward transfer at arbitrary line depth | `ILGTower.levelThreeWLEquivalent_of_succ_of_whitneyGeneral` | same | Proved |
+| Finite repeated backward transfer under Whitney-generality at every earlier level | `ILGTower.threeWLEquivalent_of_level_of_all_whitneyGeneral` | same | Proved; conclusion is root paper-3-WL equivalence, not isomorphism |
+| Full-width tuple completeness | `ILGTower.WL.nonempty_graphIso_of_fullWidth_roundZero_signature_eq` | `ILGTower/WL/TupleCompleteness.lean` | Proved; at arity equal to graph order, round zero already reconstructs an isomorphism |
+| Finite descending perfect-match compactness | `ILGTower.NestedMatching.exists_perfectMatching_all_levels` | `ILGTower/Combinatorics/NestedMatching.lean` | Proved |
+| Normalized multiplication through a finite block quotient | `ILGTower.Algebra.BlockQuotient.inflate_mul_normalized` | `ILGTower/Algebra/BlockQuotient.lean` | Proved for nonuniform finite fibres |
+| Exact centre-fibre size | `ILGTower.Algebra.CenterBlockInflation.centerFiberSize_eq_choose` | `ILGTower/Algebra/CenterBlockInflation.lean` | Proved: the fibre over `u` has size `choose(degree(u), 2)` |
+| Concrete centre-block normalized multiplication | `ILGTower.Algebra.CenterBlockInflation.centerInflate_mul_normalized` | same | Proved under minimum degree two, with reciprocal nonuniform fibre sizes |
+| Root adjacency as an inflated root matrix | `ILGTower.Algebra.CenterBlockInflation.centerBlockSpreadSupportMatrix_eq_centerInflate` | same | Proved under minimum degree two |
+| Recursive even-level root projection | `ILGTower.NestedCenterBlocks.rootCenter` | `ILGTower/Graph/NestedCenterBlocks.lean` | Defined on the dependent carriers `L^(2m)(G)` |
+| Nested same-root parabolic | `ILGTower.NestedCenterBlocks.sameRootParabolic_eq_rootInflate_one` | same | Proved as direct root-block inflation |
+| All-even-depth normalized block algebra | `ILGTower.NestedCenterBlocks.rootInflate_mul_normalized`, `ILGTower.NestedCenterBlocks.rootInflate_injective` | same | Proved under explicit per-level minimum-degree-two hypotheses |
+| Exact one-line forward incidence | `ILGTower.Algebra.ForwardIncidence.forwardIncidenceLift_apply_eq_endpointPairSum` | `ILGTower/Algebra/ForwardIncidence.lean` | Proved: `Bᵀ M B` is the four-endpoint-pair sum |
+| Predicate endpoint-path count and value-four selector | `ILGTower.Algebra.ForwardIncidence.forwardIncidenceLift_predicateMatrix_apply`, `ILGTower.Algebra.ForwardIncidence.forwardIncidenceLift_predicateMatrix_eq_four_iff` | same | Proved exactly |
+| Honest forward-incidence naturality boundary | `ILGTower.Algebra.ForwardIncidence.IncidenceRelabeling.forwardIncidenceLift_reindexRootMatrix_apply`, `ILGTower.Algebra.ForwardIncidence.BasisAlgebraBridge.map_forwardIncidenceLift_of_relabeling` | same | Proved only with an explicit incidence relabeling, color compatibility, and source coherent membership; no bare provenance claim |
+| Coherent entrywise functional calculus | `ILGTower.Algebra.CoherentFunctionalCalculus.basisLinearEquiv_entrywiseMap` | `ILGTower/Algebra/CoherentFunctionalCalculus.lean` | Proved; noncomputable semantic calculus |
+| Transport of finite-depth coherent expressions | `ILGTower.Algebra.CoherentTerm.BasisAlgebraBridge.map_eval` | `ILGTower/Algebra/CoherentTerm.lean` | Proved; arbitrary entrywise functions are oracle payloads, not an effective syntax claim |
+| Canonical root-centre fibres in `L²(G)` | `ILGTower.LineTwoCenter.centerFiberEquivIncidentEdgeTwoSubset` | `ILGTower/Graph/LineTwoCenter.lean` | Proved |
+| Exact four-common-neighbour/Kneser characterization | `ILGTower.KneserCenterRelation.fourCommonNeighbor_iff_disjoint_and_same_center` | `ILGTower/Graph/KneserCenterRelation.lean` | Proved |
+| Degree-five centre-fibre closure | `ILGTower.KneserCenterRelation.reflexiveSquare_iff_same_center` | same | Proved |
+| All-distance endpoint-stencil recurrence | `ILGTower.EndpointStencil.state_closed_form`, `ILGTower.EndpointStencil.odd_endpoint_closed_form` | `ILGTower/Combinatorics/EndpointStencil.lean` | Proved algebraically; does not assert that the graph carriers exist |
+| Root adjacency as the `E A E` centre quotient | `ILGTower.CenterQuotientMediator.centerBlockSpreadSupport_iff_root_adj` | `ILGTower/Graph/CenterQuotientMediator.lean` | Proved under minimum degree at least two |
+| Coherent degree-five centre parabolic | `ILGTower.HighDegreeCenter.centerParabolicElement_coe_sameCenter` | `ILGTower/WL/HighDegreeCenter.lean` | Proved and transported by the stable basis bridge |
+| Coherent root-adjacency quotient mediator | `ILGTower.HighDegreeCenterQuotient.centerAdjacencyMediatorElement_coe_rootAdjacencyLift` | `ILGTower/WL/HighDegreeCenterQuotient.lean` | Proved under minimum degree five and transported by the stable basis bridge |
+| Exact second-line arm geometry | `ILGTower.CenterArmGeometry.centerArmMaskedMatrix_pos_iff_outer_of_degree_five` | `ILGTower/Graph/CenterArmGeometry.lean` | Proved; the masked `A E` support is exactly the two outer-endpoint centre fibres |
+| Coherent two-arm relation | `ILGTower.CenterArmRelation.centerArmElement_coe` | `ILGTower/WL/CenterArmRelation.lean` | Proved under minimum degree five and transported by the stable basis bridge |
+
+The reused proof is
+`ILGProof.BackwardTransfer.backwardTransfer_stableSeparateCoordinateThreeWL`.
+It proves the one-step implication for finite connected roots excluding the
+triangle/claw Whitney ambiguity.  Its complete proof source, 3-WL/2-FWL
+arity bridge, and trust audit are vendored under `ILGProof/`.
+
+## Formal target
+
+`ILGTower.LineWLTowerStatement` has type `Prop` and expands to:
+
+> For every pair of finite simple graphs, paper-3-WL equivalence at every
+> finite iterated-line-graph depth implies that the root graphs are
+> isomorphic.
+
+This is currently a **definition of the theorem statement only**.  There is
+no theorem of this type, no `sorry`, and no custom axiom standing in for one.
+
+## Remaining proof boundary
+
+A complete formal proof must still connect the checked centre quotient to the
+deeper tuple-frame compiler and then add the global graph reduction.  The
+remaining major stages are:
+
+1. all-distance endpoint carriers over the checked recursive even-level
+   centre blocks, common anchors, padding/tag naturality, and the tuple-frame
+   quotient;
+2. a checked finite-top implication from paper-3-WL on a sufficiently deep
+   line graph to full-width tuple equivalence of a high-degree connected root;
+3. eventual high-degree reduction and inverse line-graph descent; and
+4. stable pair-refinement transport of connected-component multiplicities,
+   isolated vertices, triangle/claw ambiguity, and component matching.
+
+The existing one-step backward theorem is a substantial reusable component,
+but it cannot by itself prove the target: repeated backward transfer yields
+root 3-WL equivalence, while the target conclusion is root **isomorphism**.
+
+## Trust and build audit
+
+`ILGTowerAudit.lean` checks the expected axiom footprints of the checked
+tower lemmas.  `ILGProofAudit.lean` performs the corresponding audit for the
+vendored foundation.  The only allowed nonconstructive foundations appearing
+in headline proofs are Lean's standard `propext`, `Classical.choice`, and
+`Quot.sound`.

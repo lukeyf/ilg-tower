@@ -1,0 +1,39 @@
+import ILGTower.Algebra.BlockQuotient
+import ILGTower.Algebra.CenterBlockInflation
+import ILGTower.Algebra.CoherentFunctionalCalculus
+import ILGTower.Algebra.CoherentTerm
+import ILGTower.Algebra.ForwardIncidence
+import ILGTower.Combinatorics.EndpointStencil
+import ILGTower.Combinatorics.KneserPairs
+import ILGTower.Graph.LineGeometry
+import ILGTower.Graph.LineTwoCenter
+import ILGTower.Graph.KneserCenterRelation
+import ILGTower.Graph.CenterQuotientMediator
+import ILGTower.Graph.CenterArmGeometry
+import ILGTower.Graph.DegreeGrowth
+import ILGTower.Graph.NestedCenterBlocks
+import ILGTower.Theorem.ConditionalReduction
+import ILGTower.WL.HighDegreeCenter
+import ILGTower.WL.HighDegreeCenterQuotient
+import ILGTower.WL.CenterArmRelation
+import ILGTower.WL.TupleCompleteness
+
+/-!
+# Lean verification for the Line-WL Tower project
+
+This is the public import for the tower-specific formalization.  It imports
+every checked module in the tower layer: the finite dependent line-graph
+tower and elementary line geometry, exact minimum-degree growth, the
+second-line root-centre fibres and their Kneser closure, the exact paper-3-WL
+predicate and full-width tuple completeness, normalized block quotients and
+coherent term transport, recursively nested even-level centre blocks, the
+exact forward-incidence endpoint-path calculus, the statement of the
+unrestricted tower result, the
+checked adapter to the vendored one-step backward-transfer theorem, and the
+unconditional finite nested-matching plus explicitly conditional tower
+reductions.
+
+The proposition `ILGTower.LineWLTowerStatement` is currently a definition of
+the target statement, not a theorem claiming that the target has been proved.
+The declarations proved in this layer are listed in `ILGTowerAudit.lean`.
+-/

@@ -1,0 +1,29 @@
+name = "ILGTowerProof"
+version = "0.1.0"
+keywords = ["math", "graph-theory", "weisfeiler-leman"]
+defaultTargets = ["ILGProof", "ILGProofAudit", "ILGTower", "ILGTowerAudit"]
+weakLeanArgs = ["-M", "4096", "-j", "1"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+linter.style.header = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "81a5d257c8e410db227a6665ed08f64fea08e997"
+
+[[lean_lib]]
+name = "ILGProof"
+
+[[lean_lib]]
+name = "ILGProofAudit"
+
+[[lean_lib]]
+name = "ILGTower"
+
+[[lean_lib]]
+name = "ILGTowerAudit"

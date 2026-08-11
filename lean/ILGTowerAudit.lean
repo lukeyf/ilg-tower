@@ -1,0 +1,299 @@
+import ILGTower
+
+/-!
+# Trust audit for the tower-specific Lean layer
+
+The first guard confirms that the reused one-step theorem has the expected
+foundational footprint.  The remaining guards cover every public module in
+the tower aggregate: graph iteration and elementary line geometry,
+full-width tuple completeness, Kneser-pair geometry, block normalization,
+backward iteration, finite nested matching, and explicitly conditional
+reduction lemmas.  `LineWLTowerStatement` is checked as a definition of a
+proposition; no theorem asserting it exists yet.
+-/
+
+/-! ## Reused checked theorem -/
+
+/-- info: 'ILGProof.BackwardTransfer.backwardTransfer_stableSeparateCoordinateThreeWL' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGProof.BackwardTransfer.backwardTransfer_stableSeparateCoordinateThreeWL
+
+/-! ## Tower infrastructure -/
+
+/-- info: 'ILGTower.FiniteSimpleGraph.iteratedLineGraph_add' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.FiniteSimpleGraph.iteratedLineGraph_add
+
+/-- info: 'ILGTower.FiniteSimpleGraph.Isomorphic.iteratedLineGraph' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.FiniteSimpleGraph.Isomorphic.iteratedLineGraph
+
+/-! ## Elementary line geometry -/
+
+/-- info: 'ILGTower.LineGeometry.lineGraph_degree_mk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.LineGeometry.lineGraph_degree_mk
+
+/-- info: 'ILGTower.LineGeometry.two_mul_minDegree_sub_two_le_lineGraph_minDegree' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.LineGeometry.two_mul_minDegree_sub_two_le_lineGraph_minDegree
+
+/-- info: 'ILGTower.LineGeometry.lineGraph_connected' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.LineGeometry.lineGraph_connected
+
+/-- info: 'ILGTower.LineGeometry.k3_lineGraph_isomorphic_claw_lineGraph' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.LineGeometry.k3_lineGraph_isomorphic_claw_lineGraph
+
+/-- info: 'ILGTower.LineGeometry.k3_lineGraph_isomorphic_k3' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.LineGeometry.k3_lineGraph_isomorphic_k3
+
+/-- info: 'ILGTower.LineGeometry.claw_lineGraph_isomorphic_k3' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.LineGeometry.claw_lineGraph_isomorphic_k3
+
+/-- info: 'ILGTower.allDepthThreeWLEquivalent_iff_all_cumulative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.allDepthThreeWLEquivalent_iff_all_cumulative
+
+/-- info: 'ILGTower.threeWLEquivalent_of_lineGraph_of_whitneyGeneral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.threeWLEquivalent_of_lineGraph_of_whitneyGeneral
+
+/-- info: 'ILGTower.threeWLEquivalent_of_level_of_all_whitneyGeneral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.threeWLEquivalent_of_level_of_all_whitneyGeneral
+
+/-! ## Finite disconnected synchronization -/
+
+/-- info: 'ILGTower.NestedMatching.exists_perfectMatching_all_levels' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.NestedMatching.exists_perfectMatching_all_levels
+
+/-! ## Full-width tuple completeness -/
+
+/-- info: 'ILGTower.WL.nonempty_graphIso_of_fullWidth_roundZero_signature_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.WL.nonempty_graphIso_of_fullWidth_roundZero_signature_eq
+
+/-- info: 'ILGTower.WL.nonempty_graphIso_of_fullWidth_signature_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.WL.nonempty_graphIso_of_fullWidth_signature_eq
+
+/-- info: 'ILGTower.WL.nonempty_graphIso_of_order_exact_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.WL.nonempty_graphIso_of_order_exact_equivalent
+
+/-! ## Kneser-pair geometry -/
+
+/-- info: 'ILGTower.KneserPairs.connected' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.KneserPairs.connected
+
+/-- info: 'ILGTower.KneserPairs.edist_le_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.KneserPairs.edist_le_two
+
+/-! ## Endpoint-stencil recurrence -/
+
+/-- info: 'ILGTower.EndpointStencil.coeff_alternatingStencil' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.EndpointStencil.coeff_alternatingStencil
+
+/-- info: 'ILGTower.EndpointStencil.state_closed_form' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.EndpointStencil.state_closed_form
+
+/-- info: 'ILGTower.EndpointStencil.odd_endpoint_closed_form' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.EndpointStencil.odd_endpoint_closed_form
+
+/-! ## Block quotient normalization -/
+
+/-- info: 'ILGTower.Algebra.BlockQuotient.inflate_mul_normalized' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Algebra.BlockQuotient.inflate_mul_normalized
+
+/-- info: 'ILGTower.Algebra.BlockQuotient.inflate_injective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Algebra.BlockQuotient.inflate_injective
+
+/-! ## Concrete second-line centre-block inflation -/
+
+/-- info: 'ILGTower.Algebra.CenterBlockInflation.centerFiberSize_eq_choose' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Algebra.CenterBlockInflation.centerFiberSize_eq_choose
+
+/-- info: 'ILGTower.Algebra.CenterBlockInflation.centerBlockSpreadSupportMatrix_eq_centerInflate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Algebra.CenterBlockInflation.centerBlockSpreadSupportMatrix_eq_centerInflate
+
+/-- info: 'ILGTower.Algebra.CenterBlockInflation.centerInflate_mul_normalized' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Algebra.CenterBlockInflation.centerInflate_mul_normalized
+
+/-- info: 'ILGTower.Algebra.CenterBlockInflation.centerInflate_injective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Algebra.CenterBlockInflation.centerInflate_injective
+
+/-! ## Nested even-level centre blocks -/
+
+/-- info: 'ILGTower.NestedCenterBlocks.evenLevel_eq_iteratedLineGraph' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.NestedCenterBlocks.evenLevel_eq_iteratedLineGraph
+
+/-- info: 'ILGTower.NestedCenterBlocks.rootCenter_surjective_of_minDegree_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.NestedCenterBlocks.rootCenter_surjective_of_minDegree_two
+
+/-- info: 'ILGTower.NestedCenterBlocks.sameRootParabolic_eq_rootInflate_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.NestedCenterBlocks.sameRootParabolic_eq_rootInflate_one
+
+/-- info: 'ILGTower.NestedCenterBlocks.rootInflate_mul_normalized' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.NestedCenterBlocks.rootInflate_mul_normalized
+
+/-- info: 'ILGTower.NestedCenterBlocks.rootInflate_injective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.NestedCenterBlocks.rootInflate_injective
+
+/-! ## Forward incidence and endpoint-path counts -/
+
+/-- info: 'ILGTower.Algebra.ForwardIncidence.forwardIncidenceLift_apply_eq_endpointPairSum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Algebra.ForwardIncidence.forwardIncidenceLift_apply_eq_endpointPairSum
+
+/-- info: 'ILGTower.Algebra.ForwardIncidence.forwardIncidenceLift_predicateMatrix_eq_four_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Algebra.ForwardIncidence.forwardIncidenceLift_predicateMatrix_eq_four_iff
+
+/-- info: 'ILGTower.Algebra.ForwardIncidence.forwardIncidenceLift_mul_forwardIncidenceLift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Algebra.ForwardIncidence.forwardIncidenceLift_mul_forwardIncidenceLift
+
+/-- info: 'ILGTower.Algebra.ForwardIncidence.IncidenceRelabeling.forwardIncidenceLift_reindexRootMatrix_apply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.ForwardIncidence.IncidenceRelabeling.forwardIncidenceLift_reindexRootMatrix_apply
+
+/-- info: 'ILGTower.Algebra.ForwardIncidence.BasisAlgebraBridge.map_forwardIncidenceLift_of_relabeling' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.ForwardIncidence.BasisAlgebraBridge.map_forwardIncidenceLift_of_relabeling
+
+/-! ## Coherent functional calculus and syntax transport -/
+
+/-- info: 'ILGTower.Algebra.CoherentFunctionalCalculus.basisLinearEquiv_entrywiseMap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Algebra.CoherentFunctionalCalculus.basisLinearEquiv_entrywiseMap
+
+/-- info: 'ILGTower.Algebra.CoherentTerm.eval_coe' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Algebra.CoherentTerm.eval_coe
+
+/-- info: 'ILGTower.Algebra.CoherentTerm.BasisAlgebraBridge.map_eval' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Algebra.CoherentTerm.BasisAlgebraBridge.map_eval
+
+/-! ## Second-line centre geometry -/
+
+/-- info: 'ILGTower.LineTwoCenter.centerFiberEquivIncidentEdgeTwoSubset' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.LineTwoCenter.centerFiberEquivIncidentEdgeTwoSubset
+
+/-- info: 'ILGTower.KneserCenterRelation.fourCommonNeighbor_iff_disjoint_and_same_center' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.KneserCenterRelation.fourCommonNeighbor_iff_disjoint_and_same_center
+
+/-- info: 'ILGTower.KneserCenterRelation.reflexiveSquare_iff_same_center' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.KneserCenterRelation.reflexiveSquare_iff_same_center
+
+/-- info: 'ILGTower.CenterQuotientMediator.centerFiberAdjacency_iff_root_adj_of_degree_five' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.CenterQuotientMediator.centerFiberAdjacency_iff_root_adj_of_degree_five
+
+/-- info: 'ILGTower.CenterQuotientMediator.centerBlockSpreadSupport_iff_root_adj' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.CenterQuotientMediator.centerBlockSpreadSupport_iff_root_adj
+
+/-- info: 'ILGTower.CenterArmGeometry.centerArmReach_iff_center_or_outer_of_degree_five' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.CenterArmGeometry.centerArmReach_iff_center_or_outer_of_degree_five
+
+/-- info: 'ILGTower.CenterArmGeometry.centerArmMaskedMatrix_pos_iff_outer_of_degree_five' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.CenterArmGeometry.centerArmMaskedMatrix_pos_iff_outer_of_degree_five
+
+/-! ## Coherent high-degree centre recovery -/
+
+/-- info: 'ILGTower.HighDegreeCenter.fourCommonNeighborElement_coe' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.HighDegreeCenter.fourCommonNeighborElement_coe
+
+/-- info: 'ILGTower.HighDegreeCenter.centerParabolicElement_coe_sameCenter' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.HighDegreeCenter.centerParabolicElement_coe_sameCenter
+
+/-- info: 'ILGTower.HighDegreeCenter.BasisAlgebraBridge.map_centerParabolicTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.HighDegreeCenter.BasisAlgebraBridge.map_centerParabolicTerm
+
+/-- info: 'ILGTower.HighDegreeCenterQuotient.centerAdjacencyMediatorElement_coe_rootAdjacencyLift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.HighDegreeCenterQuotient.centerAdjacencyMediatorElement_coe_rootAdjacencyLift
+
+/-- info: 'ILGTower.HighDegreeCenterQuotient.BasisAlgebraBridge.map_centerAdjacencyMediatorTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.HighDegreeCenterQuotient.BasisAlgebraBridge.map_centerAdjacencyMediatorTerm
+
+/-- info: 'ILGTower.CenterArmRelation.centerArmElement_coe' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.CenterArmRelation.centerArmElement_coe
+
+/-- info: 'ILGTower.CenterArmRelation.BasisAlgebraBridge.map_centerArmTerm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.CenterArmRelation.BasisAlgebraBridge.map_centerArmTerm
+
+/-! ## Exact minimum-degree growth -/
+
+/-- info: 'ILGTower.DegreeGrowth.pow_mul_minDegree_sub_two_add_two_le_iteratedLineGraph_minDegree' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.DegreeGrowth.pow_mul_minDegree_sub_two_add_two_le_iteratedLineGraph_minDegree
+
+/-- info: 'ILGTower.DegreeGrowth.five_le_iteratedLineGraph_minDegree_of_two_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.DegreeGrowth.five_le_iteratedLineGraph_minDegree_of_two_le
+
+/-- info: 'ILGTower.DegreeGrowth.iteratedLineGraph_connected' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.DegreeGrowth.iteratedLineGraph_connected
+
+/-! ## Conditional tower reductions -/
+
+/-- info: 'ILGTower.AllDepthThreeWLEquivalent.shift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.AllDepthThreeWLEquivalent.shift
+
+/-- info: 'ILGTower.cumulativeThreeWLEquivalent_succ_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.cumulativeThreeWLEquivalent_succ_iff
+
+/-- info: 'ILGTower.isomorphic_of_tail_of_levelwise_descent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.isomorphic_of_tail_of_levelwise_descent
+
+/-- info: 'ILGTower.isomorphic_of_allDepth_of_tail_completeness' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.isomorphic_of_allDepth_of_tail_completeness
+
+/-- info: 'ILGTower.isomorphic_of_eventually_connected_highDegree' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.isomorphic_of_eventually_connected_highDegree
+
+/-! ## Unproved target is a definition, not an axiom -/
+
+#check ILGTower.LineWLTowerStatement
