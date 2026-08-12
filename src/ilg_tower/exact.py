@@ -16,11 +16,19 @@ from __future__ import annotations
 
 import struct
 from collections.abc import Hashable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import blake2b
 
 import numpy as np
 
+from .coherent import (
+    PairKernelConfig,
+    PairRoundResult,
+    PairSignatureLimitError,
+    estimate_pair_workspace_bytes,
+    refine_joint_pair_round,
+    select_pair_backend,
+)
 from .graphs import (
     Edge,
     GraphStats,
@@ -30,13 +38,13 @@ from .graphs import (
     iterated_line_graph,
     line_graph_once,
 )
-from .growth import estimate_fwl_resources
+from .growth import FWLResourceEstimate, estimate_fwl_resources
 
 UINT64_MAX = int(np.iinfo(np.uint64).max)
-BACKEND = "joint-exact-packed-fwl"
+BACKEND = "joint-exact-adaptive-fwl"
 EXACTNESS = (
-    "exact byte keys and full count-vector decisions; unequal signatures never "
-    "merge on hash collision"
+    "exact joint count tables or exact sorted multisets with full byte-key "
+    "equality; unequal signatures never merge on hash collision"
 )
 
 
@@ -132,6 +140,13 @@ class RoundRecord:
     right_state_count: int
     left_histogram_digest: str
     right_histogram_digest: str
+    incoming_colors: int | None = None
+    pair_kernel: str = "atomic"
+    count_accumulator: str | None = None
+    pair_row_chunk_size: int | None = None
+    estimated_pair_workspace_bytes: int = 0
+    pair_route_reason: str = "atomic"
+    unique_signature_bytes: int = 0
 
     @property
     def left_histogram_complete(self) -> bool:
@@ -166,6 +181,13 @@ class RoundRecord:
             "right_histogram_digest": self.right_histogram_digest,
             "left_histogram_complete": self.left_histogram_complete,
             "right_histogram_complete": self.right_histogram_complete,
+            "incoming_colors": self.incoming_colors,
+            "pair_kernel": self.pair_kernel,
+            "count_accumulator": self.count_accumulator,
+            "pair_row_chunk_size": self.pair_row_chunk_size,
+            "estimated_pair_workspace_bytes": self.estimated_pair_workspace_bytes,
+            "pair_route_reason": self.pair_route_reason,
+            "unique_signature_bytes": self.unique_signature_bytes,
         }
 
 
@@ -510,7 +532,7 @@ def _one_exact_round(
     color_count: int,
     *,
     max_signature_bytes: int | None,
-) -> tuple[list[np.ndarray], int]:
+) -> tuple[list[np.ndarray], int, int]:
     packed = _capped_power(color_count, arity, UINT64_MAX) <= UINT64_MAX
     namespace: dict[bytes, int] = {}
     outputs = [np.empty(matrix.size, dtype=np.uint64) for matrix in matrices]
@@ -552,10 +574,101 @@ def _one_exact_round(
     remap[0] = 0
     for provisional, color in canonical.items():
         remap[provisional] = color
-    return [
-        remap[output].reshape(matrix.shape) if arity == 2 else remap[output]
-        for output, matrix in zip(outputs, matrices, strict=True)
-    ], len(namespace)
+    return (
+        [
+            remap[output].reshape(matrix.shape) if arity == 2 else remap[output]
+            for output, matrix in zip(outputs, matrices, strict=True)
+        ],
+        len(namespace),
+        signature_bytes,
+    )
+
+
+def _one_adaptive_pair_round(
+    matrices: Sequence[np.ndarray],
+    color_count: int,
+    limits: ResourceLimits,
+    pair_kernel: PairKernelConfig,
+) -> PairRoundResult:
+    """Run the exact adaptive pair kernel and preserve resource-limit errors."""
+
+    config = replace(
+        pair_kernel,
+        max_signature_bytes=(
+            limits.max_signature_bytes
+            if pair_kernel.max_signature_bytes is None
+            else min(
+                pair_kernel.max_signature_bytes,
+                limits.max_signature_bytes,
+            )
+            if limits.max_signature_bytes is not None
+            else pair_kernel.max_signature_bytes
+        ),
+    )
+    selected = select_pair_backend(color_count, config)
+    route_reason = "palette" if config.backend == "adaptive" else "forced"
+    estimates = [estimate_fwl_resources(matrix.shape[0], paper_k=3) for matrix in matrices]
+    if limits.memory_budget_mb is not None:
+        core_bytes = sum(estimate.estimated_core_bytes for estimate in estimates)
+        memory_bytes = limits.memory_budget_mb * 1024 * 1024
+        workspace_bytes = estimate_pair_workspace_bytes(
+            tuple(matrix.shape[0] for matrix in matrices),
+            color_count,
+            backend=selected,
+            row_chunk_size=config.row_chunk_size,
+            accumulator=config.accumulator,
+        )
+        if core_bytes + workspace_bytes > memory_bytes:
+            if config.backend == "adaptive" and selected == "count":
+                selected = "multiset"
+                route_reason = "memory_fallback"
+                config = replace(config, backend="multiset")
+                workspace_bytes = estimate_pair_workspace_bytes(
+                    tuple(matrix.shape[0] for matrix in matrices),
+                    color_count,
+                    backend=selected,
+                    row_chunk_size=config.row_chunk_size,
+                    accumulator=config.accumulator,
+                )
+            if core_bytes + workspace_bytes > memory_bytes:
+                raise ResourceLimitError(
+                    f"estimated {selected} pair-round core/workspace needs "
+                    f"{(core_bytes + workspace_bytes) / 2**20:.1f} MiB, above the limit "
+                    f"{limits.memory_budget_mb} MiB"
+                )
+        remaining_signature_bytes = max(0, memory_bytes - core_bytes - workspace_bytes)
+        config = replace(
+            config,
+            max_signature_bytes=(
+                remaining_signature_bytes
+                if config.max_signature_bytes is None
+                else min(config.max_signature_bytes, remaining_signature_bytes)
+            ),
+        )
+    if selected == "multiset":
+        _enforce_color_lookup_limit(estimates, limits)
+    try:
+        result = refine_joint_pair_round(matrices, color_count, config=config)
+        return replace(result, route_reason=route_reason)
+    except PairSignatureLimitError as exc:
+        raise ResourceLimitError(str(exc)) from exc
+
+
+def _enforce_color_lookup_limit(
+    estimates: Sequence[FWLResourceEstimate],
+    limits: ResourceLimits,
+) -> None:
+    """Enforce the scalar-lookup budget for a route that performs them."""
+
+    color_lookups = sum(estimate.color_lookups_per_round for estimate in estimates)
+    if (
+        limits.max_color_lookups_per_round is not None
+        and color_lookups > limits.max_color_lookups_per_round
+    ):
+        raise ResourceLimitError(
+            f"one multiset round needs {color_lookups:,} color lookups, above the limit "
+            f"{limits.max_color_lookups_per_round:,}"
+        )
 
 
 def _validate_wl_request(
@@ -563,6 +676,7 @@ def _validate_wl_request(
     paper_k: int,
     rounds: int | None,
     limits: ResourceLimits,
+    pair_kernel: PairKernelConfig,
 ) -> int:
     _require_int("paper_k", paper_k, minimum=3)
     if rounds is not None:
@@ -589,15 +703,12 @@ def _validate_wl_request(
         raise ResourceLimitError(
             f"tuple state space {largest_states:,} exceeds the limit {limits.max_states:,}"
         )
-    color_lookups = sum(estimate.color_lookups_per_round for estimate in estimates)
-    if (
-        limits.max_color_lookups_per_round is not None
-        and color_lookups > limits.max_color_lookups_per_round
-    ):
-        raise ResourceLimitError(
-            f"one round needs {color_lookups:,} color lookups, above the limit "
-            f"{limits.max_color_lookups_per_round:,}"
-        )
+    # Generic folklore refinement and a forced pair-multiset request have a
+    # known lookup route before initialization.  Adaptive/count pair rounds
+    # are checked later, after palette selection and any memory fallback, so
+    # count GEMM is not rejected for reference-multiset work it never performs.
+    if arity != 2 or pair_kernel.backend == "multiset":
+        _enforce_color_lookup_limit(estimates, limits)
     atomic_checks = sum(estimate.tuple_states * arity * (arity - 1) // 2 for estimate in estimates)
     if limits.max_atomic_checks is not None and atomic_checks > limits.max_atomic_checks:
         raise ResourceLimitError(
@@ -623,15 +734,28 @@ def _joint_fwl(
     paper_k: int,
     rounds: int | None,
     limits: ResourceLimits,
+    pair_kernel: PairKernelConfig | None = None,
 ) -> WLComparisonResult:
     if len(graphs) != 2:
         raise ValueError("exact comparison requires exactly two graphs")
-    arity = _validate_wl_request(graphs, paper_k, rounds, limits)
+    pair_kernel = pair_kernel or PairKernelConfig()
+    arity = _validate_wl_request(graphs, paper_k, rounds, limits, pair_kernel)
+    backend_name = BACKEND if arity == 2 else "joint-exact-generic-fwl"
     matrices, color_count, strides = _initial_colors(graphs, arity)
     state_counts = [matrix.size for matrix in matrices]
     trace: list[RoundRecord] = []
 
-    def append_record(round_index: int) -> bool:
+    def append_record(
+        round_index: int,
+        *,
+        incoming_colors: int | None = None,
+        pair_kernel_name: str = "atomic",
+        count_accumulator: str | None = None,
+        pair_row_chunk_size: int | None = None,
+        estimated_pair_workspace_bytes: int = 0,
+        pair_route_reason: str = "atomic",
+        unique_signature_bytes: int = 0,
+    ) -> bool:
         left_histogram = _histogram_summary(
             matrices[0],
             color_count,
@@ -658,6 +782,13 @@ def _joint_fwl(
                 right_state_count=right_histogram.state_count,
                 left_histogram_digest=left_histogram.digest,
                 right_histogram_digest=right_histogram.digest,
+                incoming_colors=incoming_colors,
+                pair_kernel=pair_kernel_name,
+                count_accumulator=count_accumulator,
+                pair_row_chunk_size=pair_row_chunk_size,
+                estimated_pair_workspace_bytes=estimated_pair_workspace_bytes,
+                pair_route_reason=pair_route_reason,
+                unique_signature_bytes=unique_signature_bytes,
             )
         )
         return distinguished
@@ -674,6 +805,7 @@ def _joint_fwl(
             first,
             tuple(trace),
             "distinguished",
+            backend_name,
         )
     if not any(state_counts):
         return WLComparisonResult(
@@ -686,21 +818,53 @@ def _joint_fwl(
             None,
             tuple(trace),
             "stable",
+            backend_name,
         )
 
     step = 0
     while rounds is None or step < rounds:
         previous_count = color_count
-        matrices, color_count = _one_exact_round(
-            matrices,
-            strides,
-            tuple(graph.order for graph in graphs),
-            arity,
-            color_count,
-            max_signature_bytes=limits.max_signature_bytes,
-        )
+        incoming_colors = color_count
+        if arity == 2:
+            pair_result = _one_adaptive_pair_round(
+                matrices,
+                color_count,
+                limits,
+                pair_kernel,
+            )
+            matrices = list(pair_result.colors)
+            color_count = pair_result.color_count
+            pair_kernel_name = pair_result.backend
+            count_accumulator = pair_result.accumulator
+            unique_signature_bytes = pair_result.unique_signature_bytes
+            pair_row_chunk_size = pair_result.row_chunk_size
+            estimated_pair_workspace_bytes = pair_result.estimated_workspace_bytes
+            pair_route_reason = pair_result.route_reason
+        else:
+            matrices, color_count, unique_signature_bytes = _one_exact_round(
+                matrices,
+                strides,
+                tuple(graph.order for graph in graphs),
+                arity,
+                color_count,
+                max_signature_bytes=limits.max_signature_bytes,
+            )
+            pair_kernel_name = "generic-multiset"
+            count_accumulator = None
+            pair_row_chunk_size = None
+            estimated_pair_workspace_bytes = 0
+            pair_route_reason = "generic"
         step += 1
-        if append_record(step):
+        if append_record(
+            step,
+            incoming_colors=incoming_colors,
+            pair_kernel_name=pair_kernel_name,
+            count_accumulator=count_accumulator,
+            pair_row_chunk_size=pair_row_chunk_size,
+            estimated_pair_workspace_bytes=estimated_pair_workspace_bytes,
+            pair_route_reason=pair_route_reason,
+            unique_signature_bytes=unique_signature_bytes,
+        ):
             return WLComparisonResult(
                 paper_k,
                 arity,
@@ -711,6 +875,7 @@ def _joint_fwl(
                 step,
                 tuple(trace),
                 "distinguished",
+                backend_name,
             )
         # Every new signature contains the old color, hence refinement cannot
         # merge old classes.  Equal class counts therefore imply stability.
@@ -725,6 +890,7 @@ def _joint_fwl(
                 None,
                 tuple(trace),
                 "stable",
+                backend_name,
             )
 
     return WLComparisonResult(
@@ -737,6 +903,7 @@ def _joint_fwl(
         None,
         tuple(trace),
         "round_limit",
+        backend_name,
     )
 
 
@@ -749,8 +916,14 @@ def compare_paper_wl(
     paper_k: int = 3,
     rounds: int | None = None,
     limits: ResourceLimits | None = None,
+    pair_kernel: PairKernelConfig | None = None,
 ) -> WLComparisonResult:
-    """Run exact joint paper-``k`` WL on two root graphs."""
+    """Run exact joint paper-``k`` WL on two root graphs.
+
+    ``pair_kernel`` controls only the paper-3 pair-state hot path.  Every
+    available route is exact; higher paper dimensions retain the generic
+    sorted-multiset implementation.
+    """
 
     _require_int("paper_k", paper_k, minimum=3)
     if rounds is not None:
@@ -763,6 +936,7 @@ def compare_paper_wl(
         paper_k=paper_k,
         rounds=rounds,
         limits=limits,
+        pair_kernel=pair_kernel,
     )
 
 
@@ -776,6 +950,7 @@ def compare_ilg_wl(
     line_depth: int = 0,
     rounds: int | None = None,
     limits: ResourceLimits | None = None,
+    pair_kernel: PairKernelConfig | None = None,
 ) -> ILGComparisonResult:
     """Compare the exact level ``L^line_depth`` (not the cumulative tower)."""
 
@@ -793,6 +968,7 @@ def compare_ilg_wl(
         paper_k=paper_k,
         rounds=rounds,
         limits=limits,
+        pair_kernel=pair_kernel,
     )
     return ILGComparisonResult(
         paper_k=paper_k,
@@ -814,6 +990,7 @@ def compare_ilg_tower(
     rounds: int | None = None,
     early_stop: bool = True,
     limits: ResourceLimits | None = None,
+    pair_kernel: PairKernelConfig | None = None,
 ) -> TowerComparisonResult:
     """Compare cumulative signatures at depths ``0, ..., max_depth``.
 
@@ -839,6 +1016,7 @@ def compare_ilg_tower(
             paper_k=paper_k,
             rounds=rounds,
             limits=limits,
+            pair_kernel=pair_kernel,
         )
         left_stats = GraphStats(
             depth,

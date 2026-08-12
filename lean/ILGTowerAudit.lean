@@ -393,6 +393,62 @@ open ILGTower.Algebra.RecoveredOddEndpointGramTerm
 #print axioms
   ILGTower.Algebra.RecoveredOddEndpointCompiler.exists_recoveredOddEndpointParabolicTerm_of_prefixes
 
+/-! ## Current-even residual-context discharge -/
+
+open ILGTower.Algebra.CurrentResidualContextFromPrefix
+open ILGTower.Algebra.RecoveredOddEndpointCompilerFromThreeWL
+
+/-- info: 'ILGTower.EvenLevelResidualConditions.whitneyGeneral_of_connected_minDegree_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenLevelResidualConditions.whitneyGeneral_of_connected_minDegree_four
+
+/-- info: 'ILGTower.EvenLevelResidualConditions.not_isDirectlyResolvedRoot_of_minDegree_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenLevelResidualConditions.not_isDirectlyResolvedRoot_of_minDegree_four
+
+/-- info: 'ILGTower.EvenLevelResidualConditions.evenGraph_propagation_of_linePrefix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenLevelResidualConditions.evenGraph_propagation_of_linePrefix
+
+/-- info: 'ILGTower.EvenLevelResidualConditions.evenGraph_residualConditions_of_rootContext_linePrefixes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.EvenLevelResidualConditions.evenGraph_residualConditions_of_rootContext_linePrefixes
+
+/-- info: 'ILGTower.Algebra.CurrentResidualContext.currentLinePairEquivalent_of_levelThreeWL' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.CurrentResidualContext.currentLinePairEquivalent_of_levelThreeWL
+
+/-- info: 'ILGTower.Algebra.CurrentResidualContext.residualContext_evenGraph_of_levelThreeWL' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.CurrentResidualContext.residualContext_evenGraph_of_levelThreeWL
+
+/-- info: 'ILGTower.Algebra.CurrentResidualContext.residualContext_evenGraph_of_allDepth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms
+  ILGTower.Algebra.CurrentResidualContext.residualContext_evenGraph_of_allDepth
+
+/-- info: 'ILGTower.Algebra.CurrentResidualContextFromPrefix.residualContext_evenGraph_of_rootContext_linePrefixes_of_levelThreeWL' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms residualContext_evenGraph_of_rootContext_linePrefixes_of_levelThreeWL
+
+/-- info: 'ILGTower.Algebra.CurrentResidualContextFromPrefix.residualContext_evenGraph_of_rootContext_linePrefixes_of_allDepth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms residualContext_evenGraph_of_rootContext_linePrefixes_of_allDepth
+
+/-- info: 'ILGTower.Algebra.RecoveredOddEndpointCompilerFromThreeWL.exists_recoveredOddEndpointParabolicTerm_of_levelThreeWL' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms exists_recoveredOddEndpointParabolicTerm_of_levelThreeWL
+
+/-- info: 'ILGTower.Algebra.RecoveredOddEndpointCompilerFromThreeWL.exists_recoveredOddEndpointParabolicTerm_of_allDepth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms exists_recoveredOddEndpointParabolicTerm_of_allDepth
+
 /-! ## Square exact-distance and even-ancestry compilers -/
 
 /-- info: 'ILGTower.Algebra.DistanceTerm.exactTerm_matrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/

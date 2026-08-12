@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .coherent import PairKernelConfig
 from .exact import ResourceLimits, compare_ilg_tower, compare_ilg_wl, compare_paper_wl
 from .graphs import index_graph
 from .growth import forecast_growth
@@ -69,6 +70,14 @@ def build_parser() -> argparse.ArgumentParser:
         default="cumulative",
     )
     compare.add_argument("--no-early-stop", action="store_true")
+    compare.add_argument(
+        "--pair-kernel",
+        choices=("adaptive", "count", "multiset"),
+        default="adaptive",
+        help="Exact paper-3 round route; adaptive switches by incoming color count.",
+    )
+    compare.add_argument("--count-color-limit", type=int, default=8)
+    compare.add_argument("--pair-row-chunk-size", type=int, default=32)
     _add_limits(compare)
     return parser
 
@@ -92,6 +101,11 @@ def main(argv: list[str] | None = None) -> int:
             "paper_k": arguments.paper_k,
             "rounds": arguments.rounds,
             "limits": _limits(arguments),
+            "pair_kernel": PairKernelConfig(
+                backend=arguments.pair_kernel,
+                count_color_limit=arguments.count_color_limit,
+                row_chunk_size=arguments.pair_row_chunk_size,
+            ),
         }
         if arguments.signature == "root":
             result = compare_paper_wl(left, right, **common).to_dict()

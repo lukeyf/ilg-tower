@@ -16,10 +16,16 @@ dependency and has not been modified.
 
 ## Main result and computational verdict
 
-The **Line-WL Tower Theorem** says that two finite simple graphs are
+The manuscript's **Line-WL Tower Theorem** says that two finite simple graphs are
 isomorphic if their iterated line graphs are paper-3-WL equivalent at every
 depth. Here paper 3-WL means ordered-pair 2-FWL, equivalently the usual
 3-WL-level pair mechanism used by PPGN.
+
+The Lean development has checked the growing compiler foundation, including
+the new fixed-depth odd endpoint compiler from a root residual context and
+odd-depth 3-WL equivalence.  The unrestricted tower implication itself remains
+a target proposition until the oriented tuple-frame and global reduction are
+kernel-checked; see [the Lean status](lean/README.md).
 
 The computational conclusion is deliberately conditional:
 
@@ -92,12 +98,21 @@ The cumulative form is intentional. A deepest-only line graph forgets
 isolated vertices and merges the componentwise $K_3/K_{1,3}$ Whitney
 choice.
 
+Paper-3 refinement now uses an exact adaptive coherent kernel.  When the
+incoming color palette is small it forms the complete joint color-pair count
+table by matrix multiplication; otherwise it uses exact sorted multisets.
+The two representations are bijective and are tested under round-by-round
+backend switching.  Every output record names the selected route.  See
+[the coherent/GEMM contract](docs/COHERENT_GEMM.md) for the proof, guards,
+benchmark protocol, and neural interpretation.
+
 The CLI consumes graph JSON files of the form
 `{"nodes": [...], "edges": [[u,v], ...]}`:
 
 ```bash
 ilg-tower growth graph.json --depth 3 --paper-k 3
 ilg-tower compare left.json right.json --depth 2 --signature cumulative
+ilg-tower compare left.json right.json --pair-kernel adaptive --count-color-limit 8
 ```
 
 ## Optimized neural model
@@ -128,6 +143,14 @@ Available pair backends:
 - `bilinear`: PPGN-style channelwise matrix multiplication with the
   architecture-family 3-WL guarantee and optimized GEMM execution.
 
+The optional `CoherentCountLayer` exposes the uncompressed `C+C^2`
+old-color/count signature of one pair-2-FWL round from one-hot color channels.
+It is a protected bounded-domain simulation primitive, not a claim that an
+arbitrary learned projection is injective or that the default finite-width
+model is itself an exact WL oracle. Exact two-graph use additionally requires
+aligned input channels, one shared next-color namespace, and direct comparison
+of the protected certificate (or a proved-injective certificate head).
+
 These are distinct model families. The bilinear backend cannot inherit a
 score obtained by the frozen exact-MLP model without rerunning the benchmark.
 
@@ -146,7 +169,9 @@ Then run:
 ```bash
 python -m experiments.brec.audit_growth --config configs/brec_growth.toml
 python -m experiments.brec.run_exact --config configs/brec_exact.toml
+python -m experiments.brec.audit_kernel_parity --config configs/brec_kernel_parity.toml
 python -m experiments.neural.plan --config configs/brec_neural_optimized.toml
+python -m experiments.scaling.run_coherent --config configs/coherent_scaling.toml
 ```
 
 The legacy manifest records the user-verified 359/400 result from the prior
@@ -154,7 +179,12 @@ implementation; it is evidence metadata, not a runnable reproduction claim.
 The optimized configuration is marked exploratory until it earns an
 independently reproduced score. The neural allocation planner is implemented,
 while the full training runner and persistent exact-color quotient port remain
-P0 work.
+P0 work. The coherent scaling runner first checks exact count/multiset
+partition agreement at every timed grid point, then records a machine-local
+crossover recommendation. During development, the bounded pinned-BREC parity
+selection also passed 72/72 depth records and 24/24 selected pairs under four
+backend schedules. That generated report is not committed; rerun the audit to
+produce content-addressed evidence for the current source and host.
 
 See [experiments/README.md](experiments/README.md) for provenance and resume
 semantics.

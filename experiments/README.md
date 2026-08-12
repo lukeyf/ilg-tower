@@ -37,6 +37,19 @@ Run the cumulative exact ILG tower, resuming from one atomic record per pair:
 python -m experiments.brec.run_exact --config configs/brec_exact.toml
 ```
 
+Audit the count/multiset kernels under four round schedules on the pinned,
+bounded 24-pair depth-0/1/2 selection:
+
+```bash
+python -m experiments.brec.audit_kernel_parity \
+  --config configs/brec_kernel_parity.toml
+```
+
+This optional audit requires the external artifact. In one unretained local
+development run against the pinned SHA-256, all 72 depth records passed, with
+24/24 pairs fully checked and no backend substitution. Rerun it to create a
+content-addressed report for the current source and machine.
+
 For array jobs, add `--pair-index INDEX`. For one-process diagnostics, add
 `--workers 1`. `--signature exact-depth` evaluates only the deepest level;
 `cumulative` is the safe general-simple-graph signature because it retains
@@ -87,3 +100,15 @@ python -m experiments.scaling.run_neural --config configs/neural_scaling.toml
 
 The two neural backends are different model families, so their wall times are
 a systems comparison rather than an expressivity or accuracy comparison.
+
+Calibrate the exact paper-3 count-table route against the collision-free
+multiset route on the current machine:
+
+```bash
+python -m experiments.scaling.run_coherent \
+  --config configs/coherent_scaling.toml
+```
+
+Every grid point is checked for equality of the resulting joint partition
+before its timing is recorded. The recommended threshold in the output is
+hardware-specific calibration data, not a complexity theorem.

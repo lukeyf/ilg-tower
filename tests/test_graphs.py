@@ -81,3 +81,30 @@ def test_graph_public_counts_and_depths_require_integers() -> None:
         iterated_line_graph(index_graph([]), 1.0)  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="max_vertices must be an integer"):
         LineGraphLimits(max_vertices=True)
+
+
+def test_endpoint_line_tower_matches_networkx_at_two_depths() -> None:
+    nx = pytest.importorskip("networkx")
+    rng = np.random.default_rng(20260812)
+
+    for order in range(2, 10):
+        for _ in range(12):
+            edges = [
+                (left, right)
+                for left in range(order)
+                for right in range(left + 1, order)
+                if rng.random() < 0.35
+            ]
+            ours = index_graph(edges, nodes=range(order))
+            current_nx = nx.Graph()
+            current_nx.add_nodes_from(range(order))
+            current_nx.add_edges_from(edges)
+
+            for _depth in range(2):
+                ours = line_graph_once(ours)
+                current_nx = nx.line_graph(current_nx)
+                assert ours.order == current_nx.number_of_nodes()
+                assert ours.edge_count == current_nx.number_of_edges()
+                ours_degrees = sorted(int(value) for value in ours.degrees)
+                nx_degrees = sorted(degree for _, degree in current_nx.degree())
+                assert ours_degrees == nx_degrees

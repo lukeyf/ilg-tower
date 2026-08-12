@@ -54,3 +54,33 @@ def test_cumulative_compare_cli_keeps_root_distinction(tmp_path, capsys) -> None
     payload = json.loads(capsys.readouterr().out)
     assert payload["distinguished"] is True
     assert payload["first_separating_depth"] == 0
+
+
+def test_compare_cli_exposes_exact_pair_kernel_telemetry(tmp_path, capsys) -> None:
+    graph = tmp_path / "path.json"
+    graph.write_text(
+        json.dumps({"nodes": [0, 1, 2], "edges": [[0, 1], [1, 2]]}),
+        encoding="utf-8",
+    )
+    assert (
+        main(
+            [
+                "compare",
+                str(graph),
+                str(graph),
+                "--rounds",
+                "1",
+                "--signature",
+                "root",
+                "--pair-kernel",
+                "multiset",
+            ]
+        )
+        == 0
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["backend"] == "joint-exact-adaptive-fwl"
+    assert payload["round_trace"][1]["pair_kernel"] == "multiset"
+    assert payload["round_trace"][1]["incoming_colors"] == 3
+    assert payload["round_trace"][1]["estimated_pair_workspace_bytes"] > 0
+    assert payload["round_trace"][1]["pair_route_reason"] == "forced"

@@ -24,6 +24,7 @@ from experiments.brec.common import (
 )
 from experiments.brec.growth import materialized_growth, next_line_counts
 from experiments.brec.run_exact import (
+    _effective_vertex_cap,
     _evaluate_pair,
     _load_valid_pair,
     _pair_path,
@@ -254,6 +255,18 @@ def test_exact_summary_separates_missing_records_from_unresolved_records() -> No
 def test_exact_cli_rejects_invalid_resource_limits_before_dataset_access() -> None:
     with pytest.raises(ValueError, match="--max-states must be a positive integer"):
         run_exact_main(["--max-states", "0"])
+
+
+def test_brec_vertex_cap_applies_lookup_bound_only_to_known_multiset_routes() -> None:
+    common = {
+        "max_vertices": 100,
+        "max_states": 10_000,
+        "max_color_lookups": 108,
+    }
+    assert _effective_vertex_cap(paper_k=3, pair_kernel="count", **common) == 100
+    assert _effective_vertex_cap(paper_k=3, pair_kernel="adaptive", **common) == 100
+    assert _effective_vertex_cap(paper_k=3, pair_kernel="multiset", **common) == 3
+    assert _effective_vertex_cap(paper_k=4, pair_kernel="count", **common) == 2
 
 
 def test_exact_pair_cache_validates_identity_settings_and_status(tmp_path: Path) -> None:

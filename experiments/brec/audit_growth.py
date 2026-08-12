@@ -155,6 +155,7 @@ def _exact_fwl_resources(vertices: int, *, paper_k: int) -> dict[str, Any]:
         "estimated_core_bytes": (
             tuple_states * 5 * 8 + vertices * vertices + (vertices + arity) * 8
         ),
+        "reference_signature_bytes_upper_bound": (tuple_states * 8 * (1 + vertices * arity)),
         "numpy_index_compatible": tuple_states <= sys.maxsize,
     }
 

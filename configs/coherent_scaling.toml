@@ -1,0 +1,12 @@
+schema_version = 1
+experiment_id = "exact-coherent-kernel-calibration-v1"
+orders = [16, 32, 64]
+color_counts = [2, 4, 8, 16]
+row_chunk_size = 16
+accumulator = "auto"
+adaptive_count_color_limit = 8
+max_signature_bytes = 67108864
+warmup = 1
+repeats = 3
+seed = 20260812
+output = "results/coherent_scaling.json"

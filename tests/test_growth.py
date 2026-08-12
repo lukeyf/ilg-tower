@@ -46,6 +46,7 @@ def test_pair_fwl_resource_estimate_uses_paper_indexing() -> None:
     assert estimate.tuple_states == 100
     assert estimate.replacement_messages_per_round == 1_000
     assert estimate.color_lookups_per_round == 2_000
+    assert estimate.reference_signature_bytes_upper_bound == 100 * 8 * 21
 
 
 def test_higher_paper_k_raises_tuple_arity() -> None:

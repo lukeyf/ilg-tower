@@ -1,6 +1,6 @@
 # Tower Theorem Lean verification DAG
 
-Status date: 2026-08-11.
+Status date: 2026-08-12.
 
 This file records the actual kernel-checked dependency boundary.  A box marked
 **checked** has a compiled Lean declaration and no placeholder/custom axiom.
@@ -163,8 +163,12 @@ coherent-term theorem packages the fixed alternating-Gram syntax into the
 required element `Z` and proves its `Omega(Z)` equation, including the
 entrywise reciprocal normalizer.  Under the four explicit prefixes, one
 coherent syntax term then realizes the completed odd endpoint equivalence on
-both odd carriers.  Construction of the root and current-level residual
-contexts themselves is deliberately still an input.
+both odd carriers.  The current-even residual context is now constructed at
+each fixed `m` from the root residual context, the two line-rooted degree-five
+prefixes, and paper-3-WL equivalence at odd depth `2m+1`.  Thus the shared term
+no longer needs a separately supplied current context.  The root residual
+context and all four finite prefixes remain explicit, and this fixed-level
+compiler still constructs no quotient or tuple frame.
 
 The compact-history part is checked as well.  The root footprint of a
 depth-`r` line history induces a connected root subgraph, has at most `r+1`
@@ -230,9 +234,9 @@ identify all quotient blocks across a bridge, or choose either endpoint.
 
 The next theorem chain must be Lean-checked in this order:
 
-1. derive the root and current-even residual contexts used by the checked odd
-   compiler from the tower equivalence and the required connectivity/Whitney
-   hypotheses at the chosen level;
+1. derive the root residual context used by the checked odd compiler from the
+   global graph reduction; the current-even context is now discharged by the
+   checked fixed-level prefix/odd-WL bridge;
 2. turn the now-checked simple-path coverage and unoriented endpoint/root-
    centre incidence into explicit quotient carriers and an orientation
    gadget, without inferring a quotient-block bijection from constancy alone;

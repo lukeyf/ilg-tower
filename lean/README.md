@@ -63,6 +63,11 @@ The current mechanically checked tower layer includes:
   theorem for two graphs from explicit root/current residual contexts and
   four finite prefixes; the recovered current-level alternating-Gram element
   and its `Omega` equation are constructed from the fixed coherent syntax;
+- construction, at every fixed `m`, of the current-even residual context from
+  a root residual context, the two line-rooted degree-five prefixes, and
+  paper-3-WL equivalence at odd depth `2m+1`; composing this with the recovered
+  compiler removes the explicit current-context input from the shared odd
+  endpoint-parabolic theorem, without asserting a quotient or tuple frame;
 - compact root supports for literal line histories: connected induced support,
   size at most `r+1`, and exact saturation by a root shortest path whenever
   two support vertices are at distance `r`;
@@ -110,16 +115,18 @@ The current mechanically checked tower layer includes:
   bijection;
 - coherent nested root-block inflation and the reciprocal normalizer for the
   composite, nonuniform root-centre fibres; and
-- an axiom-footprint audit for the new headline declarations.
+- an axiom-footprint audit for the new headline declarations, with exhaustive
+  guards for the current-even residual-context API.
 
 `ILGTower.LineWLTowerStatement` is presently the exact **definition of the
 target proposition**.  The high-degree centre/quotient, even-depth square
 ancestry compiler, recovered odd ancestry and supplied-term saturation,
 coherent even saturation mask, completed even and conditional odd
 unordered-endpoint parabolics, simple-path coverage, and unoriented
-endpoint/root-centre incidence are checked.  The current-level recovered
-residual context is still an explicit input, and the oriented tuple-frame
-compiler and global graph reduction have not yet been fully formalized.
+endpoint/root-centre incidence are checked.  The root residual context and
+finite degree prefixes remain explicit inputs; the current-level residual
+context is now derived at each fixed depth.  The oriented tuple-frame compiler
+and global graph reduction have not yet been fully formalized.
 Therefore no declaration
 asserts the unrestricted isomorphism conclusion, and the project contains no
 placeholder proof or custom axiom for it.

@@ -1,7 +1,8 @@
 # Theory and scope
 
 This page fixes the conventions and quantifiers used by the software. It is a
-theorem summary, not a replacement for the full manuscript proof.
+summary of the manuscript theorem, not a claim that the current Lean tree has
+already closed its unrestricted target proposition.
 
 ## Convention
 

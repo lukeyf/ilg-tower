@@ -2,6 +2,12 @@
 
 ## P0: faithful optimized reproduction
 
+- Extend the implemented count/multiset calibration grid to representative
+  BREC carriers and promote its conservative configurable threshold into a
+  versioned host profile.
+- Add a two-pass exact verified-hash multiset route. The current preflight
+  covers numeric count/multiset workspace and signature payload caps; the new
+  route must additionally bound its bucket/dictionary object overhead.
 - Port the persistent exact-color quotient executor.
 - Cache device-native CSR/token tensors across epochs and seeds.
 - Fuse the factored activation/reduction kernel.

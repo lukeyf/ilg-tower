@@ -5,6 +5,8 @@ import ILGTower.Algebra.CenterTermInflation
 import ILGTower.Algebra.CoherentFunctionalCalculus
 import ILGTower.Algebra.CoherentTerm
 import ILGTower.Algebra.CoherentTermRealization
+import ILGTower.Algebra.CurrentResidualContext
+import ILGTower.Algebra.CurrentResidualContextFromPrefix
 import ILGTower.Algebra.DistanceTerm
 import ILGTower.Algebra.EvenForwardAncestryTerm
 import ILGTower.Algebra.ForwardIncidence
@@ -15,6 +17,7 @@ import ILGTower.Algebra.RecoveredCoherentTermElement
 import ILGTower.Algebra.RecoveredExactDistanceTerm
 import ILGTower.Algebra.RecoveredForwardIncidenceTerm
 import ILGTower.Algebra.RecoveredOddEndpointCompiler
+import ILGTower.Algebra.RecoveredOddEndpointCompilerFromThreeWL
 import ILGTower.Algebra.RecoveredOddEndpointGramTerm
 import ILGTower.Algebra.RecoveredOddEndpointParabolicTerm
 import ILGTower.Algebra.RootTermInflation
@@ -36,6 +39,7 @@ import ILGTower.Graph.CenterQuotientMediator
 import ILGTower.Graph.CenterArmGeometry
 import ILGTower.Graph.DegreeGrowth
 import ILGTower.Graph.EvenHistoryWindows
+import ILGTower.Graph.EvenLevelResidualConditions
 import ILGTower.Graph.NestedCenterBlocks
 import ILGTower.Graph.OddHistoryWindows
 import ILGTower.Theorem.ConditionalReduction
@@ -71,7 +75,9 @@ factorization, the supplied-term odd saturation selector and recovered shared
 exact-distance base terms, packaged current-line transport, the normalized odd
 endpoint Gram and completed supplied-term odd parabolic, recovered conditional
 sharing of that parabolic on two odd carriers with the alternating-Gram
-element constructed from coherent syntax, the global even
+element constructed from coherent syntax, construction of the current-even
+residual context from the root residual context, odd-level degree prefixes,
+and odd-depth paper-3-WL equivalence, the global even
 saturated-history selector and completed unordered-endpoint parabolic,
 simple-path-to-history coverage and the checked degree-five-prefix unoriented
 endpoint/root-centre incidence semantics, saturated odd-parent window
@@ -83,5 +89,6 @@ reductions.
 
 The proposition `ILGTower.LineWLTowerStatement` is currently a definition of
 the target statement, not a theorem claiming that the target has been proved.
-The declarations proved in this layer are listed in `ILGTowerAudit.lean`.
+The headline declarations proved in this layer are sampled in
+`ILGTowerAudit.lean`; the newly added residual-context API is guarded in full.
 -/

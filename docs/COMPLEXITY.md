@@ -357,7 +357,11 @@ Primary sources:
    using exact degree counts and $n_r^2/n_r^3$ budgets.
 6. **Compiled exact refinement.** Replace Python per-cell byte signatures
    and tiny sorts by low-color intersection counts, packed/radix kernels, and
-   eventually a work-list coherent refinement.
+   eventually a work-list coherent refinement.  The low-color count/GEMM
+   route and exact multiset fallback are now implemented and validated under
+   adversarial schedule switching. A reproducible host-calibration grid and
+   numeric workspace preflight are also implemented; a vectorized verified-
+   hash fallback and calibrated Python-object-overhead bound remain open.
 7. **Persistent exact quotient.** Cache structural class/token plans across
    seeds.  The research target is quotient-first line lifting that never
    expands highly symmetric $n_r^2$ carriers.

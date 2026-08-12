@@ -112,6 +112,7 @@ class FWLResourceEstimate:
     replacement_messages_per_round: int
     color_lookups_per_round: int
     estimated_core_bytes: int
+    reference_signature_bytes_upper_bound: int
 
     def __post_init__(self) -> None:
         _require_int("paper_k", self.paper_k, minimum=3)
@@ -122,6 +123,7 @@ class FWLResourceEstimate:
             "replacement_messages_per_round",
             "color_lookups_per_round",
             "estimated_core_bytes",
+            "reference_signature_bytes_upper_bound",
         ):
             _require_int(name, getattr(self, name))
 
@@ -134,6 +136,7 @@ class FWLResourceEstimate:
             "replacement_messages_per_round": (self.replacement_messages_per_round),
             "color_lookups_per_round": self.color_lookups_per_round,
             "estimated_core_bytes": self.estimated_core_bytes,
+            "reference_signature_bytes_upper_bound": (self.reference_signature_bytes_upper_bound),
         }
 
 
@@ -229,10 +232,11 @@ def estimate_fwl_resources(
     replacement_messages = tuple_states * vertices
     color_lookups = replacement_messages * arity
 
-    # Approximate dense core: old/new colors, exact count-vector workspace,
-    # canonical remapping, atomic adjacency, and one on-demand row/message
-    # scratch area. Python exact-signature keys are guarded separately.
+    # Dense state/core arrays.  Exact unique-signature payloads remain data
+    # dependent, so report the worst-case reference payload separately: every
+    # state retaining an old uint64 plus every arity-wide uint64 message.
     estimated_bytes = tuple_states * 5 * 8 + vertices * vertices + (vertices + arity) * 8
+    reference_signature_bytes = tuple_states * 8 * (1 + vertices * arity)
     return FWLResourceEstimate(
         paper_k=paper_k,
         arity=arity,
@@ -241,4 +245,5 @@ def estimate_fwl_resources(
         replacement_messages_per_round=replacement_messages,
         color_lookups_per_round=color_lookups,
         estimated_core_bytes=estimated_bytes,
+        reference_signature_bytes_upper_bound=reference_signature_bytes,
     )

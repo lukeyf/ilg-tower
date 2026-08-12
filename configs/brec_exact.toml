@@ -1,5 +1,5 @@
-schema_version = 1
-experiment_id = "brec-cumulative-ilgr-paper3wl-v1"
+schema_version = 2
+experiment_id = "brec-cumulative-ilgr-paper3wl-v2"
 claim_scope = "budgeted_partial"
 fail_on_unresolved = true
 brec_path = ".cache/brec/brec_nonGNN.npy"
@@ -18,4 +18,7 @@ max_states = 5000000
 max_color_lookups_per_round = 500000000
 max_signature_bytes = 536870912
 memory_budget_mb = 2048
+pair_kernel = "adaptive"
+count_color_limit = 8
+pair_row_chunk_size = 32
 output_dir = "results/brec_exact"

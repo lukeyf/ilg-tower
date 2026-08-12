@@ -8,6 +8,12 @@ of arity $k-1$. Pair comparison always uses one shared color namespace.
 Round signatures are exact byte keys; hash collisions cannot merge unequal
 signatures.
 
+For paper 3, the adaptive kernel may instead serialize the full coherent
+count table (stored in the transpose axis convention to the neural helper).
+It is exactly bijective with the joint replacement multiset; route selection
+therefore changes cost, not the partition.  The generic higher-arity
+implementation remains the exact sorted-multiset path.
+
 The cumulative comparison runs every depth from zero through $r$ and stops
 on the first distinction when requested.
 
@@ -62,10 +68,32 @@ by one batched matrix multiplication per channel.  It follows the PPGN/2-FGNN
 mechanism.  It is a different parameterization, not a drop-in evaluator for
 weights trained by the unrestricted MLP.
 
+## Protected coherent-count layer
+
+`CoherentCountLayer(C)` accepts pair channels `X[N,N,C]` and emits the old
+channels together with all `C^2` products
+
+$$
+M_{ijba}=\sum_g X_{igb}X_{gja}.
+$$
+
+On validated integer one-hot input, the uncompressed features are an exact
+one-round 2-FWL signature before canonical relabeling.  Floating soft channels
+give a differentiable neural feature.  A learned compression may collide, so
+the exact interpretation does not transfer to arbitrary weights.  An exact
+bounded-order model needs sufficient rounds plus injective signature and
+histogram/cumulative readouts.  Pair comparison also needs aligned input
+channels and shared next-color canonicalization across both graphs.  A
+deployed system should compare the integer certificate directly alongside
+learned residual features; merely feeding it to an unconstrained learned head
+does not protect its distinctions.
+
 ## Cumulative readout
 
 Each line depth has a separate readout position.  Missing deeper levels are
-zero padded, then all positions are concatenated for the graph head.  This
+zero padded, then all positions are concatenated for the graph head.  This is
+useful for budget-adaptive prefixes, but only a complete prefix through depth
+`r` has the full finite-depth `ILG^r` interpretation.  Every supplied prefix
 retains root-level isolate information and earlier distinctions.
 
 The present model shares pair-backbone weights across line depths.  Unshared

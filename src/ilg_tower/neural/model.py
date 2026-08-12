@@ -182,6 +182,14 @@ class CumulativeILG3Model(nn.Module):
         return self.depth_readouts[depth](torch.cat((pair_pool, object_pool), dim=-1))
 
     def forward(self, levels: list[LevelInput] | tuple[LevelInput, ...]) -> Tensor:
+        """Encode an available cumulative prefix of the configured tower.
+
+        Supplying fewer than ``max_depth + 1`` levels is supported for
+        budget-adaptive inference and zero-pads omitted positions.  Only a
+        complete prefix through depth ``r`` has the full finite-depth
+        ``ILG^r`` architecture interpretation.
+        """
+
         if not levels:
             raise ValueError("at least the root level is required")
         if len(levels) > self.max_depth + 1:

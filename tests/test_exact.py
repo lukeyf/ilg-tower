@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 
+from ilg_tower.coherent import PairKernelConfig
 from ilg_tower.exact import (
     ResourceLimitError,
     ResourceLimits,
@@ -48,6 +49,65 @@ def test_pair_fwl_sees_triangle_count_after_one_round() -> None:
     assert sum(count for _, count in result.round_trace[0].left_histogram) == 36
 
 
+def test_public_pair_backends_make_the_same_exact_decision_and_report_route() -> None:
+    cycle_six = [(vertex, (vertex + 1) % 6) for vertex in range(6)]
+    two_triangles = [
+        (0, 1),
+        (1, 2),
+        (0, 2),
+        (3, 4),
+        (4, 5),
+        (3, 5),
+    ]
+    results = {
+        backend: compare_paper_wl(
+            cycle_six,
+            two_triangles,
+            pair_kernel=PairKernelConfig(backend=backend, row_chunk_size=2),
+        )
+        for backend in ("count", "multiset", "adaptive")
+    }
+
+    assert {
+        (result.distinguished, result.first_separating_round) for result in results.values()
+    } == {(True, 1)}
+    assert results["count"].round_trace[1].pair_kernel == "count"
+    assert results["count"].round_trace[1].incoming_colors == 3
+    assert results["count"].round_trace[1].count_accumulator == "float64"
+    assert results["multiset"].round_trace[1].pair_kernel == "multiset"
+    assert results["multiset"].round_trace[1].count_accumulator is None
+    assert results["adaptive"].round_trace[1].pair_kernel == "count"
+
+
+def test_adaptive_pair_kernel_falls_back_before_count_workspace_exceeds_budget() -> None:
+    common = {
+        "left_nodes": range(110),
+        "right_nodes": range(110),
+        "rounds": 1,
+        "limits": ResourceLimits(
+            max_states=None,
+            max_color_lookups_per_round=None,
+            max_atomic_checks=None,
+            max_signature_bytes=1024 * 1024,
+            memory_budget_mb=1,
+        ),
+    }
+
+    adaptive = compare_paper_wl([], [], **common)
+    record = adaptive.round_trace[1]
+    assert record.pair_kernel == "multiset"
+    assert record.pair_route_reason == "memory_fallback"
+    assert record.estimated_pair_workspace_bytes > 0
+
+    with pytest.raises(ResourceLimitError, match="count pair-round core/workspace"):
+        compare_paper_wl(
+            [],
+            [],
+            **common,
+            pair_kernel=PairKernelConfig(backend="count"),
+        )
+
+
 def test_paper_k_uses_arity_k_minus_one() -> None:
     triangle = [(0, 1), (1, 2), (0, 2)]
     result = compare_paper_wl(triangle, triangle, paper_k=4, rounds=0)
@@ -55,6 +115,7 @@ def test_paper_k_uses_arity_k_minus_one() -> None:
     assert result.arity == 3
     assert sum(count for _, count in result.round_trace[0].left_histogram) == 27
     assert result.stop_reason == "round_limit"
+    assert result.backend == "joint-exact-generic-fwl"
 
 
 def test_exact_depth_can_forget_while_cumulative_tower_retains() -> None:
@@ -109,7 +170,7 @@ def test_tuple_state_limit_fails_before_refinement() -> None:
         )
 
 
-def test_color_lookup_limit_is_explicit() -> None:
+def test_forced_multiset_color_lookup_limit_is_explicit() -> None:
     triangle = [(0, 1), (1, 2), (0, 2)]
     # Two graphs * 3^2 states * 3 replacements * arity 2 = 108.
     with pytest.raises(ResourceLimitError, match="color lookups"):
@@ -117,6 +178,64 @@ def test_color_lookup_limit_is_explicit() -> None:
             triangle,
             triangle,
             limits=ResourceLimits(max_color_lookups_per_round=107),
+            pair_kernel=PairKernelConfig(backend="multiset"),
+        )
+
+
+def test_adaptive_palette_selection_enforces_multiset_lookup_limit() -> None:
+    triangle = [(0, 1), (1, 2), (0, 2)]
+    with pytest.raises(ResourceLimitError, match="multiset round.*color lookups"):
+        compare_paper_wl(
+            triangle,
+            triangle,
+            rounds=1,
+            limits=ResourceLimits(max_color_lookups_per_round=107),
+            pair_kernel=PairKernelConfig(backend="adaptive", count_color_limit=0),
+        )
+
+
+@pytest.mark.parametrize("backend", ["count", "adaptive"])
+def test_count_route_does_not_spend_the_multiset_lookup_budget(backend: str) -> None:
+    triangle = [(0, 1), (1, 2), (0, 2)]
+    result = compare_paper_wl(
+        triangle,
+        triangle,
+        rounds=1,
+        limits=ResourceLimits(max_color_lookups_per_round=1),
+        pair_kernel=PairKernelConfig(backend=backend),  # type: ignore[arg-type]
+    )
+    assert result.round_trace[1].pair_kernel == "count"
+
+
+def test_adaptive_memory_fallback_enforces_multiset_lookup_limit() -> None:
+    order = 110
+    reference_lookups = 2 * 2 * order**3
+    with pytest.raises(ResourceLimitError, match="multiset round.*color lookups"):
+        compare_paper_wl(
+            [],
+            [],
+            left_nodes=range(order),
+            right_nodes=range(order),
+            rounds=1,
+            limits=ResourceLimits(
+                max_states=None,
+                max_color_lookups_per_round=reference_lookups - 1,
+                max_atomic_checks=None,
+                max_signature_bytes=1024 * 1024,
+                memory_budget_mb=1,
+            ),
+        )
+
+
+def test_generic_round_retains_the_lookup_preflight() -> None:
+    triangle = [(0, 1), (1, 2), (0, 2)]
+    # Two graphs * 3^3 states * 3 replacements * arity 3 = 486.
+    with pytest.raises(ResourceLimitError, match="color lookups"):
+        compare_paper_wl(
+            triangle,
+            triangle,
+            paper_k=4,
+            limits=ResourceLimits(max_color_lookups_per_round=485),
         )
 
 

@@ -36,14 +36,15 @@ from experiments.brec.common import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-PAIR_SCHEMA = "ilg-tower-brec-exact-pair-v2"
-REPORT_SCHEMA = "ilg-tower-brec-exact-report-v2"
+PAIR_SCHEMA = "ilg-tower-brec-exact-pair-v3"
+REPORT_SCHEMA = "ilg-tower-brec-exact-report-v3"
 SOURCE_PATHS = (
     "experiments/_provenance.py",
     "experiments/brec/common.py",
     "experiments/brec/run_exact.py",
     "src/ilg_tower/graphs.py",
     "src/ilg_tower/growth.py",
+    "src/ilg_tower/coherent.py",
     "src/ilg_tower/exact.py",
 )
 
@@ -53,6 +54,7 @@ def _graph_payload(graph: Any) -> tuple[tuple[Any, ...], tuple[tuple[Any, Any], 
 
 
 def _evaluate_pair(task: dict[str, Any]) -> dict[str, Any]:
+    from ilg_tower.coherent import PairKernelConfig
     from ilg_tower.exact import (
         ResourceLimitError,
         ResourceLimits,
@@ -62,6 +64,7 @@ def _evaluate_pair(task: dict[str, Any]) -> dict[str, Any]:
     from ilg_tower.graphs import GraphResourceError
 
     limits = ResourceLimits(**task["limits"])
+    pair_kernel = PairKernelConfig(**task.get("pair_kernel", {}))
     started = time.perf_counter()
     base = {
         "index": task["index"],
@@ -80,6 +83,7 @@ def _evaluate_pair(task: dict[str, Any]) -> dict[str, Any]:
                 rounds=task["settings"]["rounds"],
                 early_stop=task["settings"]["early_stop"],
                 limits=limits,
+                pair_kernel=pair_kernel,
             )
         else:
             result = compare_ilg_wl(
@@ -91,6 +95,7 @@ def _evaluate_pair(task: dict[str, Any]) -> dict[str, Any]:
                 line_depth=task["settings"]["line_depth"],
                 rounds=task["settings"]["rounds"],
                 limits=limits,
+                pair_kernel=pair_kernel,
             )
         distinguished = bool(result.distinguished)
         finite_unresolved = task["settings"]["rounds"] is not None and not distinguished
@@ -283,6 +288,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-color-lookups", type=int, default=500_000_000)
     parser.add_argument("--max-signature-bytes", type=int, default=512 * 1024 * 1024)
     parser.add_argument("--memory-budget-mb", type=int, default=2048)
+    parser.add_argument(
+        "--pair-kernel",
+        choices=("adaptive", "count", "multiset"),
+        default="adaptive",
+    )
+    parser.add_argument("--count-color-limit", type=int, default=8)
+    parser.add_argument("--pair-row-chunk-size", type=int, default=32)
     parser.add_argument("--rerun", action="store_true")
     parser.add_argument("--aggregate-only", action="store_true")
     parser.add_argument(
@@ -326,13 +338,16 @@ def _configured_parser(
         "max_color_lookups_per_round",
         "max_signature_bytes",
         "memory_budget_mb",
+        "pair_kernel",
+        "count_color_limit",
+        "pair_row_chunk_size",
         "output_dir",
     }
     if set(config) != expected:
         raise ValueError(
             f"exact config keys must be exactly {sorted(expected)}, got {sorted(config)}"
         )
-    if config["schema_version"] != 1:
+    if config["schema_version"] != 2:
         raise ValueError("unsupported exact config schema")
     if not isinstance(config["experiment_id"], str) or not config["experiment_id"]:
         raise ValueError("experiment_id must be a nonempty string")
@@ -354,6 +369,8 @@ def _configured_parser(
         "max_color_lookups_per_round": 1,
         "max_signature_bytes": 1,
         "memory_budget_mb": 1,
+        "count_color_limit": 0,
+        "pair_row_chunk_size": 1,
     }.items():
         if type(config[key]) is not int or config[key] < minimum:
             raise ValueError(f"{key} must be an integer >= {minimum}")
@@ -363,6 +380,8 @@ def _configured_parser(
         raise ValueError("early_stop must be Boolean")
     if config["rounds"] != "stable" and (type(config["rounds"]) is not int or config["rounds"] < 0):
         raise ValueError("rounds must be 'stable' or a nonnegative integer")
+    if config["pair_kernel"] not in {"adaptive", "count", "multiset"}:
+        raise ValueError("pair_kernel must be adaptive, count, or multiset")
     if not isinstance(config["brec_path"], str) or not isinstance(config["output_dir"], str):
         raise ValueError("brec_path and output_dir must be strings")
     parser.set_defaults(
@@ -382,6 +401,9 @@ def _configured_parser(
         max_color_lookups=config["max_color_lookups_per_round"],
         max_signature_bytes=config["max_signature_bytes"],
         memory_budget_mb=config["memory_budget_mb"],
+        pair_kernel=config["pair_kernel"],
+        count_color_limit=config["count_color_limit"],
+        pair_row_chunk_size=config["pair_row_chunk_size"],
         fail_on_unresolved=config["fail_on_unresolved"],
     )
     return parser, arguments, config
@@ -416,6 +438,31 @@ def _integer_nth_root(value: int, exponent: int) -> int:
     return low
 
 
+def _effective_vertex_cap(
+    *,
+    paper_k: int,
+    pair_kernel: str,
+    max_vertices: int,
+    max_states: int,
+    max_color_lookups: int,
+) -> int:
+    """Pre-construction vertex cap for the routes known before refinement."""
+
+    arity = paper_k - 1
+    caps = [max_vertices, _integer_nth_root(max_states, arity)]
+    if arity != 2 or pair_kernel == "multiset":
+        # A joint comparison sums the multiset lookup work of both sides; use
+        # the worst-case equal-order bound.  Adaptive paper-3 requests defer
+        # this cap until a round actually selects or falls back to multiset.
+        caps.append(
+            _integer_nth_root(
+                max_color_lookups // (2 * arity),
+                arity + 1,
+            )
+        )
+    return min(caps)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser, arguments, raw_config = _configured_parser(argv)
     args = parser.parse_args(arguments)
@@ -428,10 +475,13 @@ def main(argv: list[str] | None = None) -> int:
         "max_color_lookups",
         "max_signature_bytes",
         "memory_budget_mb",
+        "pair_row_chunk_size",
     ):
         value = getattr(args, name)
         if type(value) is not int or value < 1:
             raise ValueError(f"--{name.replace('_', '-')} must be a positive integer")
+    if type(args.count_color_limit) is not int or args.count_color_limit < 0:
+        raise ValueError("--count-color-limit must be a nonnegative integer")
     if args.aggregate_only and args.pair_index is not None:
         raise ValueError("--aggregate-only and --pair-index are mutually exclusive")
     if args.aggregate_only and args.rerun:
@@ -453,14 +503,15 @@ def main(argv: list[str] | None = None) -> int:
         "max_signature_bytes": args.max_signature_bytes,
         "memory_budget_mb": args.memory_budget_mb,
     }
-    arity = args.paper_k - 1
-    state_vertex_cap = _integer_nth_root(args.max_states, arity)
-    # Joint comparison sums the lookup work of both sides; use the worst-case
-    # equal-order bound so an impossible level is rejected before construction.
-    lookup_vertex_cap = _integer_nth_root(args.max_color_lookups // (2 * arity), arity + 1)
     effective_limits = {
         **declared_limits,
-        "max_vertices": min(args.max_vertices, state_vertex_cap, lookup_vertex_cap),
+        "max_vertices": _effective_vertex_cap(
+            paper_k=args.paper_k,
+            pair_kernel=args.pair_kernel,
+            max_vertices=args.max_vertices,
+            max_states=args.max_states,
+            max_color_lookups=args.max_color_lookups,
+        ),
     }
     settings = {
         "paper_k": args.paper_k,
@@ -471,6 +522,11 @@ def main(argv: list[str] | None = None) -> int:
         "finite_round_nonseparation": "unresolved",
         "declared_limits": declared_limits,
         "limits": effective_limits,
+        "pair_kernel": {
+            "backend": args.pair_kernel,
+            "count_color_limit": args.count_color_limit,
+            "row_chunk_size": args.pair_row_chunk_size,
+        },
     }
     settings_sha256 = canonical_sha256(settings)
     source = source_manifest(SOURCE_PATHS, root=REPO_ROOT)
@@ -527,6 +583,7 @@ def main(argv: list[str] | None = None) -> int:
                     "right_edges": right_edges,
                     "settings": settings,
                     "limits": settings["limits"],
+                    "pair_kernel": settings["pair_kernel"],
                 }
             )
 
