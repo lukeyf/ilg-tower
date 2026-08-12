@@ -142,3 +142,21 @@ allocation.
   contract but has not yet been fully ported into the package.
 - Adaptive/local routes must not be described as exact ILG refinement unless
   their equivalence is separately proved.
+
+## Exploratory BREC executor
+
+`experiments.neural.run_brec` is the runnable evaluation path for the current
+factored and bilinear models. It builds the pair-specific longest feasible
+cumulative prefix, caches each relabelled tower once, trains a fresh model for
+every `(pair, seed)` cell, and records a release-style paired statistic and
+same-graph reliability gate. The seed-2022 control selects one side of the
+current main pair; it never treats artifact row `400 + i` as an aligned
+control. The executor deliberately enables its configured covariance ridge;
+the public BREC evaluator leaves that optional line disabled. This keeps the
+invariant-model statistic defined but precludes a byte-identical protocol
+claim.
+
+The optimized configuration is exploratory. Its schema does not yet pin a
+cross-seed aggregation rule, so the executor emits per-seed outcomes and an
+explicitly scoreless aggregate. It neither reproduces nor inherits the legacy
+359/400 exact-MLP result.

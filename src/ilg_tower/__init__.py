@@ -3,11 +3,13 @@
 from .coherent import (
     PairKernelConfig,
     PairRoundResult,
+    PairSignatureLimitError,
     estimate_pair_workspace_bytes,
     refine_joint_pair_round,
 )
 from .exact import (
     ILGComparisonResult,
+    ResourceLimitError,
     ResourceLimits,
     TowerComparisonResult,
     WLComparisonResult,
@@ -37,6 +39,8 @@ __all__ = [
     "LineGraphLimits",
     "PairKernelConfig",
     "PairRoundResult",
+    "PairSignatureLimitError",
+    "ResourceLimitError",
     "ResourceLimits",
     "TowerComparisonResult",
     "WLComparisonResult",

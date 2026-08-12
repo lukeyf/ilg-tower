@@ -1,0 +1,1237 @@
+{
+  "benchmark_contract": {
+    "correctness": "joint partition equality up to bijective color renaming",
+    "input": "two seeded N-by-N uint64 matrices realizing every declared color",
+    "route_order": [
+      "count",
+      "multiset"
+    ],
+    "timing_scope": "one complete exact joint pair-refinement round"
+  },
+  "calibration": {
+    "by_incoming_color_count": [
+      {
+        "count_faster_cases": 3,
+        "incoming_color_count": 2,
+        "median_count_speedup_over_multiset": 1.1100434596647926,
+        "multiset_faster_or_tied_cases": 0,
+        "orders": [
+          16,
+          32,
+          64
+        ]
+      },
+      {
+        "count_faster_cases": 1,
+        "incoming_color_count": 4,
+        "median_count_speedup_over_multiset": 0.9550375415192627,
+        "multiset_faster_or_tied_cases": 2,
+        "orders": [
+          16,
+          32,
+          64
+        ]
+      },
+      {
+        "count_faster_cases": 0,
+        "incoming_color_count": 8,
+        "median_count_speedup_over_multiset": 0.6748345251262851,
+        "multiset_faster_or_tied_cases": 3,
+        "orders": [
+          16,
+          32,
+          64
+        ]
+      },
+      {
+        "count_faster_cases": 0,
+        "incoming_color_count": 16,
+        "median_count_speedup_over_multiset": 0.34307712334635165,
+        "multiset_faster_or_tied_cases": 3,
+        "orders": [
+          16,
+          32,
+          64
+        ]
+      }
+    ],
+    "recommended_count_color_limit_on_tested_grid": 2,
+    "scope": "hardware-specific observed grid; not a complexity theorem",
+    "threshold_method": "largest tested prefix of increasing C whose median across declared N does not favor multiset"
+  },
+  "config": {
+    "accumulator": "auto",
+    "adaptive_count_color_limit": 8,
+    "color_counts": [
+      2,
+      4,
+      8,
+      16
+    ],
+    "experiment_id": "exact-coherent-kernel-calibration-v1",
+    "max_signature_bytes": 67108864,
+    "orders": [
+      16,
+      32,
+      64
+    ],
+    "output": "results/coherent_scaling.json",
+    "repeats": 3,
+    "row_chunk_size": 16,
+    "schema_version": 1,
+    "seed": 20260812,
+    "warmup": 1
+  },
+  "config_sha256": "468a3326abdf7b33b733ea35d967ec07e53bc2123d3ed631132832d7d0f49abb",
+  "content_sha256": "2873ed510a99c77e46ee749042cfab8cff37d796dbb43a7bfb471c807be9be67",
+  "elapsed_seconds": 0.43604404099460226,
+  "records": [
+    {
+      "calibration": {
+        "adaptive_matches_measured_winner": true,
+        "adaptive_selected_backend": "count",
+        "count_speedup_over_multiset": 1.078146915984008,
+        "measured_median_winner": "count"
+      },
+      "incoming_color_count": 2,
+      "input_sha256": "977665cb45e380b47986421fec036f5793cf21951a22b4db49eb114072119bbb",
+      "joint_partition_equal": true,
+      "joint_partition_sha256": "d9dc5d4ed4016859fb3a0ee8896477a2f77b06ab400c203492feb958b1abe0f3",
+      "observed_input_color_count": 2,
+      "order": 16,
+      "routes": {
+        "count": {
+          "accumulator": "float64",
+          "incoming_color_count": 2,
+          "library_estimated_workspace_bytes": 22016,
+          "output_color_count": 303,
+          "partition_sha256": "d9dc5d4ed4016859fb3a0ee8896477a2f77b06ab400c203492feb958b1abe0f3",
+          "route_reason": "forced",
+          "row_chunk_size": 16,
+          "selected_backend": "count",
+          "signature_bytes_per_unique_color": 12.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.0003844169987132773,
+            "minimum_seconds": 0.00037683299160562456,
+            "samples_seconds": [
+              0.00040183300734497607,
+              0.0003844169987132773,
+              0.00037683299160562456
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 3636,
+          "workspace": {
+            "count_item_bytes": 1,
+            "count_table_chunk_bytes": 1024,
+            "indicator_plane_bytes_per_graph": 4096,
+            "interior_color_pair_products": 1,
+            "joint_input_color_bytes": 4096,
+            "joint_output_color_bytes": 4096,
+            "marginal_bytes_per_graph": 512,
+            "numeric_payload_proxy_bytes": 15872,
+            "one_gemm_product_bytes": 2048,
+            "row_chunk_size_effective": 16,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "stacked_gemm_calls_per_graph": 1,
+            "unique_signature_bytes": 3636
+          }
+        },
+        "multiset": {
+          "accumulator": null,
+          "incoming_color_count": 2,
+          "library_estimated_workspace_bytes": 2176,
+          "output_color_count": 303,
+          "partition_sha256": "d9dc5d4ed4016859fb3a0ee8896477a2f77b06ab400c203492feb958b1abe0f3",
+          "route_reason": "forced",
+          "row_chunk_size": 32,
+          "selected_backend": "multiset",
+          "signature_bytes_per_unique_color": 72.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.00041445800161454827,
+            "minimum_seconds": 0.0003955839929403737,
+            "samples_seconds": [
+              0.0004273750091670081,
+              0.00041445800161454827,
+              0.0003955839929403737
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 21816,
+          "workspace": {
+            "joint_input_color_bytes": 4096,
+            "joint_output_color_bytes": 4096,
+            "numeric_payload_proxy_bytes": 8320,
+            "packed_message_item_bytes": 4,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "signature_payload_bytes_per_state": 64,
+            "sorted_message_work_bytes_per_state": 128,
+            "unique_signature_bytes": 21816
+          }
+        }
+      },
+      "seed_material": [
+        20260812,
+        16,
+        2
+      ]
+    },
+    {
+      "calibration": {
+        "adaptive_matches_measured_winner": false,
+        "adaptive_selected_backend": "count",
+        "count_speedup_over_multiset": 0.8191293243042498,
+        "measured_median_winner": "multiset"
+      },
+      "incoming_color_count": 4,
+      "input_sha256": "523def5c88d89fbb62d3061dee0d9151cf4298d168efce8481a0da97198ad73d",
+      "joint_partition_equal": true,
+      "joint_partition_sha256": "78044aad5975406c36e92452fee3597961cf6ebd7cfa991781ac70268276b145",
+      "observed_input_color_count": 4,
+      "order": 16,
+      "routes": {
+        "count": {
+          "accumulator": "float64",
+          "incoming_color_count": 4,
+          "library_estimated_workspace_bytes": 82944,
+          "output_color_count": 512,
+          "partition_sha256": "78044aad5975406c36e92452fee3597961cf6ebd7cfa991781ac70268276b145",
+          "route_reason": "forced",
+          "row_chunk_size": 16,
+          "selected_backend": "count",
+          "signature_bytes_per_unique_color": 24.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.0005319160118233413,
+            "minimum_seconds": 0.0005205420020502061,
+            "samples_seconds": [
+              0.0005319160118233413,
+              0.0005205420020502061,
+              0.0007196670048870146
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 12288,
+          "workspace": {
+            "count_item_bytes": 1,
+            "count_table_chunk_bytes": 4096,
+            "indicator_plane_bytes_per_graph": 8192,
+            "interior_color_pair_products": 9,
+            "joint_input_color_bytes": 4096,
+            "joint_output_color_bytes": 4096,
+            "marginal_bytes_per_graph": 1024,
+            "numeric_payload_proxy_bytes": 27648,
+            "one_gemm_product_bytes": 6144,
+            "row_chunk_size_effective": 16,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "stacked_gemm_calls_per_graph": 3,
+            "unique_signature_bytes": 12288
+          }
+        },
+        "multiset": {
+          "accumulator": null,
+          "incoming_color_count": 4,
+          "library_estimated_workspace_bytes": 2176,
+          "output_color_count": 512,
+          "partition_sha256": "78044aad5975406c36e92452fee3597961cf6ebd7cfa991781ac70268276b145",
+          "route_reason": "forced",
+          "row_chunk_size": 32,
+          "selected_backend": "multiset",
+          "signature_bytes_per_unique_color": 72.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.00043570800335146487,
+            "minimum_seconds": 0.00043274999188724905,
+            "samples_seconds": [
+              0.0004754999972647056,
+              0.00043570800335146487,
+              0.00043274999188724905
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 36864,
+          "workspace": {
+            "joint_input_color_bytes": 4096,
+            "joint_output_color_bytes": 4096,
+            "numeric_payload_proxy_bytes": 8320,
+            "packed_message_item_bytes": 4,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "signature_payload_bytes_per_state": 64,
+            "sorted_message_work_bytes_per_state": 128,
+            "unique_signature_bytes": 36864
+          }
+        }
+      },
+      "seed_material": [
+        20260812,
+        16,
+        4
+      ]
+    },
+    {
+      "calibration": {
+        "adaptive_matches_measured_winner": false,
+        "adaptive_selected_backend": "count",
+        "count_speedup_over_multiset": 0.6373556759723755,
+        "measured_median_winner": "multiset"
+      },
+      "incoming_color_count": 8,
+      "input_sha256": "2886847c61f7b6db0cb3a5c14bd8f6796bed481ec7a24545755d0758e93627cf",
+      "joint_partition_equal": true,
+      "joint_partition_sha256": "78044aad5975406c36e92452fee3597961cf6ebd7cfa991781ac70268276b145",
+      "observed_input_color_count": 8,
+      "order": 16,
+      "routes": {
+        "count": {
+          "accumulator": "float64",
+          "incoming_color_count": 8,
+          "library_estimated_workspace_bytes": 358400,
+          "output_color_count": 512,
+          "partition_sha256": "78044aad5975406c36e92452fee3597961cf6ebd7cfa991781ac70268276b145",
+          "route_reason": "forced",
+          "row_chunk_size": 16,
+          "selected_backend": "count",
+          "signature_bytes_per_unique_color": 72.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.0007102910021785647,
+            "minimum_seconds": 0.0007039579941192642,
+            "samples_seconds": [
+              0.0007213339995360002,
+              0.0007102910021785647,
+              0.0007039579941192642
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 36864,
+          "workspace": {
+            "count_item_bytes": 1,
+            "count_table_chunk_bytes": 16384,
+            "indicator_plane_bytes_per_graph": 16384,
+            "interior_color_pair_products": 49,
+            "joint_input_color_bytes": 4096,
+            "joint_output_color_bytes": 4096,
+            "marginal_bytes_per_graph": 2048,
+            "numeric_payload_proxy_bytes": 57344,
+            "one_gemm_product_bytes": 14336,
+            "row_chunk_size_effective": 16,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "stacked_gemm_calls_per_graph": 7,
+            "unique_signature_bytes": 36864
+          }
+        },
+        "multiset": {
+          "accumulator": null,
+          "incoming_color_count": 8,
+          "library_estimated_workspace_bytes": 2176,
+          "output_color_count": 512,
+          "partition_sha256": "78044aad5975406c36e92452fee3597961cf6ebd7cfa991781ac70268276b145",
+          "route_reason": "forced",
+          "row_chunk_size": 32,
+          "selected_backend": "multiset",
+          "signature_bytes_per_unique_color": 72.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.0004527080018306151,
+            "minimum_seconds": 0.0004285830073058605,
+            "samples_seconds": [
+              0.0004527080018306151,
+              0.0004285830073058605,
+              0.00048662499466445297
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 36864,
+          "workspace": {
+            "joint_input_color_bytes": 4096,
+            "joint_output_color_bytes": 4096,
+            "numeric_payload_proxy_bytes": 8320,
+            "packed_message_item_bytes": 4,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "signature_payload_bytes_per_state": 64,
+            "sorted_message_work_bytes_per_state": 128,
+            "unique_signature_bytes": 36864
+          }
+        }
+      },
+      "seed_material": [
+        20260812,
+        16,
+        8
+      ]
+    },
+    {
+      "calibration": {
+        "adaptive_matches_measured_winner": true,
+        "adaptive_selected_backend": "multiset",
+        "count_speedup_over_multiset": 0.33783497143583663,
+        "measured_median_winner": "multiset"
+      },
+      "incoming_color_count": 16,
+      "input_sha256": "f29bed5e997520dd4b0e087628b37091b45b2bd523074da0dd172f20acfc90d7",
+      "joint_partition_equal": true,
+      "joint_partition_sha256": "78044aad5975406c36e92452fee3597961cf6ebd7cfa991781ac70268276b145",
+      "observed_input_color_count": 16,
+      "order": 16,
+      "routes": {
+        "count": {
+          "accumulator": "float64",
+          "incoming_color_count": 16,
+          "library_estimated_workspace_bytes": 1523712,
+          "output_color_count": 512,
+          "partition_sha256": "78044aad5975406c36e92452fee3597961cf6ebd7cfa991781ac70268276b145",
+          "route_reason": "forced",
+          "row_chunk_size": 16,
+          "selected_backend": "count",
+          "signature_bytes_per_unique_color": 264.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.0013020410115132108,
+            "minimum_seconds": 0.001300415999139659,
+            "samples_seconds": [
+              0.001350167003693059,
+              0.001300415999139659,
+              0.0013020410115132108
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 135168,
+          "workspace": {
+            "count_item_bytes": 1,
+            "count_table_chunk_bytes": 65536,
+            "indicator_plane_bytes_per_graph": 32768,
+            "interior_color_pair_products": 225,
+            "joint_input_color_bytes": 4096,
+            "joint_output_color_bytes": 4096,
+            "marginal_bytes_per_graph": 4096,
+            "numeric_payload_proxy_bytes": 141312,
+            "one_gemm_product_bytes": 30720,
+            "row_chunk_size_effective": 16,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "stacked_gemm_calls_per_graph": 15,
+            "unique_signature_bytes": 135168
+          }
+        },
+        "multiset": {
+          "accumulator": null,
+          "incoming_color_count": 16,
+          "library_estimated_workspace_bytes": 2176,
+          "output_color_count": 512,
+          "partition_sha256": "78044aad5975406c36e92452fee3597961cf6ebd7cfa991781ac70268276b145",
+          "route_reason": "forced",
+          "row_chunk_size": 32,
+          "selected_backend": "multiset",
+          "signature_bytes_per_unique_color": 72.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.0004398749879328534,
+            "minimum_seconds": 0.00043608299165498465,
+            "samples_seconds": [
+              0.00043608299165498465,
+              0.0004570829914882779,
+              0.0004398749879328534
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 36864,
+          "workspace": {
+            "joint_input_color_bytes": 4096,
+            "joint_output_color_bytes": 4096,
+            "numeric_payload_proxy_bytes": 8320,
+            "packed_message_item_bytes": 4,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "signature_payload_bytes_per_state": 64,
+            "sorted_message_work_bytes_per_state": 128,
+            "unique_signature_bytes": 36864
+          }
+        }
+      },
+      "seed_material": [
+        20260812,
+        16,
+        16
+      ]
+    },
+    {
+      "calibration": {
+        "adaptive_matches_measured_winner": true,
+        "adaptive_selected_backend": "count",
+        "count_speedup_over_multiset": 1.1100434596647926,
+        "measured_median_winner": "count"
+      },
+      "incoming_color_count": 2,
+      "input_sha256": "d8d9da013007adb0d9f4e7ca5a9d8af8e2bc0bce9cf1c460ebbb68ca8bcdfe74",
+      "joint_partition_equal": true,
+      "joint_partition_sha256": "a68b087e5eee29ef701e30051783bbcc6a7e425a1de97870002a02b541703e63",
+      "observed_input_color_count": 2,
+      "order": 32,
+      "routes": {
+        "count": {
+          "accumulator": "float64",
+          "incoming_color_count": 2,
+          "library_estimated_workspace_bytes": 52224,
+          "output_color_count": 921,
+          "partition_sha256": "a68b087e5eee29ef701e30051783bbcc6a7e425a1de97870002a02b541703e63",
+          "route_reason": "forced",
+          "row_chunk_size": 16,
+          "selected_backend": "count",
+          "signature_bytes_per_unique_color": 12.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.001392249992932193,
+            "minimum_seconds": 0.0012809170002583414,
+            "samples_seconds": [
+              0.001392249992932193,
+              0.0012809170002583414,
+              0.0015899999998509884
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 11052,
+          "workspace": {
+            "count_item_bytes": 1,
+            "count_table_chunk_bytes": 2048,
+            "indicator_plane_bytes_per_graph": 16384,
+            "interior_color_pair_products": 1,
+            "joint_input_color_bytes": 16384,
+            "joint_output_color_bytes": 16384,
+            "marginal_bytes_per_graph": 1024,
+            "numeric_payload_proxy_bytes": 56320,
+            "one_gemm_product_bytes": 4096,
+            "row_chunk_size_effective": 16,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "stacked_gemm_calls_per_graph": 1,
+            "unique_signature_bytes": 11052
+          }
+        },
+        "multiset": {
+          "accumulator": null,
+          "incoming_color_count": 2,
+          "library_estimated_workspace_bytes": 8448,
+          "output_color_count": 921,
+          "partition_sha256": "a68b087e5eee29ef701e30051783bbcc6a7e425a1de97870002a02b541703e63",
+          "route_reason": "forced",
+          "row_chunk_size": 32,
+          "selected_backend": "multiset",
+          "signature_bytes_per_unique_color": 136.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.0015454579988727346,
+            "minimum_seconds": 0.0015426249883603305,
+            "samples_seconds": [
+              0.0015839580009924248,
+              0.0015454579988727346,
+              0.0015426249883603305
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 125256,
+          "workspace": {
+            "joint_input_color_bytes": 16384,
+            "joint_output_color_bytes": 16384,
+            "numeric_payload_proxy_bytes": 33024,
+            "packed_message_item_bytes": 4,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "signature_payload_bytes_per_state": 128,
+            "sorted_message_work_bytes_per_state": 256,
+            "unique_signature_bytes": 125256
+          }
+        }
+      },
+      "seed_material": [
+        20260812,
+        32,
+        2
+      ]
+    },
+    {
+      "calibration": {
+        "adaptive_matches_measured_winner": false,
+        "adaptive_selected_backend": "count",
+        "count_speedup_over_multiset": 0.9550375415192627,
+        "measured_median_winner": "multiset"
+      },
+      "incoming_color_count": 4,
+      "input_sha256": "7b976c0c62e24dea1bff027719108f278703117a922fcbf9fb599c42538dc94e",
+      "joint_partition_equal": true,
+      "joint_partition_sha256": "50d52408c632d3d2d2089cf5639d72a9ec80e3a842ffcbfe22b744ccee3c5088",
+      "observed_input_color_count": 4,
+      "order": 32,
+      "routes": {
+        "count": {
+          "accumulator": "float64",
+          "incoming_color_count": 4,
+          "library_estimated_workspace_bytes": 182272,
+          "output_color_count": 2048,
+          "partition_sha256": "50d52408c632d3d2d2089cf5639d72a9ec80e3a842ffcbfe22b744ccee3c5088",
+          "route_reason": "forced",
+          "row_chunk_size": 16,
+          "selected_backend": "count",
+          "signature_bytes_per_unique_color": 24.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.001917332992888987,
+            "minimum_seconds": 0.001904791992274113,
+            "samples_seconds": [
+              0.001917332992888987,
+              0.0023015000042505562,
+              0.001904791992274113
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 49152,
+          "workspace": {
+            "count_item_bytes": 1,
+            "count_table_chunk_bytes": 8192,
+            "indicator_plane_bytes_per_graph": 32768,
+            "interior_color_pair_products": 9,
+            "joint_input_color_bytes": 16384,
+            "joint_output_color_bytes": 16384,
+            "marginal_bytes_per_graph": 2048,
+            "numeric_payload_proxy_bytes": 88064,
+            "one_gemm_product_bytes": 12288,
+            "row_chunk_size_effective": 16,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "stacked_gemm_calls_per_graph": 3,
+            "unique_signature_bytes": 49152
+          }
+        },
+        "multiset": {
+          "accumulator": null,
+          "incoming_color_count": 4,
+          "library_estimated_workspace_bytes": 8448,
+          "output_color_count": 2048,
+          "partition_sha256": "50d52408c632d3d2d2089cf5639d72a9ec80e3a842ffcbfe22b744ccee3c5088",
+          "route_reason": "forced",
+          "row_chunk_size": 32,
+          "selected_backend": "multiset",
+          "signature_bytes_per_unique_color": 136.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.0018311249878024682,
+            "minimum_seconds": 0.0018297080096090212,
+            "samples_seconds": [
+              0.0018530840025050566,
+              0.0018297080096090212,
+              0.0018311249878024682
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 278528,
+          "workspace": {
+            "joint_input_color_bytes": 16384,
+            "joint_output_color_bytes": 16384,
+            "numeric_payload_proxy_bytes": 33024,
+            "packed_message_item_bytes": 4,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "signature_payload_bytes_per_state": 128,
+            "sorted_message_work_bytes_per_state": 256,
+            "unique_signature_bytes": 278528
+          }
+        }
+      },
+      "seed_material": [
+        20260812,
+        32,
+        4
+      ]
+    },
+    {
+      "calibration": {
+        "adaptive_matches_measured_winner": false,
+        "adaptive_selected_backend": "count",
+        "count_speedup_over_multiset": 0.6748345251262851,
+        "measured_median_winner": "multiset"
+      },
+      "incoming_color_count": 8,
+      "input_sha256": "351e10687097a47e116b11355dfa58ceb1aa9ab879fa9ef48605a1015d33570b",
+      "joint_partition_equal": true,
+      "joint_partition_sha256": "50d52408c632d3d2d2089cf5639d72a9ec80e3a842ffcbfe22b744ccee3c5088",
+      "observed_input_color_count": 8,
+      "order": 32,
+      "routes": {
+        "count": {
+          "accumulator": "float64",
+          "incoming_color_count": 8,
+          "library_estimated_workspace_bytes": 749568,
+          "output_color_count": 2048,
+          "partition_sha256": "50d52408c632d3d2d2089cf5639d72a9ec80e3a842ffcbfe22b744ccee3c5088",
+          "route_reason": "forced",
+          "row_chunk_size": 16,
+          "selected_backend": "count",
+          "signature_bytes_per_unique_color": 72.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.0026628750056261197,
+            "minimum_seconds": 0.0026283329934813082,
+            "samples_seconds": [
+              0.0028486249939305708,
+              0.0026628750056261197,
+              0.0026283329934813082
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 147456,
+          "workspace": {
+            "count_item_bytes": 1,
+            "count_table_chunk_bytes": 32768,
+            "indicator_plane_bytes_per_graph": 65536,
+            "interior_color_pair_products": 49,
+            "joint_input_color_bytes": 16384,
+            "joint_output_color_bytes": 16384,
+            "marginal_bytes_per_graph": 4096,
+            "numeric_payload_proxy_bytes": 163840,
+            "one_gemm_product_bytes": 28672,
+            "row_chunk_size_effective": 16,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "stacked_gemm_calls_per_graph": 7,
+            "unique_signature_bytes": 147456
+          }
+        },
+        "multiset": {
+          "accumulator": null,
+          "incoming_color_count": 8,
+          "library_estimated_workspace_bytes": 8448,
+          "output_color_count": 2048,
+          "partition_sha256": "50d52408c632d3d2d2089cf5639d72a9ec80e3a842ffcbfe22b744ccee3c5088",
+          "route_reason": "forced",
+          "row_chunk_size": 32,
+          "selected_backend": "multiset",
+          "signature_bytes_per_unique_color": 136.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.001796999989892356,
+            "minimum_seconds": 0.0017886669957078993,
+            "samples_seconds": [
+              0.001796999989892356,
+              0.0017886669957078993,
+              0.0018089170043822378
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 278528,
+          "workspace": {
+            "joint_input_color_bytes": 16384,
+            "joint_output_color_bytes": 16384,
+            "numeric_payload_proxy_bytes": 33024,
+            "packed_message_item_bytes": 4,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "signature_payload_bytes_per_state": 128,
+            "sorted_message_work_bytes_per_state": 256,
+            "unique_signature_bytes": 278528
+          }
+        }
+      },
+      "seed_material": [
+        20260812,
+        32,
+        8
+      ]
+    },
+    {
+      "calibration": {
+        "adaptive_matches_measured_winner": true,
+        "adaptive_selected_backend": "multiset",
+        "count_speedup_over_multiset": 0.34307712334635165,
+        "measured_median_winner": "multiset"
+      },
+      "incoming_color_count": 16,
+      "input_sha256": "2475a40629f14501be7eeef291c75d66efe807d60a7f207e62c28311d5ac1a89",
+      "joint_partition_equal": true,
+      "joint_partition_sha256": "50d52408c632d3d2d2089cf5639d72a9ec80e3a842ffcbfe22b744ccee3c5088",
+      "observed_input_color_count": 16,
+      "order": 32,
+      "routes": {
+        "count": {
+          "accumulator": "float64",
+          "incoming_color_count": 16,
+          "library_estimated_workspace_bytes": 1822720,
+          "output_color_count": 2048,
+          "partition_sha256": "50d52408c632d3d2d2089cf5639d72a9ec80e3a842ffcbfe22b744ccee3c5088",
+          "route_reason": "forced",
+          "row_chunk_size": 16,
+          "selected_backend": "count",
+          "signature_bytes_per_unique_color": 264.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.0050245000020368025,
+            "minimum_seconds": 0.004678249999415129,
+            "samples_seconds": [
+              0.0050245000020368025,
+              0.004678249999415129,
+              0.005200375002459623
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 540672,
+          "workspace": {
+            "count_item_bytes": 1,
+            "count_table_chunk_bytes": 131072,
+            "indicator_plane_bytes_per_graph": 131072,
+            "interior_color_pair_products": 225,
+            "joint_input_color_bytes": 16384,
+            "joint_output_color_bytes": 16384,
+            "marginal_bytes_per_graph": 8192,
+            "numeric_payload_proxy_bytes": 364544,
+            "one_gemm_product_bytes": 61440,
+            "row_chunk_size_effective": 16,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "stacked_gemm_calls_per_graph": 15,
+            "unique_signature_bytes": 540672
+          }
+        },
+        "multiset": {
+          "accumulator": null,
+          "incoming_color_count": 16,
+          "library_estimated_workspace_bytes": 8448,
+          "output_color_count": 2048,
+          "partition_sha256": "50d52408c632d3d2d2089cf5639d72a9ec80e3a842ffcbfe22b744ccee3c5088",
+          "route_reason": "forced",
+          "row_chunk_size": 32,
+          "selected_backend": "multiset",
+          "signature_bytes_per_unique_color": 136.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.0017237910069525242,
+            "minimum_seconds": 0.0017221250018337741,
+            "samples_seconds": [
+              0.0017237910069525242,
+              0.0017261250031879172,
+              0.0017221250018337741
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 278528,
+          "workspace": {
+            "joint_input_color_bytes": 16384,
+            "joint_output_color_bytes": 16384,
+            "numeric_payload_proxy_bytes": 33024,
+            "packed_message_item_bytes": 4,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "signature_payload_bytes_per_state": 128,
+            "sorted_message_work_bytes_per_state": 256,
+            "unique_signature_bytes": 278528
+          }
+        }
+      },
+      "seed_material": [
+        20260812,
+        32,
+        16
+      ]
+    },
+    {
+      "calibration": {
+        "adaptive_matches_measured_winner": true,
+        "adaptive_selected_backend": "count",
+        "count_speedup_over_multiset": 1.4580983802747514,
+        "measured_median_winner": "count"
+      },
+      "incoming_color_count": 2,
+      "input_sha256": "15d63f138cde56afd3b0047428150aba9d30cdac0a249eb0c182d3592f1b3b18",
+      "joint_partition_equal": true,
+      "joint_partition_sha256": "e6f2178ad6125f6aa3b4311db69a4eb2a00c6d88be2340b75ea76684a3228033",
+      "observed_input_color_count": 2,
+      "order": 64,
+      "routes": {
+        "count": {
+          "accumulator": "float64",
+          "incoming_color_count": 2,
+          "library_estimated_workspace_bytes": 137216,
+          "output_color_count": 3355,
+          "partition_sha256": "e6f2178ad6125f6aa3b4311db69a4eb2a00c6d88be2340b75ea76684a3228033",
+          "route_reason": "forced",
+          "row_chunk_size": 16,
+          "selected_backend": "count",
+          "signature_bytes_per_unique_color": 12.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.004978458993718959,
+            "minimum_seconds": 0.00486554199596867,
+            "samples_seconds": [
+              0.00499133400444407,
+              0.00486554199596867,
+              0.004978458993718959
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 40260,
+          "workspace": {
+            "count_item_bytes": 1,
+            "count_table_chunk_bytes": 4096,
+            "indicator_plane_bytes_per_graph": 65536,
+            "interior_color_pair_products": 1,
+            "joint_input_color_bytes": 65536,
+            "joint_output_color_bytes": 65536,
+            "marginal_bytes_per_graph": 2048,
+            "numeric_payload_proxy_bytes": 210944,
+            "one_gemm_product_bytes": 8192,
+            "row_chunk_size_effective": 16,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "stacked_gemm_calls_per_graph": 1,
+            "unique_signature_bytes": 40260
+          }
+        },
+        "multiset": {
+          "accumulator": null,
+          "incoming_color_count": 2,
+          "library_estimated_workspace_bytes": 16896,
+          "output_color_count": 3355,
+          "partition_sha256": "e6f2178ad6125f6aa3b4311db69a4eb2a00c6d88be2340b75ea76684a3228033",
+          "route_reason": "forced",
+          "row_chunk_size": 32,
+          "selected_backend": "multiset",
+          "signature_bytes_per_unique_color": 264.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.007259082995005883,
+            "minimum_seconds": 0.007149874989409,
+            "samples_seconds": [
+              0.007149874989409,
+              0.007455334009137005,
+              0.007259082995005883
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 885720,
+          "workspace": {
+            "joint_input_color_bytes": 65536,
+            "joint_output_color_bytes": 65536,
+            "numeric_payload_proxy_bytes": 131584,
+            "packed_message_item_bytes": 4,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "signature_payload_bytes_per_state": 256,
+            "sorted_message_work_bytes_per_state": 512,
+            "unique_signature_bytes": 885720
+          }
+        }
+      },
+      "seed_material": [
+        20260812,
+        64,
+        2
+      ]
+    },
+    {
+      "calibration": {
+        "adaptive_matches_measured_winner": true,
+        "adaptive_selected_backend": "count",
+        "count_speedup_over_multiset": 1.1921118890298,
+        "measured_median_winner": "count"
+      },
+      "incoming_color_count": 4,
+      "input_sha256": "d54ecece577b7153d1fc47a772d3c39a4749ba9a7b984a67d4481147f7489dc2",
+      "joint_partition_equal": true,
+      "joint_partition_sha256": "e38400cc14b43b4cb84524880f886b15dafc3119b61e10e2abc58c03540a7910",
+      "observed_input_color_count": 4,
+      "order": 64,
+      "routes": {
+        "count": {
+          "accumulator": "float64",
+          "incoming_color_count": 4,
+          "library_estimated_workspace_bytes": 430080,
+          "output_color_count": 8192,
+          "partition_sha256": "e38400cc14b43b4cb84524880f886b15dafc3119b61e10e2abc58c03540a7910",
+          "route_reason": "forced",
+          "row_chunk_size": 16,
+          "selected_backend": "count",
+          "signature_bytes_per_unique_color": 24.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.00742687500314787,
+            "minimum_seconds": 0.007068165999953635,
+            "samples_seconds": [
+              0.00742687500314787,
+              0.00772016700648237,
+              0.007068165999953635
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 196608,
+          "workspace": {
+            "count_item_bytes": 1,
+            "count_table_chunk_bytes": 16384,
+            "indicator_plane_bytes_per_graph": 131072,
+            "interior_color_pair_products": 9,
+            "joint_input_color_bytes": 65536,
+            "joint_output_color_bytes": 65536,
+            "marginal_bytes_per_graph": 4096,
+            "numeric_payload_proxy_bytes": 307200,
+            "one_gemm_product_bytes": 24576,
+            "row_chunk_size_effective": 16,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "stacked_gemm_calls_per_graph": 3,
+            "unique_signature_bytes": 196608
+          }
+        },
+        "multiset": {
+          "accumulator": null,
+          "incoming_color_count": 4,
+          "library_estimated_workspace_bytes": 16896,
+          "output_color_count": 8192,
+          "partition_sha256": "e38400cc14b43b4cb84524880f886b15dafc3119b61e10e2abc58c03540a7910",
+          "route_reason": "forced",
+          "row_chunk_size": 32,
+          "selected_backend": "multiset",
+          "signature_bytes_per_unique_color": 264.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.008853665989590809,
+            "minimum_seconds": 0.008762540994212031,
+            "samples_seconds": [
+              0.008853665989590809,
+              0.009371542008011602,
+              0.008762540994212031
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 2162688,
+          "workspace": {
+            "joint_input_color_bytes": 65536,
+            "joint_output_color_bytes": 65536,
+            "numeric_payload_proxy_bytes": 131584,
+            "packed_message_item_bytes": 4,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "signature_payload_bytes_per_state": 256,
+            "sorted_message_work_bytes_per_state": 512,
+            "unique_signature_bytes": 2162688
+          }
+        }
+      },
+      "seed_material": [
+        20260812,
+        64,
+        4
+      ]
+    },
+    {
+      "calibration": {
+        "adaptive_matches_measured_winner": false,
+        "adaptive_selected_backend": "count",
+        "count_speedup_over_multiset": 0.8880808891303256,
+        "measured_median_winner": "multiset"
+      },
+      "incoming_color_count": 8,
+      "input_sha256": "4bc290b9617a3bf09b22b37998083a42b4371cfca475d6f74fb7cfc5dbadcfdf",
+      "joint_partition_equal": true,
+      "joint_partition_sha256": "e38400cc14b43b4cb84524880f886b15dafc3119b61e10e2abc58c03540a7910",
+      "observed_input_color_count": 8,
+      "order": 64,
+      "routes": {
+        "count": {
+          "accumulator": "float64",
+          "incoming_color_count": 8,
+          "library_estimated_workspace_bytes": 1630208,
+          "output_color_count": 8192,
+          "partition_sha256": "e38400cc14b43b4cb84524880f886b15dafc3119b61e10e2abc58c03540a7910",
+          "route_reason": "forced",
+          "row_chunk_size": 16,
+          "selected_backend": "count",
+          "signature_bytes_per_unique_color": 72.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.009775291997357272,
+            "minimum_seconds": 0.00962733400228899,
+            "samples_seconds": [
+              0.009878084005322307,
+              0.00962733400228899,
+              0.009775291997357272
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 589824,
+          "workspace": {
+            "count_item_bytes": 1,
+            "count_table_chunk_bytes": 65536,
+            "indicator_plane_bytes_per_graph": 262144,
+            "interior_color_pair_products": 49,
+            "joint_input_color_bytes": 65536,
+            "joint_output_color_bytes": 65536,
+            "marginal_bytes_per_graph": 8192,
+            "numeric_payload_proxy_bytes": 524288,
+            "one_gemm_product_bytes": 57344,
+            "row_chunk_size_effective": 16,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "stacked_gemm_calls_per_graph": 7,
+            "unique_signature_bytes": 589824
+          }
+        },
+        "multiset": {
+          "accumulator": null,
+          "incoming_color_count": 8,
+          "library_estimated_workspace_bytes": 16896,
+          "output_color_count": 8192,
+          "partition_sha256": "e38400cc14b43b4cb84524880f886b15dafc3119b61e10e2abc58c03540a7910",
+          "route_reason": "forced",
+          "row_chunk_size": 32,
+          "selected_backend": "multiset",
+          "signature_bytes_per_unique_color": 264.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.008681250008521602,
+            "minimum_seconds": 0.008539375005057082,
+            "samples_seconds": [
+              0.008712124996236525,
+              0.008539375005057082,
+              0.008681250008521602
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 2162688,
+          "workspace": {
+            "joint_input_color_bytes": 65536,
+            "joint_output_color_bytes": 65536,
+            "numeric_payload_proxy_bytes": 131584,
+            "packed_message_item_bytes": 4,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "signature_payload_bytes_per_state": 256,
+            "sorted_message_work_bytes_per_state": 512,
+            "unique_signature_bytes": 2162688
+          }
+        }
+      },
+      "seed_material": [
+        20260812,
+        64,
+        8
+      ]
+    },
+    {
+      "calibration": {
+        "adaptive_matches_measured_winner": true,
+        "adaptive_selected_backend": "multiset",
+        "count_speedup_over_multiset": 0.47398056769645786,
+        "measured_median_winner": "multiset"
+      },
+      "incoming_color_count": 16,
+      "input_sha256": "738c4a40e92d1523629967158690a5c7f627aaaa65f029d4ef97013e7fddfce7",
+      "joint_partition_equal": true,
+      "joint_partition_sha256": "e38400cc14b43b4cb84524880f886b15dafc3119b61e10e2abc58c03540a7910",
+      "observed_input_color_count": 16,
+      "order": 64,
+      "routes": {
+        "count": {
+          "accumulator": "float64",
+          "incoming_color_count": 16,
+          "library_estimated_workspace_bytes": 2433024,
+          "output_color_count": 8192,
+          "partition_sha256": "e38400cc14b43b4cb84524880f886b15dafc3119b61e10e2abc58c03540a7910",
+          "route_reason": "forced",
+          "row_chunk_size": 16,
+          "selected_backend": "count",
+          "signature_bytes_per_unique_color": 264.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.018105084003764205,
+            "minimum_seconds": 0.0175050419929903,
+            "samples_seconds": [
+              0.018234541988931596,
+              0.0175050419929903,
+              0.018105084003764205
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 2162688,
+          "workspace": {
+            "count_item_bytes": 1,
+            "count_table_chunk_bytes": 262144,
+            "indicator_plane_bytes_per_graph": 524288,
+            "interior_color_pair_products": 225,
+            "joint_input_color_bytes": 65536,
+            "joint_output_color_bytes": 65536,
+            "marginal_bytes_per_graph": 16384,
+            "numeric_payload_proxy_bytes": 1056768,
+            "one_gemm_product_bytes": 122880,
+            "row_chunk_size_effective": 16,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "stacked_gemm_calls_per_graph": 15,
+            "unique_signature_bytes": 2162688
+          }
+        },
+        "multiset": {
+          "accumulator": null,
+          "incoming_color_count": 16,
+          "library_estimated_workspace_bytes": 16896,
+          "output_color_count": 8192,
+          "partition_sha256": "e38400cc14b43b4cb84524880f886b15dafc3119b61e10e2abc58c03540a7910",
+          "route_reason": "forced",
+          "row_chunk_size": 32,
+          "selected_backend": "multiset",
+          "signature_bytes_per_unique_color": 264.0,
+          "timing": {
+            "clock": "time.perf_counter",
+            "measured_iterations": 3,
+            "median_seconds": 0.008581457994296215,
+            "minimum_seconds": 0.008438790988293476,
+            "samples_seconds": [
+              0.008668415990541689,
+              0.008438790988293476,
+              0.008581457994296215
+            ],
+            "warmup_iterations": 1
+          },
+          "unique_signature_bytes": 2162688,
+          "workspace": {
+            "joint_input_color_bytes": 65536,
+            "joint_output_color_bytes": 65536,
+            "numeric_payload_proxy_bytes": 131584,
+            "packed_message_item_bytes": 4,
+            "scope": "numeric payload proxy; excludes Python dictionary/object overhead",
+            "signature_payload_bytes_per_state": 256,
+            "sorted_message_work_bytes_per_state": 512,
+            "unique_signature_bytes": 2162688
+          }
+        }
+      },
+      "seed_material": [
+        20260812,
+        64,
+        16
+      ]
+    }
+  ],
+  "runtime": {
+    "hostname": "Lukes-MacBook-Air.local",
+    "implementation": "CPython",
+    "machine": "arm64",
+    "numpy": "2.5.0",
+    "pid": 49624,
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "python": "3.12.4"
+  },
+  "schema": "ilg-tower-coherent-scaling-v1",
+  "source": {
+    "files": {
+      "experiments/_provenance.py": "3114e5235d97cf1fde8321c8bfc34476f8adfdd12eb532396017f907f9cd0b73",
+      "experiments/scaling/run_coherent.py": "c1a2dabde72070495ceed237a971859f45c20144da15f71aa537aa5949637242",
+      "src/ilg_tower/coherent.py": "8db26b9bcdb14349b0b45a388fb580d9f29d411693a91f44d6f3e428a0db7caa"
+    },
+    "sha256": "272fcc9e4f66dc80f6c08a2bc723608f550ad3e84efa9304182c5b326491de9e"
+  },
+  "source_sha256": "272fcc9e4f66dc80f6c08a2bc723608f550ad3e84efa9304182c5b326491de9e"
+}

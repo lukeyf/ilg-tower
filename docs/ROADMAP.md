@@ -2,12 +2,16 @@
 
 ## P0: faithful optimized reproduction
 
+- Run the new resumable exploratory BREC executor across the declared seed
+  grid, then pin a cross-seed aggregation policy before reporting a headline
+  score.
 - Extend the implemented count/multiset calibration grid to representative
   BREC carriers and promote its conservative configurable threshold into a
   versioned host profile.
-- Add a two-pass exact verified-hash multiset route. The current preflight
-  covers numeric count/multiset workspace and signature payload caps; the new
-  route must additionally bound its bucket/dictionary object overhead.
+- Calibrate Python dictionary/object overhead in the exact multiset route and
+  bind the declared memory guard to observed peak resident memory. The current
+  implementation already vectorizes message construction and sorting while
+  retaining full-signature equality.
 - Port the persistent exact-color quotient executor.
 - Cache device-native CSR/token tensors across epochs and seeds.
 - Fuse the factored activation/reduction kernel.

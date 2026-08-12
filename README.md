@@ -112,7 +112,8 @@ The CLI consumes graph JSON files of the form
 ```bash
 ilg-tower growth graph.json --depth 3 --paper-k 3
 ilg-tower compare left.json right.json --depth 2 --signature cumulative
-ilg-tower compare left.json right.json --pair-kernel adaptive --count-color-limit 8
+ilg-tower compare left.json right.json --pair-kernel adaptive --count-color-limit 8 \
+  --max-signature-bytes 536870912 --memory-budget-mb 2048
 ```
 
 ## Optimized neural model
@@ -171,20 +172,28 @@ python -m experiments.brec.audit_growth --config configs/brec_growth.toml
 python -m experiments.brec.run_exact --config configs/brec_exact.toml
 python -m experiments.brec.audit_kernel_parity --config configs/brec_kernel_parity.toml
 python -m experiments.neural.plan --config configs/brec_neural_optimized.toml
+python -m experiments.neural.run_brec --config configs/brec_neural_optimized.toml \
+  --pair-index 0 --seed 400 --device cpu
 python -m experiments.scaling.run_coherent --config configs/coherent_scaling.toml
 ```
 
 The legacy manifest records the user-verified 359/400 result from the prior
 implementation; it is evidence metadata, not a runnable reproduction claim.
-The optimized configuration is marked exploratory until it earns an
-independently reproduced score. The neural allocation planner is implemented,
-while the full training runner and persistent exact-color quotient port remain
-P0 work. The coherent scaling runner first checks exact count/multiset
-partition agreement at every timed grid point, then records a machine-local
-crossover recommendation. During development, the bounded pinned-BREC parity
-selection also passed 72/72 depth records and 24/24 selected pairs under four
-backend schedules. That generated report is not committed; rerun the audit to
-produce content-addressed evidence for the current source and host.
+The optimized configuration remains exploratory until it earns an independently
+reproduced score. Its resumable runner now trains a fresh model per pair and
+seed, consumes the pair-specific longest feasible cumulative prefix, and uses
+the release-style same-graph reliability control. It deliberately enables the
+configured covariance ridge (the public BREC evaluator leaves that optional
+line disabled), so this is not a byte-for-byte reproduction protocol. It does
+not inherit the legacy score or invent an unstated cross-seed headline rule.
+The persistent exact-color quotient remains future work.
+
+Retained, content-addressed development evidence lives under
+[`publication/evidence`](publication/evidence/README.md): the full 800-graph
+growth audit, the bounded 24-pair/72-depth count-versus-multiset parity audit,
+and the machine-local coherent crossover grid. These records bind the pinned
+BREC digest, configuration, runtime, and source manifest; rerun them before a
+release after any covered source changes.
 
 See [experiments/README.md](experiments/README.md) for provenance and resume
 semantics.
@@ -192,9 +201,16 @@ semantics.
 ## Development
 
 ```bash
-pytest
-ruff check .
+python -m pip install -e '.[dev,neural]'
+python -m pytest
+python -m ruff check .
 ```
 
-No generated datasets, checkpoints, result records, or external BREC artifact
-are committed.
+[`requirements/reproduction-py312.txt`](requirements/reproduction-py312.txt)
+records the dependency versions used for the retained 2026-08-12 development
+evidence. The package metadata intentionally keeps portable lower bounds;
+platform-specific Torch wheels may differ.
+
+No generated datasets, checkpoints, ordinary result directories, or external
+BREC artifact are committed. The small content-addressed audit records under
+`publication/evidence/` are the deliberate publication exception.

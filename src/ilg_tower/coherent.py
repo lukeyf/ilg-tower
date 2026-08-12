@@ -44,6 +44,11 @@ UINT32_MAX = int(np.iinfo(np.uint32).max)
 # carrier regime with ``experiments.scaling.run_coherent``.
 DEFAULT_COUNT_COLOR_LIMIT = 8
 
+# Bound the accumulator-sized output of one broadcasted count matmul.  This
+# still batches several right-color planes when profitable without retaining
+# the complete (C-1)^2 accumulator table on a large carrier.
+_COUNT_PRODUCT_TILE_BYTES = 512 * 1024
+
 
 class PairSignatureLimitError(RuntimeError):
     """The configured storage limit for unique exact signatures was exceeded."""
@@ -61,8 +66,9 @@ class PairKernelConfig:
 
     ``count_color_limit`` is deliberately a palette threshold rather than an
     output-sensitive heuristic: adaptive routing must be decided from the
-    incoming partition.  The default is conservative because the dense count
-    route stores ``C**2`` counts for each state in one row chunk.
+    incoming partition.  ``row_chunk_size`` bounds count-route target rows and
+    multiset-route target columns.  The default is conservative because the
+    dense count route stores ``C**2`` counts for each state in one row chunk.
     """
 
     backend: PairRoundBackend = "adaptive"
@@ -91,7 +97,7 @@ class PairRoundResult:
     backend: SelectedPairRoundBackend
     incoming_color_count: int
     accumulator: SelectedCountAccumulator | None
-    row_chunk_size: int | None
+    row_chunk_size: int
     estimated_workspace_bytes: int
     route_reason: str
     unique_signature_bytes: int
@@ -177,6 +183,21 @@ def _count_dtype(max_order: int) -> np.dtype[np.unsignedinteger]:
     return np.dtype("<u8")
 
 
+def _count_color_batch_size(
+    order: int,
+    reduced_colors: int,
+    chunk_rows: int,
+    accumulator_bytes: int,
+) -> int:
+    if reduced_colors == 0 or order == 0 or chunk_rows == 0:
+        return 0
+    bytes_per_right_color = reduced_colors * chunk_rows * order * accumulator_bytes
+    return max(
+        1,
+        min(reduced_colors, _COUNT_PRODUCT_TILE_BYTES // bytes_per_right_color),
+    )
+
+
 def estimate_pair_workspace_bytes(
     orders: Sequence[int],
     incoming_color_count: int,
@@ -203,8 +224,23 @@ def estimate_pair_workspace_bytes(
     if order == 0:
         return 0
     if backend == "multiset":
-        # Covers the two packed uint64 vectors and the overflow-safe
-        # permutation/two-column payload route.
+        if incoming_color_count**2 <= UINT64_MAX:
+            packed_bytes = (
+                np.dtype(np.uint32).itemsize
+                if incoming_color_count**2 <= UINT32_MAX
+                else np.dtype(np.uint64).itemsize
+            )
+            target_columns = min(order, row_chunk_size)
+            # For one fixed target row the implementation builds and sorts a
+            # [q,N] packed-message tile covering q target columns.  Reserve a
+            # second tile for implementation-dependent sort workspace even
+            # though NumPy's current in-place quicksort normally uses less.
+            # Exact signature keys are accounted for separately.
+            return 2 * target_columns * order * packed_bytes + 2 * order * packed_bytes
+        # The astronomically large-palette route cannot pack a color pair in
+        # uint64.  It deliberately retains the scalar lexicographic fallback,
+        # whose numeric working set is two color vectors, a permutation, and a
+        # two-column payload.
         return 32 * order
 
     selected_accumulator = choose_count_accumulator(order, accumulator)
@@ -215,14 +251,20 @@ def estimate_pair_workspace_bytes(
     colors = incoming_color_count
     reduced = max(0, colors - 1)
     chunk_rows = min(order, row_chunk_size)
+    color_batch_size = _count_color_batch_size(
+        order,
+        reduced,
+        chunk_rows,
+        accumulator_bytes,
+    )
     plane_bytes = colors * order**2 * accumulator_bytes
     marginal_bytes = 2 * order * colors * np.dtype(np.uint64).itemsize
     count_chunk_bytes = chunk_rows * order * colors**2 * count_bytes
     stacked_left_bytes = reduced * chunk_rows * order * accumulator_bytes
     # Float verification may retain the GEMM output, rounded copy, and uint64
-    # copy simultaneously.  Keep the same factor for integer accumulation as
-    # a conservative implementation-independent reserve.
-    product_bytes = 3 * reduced * chunk_rows * order * accumulator_bytes
+    # copy simultaneously. Keep the same factor for integer accumulation as a
+    # conservative implementation-independent reserve.
+    product_bytes = 3 * color_batch_size * reduced * chunk_rows * order * accumulator_bytes
     reconstruction_bytes = 4 * chunk_rows * order * np.dtype(np.uint64).itemsize
     return (
         plane_bytes
@@ -296,19 +338,48 @@ def _count_signature_chunks(
         if color_count == 1:
             counts[:, :, 0, 0] = order
         elif color_count > 1:
-            # Stack all B_b row blocks into one tall left operand.  Each A_a
-            # then needs one GEMM, covering every b for that a.
+            # Stack all B_b row blocks into one tall left operand, then
+            # broadcast it across tiles of A_a planes.  Each matmul call covers
+            # every b and several a values while the output tile remains
+            # bounded on large carriers.
             left = planes[:reduced_colors, row_start:row_stop, :]
             left = left.reshape(reduced_colors * chunk_rows, order)
-            for color_a in range(reduced_colors):
-                product = _integer_product(
-                    left,
-                    planes[color_a],
-                    floating=floating,
+            color_batch_size = _count_color_batch_size(
+                order,
+                reduced_colors,
+                chunk_rows,
+                np.dtype(dtype).itemsize,
+            )
+            for color_start in range(0, reduced_colors, color_batch_size):
+                color_stop = min(reduced_colors, color_start + color_batch_size)
+                if color_stop - color_start == 1:
+                    # Keep a large-carrier singleton tile as a conventional
+                    # 2-D GEMM; adding length-one batch axes only increases
+                    # dispatcher and allocator overhead on common BLAS builds.
+                    product = _integer_product(
+                        left,
+                        planes[color_start],
+                        floating=floating,
+                    )
+                    product = product.reshape(reduced_colors, chunk_rows, order)
+                    counts[:, :, color_start, :reduced_colors] = product.transpose(1, 2, 0)
+                    continue
+                else:
+                    product = _integer_product(
+                        left[None, :, :],
+                        planes[color_start:color_stop],
+                        floating=floating,
+                    )
+                # product is indexed by (a-in-tile, b, local_i, j).
+                product = product.reshape(
+                    color_stop - color_start,
+                    reduced_colors,
+                    chunk_rows,
+                    order,
                 )
-                # product is indexed by (b, local_i, j).
-                product = product.reshape(reduced_colors, chunk_rows, order)
-                counts[:, :, color_a, :reduced_colors] = product.transpose(1, 2, 0)
+                counts[:, :, color_start:color_stop, :reduced_colors] = product.transpose(
+                    2, 3, 0, 1
+                )
 
             last = reduced_colors
             for color_a in range(reduced_colors):
@@ -334,34 +405,77 @@ def _count_signature_chunks(
                 yield row * order + column, signature
 
 
-def _multiset_signatures(
+def _unpacked_multiset_signatures(
     colors: np.ndarray,
-    incoming_color_count: int,
 ) -> Iterator[tuple[int, bytes]]:
-    """Yield exact sorted message signatures with overflow-safe packing."""
+    """Yield exact signatures when one color pair cannot fit in uint64."""
 
     order = colors.shape[0]
-    packed = incoming_color_count**2 <= UINT64_MAX
-    packed_dtype = np.uint32 if incoming_color_count**2 <= UINT32_MAX else np.uint64
     for row in range(order):
         for column in range(order):
             first = colors[:, column]
             second = colors[row, :]
-            if packed:
-                messages = first * np.uint64(incoming_color_count) + second
-                messages.sort()
-                payload = messages.astype(packed_dtype, copy=False)
-                if payload.dtype.itemsize == 4:
-                    payload = payload.astype("<u4", copy=False)
-                else:
-                    payload = payload.astype("<u8", copy=False)
-            else:
-                permutation = np.lexsort((second, first))
-                payload = np.empty((order, 2), dtype="<u8")
-                payload[:, 0] = first[permutation]
-                payload[:, 1] = second[permutation]
+            permutation = np.lexsort((second, first))
+            payload = np.empty((order, 2), dtype="<u8")
+            payload[:, 0] = first[permutation]
+            payload[:, 1] = second[permutation]
             signature = struct.pack("<Q", int(colors[row, column])) + payload.tobytes()
             yield row * order + column, signature
+
+
+def _multiset_signature_chunks(
+    colors: np.ndarray,
+    incoming_color_count: int,
+    *,
+    row_chunk_size: int,
+) -> Iterator[tuple[int, bytes]]:
+    """Yield exact sorted-message signatures from vectorized row tiles.
+
+    For each target row, broadcasting constructs ``q`` replacement multisets
+    as one ``[q,N]`` tile and NumPy sorts them along the replacement axis in
+    compiled code.  Grouping still uses the complete byte payload, so neither
+    a digest nor a candidate hash can merge unequal signatures.
+
+    If ``C**2`` does not fit in uint64, packing itself would be lossy.  That
+    unreachable-under-normal-resource-limits case uses the explicit two-column
+    lexicographic representation instead.
+    """
+
+    order = colors.shape[0]
+    if order == 0:
+        return
+    if incoming_color_count**2 > UINT64_MAX:
+        yield from _unpacked_multiset_signatures(colors)
+        return
+
+    payload_dtype = np.dtype("<u4" if incoming_color_count**2 <= UINT32_MAX else "<u8")
+    for row in range(order):
+        for column_start in range(0, order, row_chunk_size):
+            column_stop = min(order, column_start + row_chunk_size)
+            target_columns = column_stop - column_start
+            messages = np.empty((target_columns, order), dtype=payload_dtype)
+            # Axis convention is [local_j, g].  Every entry is
+            # c(g,j) * C + c(i,g), an injective ordered-pair packing.
+            np.multiply(
+                colors[:, column_start:column_stop].T,
+                incoming_color_count,
+                out=messages,
+                casting="unsafe",
+            )
+            np.add(
+                messages,
+                colors[row, None, :],
+                out=messages,
+                casting="unsafe",
+            )
+            messages.sort(axis=-1)
+
+            for local_j in range(target_columns):
+                column = column_start + local_j
+                signature = (
+                    struct.pack("<Q", int(colors[row, column])) + messages[local_j].tobytes()
+                )
+                yield row * order + column, signature
 
 
 def _joint_canonicalize(
@@ -440,7 +554,14 @@ def refine_joint_pair_round(
             for matrix in validated
         )
     else:
-        streams = tuple(_multiset_signatures(matrix, incoming_color_count) for matrix in validated)
+        streams = tuple(
+            _multiset_signature_chunks(
+                matrix,
+                incoming_color_count,
+                row_chunk_size=config.row_chunk_size,
+            )
+            for matrix in validated
+        )
 
     colors, color_count, signature_bytes = _joint_canonicalize(
         validated,
@@ -460,7 +581,7 @@ def refine_joint_pair_round(
         backend=selected,
         incoming_color_count=incoming_color_count,
         accumulator=accumulator,
-        row_chunk_size=config.row_chunk_size if selected == "count" else None,
+        row_chunk_size=config.row_chunk_size,
         estimated_workspace_bytes=workspace_bytes,
         route_reason="palette" if config.backend == "adaptive" else "forced",
         unique_signature_bytes=signature_bytes,

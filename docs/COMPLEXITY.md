@@ -272,6 +272,11 @@ n_2=\sum_v\binom{d(v)}2,
 n_3=\sum_{uv\in E}\binom{d(u)+d(v)-2}{2}.
 $$
 
+The table and proxy counts in this section are retained in the
+content-addressed
+[`brec_growth_v1.json`](../publication/evidence/brec_growth_v1.json) report,
+which records the dataset, configuration, source manifest, and runtime.
+
 | order | median | p90 | p95 | maximum |
 |---|---:|---:|---:|---:|
 | $n_0$ | 10 | 84 | 106 | 198 |
@@ -358,10 +363,10 @@ Primary sources:
 6. **Compiled exact refinement.** Replace Python per-cell byte signatures
    and tiny sorts by low-color intersection counts, packed/radix kernels, and
    eventually a work-list coherent refinement.  The low-color count/GEMM
-   route and exact multiset fallback are now implemented and validated under
-   adversarial schedule switching. A reproducible host-calibration grid and
-   numeric workspace preflight are also implemented; a vectorized verified-
-   hash fallback and calibrated Python-object-overhead bound remain open.
+   route and vectorized exact multiset fallback are now implemented and
+   validated under adversarial schedule switching. A reproducible
+   host-calibration grid and numeric workspace preflight are also implemented;
+   a calibrated Python-object-overhead bound remains open.
 7. **Persistent exact quotient.** Cache structural class/token plans across
    seeds.  The research target is quotient-first line lifting that never
    expands highly symmetric $n_r^2$ carriers.

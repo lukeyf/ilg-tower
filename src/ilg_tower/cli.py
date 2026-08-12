@@ -37,6 +37,10 @@ def _limits(arguments: argparse.Namespace) -> ResourceLimits:
         max_vertices=arguments.max_vertices,
         max_edges=arguments.max_edges,
         max_states=arguments.max_states,
+        max_color_lookups_per_round=arguments.max_color_lookups_per_round,
+        max_atomic_checks=arguments.max_atomic_checks,
+        max_signature_bytes=arguments.max_signature_bytes,
+        max_recorded_histogram_entries=arguments.max_recorded_histogram_entries,
         memory_budget_mb=arguments.memory_budget_mb,
     )
 
@@ -45,6 +49,10 @@ def _add_limits(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-vertices", type=int, default=250_000)
     parser.add_argument("--max-edges", type=int, default=8_000_000)
     parser.add_argument("--max-states", type=int, default=5_000_000)
+    parser.add_argument("--max-color-lookups-per-round", type=int, default=500_000_000)
+    parser.add_argument("--max-atomic-checks", type=int, default=10_000_000)
+    parser.add_argument("--max-signature-bytes", type=int, default=512 * 1024 * 1024)
+    parser.add_argument("--max-recorded-histogram-entries", type=int, default=4_096)
     parser.add_argument("--memory-budget-mb", type=int, default=2048)
 
 
@@ -78,6 +86,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     compare.add_argument("--count-color-limit", type=int, default=8)
     compare.add_argument("--pair-row-chunk-size", type=int, default=32)
+    compare.add_argument(
+        "--count-accumulator",
+        choices=("auto", "float64", "uint64"),
+        default="auto",
+    )
     _add_limits(compare)
     return parser
 
@@ -105,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
                 backend=arguments.pair_kernel,
                 count_color_limit=arguments.count_color_limit,
                 row_chunk_size=arguments.pair_row_chunk_size,
+                accumulator=arguments.count_accumulator,
             ),
         }
         if arguments.signature == "root":

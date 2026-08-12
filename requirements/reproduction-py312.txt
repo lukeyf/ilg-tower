@@ -1,0 +1,9 @@
+# Tested publication environment (macOS arm64, Python 3.12.4).
+# Install the package first, then use this file to reproduce the recorded
+# development environment. Platform-specific Torch wheels may differ.
+build==1.5.0
+networkx==3.6.1
+numpy==2.5.0
+pytest==9.1.1
+ruff==0.16.2
+torch==2.12.1

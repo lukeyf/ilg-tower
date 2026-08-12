@@ -84,3 +84,39 @@ def test_compare_cli_exposes_exact_pair_kernel_telemetry(tmp_path, capsys) -> No
     assert payload["round_trace"][1]["incoming_colors"] == 3
     assert payload["round_trace"][1]["estimated_pair_workspace_bytes"] > 0
     assert payload["round_trace"][1]["pair_route_reason"] == "forced"
+
+
+def test_compare_cli_exposes_critical_exact_resource_controls(tmp_path, capsys) -> None:
+    graph = tmp_path / "edge.json"
+    graph.write_text('{"nodes":[0,1],"edges":[[0,1]]}', encoding="utf-8")
+
+    assert (
+        main(
+            [
+                "compare",
+                str(graph),
+                str(graph),
+                "--rounds",
+                "1",
+                "--signature",
+                "root",
+                "--pair-kernel",
+                "count",
+                "--count-accumulator",
+                "uint64",
+                "--max-color-lookups-per-round",
+                "1",
+                "--max-atomic-checks",
+                "100",
+                "--max-signature-bytes",
+                "1048576",
+                "--max-recorded-histogram-entries",
+                "16",
+            ]
+        )
+        == 0
+    )
+    payload = json.loads(capsys.readouterr().out)
+    record = payload["round_trace"][1]
+    assert record["pair_kernel"] == "count"
+    assert record["count_accumulator"] == "uint64"

@@ -2,7 +2,9 @@
 
 All experiment outputs are content-addressed and bind the source files,
 configuration, runtime, and external dataset digest used to produce them.
-Generated data and result records are not committed.
+Datasets, checkpoints, and ordinary result directories are not committed;
+the small release-facing audit records under `publication/evidence/` are the
+deliberate exception.
 
 The `experiments/` modules and `configs/` files are checkout-only research
 assets. They are intentionally not included in the installable wheel, whose
@@ -45,10 +47,12 @@ python -m experiments.brec.audit_kernel_parity \
   --config configs/brec_kernel_parity.toml
 ```
 
-This optional audit requires the external artifact. In one unretained local
-development run against the pinned SHA-256, all 72 depth records passed, with
-24/24 pairs fully checked and no backend substitution. Rerun it to create a
-content-addressed report for the current source and machine.
+This optional audit requires the external artifact. The retained development
+record at
+[`publication/evidence/brec_kernel_parity_v1.json`](../publication/evidence/brec_kernel_parity_v1.json)
+passed all 72 depth records, with 24/24 pairs fully checked and no backend
+substitution. Its source manifest describes the exact checkpoint tested;
+rerun the audit after covered source changes.
 
 For array jobs, add `--pair-index INDEX`. For one-process diagnostics, add
 `--workers 1`. `--signature exact-depth` evaluates only the deepest level;
@@ -75,10 +79,24 @@ python -m experiments.neural.plan \
   --config configs/brec_neural_optimized.toml
 ```
 
-The planner creates a reproducible allocation contract. The full BREC training
-runner is future work; when implemented, it must consume that plan and preserve
-its configuration hash, selected depth, cache identity, and reliability
-protocol in every result record.
+Run one or more exploratory pair/seed cells with the same allocation contract:
+
+```bash
+python -m experiments.neural.run_brec \
+  --config configs/brec_neural_optimized.toml \
+  --pair-index 0 --seed 400 --device cpu
+```
+
+The runner writes one atomic cell per fresh model and an aggregate after every
+attempt. Each record binds the configuration, source, pinned artifact, exact
+pair, selected depth, runtime contract, relabel seeds, and seed-2022
+same-graph reliability control. It deliberately enables the configured
+covariance ridge, unlike the public evaluator's default path; this makes the
+invariant model's singular-covariance case defined, but also makes the contract
+release-style rather than byte-identical. The current schema intentionally
+leaves cross-seed aggregation undefined, so the runner reports per-seed
+outcomes and does not manufacture a headline score or inherit the legacy
+359/400 value.
 
 ## Synthetic scaling
 

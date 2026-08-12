@@ -5,6 +5,7 @@ from collections.abc import Sequence
 import numpy as np
 import pytest
 
+import ilg_tower.coherent as coherent_module
 from ilg_tower.coherent import (
     FLOAT64_EXACT_INTEGER_MAX,
     PairKernelConfig,
@@ -152,6 +153,43 @@ def _scatter_refine_joint_pair_round(
     return (outputs[0], outputs[1]), len(namespace)
 
 
+def _literal_multiset_refine_joint_pair_round(
+    matrices: tuple[np.ndarray, np.ndarray],
+) -> tuple[tuple[np.ndarray, np.ndarray], int]:
+    """Literal tuple oracle that does not allocate a C-by-C count table."""
+
+    signatures: list[list[tuple[int, tuple[tuple[int, int], ...]]]] = []
+    namespace: set[tuple[int, tuple[tuple[int, int], ...]]] = set()
+    for colors in matrices:
+        graph_signatures = []
+        for row in range(colors.shape[0]):
+            for column in range(colors.shape[0]):
+                signature = (
+                    int(colors[row, column]),
+                    tuple(
+                        sorted(
+                            (int(colors[replacement, column]), int(colors[row, replacement]))
+                            for replacement in range(colors.shape[0])
+                        )
+                    ),
+                )
+                graph_signatures.append(signature)
+                namespace.add(signature)
+        signatures.append(graph_signatures)
+
+    canonical = {signature: color for color, signature in enumerate(sorted(namespace))}
+    outputs = []
+    for colors, graph_signatures in zip(matrices, signatures, strict=True):
+        outputs.append(
+            np.fromiter(
+                (canonical[signature] for signature in graph_signatures),
+                dtype=np.uint64,
+                count=colors.size,
+            ).reshape(colors.shape)
+        )
+    return (outputs[0], outputs[1]), len(namespace)
+
+
 def test_count_multiset_and_alternating_schedules_agree_on_256_seeded_cases() -> None:
     rng = np.random.default_rng(0xC0A3E3)
     count_config = PairKernelConfig(backend="count", row_chunk_size=2)
@@ -168,12 +206,14 @@ def test_count_multiset_and_alternating_schedules_agree_on_256_seeded_cases() ->
         assert _refines(multiset.colors, initial)
 
         # Compare an all-multiset reference with an adversarial schedule that
-        # changes the representation every round.
+        # changes the representation every round, all the way to stability.
         reference_colors = initial
         reference_count = incoming_colors
         alternating_colors = initial
         alternating_count = incoming_colors
-        for round_index in range(3):
+        maximum_rounds = sum(matrix.size for matrix in initial) + 1
+        for round_index in range(maximum_rounds):
+            previous_count = reference_count
             reference = refine_joint_pair_round(
                 reference_colors,
                 reference_count,
@@ -193,6 +233,10 @@ def test_count_multiset_and_alternating_schedules_agree_on_256_seeded_cases() ->
             reference_count = reference.color_count
             alternating_colors = alternating.colors
             alternating_count = alternating.color_count
+            if reference_count == previous_count:
+                break
+        else:  # pragma: no cover - finite refinement bound
+            raise AssertionError(f"case {case_index} did not stabilize")
 
 
 def test_count_and_multiset_match_literal_scatter_on_200_wider_random_pairs() -> None:
@@ -229,6 +273,98 @@ def test_count_and_multiset_match_literal_scatter_on_200_wider_random_pairs() ->
         assert scatter_count == count.color_count == multiset.color_count, case_index
         assert _same_joint_partition(scatter_colors, count.colors), case_index
         assert _same_joint_partition(scatter_colors, multiset.colors), case_index
+
+
+def test_vectorized_multiset_tiles_are_exact_and_chunk_invariant_on_unequal_orders() -> None:
+    rng = np.random.default_rng(0x71E5)
+    raw = (
+        rng.integers(0, 7, (11, 11), dtype=np.uint64),
+        rng.integers(0, 7, (8, 8), dtype=np.uint64),
+    )
+    matrices, incoming_colors = _compress_joint_palette(raw)
+    literal, literal_count = _literal_multiset_refine_joint_pair_round(matrices)
+
+    results = [
+        refine_joint_pair_round(
+            matrices,
+            incoming_colors,
+            config=PairKernelConfig(backend="multiset", row_chunk_size=chunk_size),
+        )
+        for chunk_size in (1, 3, 64)
+    ]
+    for result in results:
+        assert result.color_count == literal_count
+        assert _same_joint_partition(result.colors, literal)
+    assert all(
+        np.array_equal(result.colors[side], results[0].colors[side])
+        for result in results[1:]
+        for side in (0, 1)
+    )
+
+
+def test_multiset_falls_back_to_unpacked_pairs_before_uint64_packing_overflows() -> None:
+    incoming_colors = 2**32 + 1
+    high = np.uint64(incoming_colors - 1)
+    matrices = (
+        np.array([[0, high], [1, 0]], dtype=np.uint64),
+        np.array([[0, 1], [high, 0]], dtype=np.uint64),
+    )
+    literal, literal_count = _literal_multiset_refine_joint_pair_round(matrices)
+    result = refine_joint_pair_round(
+        matrices,
+        incoming_colors,
+        config=PairKernelConfig(backend="multiset", row_chunk_size=2),
+    )
+    assert result.color_count == literal_count
+    assert _same_joint_partition(result.colors, literal)
+
+
+def test_multiset_uses_exact_uint64_packing_beyond_the_uint32_palette_envelope() -> None:
+    incoming_colors = 2**16
+    high = np.uint64(incoming_colors - 1)
+    matrices = (
+        np.array([[0, high], [1, 0]], dtype=np.uint64),
+        np.array([[0, 1], [high, 0]], dtype=np.uint64),
+    )
+    literal, literal_count = _literal_multiset_refine_joint_pair_round(matrices)
+    result = refine_joint_pair_round(
+        matrices,
+        incoming_colors,
+        config=PairKernelConfig(backend="multiset", row_chunk_size=1),
+    )
+    assert result.color_count == literal_count
+    assert _same_joint_partition(result.colors, literal)
+
+
+def test_count_route_batches_multiple_right_color_planes_per_matmul(monkeypatch) -> None:
+    rng = np.random.default_rng(0xBA7C)
+    matrices = (
+        rng.integers(0, 6, (5, 5), dtype=np.uint64),
+        rng.integers(0, 6, (3, 3), dtype=np.uint64),
+    )
+    calls: list[tuple[tuple[int, ...], tuple[int, ...]]] = []
+    original = coherent_module._integer_product
+
+    def recording_product(
+        block: np.ndarray,
+        right: np.ndarray,
+        *,
+        floating: bool,
+    ) -> np.ndarray:
+        calls.append((block.shape, right.shape))
+        return original(block, right, floating=floating)
+
+    monkeypatch.setattr(coherent_module, "_integer_product", recording_product)
+    result = refine_joint_pair_round(
+        matrices,
+        6,
+        config=PairKernelConfig(backend="count", row_chunk_size=2),
+    )
+
+    assert result.color_count >= 6
+    assert len(calls) == 3 + 2  # ceil(5 / 2) plus ceil(3 / 2) target-row chunks
+    assert all(block_shape[0] == 1 for block_shape, _ in calls)
+    assert all(right_shape[0] == 5 for _, right_shape in calls)
 
 
 def test_explicit_empty_complete_disconnected_and_isolate_cases_match() -> None:
@@ -319,6 +455,27 @@ def test_workspace_estimate_tracks_palette_chunk_and_backend() -> None:
         backend="multiset",
     )
     assert 0 < multiset < small_count < large_count
+
+    one_column_multiset = estimate_pair_workspace_bytes(
+        (20, 30),
+        6,
+        backend="multiset",
+        row_chunk_size=1,
+    )
+    whole_row_multiset = estimate_pair_workspace_bytes(
+        (20, 30),
+        6,
+        backend="multiset",
+        row_chunk_size=100,
+    )
+    assert one_column_multiset < multiset == whole_row_multiset
+    # The effective target-column tile saturates at the carrier order.
+    assert whole_row_multiset == estimate_pair_workspace_bytes(
+        (20, 30),
+        6,
+        backend="multiset",
+        row_chunk_size=30,
+    )
 
 
 def test_joint_namespace_aligns_equal_signatures_across_graphs() -> None:

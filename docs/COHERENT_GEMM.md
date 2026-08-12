@@ -97,7 +97,8 @@ sum_b N_ba(i,j) = #{g : c(g,j)=a},
 sum_a N_ba(i,j) = #{g : c(i,g)=b}.
 ```
 
-The implementation chunks target rows so its count workspace is bounded by
+The implementation chunks target rows and batches interior color planes so
+its count workspace is bounded by
 approximately `q * N * C^2 * sizeof(count)`, where `q` is the row chunk.
 Counts can be stored as `uint8`, `uint16`, `uint32`, or `uint64` according to
 the larger of the two compared carrier orders.  The old color is encoded
@@ -120,15 +121,16 @@ memory remaining after core/workspace arrays.
 ### Exact high-color route
 
 The packed message at replacement `g` is the ordered color pair
-`(c(i,g),c(g,j))`.  Packing, sorting, and comparing the full rows is exact.
-Hashing may accelerate candidate buckets, but final grouping must compare
-complete signatures inside each equal-hash bucket.
+`(c(i,g),c(g,j))`. The implementation builds target-column tiles, sorts each
+complete replacement row in compiled NumPy code, and jointly groups the full
+byte payload. This is deterministic and exact; Python hashing is only a
+dictionary lookup accelerator, so unequal signatures cannot merge.
 
 Checking only adjacent rows after sorting by hash is insufficient.  Under a
 collision, a bucket ordered `A, B, A` would split two equal `A` signatures.
-A collision-safe implementation must exact-group the entire bucket, for
-example with a bucket-local dictionary keyed by full rows.  A constant-hash
-test should be part of the acceptance suite.
+A future candidate-hash implementation must exact-group the entire bucket,
+for example with a bucket-local dictionary keyed by full rows. A constant-hash
+test would then be part of its acceptance suite.
 
 ### Complexity
 
@@ -141,9 +143,9 @@ state Theta(C N^2 + q C^2 N)
 ```
 
 up to grouping overhead.  Fast multiplication changes the product term to
-`O(C^2 N^omega)`.  The exact multiset reference performs `N^2` sorts of
-length `N`, in addition to message construction.  Neither route removes the
-intrinsic `Theta(N^2)` pair-state barrier.
+`O(C^2 N^omega)`. The exact multiset route performs one length-`N` sort per
+pair state, but constructs and sorts many target columns per compiled tile.
+Neither route removes the intrinsic `Theta(N^2)` pair-state barrier.
 
 The count route is attractive precisely on coherent families where `C`
 stays small.  It becomes a bad choice on CFI-like inputs whose color count
@@ -174,15 +176,19 @@ it forces both routes on identical seeded `N x C` cases, checks joint
 partition equality, and only then records timings, workspace telemetry,
 source/config hashes, and a hardware-specific threshold for the tested grid.
 The committed default grid (`N` 16/32/64 and `C` 2/4/8/16) is designed to
-calibrate the configurable default limit, currently `C <= 8`. The generated JSON—not the
-default itself—is the evidence to use when selecting a threshold on a host.
+calibrate the configurable routing limit, whose portable conservative default
+is currently `C <= 8`. The retained run on this host recommends `C <= 2` for
+that small synthetic grid. The generated JSON—not either default—is the
+evidence to use when selecting a threshold on another host or workload.
 
 The optional `experiments.brec.audit_kernel_parity` runner implements the
-pinned-dataset part of this protocol. In one unretained local development run
-on the official artifact SHA-256, the committed 24-pair bounded selection
-passed all 72 requested depth records (0/1/2), two rounds, and all four
-forced/alternating schedules. Reruns bind the exact artifact, source, config,
-carrier, trajectories, and partition digests in a content-addressed report.
+pinned-dataset part of this protocol. The retained development record
+[`brec_kernel_parity_v1.json`](../publication/evidence/brec_kernel_parity_v1.json)
+passes the committed 24-pair bounded selection at all 72 requested depth
+records (0/1/2), two rounds, and all four forced/alternating schedules. It
+binds the exact artifact, source, config, carrier, trajectories, and partition
+digests. Its source manifest is the authority for the tested checkpoint;
+rerun after changes to covered source files.
 
 ## Neural structure with 3-WL separating power
 
