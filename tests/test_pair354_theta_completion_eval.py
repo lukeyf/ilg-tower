@@ -145,6 +145,53 @@ def test_completion_bank_certificate_requires_live_persisted_audit(tmp_path: Pat
         raise AssertionError("tampered structural audit was admitted")
 
 
+def test_default_relative_output_main_runs_actual_production_preflight(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    burnside_path = (
+        theta_eval.DEFAULT_BURNSIDE_TOP
+        if theta_eval.DEFAULT_BURNSIDE_TOP.is_absolute()
+        else REPO_ROOT / theta_eval.DEFAULT_BURNSIDE_TOP
+    ).resolve()
+    bank_path = (
+        theta_eval.DEFAULT_BANK_ARTIFACT
+        if theta_eval.DEFAULT_BANK_ARTIFACT.is_absolute()
+        else REPO_ROOT / theta_eval.DEFAULT_BANK_ARTIFACT
+    ).resolve()
+    assert burnside_path.is_file() and bank_path.is_file()
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "evaluate_pair354_theta_completion_bank.py",
+            "--burnside-top",
+            str(burnside_path),
+            "--bank-artifact",
+            str(bank_path),
+        ],
+    )
+    theta_eval.main()
+
+    top_path = (
+        tmp_path
+        / theta_eval.DEFAULT_OUTPUT_DIR
+        / "preflight"
+        / f"pair_{theta_eval.PAIR_INDEX:06d}.json"
+    )
+    top = json.loads(top_path.read_text(encoding="utf-8"))
+    assert top["status"] == "ok"
+    assert top["settings"]["mode"] == "preflight"
+    assert top["content_sha256"] == content_sha256(top)
+    for side in ("left", "right"):
+        request = top["requests"][side]
+        assert Path(request["contribution_output_path"]).is_absolute()
+        assert top["sides"][side]["status"] == "ok"
+        assert not _process_group_members(top["sides"][side]["resource"]["process_group_id"])
+
+
 def test_completion_contribution_artifact_round_trip(tmp_path: Path) -> None:
     rng = np.random.default_rng(354)
     shape = (164, 9)

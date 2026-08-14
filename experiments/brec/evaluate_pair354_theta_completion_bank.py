@@ -2428,6 +2428,7 @@ def main() -> None:
     parser = _parser()
     args = parser.parse_args()
     _validate_cli(args, parser)
+    output_dir = args.output_dir.resolve()
     burnside = validate_burnside_input(
         args.burnside_top,
         left_npz=args.left_npz,
@@ -2469,7 +2470,7 @@ def main() -> None:
     }
     config_sha256 = canonical_sha256(config)
     mode = settings["mode"]
-    top_path = args.output_dir / mode / f"pair_{PAIR_INDEX:06d}.json"
+    top_path = output_dir / mode / f"pair_{PAIR_INDEX:06d}.json"
     if not args.rerun and top_path.is_file() and _cached_valid(top_path, config_sha256):
         print(f"cached {top_path}")
         return
@@ -2477,7 +2478,7 @@ def main() -> None:
     native_build = None
     if mode == "evaluate":
         native_build = _prepare_native_build(
-            output_dir=args.output_dir,
+            output_dir=output_dir,
             settings=settings,
             source=source,
             profile=backend_profile,
@@ -2485,7 +2486,7 @@ def main() -> None:
             rerun=args.rerun,
         )
 
-    worker_dir = args.output_dir / ".workers" / uuid.uuid4().hex
+    worker_dir = output_dir / ".workers" / uuid.uuid4().hex
     worker_dir.mkdir(parents=True, exist_ok=True)
     sides: dict[str, Any] = {}
     requests: dict[str, Any] = {}
@@ -2521,7 +2522,7 @@ def main() -> None:
             document, envelope = _run_side(request, side_path)
             document["launch_envelope"] = envelope
             if mode == "evaluate":
-                promoted = _promote(contribution_path, args.output_dir / "artifacts")
+                promoted = _promote(contribution_path, output_dir / "artifacts")
                 document["result"]["contribution_artifact"].update(promoted)
             document["content_sha256"] = content_sha256(document)
             atomic_write_json(side_path, document)
@@ -2529,7 +2530,7 @@ def main() -> None:
                 _valid_side_document(document, request=request, with_envelope=True),
                 f"{side} terminal side document changed",
             )
-            receipt = _promote(side_path, args.output_dir / "side_receipts")
+            receipt = _promote(side_path, output_dir / "side_receipts")
             sides[side] = document
             receipts[side] = receipt
             launch_envelopes[side] = envelope
