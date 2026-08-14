@@ -1,0 +1,393 @@
+{
+  "bindings": {
+    "burnside_top": {
+      "config_sha256": "2ddfc93d6e2893e6ec028b28c9390bbc1ebc50f18736c3dbbefe943c71266b61",
+      "content_sha256": "4f7435b727b0ae95675024b664a9dd9ff9c358ca7f4c1ad899dbff14c514b5da",
+      "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
+      "file_sha256": "7f601f5fe4f6b039e762c3c2a5d76c0b0f11d96cdcc430b182879e1d99a2dcd0",
+      "path": "/Users/luke/Interests/ILG/ilg-tower/results/brec_pair354_full_aut_burnside/execute/pair_000354.json",
+      "source_sha256": "3711c91eb69cc10f95bbcec5d676578dea543211b6fc1aec8ddff55cb7d027f6"
+    },
+    "candidate": {
+      "comparison": "equality of sorted literal signature-and-multiplicity rows",
+      "compression": "exact full-automorphism point-orbit weighting",
+      "dimension": 2,
+      "equal_case": "inconclusive beyond the first exact refinement round",
+      "histogram_columns": [
+        "atomic",
+        "left_degree",
+        "right_degree",
+        "common_neighbors",
+        "multiplicity"
+      ],
+      "histogram_order": "lexicographic on the four literal signature coordinates",
+      "initial_atomic_types": {
+        "diagonal": 0,
+        "edge": 1,
+        "nonedge": 2
+      },
+      "literal_signature": [
+        "atomic(e,f)",
+        "degree_G(e)",
+        "degree_G(f)",
+        "|N_G(e) intersection N_G(f)|"
+      ],
+      "multiplicity_semantics": "number of ordered pairs with that literal signature",
+      "positive_witness": "different histograms imply first-round pair-refinement separation",
+      "round": 1,
+      "schema": "ilg-tower-exact-first-folklore-2wl-candidate-v1",
+      "state_space": "ordered vertex pairs of G=L(H)"
+    },
+    "orbit_npzs": {
+      "left": {
+        "bytes": 5295375,
+        "coordinate_sha256": "309ff7650cf6a2959b58cd7a9b71a16440cc574c27d5a284e65308546859f163",
+        "file_sha256": "d31198c29d9c85026e69ad8b0ac4e71bdabf1147af36f6ec65f90d3d6ec5d2a5",
+        "l3_order": 19926,
+        "l4_vertex_endpoints_sha256": "9b1148aa8b4b48c04851286880bfed1497086fcb18a4b942461e5109c611c717",
+        "orbit_count": 1061,
+        "partition_sha256": "ff92e816fd6a04728e8a92c9b84074217b663b8f3e8ea6be782c7d4bdf956f98",
+        "path": "/Users/luke/Interests/ILG/ilg-tower/results/brec_pair354_full_aut_burnside/artifacts/d31198c29d9c85026e69ad8b0ac4e71bdabf1147af36f6ec65f90d3d6ec5d2a5.npz",
+        "side": "left",
+        "target_graph_sha256": "fd5461d2530ebd173739006539afc89c7e8efe06602c7faedbf6e844da4f8258",
+        "target_order": 400110
+      },
+      "right": {
+        "bytes": 5295376,
+        "coordinate_sha256": "d35ed9cc79519de3b7d042236e0ad1d7fa403fbd21e298486b597cb17b28fcb7",
+        "file_sha256": "14ea703486598207cdd1da74cfcfe8611d390372b07782a936bed2099a99a374",
+        "l3_order": 19926,
+        "l4_vertex_endpoints_sha256": "2487def9b742edc73c855be6aaa08afa663886d0f4e3887fc57037a1e07dbe13",
+        "orbit_count": 1061,
+        "partition_sha256": "b7c8cb29f81ee24d1b80c5e56747b0d3cf0e5a6d196199662396691c0f464d1e",
+        "path": "/Users/luke/Interests/ILG/ilg-tower/results/brec_pair354_full_aut_burnside/artifacts/14ea703486598207cdd1da74cfcfe8611d390372b07782a936bed2099a99a374.npz",
+        "side": "right",
+        "target_graph_sha256": "0f04260e400924be08af5573f6f8276ab76ff19c851f216a5659a29551704de0",
+        "target_order": 400110
+      }
+    }
+  },
+  "candidate_sha256": "a008db45183f3e93990d9d80ca9de56ad7a74e8d257d44c549956c289b0da9ab",
+  "comparison": {
+    "candidate_sha256": "a008db45183f3e93990d9d80ca9de56ad7a74e8d257d44c549956c289b0da9ab",
+    "conclusion": "no separation in the first exact pair-refinement round",
+    "distinguished": false,
+    "first_literal_difference": null,
+    "left_histogram_sha256": "096d06fbf91cedd4dd103722a2dcca5d807c95e0dc1d6a79e76ec958afc8f5d6",
+    "method": "joint literal signature-and-multiplicity comparison",
+    "reason": "equal exact first-round histograms",
+    "right_histogram_sha256": "096d06fbf91cedd4dd103722a2dcca5d807c95e0dc1d6a79e76ec958afc8f5d6",
+    "scope": "equal first-round histograms only; later rounds remain open",
+    "uses_local_colour_identifiers": false
+  },
+  "config_sha256": "3f804a323a7f19d46a5de2b37f07eab1155eb86384c86bf14604510f6c887e45",
+  "content_sha256": "5a81a6c16aa7c4d63fc2228a711d1030af95962218dc1a15e9dbd49e3999fb38",
+  "exactness": {
+    "arithmetic": "integer counts only; no hashing or modular arithmetic",
+    "local_colour_identifiers_compared": false,
+    "ordered_pair_coverage": "multiplicities sum to |V(L4)|^2 on each side",
+    "pair_states_materialized": false,
+    "signature_namespace": "joint literal tuple",
+    "symmetry_use": "one exact representative row weighted by each full-Aut orbit size"
+  },
+  "histogram_receipts": {
+    "left": {
+      "bytes": 74334,
+      "file_sha256": "b8d1d4b1b047b1a38ace6654a6108786b784c236fb199fa41d04188474abaca0",
+      "histogram_sha256": "096d06fbf91cedd4dd103722a2dcca5d807c95e0dc1d6a79e76ec958afc8f5d6",
+      "path": "/Users/luke/Interests/ILG/ilg-tower/results/brec_pair354_first_round_full_aut/histograms/b8d1d4b1b047b1a38ace6654a6108786b784c236fb199fa41d04188474abaca0.npz",
+      "schema": "ilg-tower-content-addressed-npz-receipt-v1"
+    },
+    "right": {
+      "bytes": 74334,
+      "file_sha256": "b8d1d4b1b047b1a38ace6654a6108786b784c236fb199fa41d04188474abaca0",
+      "histogram_sha256": "096d06fbf91cedd4dd103722a2dcca5d807c95e0dc1d6a79e76ec958afc8f5d6",
+      "path": "/Users/luke/Interests/ILG/ilg-tower/results/brec_pair354_first_round_full_aut/histograms/b8d1d4b1b047b1a38ace6654a6108786b784c236fb199fa41d04188474abaca0.npz",
+      "schema": "ilg-tower-content-addressed-npz-receipt-v1"
+    }
+  },
+  "resource_envelope": {
+    "absolute_configurable_rss_cap_bytes": 1006632960,
+    "child_final_peak_rss_bytes": {
+      "left": 173457408,
+      "right": 149864448
+    },
+    "children_below_declared_cap": true,
+    "conservative_parent_plus_child_peak_bytes": 285163520,
+    "declared_per_process_rss_cap_bytes": 939524096,
+    "maximum_child_peak_rss_bytes": 173457408,
+    "maximum_live_side_children": 1,
+    "parent_below_declared_cap": true,
+    "parent_final_peak_rss_bytes": 111706112,
+    "side_execution": "strictly sequential; at most one live side child",
+    "whole_job_envelope_passed": true,
+    "whole_job_rss_boundary_bytes": 1073741824
+  },
+  "runtime": {
+    "hostname": "Mac.mynet",
+    "implementation": "CPython",
+    "machine": "arm64",
+    "pid": 58221,
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "python": "3.12.4"
+  },
+  "schema": "ilg-tower-brec-pair354-first-pair-round-full-aut-v1",
+  "settings": {
+    "depth": 4,
+    "expected_point_orbits": 1061,
+    "expected_row_evaluations": 424516710,
+    "fresh_child_per_side": true,
+    "max_artifact_disk_bytes": 268435456,
+    "max_orbit_row_evaluations": 425000000,
+    "max_payload_bytes": 671088640,
+    "max_rss_bytes": 939524096,
+    "maximum_live_side_children": 1,
+    "mode": "evaluate",
+    "pair_index": 354,
+    "parent_loads_brec_object_array": false,
+    "rebuilds_graph_or_line_tower": false,
+    "round": 1,
+    "rss_headroom_bytes": 134217728,
+    "side_children_may_run_concurrently": false,
+    "side_execution": "sequential",
+    "target_chunk_records": 262144,
+    "timeout_seconds": 10800
+  },
+  "side_receipts": {
+    "left": {
+      "bytes": 4339,
+      "content_sha256": "052047c4f3797359d55a966a522bf127c825b4524179dd0b3d5ea891a33bfc1d",
+      "file_sha256": "50ae0d74bb077baa93f4f5837c5da985ea5eb3e2558438f5c07fe5113a088d27",
+      "path": "/Users/luke/Interests/ILG/ilg-tower/results/brec_pair354_first_round_full_aut/side_receipts/50ae0d74bb077baa93f4f5837c5da985ea5eb3e2558438f5c07fe5113a088d27.json",
+      "schema": "ilg-tower-brec-pair354-first-pair-round-side-v1"
+    },
+    "right": {
+      "bytes": 4342,
+      "content_sha256": "8697ba83029b8a0e4f0a8752dc324ded3f80d331e5d5695a77105d8b4971c047",
+      "file_sha256": "5a45b645576c35a2ecf555fc2132db6ad20b022c82676c30f2c018d11458236b",
+      "path": "/Users/luke/Interests/ILG/ilg-tower/results/brec_pair354_first_round_full_aut/side_receipts/5a45b645576c35a2ecf555fc2132db6ad20b022c82676c30f2c018d11458236b.json",
+      "schema": "ilg-tower-brec-pair354-first-pair-round-side-v1"
+    }
+  },
+  "sides": {
+    "left": {
+      "burnside_top_file_sha256": "7f601f5fe4f6b039e762c3c2a5d76c0b0f11d96cdcc430b182879e1d99a2dcd0",
+      "candidate_sha256": "a008db45183f3e93990d9d80ca9de56ad7a74e8d257d44c549956c289b0da9ab",
+      "config_sha256": "3f804a323a7f19d46a5de2b37f07eab1155eb86384c86bf14604510f6c887e45",
+      "content_sha256": "052047c4f3797359d55a966a522bf127c825b4524179dd0b3d5ea891a33bfc1d",
+      "orbit_npz_file_sha256": "d31198c29d9c85026e69ad8b0ac4e71bdabf1147af36f6ec65f90d3d6ec5d2a5",
+      "result": {
+        "admitted": true,
+        "elapsed_seconds": 9.089977499999804,
+        "evaluated": true,
+        "histogram_artifact": {
+          "artifact_format": "ilg-tower/line-pair-round/v1",
+          "burnside_top_file_sha256": "7f601f5fe4f6b039e762c3c2a5d76c0b0f11d96cdcc430b182879e1d99a2dcd0",
+          "bytes": 74334,
+          "candidate_sha256": "a008db45183f3e93990d9d80ca9de56ad7a74e8d257d44c549956c289b0da9ab",
+          "columns": [
+            "atomic",
+            "left_degree",
+            "right_degree",
+            "common_neighbors",
+            "multiplicity"
+          ],
+          "config_sha256": "3f804a323a7f19d46a5de2b37f07eab1155eb86384c86bf14604510f6c887e45",
+          "cross_records": 0,
+          "file_sha256": "b8d1d4b1b047b1a38ace6654a6108786b784c236fb199fa41d04188474abaca0",
+          "histogram_sha256": "096d06fbf91cedd4dd103722a2dcca5d807c95e0dc1d6a79e76ec958afc8f5d6",
+          "line_order": 400110,
+          "orbit_count": 1061,
+          "orbit_npz_file_sha256": "d31198c29d9c85026e69ad8b0ac4e71bdabf1147af36f6ec65f90d3d6ec5d2a5",
+          "ordered_pair_multiplicity": 160088012100,
+          "representation": "lexicographically sorted literal signature rows with multiplicity",
+          "root_order": 19926,
+          "route": "orbits",
+          "run_nonce": "2e07374f92014c9ca5ffa73f72d6355d",
+          "schema": "ilg-tower-brec-pair354-first-pair-round-histogram-v1",
+          "side": "left",
+          "signature_count": 1796,
+          "source_sha256": "a5a2304714173c55b00509a0896dce00c1b3fe87858cde2f125cebbe9f78c9f4"
+        },
+        "mode": "evaluate",
+        "orbit_input": {
+          "bytes": 5295375,
+          "coordinate_sha256": "309ff7650cf6a2959b58cd7a9b71a16440cc574c27d5a284e65308546859f163",
+          "file_sha256": "d31198c29d9c85026e69ad8b0ac4e71bdabf1147af36f6ec65f90d3d6ec5d2a5",
+          "l3_order": 19926,
+          "l4_vertex_endpoints_sha256": "9b1148aa8b4b48c04851286880bfed1497086fcb18a4b942461e5109c611c717",
+          "orbit_count": 1061,
+          "partition_sha256": "ff92e816fd6a04728e8a92c9b84074217b663b8f3e8ea6be782c7d4bdf956f98",
+          "path": "/Users/luke/Interests/ILG/ilg-tower/results/brec_pair354_full_aut_burnside/artifacts/d31198c29d9c85026e69ad8b0ac4e71bdabf1147af36f6ec65f90d3d6ec5d2a5.npz",
+          "side": "left",
+          "target_graph_sha256": "fd5461d2530ebd173739006539afc89c7e8efe06602c7faedbf6e844da4f8258",
+          "target_order": 400110
+        },
+        "peak_rss_bytes": 173457408,
+        "point_orbits": 1061,
+        "preflight": {
+          "cross_record_upper_bound": 658668822,
+          "estimated_peak_disk_bytes": 3033720,
+          "estimated_peak_memory_bytes": 31999362,
+          "histogram_cells": 75843,
+          "histogram_payload_bytes": 606744,
+          "line_degree_classes": 27,
+          "line_edges": 16107534,
+          "line_vertices": 400110,
+          "max_line_degree": 98,
+          "orbit_count": 1061,
+          "ordered_states": 160088012100,
+          "retained_working_bytes": 12128648,
+          "root_edges": 400110,
+          "root_vertices": 19926,
+          "route": "orbits",
+          "row_evaluations": 424516710,
+          "sort_chunk_records": 400110,
+          "update_chunk_records": 262144
+        },
+        "resource_admission": {
+          "admitted": true,
+          "estimated_launch_rss_bytes": 280511874,
+          "observed_preflight_peak_rss_bytes": 114294784,
+          "rss_headroom_bytes": 134217728,
+          "strict_rss_cap_bytes": 939524096
+        },
+        "root": {
+          "edges": 400110,
+          "endpoints_sha256": "f11bf934fa5daf8acb88372bca1b535c5738f5471390f38b014f7f9815338057",
+          "vertices": 19926
+        },
+        "route": "orbits"
+      },
+      "run_nonce": "2e07374f92014c9ca5ffa73f72d6355d",
+      "runtime": {
+        "hostname": "Mac.mynet",
+        "implementation": "CPython",
+        "machine": "arm64",
+        "pid": 58231,
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "python": "3.12.4"
+      },
+      "schema": "ilg-tower-brec-pair354-first-pair-round-side-v1",
+      "side": "left",
+      "source_sha256": "a5a2304714173c55b00509a0896dce00c1b3fe87858cde2f125cebbe9f78c9f4",
+      "status": "ok"
+    },
+    "right": {
+      "burnside_top_file_sha256": "7f601f5fe4f6b039e762c3c2a5d76c0b0f11d96cdcc430b182879e1d99a2dcd0",
+      "candidate_sha256": "a008db45183f3e93990d9d80ca9de56ad7a74e8d257d44c549956c289b0da9ab",
+      "config_sha256": "3f804a323a7f19d46a5de2b37f07eab1155eb86384c86bf14604510f6c887e45",
+      "content_sha256": "8697ba83029b8a0e4f0a8752dc324ded3f80d331e5d5695a77105d8b4971c047",
+      "orbit_npz_file_sha256": "14ea703486598207cdd1da74cfcfe8611d390372b07782a936bed2099a99a374",
+      "result": {
+        "admitted": true,
+        "elapsed_seconds": 8.924791625002399,
+        "evaluated": true,
+        "histogram_artifact": {
+          "artifact_format": "ilg-tower/line-pair-round/v1",
+          "burnside_top_file_sha256": "7f601f5fe4f6b039e762c3c2a5d76c0b0f11d96cdcc430b182879e1d99a2dcd0",
+          "bytes": 74334,
+          "candidate_sha256": "a008db45183f3e93990d9d80ca9de56ad7a74e8d257d44c549956c289b0da9ab",
+          "columns": [
+            "atomic",
+            "left_degree",
+            "right_degree",
+            "common_neighbors",
+            "multiplicity"
+          ],
+          "config_sha256": "3f804a323a7f19d46a5de2b37f07eab1155eb86384c86bf14604510f6c887e45",
+          "cross_records": 0,
+          "file_sha256": "b8d1d4b1b047b1a38ace6654a6108786b784c236fb199fa41d04188474abaca0",
+          "histogram_sha256": "096d06fbf91cedd4dd103722a2dcca5d807c95e0dc1d6a79e76ec958afc8f5d6",
+          "line_order": 400110,
+          "orbit_count": 1061,
+          "orbit_npz_file_sha256": "14ea703486598207cdd1da74cfcfe8611d390372b07782a936bed2099a99a374",
+          "ordered_pair_multiplicity": 160088012100,
+          "representation": "lexicographically sorted literal signature rows with multiplicity",
+          "root_order": 19926,
+          "route": "orbits",
+          "run_nonce": "f5abf888d6a94ffd87300d7f4b205e59",
+          "schema": "ilg-tower-brec-pair354-first-pair-round-histogram-v1",
+          "side": "right",
+          "signature_count": 1796,
+          "source_sha256": "a5a2304714173c55b00509a0896dce00c1b3fe87858cde2f125cebbe9f78c9f4"
+        },
+        "mode": "evaluate",
+        "orbit_input": {
+          "bytes": 5295376,
+          "coordinate_sha256": "d35ed9cc79519de3b7d042236e0ad1d7fa403fbd21e298486b597cb17b28fcb7",
+          "file_sha256": "14ea703486598207cdd1da74cfcfe8611d390372b07782a936bed2099a99a374",
+          "l3_order": 19926,
+          "l4_vertex_endpoints_sha256": "2487def9b742edc73c855be6aaa08afa663886d0f4e3887fc57037a1e07dbe13",
+          "orbit_count": 1061,
+          "partition_sha256": "b7c8cb29f81ee24d1b80c5e56747b0d3cf0e5a6d196199662396691c0f464d1e",
+          "path": "/Users/luke/Interests/ILG/ilg-tower/results/brec_pair354_full_aut_burnside/artifacts/14ea703486598207cdd1da74cfcfe8611d390372b07782a936bed2099a99a374.npz",
+          "side": "right",
+          "target_graph_sha256": "0f04260e400924be08af5573f6f8276ab76ff19c851f216a5659a29551704de0",
+          "target_order": 400110
+        },
+        "peak_rss_bytes": 149864448,
+        "point_orbits": 1061,
+        "preflight": {
+          "cross_record_upper_bound": 658668822,
+          "estimated_peak_disk_bytes": 3033720,
+          "estimated_peak_memory_bytes": 31999362,
+          "histogram_cells": 75843,
+          "histogram_payload_bytes": 606744,
+          "line_degree_classes": 27,
+          "line_edges": 16107534,
+          "line_vertices": 400110,
+          "max_line_degree": 98,
+          "orbit_count": 1061,
+          "ordered_states": 160088012100,
+          "retained_working_bytes": 12128648,
+          "root_edges": 400110,
+          "root_vertices": 19926,
+          "route": "orbits",
+          "row_evaluations": 424516710,
+          "sort_chunk_records": 400110,
+          "update_chunk_records": 262144
+        },
+        "resource_admission": {
+          "admitted": true,
+          "estimated_launch_rss_bytes": 289785218,
+          "observed_preflight_peak_rss_bytes": 123568128,
+          "rss_headroom_bytes": 134217728,
+          "strict_rss_cap_bytes": 939524096
+        },
+        "root": {
+          "edges": 400110,
+          "endpoints_sha256": "51e3a99ea3ea698dfde1281d0423560f906e66fb3182b7b8a45c8630a110c9d5",
+          "vertices": 19926
+        },
+        "route": "orbits"
+      },
+      "run_nonce": "f5abf888d6a94ffd87300d7f4b205e59",
+      "runtime": {
+        "hostname": "Mac.mynet",
+        "implementation": "CPython",
+        "machine": "arm64",
+        "pid": 58235,
+        "platform": "macOS-26.5.1-arm64-arm-64bit",
+        "python": "3.12.4"
+      },
+      "schema": "ilg-tower-brec-pair354-first-pair-round-side-v1",
+      "side": "right",
+      "source_sha256": "a5a2304714173c55b00509a0896dce00c1b3fe87858cde2f125cebbe9f78c9f4",
+      "status": "ok"
+    }
+  },
+  "source": {
+    "files": {
+      "experiments/_provenance.py": "3114e5235d97cf1fde8321c8bfc34476f8adfdd12eb532396017f907f9cd0b73",
+      "experiments/brec/audit_pair354_full_aut_burnside.py": "93b263aab9962900f07ef1f7ce09ba756b6b245e84aea1a68be85bd0ad1b5052",
+      "experiments/brec/common.py": "f3d39fe796c5d2b6eaddf5748868052c0c0d320a0aa31eec34bd4fd2b84a99e5",
+      "experiments/brec/evaluate_pair354_first_round_full_aut.py": "de15a901dd871dc53f24b347dd50d8bcc6697922ee57a4047730d4f39a123a8b",
+      "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be",
+      "src/ilg_tower/line_pair_round.py": "9be7e4c14617bd306a7d38c45aa51c9fe7e3b23560e9a1acb09ed95ade8d0879"
+    },
+    "sha256": "a5a2304714173c55b00509a0896dce00c1b3fe87858cde2f125cebbe9f78c9f4"
+  },
+  "source_sha256": "a5a2304714173c55b00509a0896dce00c1b3fe87858cde2f125cebbe9f78c9f4",
+  "status": "ok"
+}

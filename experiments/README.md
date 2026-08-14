@@ -100,6 +100,20 @@ depth four; equal residues are explicitly inconclusive.  See
 [`docs/PAIR354_R4_OPTIMIZATION.md`](../docs/PAIR354_R4_OPTIMIZATION.md) for the
 mathematical circuit, resource barriers, and optimization ladder.
 
+The complete first canonical pair-refinement round on `L^4` can also be
+preflighted or evaluated from the same full-automorphism artifacts:
+
+```bash
+python -m experiments.brec.evaluate_pair354_first_round_full_aut --evaluate
+```
+
+This runner compares a joint literal signature table, not local color IDs.
+It evaluates one complete row per point-orbit representative, weights by the
+exact orbit size, and runs the two sides sequentially under a strict
+sub-GiB envelope.  The audited pair-354 result has equal first-round
+histograms; this rules out separation in round one only and makes no claim
+about later rounds.
+
 ## Neural experiment contracts
 
 `configs/brec_neural_legacy_manifest.toml` records the user-verified 359/400

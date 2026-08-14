@@ -230,6 +230,17 @@ literal pair refinement.  This is a cheap rigorous screen and a compact-
 carrier validation control.  Equality after one round says nothing about
 later rounds.
 
+The audited production run evaluated all
+`160,088,012,100` ordered pairs per mate through the exact full-automorphism
+quotient.  Each side required `424,516,710` representative-row evaluations
+and produced the same 1,796 literal signature rows, with histogram digest
+`096d06fb...f8f5d6`.  The side kernels completed in 9.09 and 8.92 seconds and
+peaked at 173,457,408 and 149,864,448 bytes; the conservative recorded
+parent-plus-child envelope was 285,163,520 bytes.  A content-valid cached
+replay reopened the physical histogram receipt and revalidated the terminal
+semantics.  Therefore pair 354 is not separated in the first exact
+pair-refinement round on `L^4`; later rounds remain completely open.
+
 ## Full-group Burnside and representation preflight
 
 The completed Burnside census enumerates the automorphism group only on the
@@ -257,13 +268,27 @@ is the exact dimension of the invariant rectangular `X_i x X_j` state.  It
 is useful for sizing incidence-pushed circuits.  Neither `C_ij` nor the
 Burnside triple-orbit count is a Fourier multiplication count.
 
-The next representation-level preflight may decompose the cycle-space
-character blocks under their little groups in `Aut(B) = S3 x S3`.  Character
-orbits alone leave the 25,470-dimensional trivial block intact.  Exact
-little-group irreducible decomposition is the major remaining opportunity:
-it replaces that block by multiplicity blocks and can reduce multiplication
-far more than the index-36 character-orbit bound.  The odd mate requires the
-already identified projective cocycle, not an ordinary semidirect shortcut.
+The representation-level census is also exact.  The 512 cycle-space
+characters form only 36 orbits under `Aut(B) = S3 x S3`, but selecting one
+raw block per character orbit reduces state from 3,533,454,834 to
+1,094,635,467 entries and cubic work by only about twofold: fixed characters
+dominate.  Full little-group commutants reach the measured 100,668,625 state
+entries, a 35.10-fold reduction from the cycle algebra.
+
+The dominant trivial character illustrates why irreducible decomposition is
+essential.  Its 25,470-dimensional permutation representation has nine
+irreducible multiplicities
+
+```text
+1061, 838, 1876, 515, 458, 961, 1561, 1283, 2809.
+```
+
+The associated commutant has 18,719,142 entries instead of 648,720,900, and
+its decomposed cubic work is 37,585,401,094 instead of
+16,522,921,323,000.  This makes a projective little-group backend credible as
+a later fallback, but it is still larger than the tailored orbit-column
+screens.  The odd mate requires its measured projective cocycle, not an
+ordinary semidirect shortcut.
 
 A less ambitious lossless intermediate is point-stabilizer compression.  For
 a representative `m`, every intermediate column is constant on orbits of
@@ -391,6 +416,9 @@ Every optimized backend must pass all of the following before a pair-354 run:
 7. explicit result semantics: exact positive, exact equality, or inconclusive.
 
 The Burnside metadata stage is complete.  The remaining execution order is:
-exact `Q4` orbit-column residue, the exact first-round control if useful, then
-representation-level WHT only if the targeted certificate is equal modulo all
-scheduled primes.
+the compiled beta-nine treewidth-two circuit bank, then progressively richer
+shared path--Hadamard circuits.  The exact `Q4` residue and the exact
+first-round control are complete and equal on the two mates.  A
+representation-level little-group backend remains the lossless fallback if
+the targeted banks miss; a direct pair-orbital or cycle-WHT materialization
+remains outside the machine envelope.
