@@ -904,7 +904,7 @@ def test_pair_shaped_native_plan_has_exact_audited_work_and_memory_counts(
         "transpose_block_calls": 1_995,
         "max_series_group_width": 4,
         "max_native_columns": 32,
-        "edge_column_updates": 185_938_318_980,
+        "edge_column_updates": 165_137_000_190,
         "candidate_row_updates": 13_584_534_720,
         "peak_live_edge_planes": 33,
         "peak_live_vertex_planes": 12,

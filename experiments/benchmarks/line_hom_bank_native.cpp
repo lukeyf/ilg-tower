@@ -247,6 +247,45 @@ void column_sums_impl(
     }
 }
 
+void column_dot_sums_impl(
+    const std::uint32_t* left,
+    const std::uint32_t* right,
+    std::uint64_t rows,
+    std::uint32_t columns,
+    std::uint32_t* output,
+    std::uint32_t workers
+) {
+    if (rows == 0) {
+        std::fill(output, output + columns, std::uint32_t{0});
+        return;
+    }
+    workers = std::max<std::uint32_t>(1, workers);
+    if (rows < workers) {
+        workers = static_cast<std::uint32_t>(rows);
+    }
+    std::vector<std::vector<std::uint64_t>> partials(
+        workers, std::vector<std::uint64_t>(columns, 0)
+    );
+    parallel_indexed_ranges(rows, workers, [&](std::uint32_t worker, auto begin, auto end) {
+        auto& totals = partials[worker];
+        for (std::uint64_t row = begin; row < end; ++row) {
+            const auto offset = row * columns;
+            for (std::uint32_t column = 0; column < columns; ++column) {
+                totals[column] += multiply_m19(
+                    left[offset + column], right[offset + column]
+                );
+            }
+        }
+    });
+    for (std::uint32_t column = 0; column < columns; ++column) {
+        std::uint64_t total = 0;
+        for (std::uint32_t worker = 0; worker < workers; ++worker) {
+            total += partials[worker][column];
+        }
+        output[column] = reduce_m19(total);
+    }
+}
+
 void multiply_columns_impl(
     std::uint32_t* values,
     const std::uint32_t* factors,
@@ -363,6 +402,19 @@ int ilg_phc_column_sums(
 ) {
     if (columns == 0 || columns > kMaxColumns || workers == 0) return 1;
     column_sums_impl(input, rows, columns, output, workers);
+    return 0;
+}
+
+int ilg_phc_column_dot_sums(
+    const std::uint32_t* left,
+    const std::uint32_t* right,
+    std::uint64_t rows,
+    std::uint32_t columns,
+    std::uint32_t* output,
+    std::uint32_t workers
+) {
+    if (columns == 0 || columns > kMaxColumns || workers == 0) return 1;
+    column_dot_sums_impl(left, right, rows, columns, output, workers);
     return 0;
 }
 

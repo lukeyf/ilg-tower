@@ -19,6 +19,7 @@ from experiments.benchmarks.benchmark_line_hom_bank_native import (
     build_native_carrier,
     circulant_root,
     evaluate_native_bank,
+    pair_shaped_synthetic_root,
     preflight_native_bank,
     synthetic_bank,
     synthetic_orbits,
@@ -203,6 +204,7 @@ def test_native_sparse_and_pointwise_primitives_are_exact(
     np.testing.assert_array_equal(observed_product, product.astype(np.uint32))
     expected_sums = product.sum(axis=0, dtype=np.uint64) % MODULUS
     np.testing.assert_array_equal(kernels.column_sums(observed_product), expected_sums)
+    np.testing.assert_array_equal(kernels.column_dot_sums(edge, other), expected_sums)
     factors = generator.integers(0, MODULUS, columns, dtype=np.uint32)
     mutable = np.asarray(expected_sums, dtype=np.uint32)
     kernels.multiply_columns(mutable, factors)
@@ -219,6 +221,8 @@ def test_native_sparse_and_pointwise_primitives_are_exact(
         kernels.q(wrapped_vertex)
     with pytest.raises(ValueError, match="not reduced"):
         kernels.hadamard(wrapped_edge, edge)
+    with pytest.raises(ValueError, match="not reduced"):
+        kernels.column_dot_sums(wrapped_edge, edge)
     with pytest.raises(ValueError, match="not reduced"):
         kernels.multiply_columns(mutable, wrapped_factors)
 
@@ -326,6 +330,74 @@ def test_native_full_phc_witness_bank_matches_reference(
     np.testing.assert_array_equal(
         native.contributions.astype(np.uint64), reference.orbit_contributions
     )
+
+
+def test_native_full_theta_completion_core_matches_reference_and_pair_plan(
+    compiled: CompiledNativeBank,
+) -> None:
+    from experiments.brec.audit_pair354_theta_completion_bank import (
+        build_cycle_neighbor_core_bank,
+    )
+
+    bank = build_cycle_neighbor_core_bank()
+    root = circulant_root(17, 4)
+    orbits = synthetic_orbits(root, 7)
+    reference = evaluate_line_hom_bank(
+        root,
+        orbits,
+        bank,
+        modulus=MODULUS,
+        backend="numpy",
+        batch_size=4,
+        limits=LineHomBankLimits(
+            max_series_recurrences=20,
+            max_q_scalar_matvecs=1_000_000,
+            max_edge_column_updates=10_000_000_000,
+            max_candidate_row_updates=10_000_000_000,
+            max_estimated_peak_payload_bytes=512 * 1024**2,
+            max_rss_bytes=896 * 1024**2,
+            rss_headroom_bytes=1,
+        ),
+    )
+    native = evaluate_native_bank(
+        root,
+        orbits,
+        bank,
+        compiled=compiled,
+        batch_size=8,
+        workers=4,
+        limits=NativeBankLimits(
+            max_series_recurrences=20,
+            max_q_scalar_matvecs=1_000_000,
+            max_edge_column_updates=10_000_000_000,
+            max_candidate_row_updates=10_000_000_000,
+            max_estimated_payload_bytes=512 * 1024**2,
+            max_rss_bytes=896 * 1024**2,
+            rss_headroom_bytes=1,
+        ),
+    )
+    np.testing.assert_array_equal(native.values.astype(np.uint64), reference.values)
+    np.testing.assert_array_equal(
+        native.contributions.astype(np.uint64), reference.orbit_contributions
+    )
+
+    pair_root = pair_shaped_synthetic_root()
+    pair_plan = preflight_native_bank(
+        pair_root,
+        synthetic_orbits(pair_root, 1_061),
+        bank,
+        batch_size=8,
+        workers=4,
+        limits=NativeBankLimits(
+            max_series_recurrences=20,
+            max_candidate_row_updates=100_000_000_000,
+        ),
+        observed_peak_rss_bytes=0,
+    )
+    assert pair_plan.admitted is True
+    assert pair_plan.q_scalar_matvecs == 68_965
+    assert pair_plan.edge_column_updates == 174_900_884_520
+    assert pair_plan.candidate_row_updates == 69_620_740_440
 
 
 def test_native_preflight_refuses_arithmetic_work_and_memory_hazards(

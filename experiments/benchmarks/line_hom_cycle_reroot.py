@@ -222,9 +222,9 @@ def preflight_cycle_neighbor_reroot(
     support_updates = candidates * adjacent_entries
     q_block_calls = 4 * batches
     q_scalar_matvecs = 4 * orbits
-    # Four Q recurrences each apply incidence and transpose, and the terminal
-    # A^5 projection applies one further transpose.
-    edge_column_updates = root.edge_count * orbits * (2 * 4 + 2)
+    # Four Q recurrences visit both endpoint incidences; the unpadded native
+    # terminal A^5 transpose visits each predecessor edge once.
+    edge_column_updates = root.edge_count * orbits * (2 * 4 + 1)
 
     source_payload = (
         int(root.endpoints.nbytes)
@@ -322,7 +322,9 @@ def preflight_six_cycle_roots(
     )
     q_block_calls = 5 * base.column_batches
     q_scalar_matvecs = 5 * base.point_orbits
-    edge_column_updates = root.edge_count * base.point_orbits * (2 * 5 + 2 * 2)
+    # Five Q recurrences visit both incidences, followed by one unpadded edge
+    # sweep for each of the A^5 and A^6 projections.
+    edge_column_updates = root.edge_count * base.point_orbits * (2 * 5 + 2)
     extra_edge_plane = 4 * batch_size * root.edge_count
     second_output = 4 * base.candidates * base.point_orbits
     transient_u32_gather = 4 * base.candidates * base.maximum_line_degree_at_representative

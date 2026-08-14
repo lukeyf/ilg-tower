@@ -116,6 +116,9 @@ def _sleeping_descendant_worker(output_path: str, handshake: object | None = Non
 
 def test_completion_bank_certificate_requires_live_persisted_audit(tmp_path: Path) -> None:
     assert {
+        "experiments/benchmarks/benchmark_line_hom_bank_native.py",
+        "experiments/benchmarks/line_hom_bank_native.cpp",
+        "experiments/benchmarks/line_hom_cycle_reroot.py",
         "experiments/brec/common.py",
         "experiments/brec/audit_cfi_backbones.py",
         "experiments/brec/audit_cfi_cycle_wht.py",
@@ -147,7 +150,6 @@ def test_completion_bank_certificate_requires_live_persisted_audit(tmp_path: Pat
 
 def test_default_relative_output_main_runs_actual_production_preflight(
     tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     burnside_path = (
         theta_eval.DEFAULT_BURNSIDE_TOP
@@ -161,19 +163,26 @@ def test_default_relative_output_main_runs_actual_production_preflight(
     ).resolve()
     assert burnside_path.is_file() and bank_path.is_file()
 
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(
-        sys,
-        "argv",
+    environment = os.environ.copy()
+    environment["PYTHONPATH"] = os.pathsep.join((str(REPO_ROOT), str(REPO_ROOT / "src")))
+    completed = subprocess.run(
         [
-            "evaluate_pair354_theta_completion_bank.py",
+            sys.executable,
+            "-m",
+            "experiments.brec.evaluate_pair354_theta_completion_bank",
             "--burnside-top",
             str(burnside_path),
             "--bank-artifact",
             str(bank_path),
         ],
+        cwd=tmp_path,
+        env=environment,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=400,
     )
-    theta_eval.main()
+    assert "pair_000354.json" in completed.stdout
 
     top_path = (
         tmp_path
@@ -189,6 +198,13 @@ def test_default_relative_output_main_runs_actual_production_preflight(
         request = top["requests"][side]
         assert Path(request["contribution_output_path"]).is_absolute()
         assert top["sides"][side]["status"] == "ok"
+        reroot_plan = top["sides"][side]["result"]["reroot_preflight"]
+        assert reroot_plan["maximum_line_degree_at_representative"] == 98
+        assert reroot_plan["source_payload_bytes"] == 8_706_704
+        assert reroot_plan["carrier_retained_bytes"] == 9_841_760
+        assert reroot_plan["evaluator_vector_bytes"] == 27_712_800
+        assert reroot_plan["output_payload_bytes"] == 1_392_032
+        assert reroot_plan["estimated_payload_bytes"] == 47_653_296
         assert not _process_group_members(top["sides"][side]["resource"]["process_group_id"])
 
 

@@ -446,17 +446,23 @@ def preflight_native_bank(
     parallel_products = sum(
         len(node.children) - 1 for node in bank.nodes if node.operation == "parallel"
     )
-    candidate_products = sum(len(candidate.factors) - 1 for candidate in bank.candidates)
-    pointwise_per_orbit = parallel_products + candidate_products
+    candidate_edge_sweeps = sum(
+        1 if len(candidate.factors) <= 2 else len(candidate.factors)
+        for candidate in bank.candidates
+    )
+    # Q and incidence visit the two endpoint incidences of every predecessor
+    # edge.  The native B.T kernel visits each edge once (without the padded
+    # paired projection used by the NumPy reference), and a two-factor
+    # candidate is multiplied and reduced by one fused column-dot sweep.
     edge_column_updates = (
         edges
         * orbits
         * (
             2 * q_scalar_per_orbit
             + 2 * bank.series_recurrences
-            + 2 * transpose_per_orbit
-            + pointwise_per_orbit
-            + len(bank.candidates)
+            + transpose_per_orbit
+            + parallel_products
+            + candidate_edge_sweeps
         )
     )
     candidate_row_updates = edges * orbits * len(bank.candidates)
@@ -745,6 +751,14 @@ class CompiledNativeBank:
             _VOID,
             ctypes.c_uint32,
         ]
+        native.ilg_phc_column_dot_sums.argtypes = [
+            _VOID,
+            _VOID,
+            ctypes.c_uint64,
+            ctypes.c_uint32,
+            _VOID,
+            ctypes.c_uint32,
+        ]
         native.ilg_phc_multiply_columns.argtypes = [
             _VOID,
             _VOID,
@@ -758,6 +772,7 @@ class CompiledNativeBank:
             "ilg_phc_transpose_affine",
             "ilg_phc_hadamard",
             "ilg_phc_column_sums",
+            "ilg_phc_column_dot_sums",
             "ilg_phc_multiply_columns",
         ):
             getattr(native, name).restype = ctypes.c_int
@@ -957,6 +972,26 @@ class NativeKernels:
             raise RuntimeError(f"native column reduction failed with status {status}")
         return output
 
+    def column_dot_sums(self, left: np.ndarray, right: np.ndarray) -> np.ndarray:
+        """Return exact per-column sums of a Hadamard product in one edge sweep."""
+
+        left = self._matrix(left, self.carrier.edges)
+        right = self._matrix(right, self.carrier.edges)
+        if left.shape != right.shape:
+            raise ValueError("column-dot operands have different shapes")
+        output = np.empty(left.shape[1], dtype=np.uint32)
+        status = self.native.ilg_phc_column_dot_sums(
+            _pointer(left),
+            _pointer(right),
+            self.carrier.edges,
+            left.shape[1],
+            _pointer(output),
+            self.workers,
+        )
+        if status:
+            raise RuntimeError(f"native fused column-dot reduction failed with status {status}")
+        return output
+
     def multiply_columns(self, values: np.ndarray, factors: np.ndarray) -> None:
         values = np.asarray(values)
         checked_factors = _checked_residue_array(factors, name="column factors")
@@ -1010,8 +1045,10 @@ def _line_power_family(
 
 
 def _product(kernels: NativeKernels, factors: tuple[np.ndarray, ...]) -> np.ndarray:
-    output = np.array(factors[0], dtype=np.uint32, order="C", copy=True)
-    for factor in factors[1:]:
+    if len(factors) == 1:
+        return np.array(factors[0], dtype=np.uint32, order="C", copy=True)
+    output = kernels.hadamard(factors[0], factors[1])
+    for factor in factors[2:]:
         kernels.hadamard(output, factor, output)
     return output
 
@@ -1082,9 +1119,15 @@ def _evaluate_native_block(
             )
             if not all(identifier in values for identifier in requirements):
                 continue
-            product = _product(kernels, tuple(values[key] for key in candidate.factors))
-            totals = kernels.column_sums(product)
-            del product
+            factors = tuple(values[key] for key in candidate.factors)
+            if len(factors) == 1:
+                totals = kernels.column_sums(factors[0])
+            elif len(factors) == 2:
+                totals = kernels.column_dot_sums(*factors)
+            else:
+                product = _product(kernels, factors)
+                totals = kernels.column_sums(product)
+                del product
             for power in candidate.rooted_cycle_powers:
                 diagonal = np.ascontiguousarray(
                     values[f"K{power}"][representatives, columns], dtype=np.uint32
@@ -1374,12 +1417,23 @@ def pair_shaped_benchmark(
     workers: int,
     measured_orbits: int,
     reference: dict[str, Any] | None = None,
+    theta_completion: bool = False,
 ) -> dict[str, Any]:
-    from experiments.brec.audit_pair354_phc_witness_bank import build_bank
+    if theta_completion:
+        from experiments.brec.audit_pair354_theta_completion_bank import (
+            build_cycle_neighbor_core_bank,
+        )
+
+        bank = build_cycle_neighbor_core_bank()
+        bank_kind = "theta-completion-beta-eight-cores"
+    else:
+        from experiments.brec.audit_pair354_phc_witness_bank import build_bank
+
+        bank = build_bank()[0]
+        bank_kind = "phc-witness"
 
     root = pair_shaped_synthetic_root()
     orbits = synthetic_orbits(root, measured_orbits)
-    bank = build_bank()[0]
     # At width sixteen, two series seeds per recurrence retain SIMD-width
     # blocks while keeping the fail-closed launch estimate below 896 MiB.
     tuned_group_size = 2 if batch_size == 16 else 4
@@ -1407,6 +1461,7 @@ def pair_shaped_benchmark(
         "max_degree": root.max_degree,
         "measured_point_orbits": measured_orbits,
         "target_point_orbits": PAIR_SHAPED_ORBITS,
+        "bank_kind": bank_kind,
         "candidates": len(bank.candidates),
         "batch_size": batch_size,
         "workers": workers,
@@ -1440,14 +1495,26 @@ def pair_shaped_benchmark(
     return record
 
 
-def pair_shaped_reference_benchmark(measured_orbits: int) -> dict[str, Any]:
+def pair_shaped_reference_benchmark(
+    measured_orbits: int,
+    *,
+    theta_completion: bool = False,
+) -> dict[str, Any]:
     """Run the canonical NumPy bank on the pair-shaped synthetic carrier."""
 
-    from experiments.brec.audit_pair354_phc_witness_bank import build_bank
+    if theta_completion:
+        from experiments.brec.audit_pair354_theta_completion_bank import (
+            build_cycle_neighbor_core_bank,
+        )
+
+        bank = build_cycle_neighbor_core_bank()
+    else:
+        from experiments.brec.audit_pair354_phc_witness_bank import build_bank
+
+        bank = build_bank()[0]
 
     root = pair_shaped_synthetic_root()
     orbits = synthetic_orbits(root, measured_orbits)
-    bank = build_bank()[0]
     limits = LineHomBankLimits(
         series_group_size=4,
         max_series_recurrences=32,
@@ -1478,7 +1545,11 @@ def pair_shaped_reference_benchmark(measured_orbits: int) -> dict[str, Any]:
     }
 
 
-def _reference_subprocess(measured_orbits: int) -> dict[str, Any]:
+def _reference_subprocess(
+    measured_orbits: int,
+    *,
+    theta_completion: bool,
+) -> dict[str, Any]:
     command = [
         sys.executable,
         "-m",
@@ -1486,6 +1557,8 @@ def _reference_subprocess(measured_orbits: int) -> dict[str, Any]:
         "--internal-pair-reference",
         str(measured_orbits),
     ]
+    if theta_completion:
+        command.append("--theta-completion")
     completed = subprocess.run(command, check=True, capture_output=True, text=True)
     return json.loads(completed.stdout)
 
@@ -1496,6 +1569,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--workers", type=int, choices=(1, 2, 4), default=4)
     parser.add_argument("--compiler", default=os.environ.get("CXX", "clang++"))
     parser.add_argument("--pair-shaped", action="store_true")
+    parser.add_argument("--theta-completion", action="store_true")
     parser.add_argument("--compare-pair-reference", action="store_true")
     parser.add_argument("--pair-measured-orbits", type=int, default=16)
     parser.add_argument("--internal-pair-reference", type=int, default=0, help=argparse.SUPPRESS)
@@ -1506,14 +1580,26 @@ def _parser() -> argparse.ArgumentParser:
 def main() -> None:
     args = _parser().parse_args()
     if args.internal_pair_reference:
-        print(json.dumps(pair_shaped_reference_benchmark(args.internal_pair_reference)))
+        print(
+            json.dumps(
+                pair_shaped_reference_benchmark(
+                    args.internal_pair_reference,
+                    theta_completion=args.theta_completion,
+                )
+            )
+        )
         return
     if not 1 <= args.pair_measured_orbits <= PAIR_SHAPED_ORBITS:
         raise SystemExit("--pair-measured-orbits must lie in [1, 1061]")
     if args.compare_pair_reference and not args.pair_shaped:
         raise SystemExit("--compare-pair-reference requires --pair-shaped")
+    if args.theta_completion and not args.pair_shaped:
+        raise SystemExit("--theta-completion requires --pair-shaped")
     pair_reference = (
-        _reference_subprocess(args.pair_measured_orbits)
+        _reference_subprocess(
+            args.pair_measured_orbits,
+            theta_completion=args.theta_completion,
+        )
         if args.pair_shaped and args.compare_pair_reference
         else None
     )
@@ -1529,6 +1615,7 @@ def main() -> None:
                 workers=args.workers,
                 measured_orbits=args.pair_measured_orbits,
                 reference=pair_reference,
+                theta_completion=args.theta_completion,
             )
             if args.pair_shaped
             else None
@@ -1537,12 +1624,14 @@ def main() -> None:
         "schema": "ilg-line-hom-bank-native-synthetic-benchmark-v1",
         "synthetic_only": True,
         "modulus": MODULUS,
+        "benchmark_source_sha256": _sha256_bytes(Path(__file__).read_bytes()),
         "native_source_sha256": native_build["source_sha256"],
         "native_build": native_build,
         "configuration": {
             "batch_size": args.batch_size,
             "workers": args.workers,
             "pair_shaped": args.pair_shaped,
+            "theta_completion": args.theta_completion,
             "compare_pair_reference": args.compare_pair_reference,
             "pair_measured_orbits": args.pair_measured_orbits,
         },
@@ -1557,6 +1646,7 @@ def main() -> None:
         "pair_shaped": pair_record,
         "peak_rss_bytes": _peak_rss_bytes(),
     }
+    report["content_sha256"] = _canonical_sha256(report)
     rendered = json.dumps(report, indent=2, sort_keys=True)
     if args.output:
         args.output.write_text(rendered + "\n", encoding="utf-8")

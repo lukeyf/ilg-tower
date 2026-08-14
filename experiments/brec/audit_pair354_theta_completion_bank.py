@@ -58,11 +58,53 @@ PRODUCTION_POINT_ORBITS = 1_061
 PRODUCTION_BATCH_SIZE = 8
 PRODUCTION_COLUMN_BATCHES = 133
 PRODUCTION_CORE_Q_SCALAR_MATVECS = 68_965
-PRODUCTION_CORE_EDGE_COLUMN_UPDATES = 255_134_542_710
+PRODUCTION_CORE_EDGE_COLUMN_UPDATES = 174_900_884_520
 PRODUCTION_CANDIDATE_ROW_UPDATES = 69_620_740_440
-PRODUCTION_REROOT_EDGE_COLUMN_UPDATES = 5_943_233_940
+PRODUCTION_REROOT_EDGE_COLUMN_UPDATES = 5_094_200_520
+PRODUCTION_MAX_LINE_DEGREE_AT_REPRESENTATIVE = 98
+PRODUCTION_REROOT_SOURCE_PAYLOAD_BYTES = 8_706_704
+PRODUCTION_CARRIER_RETAINED_BYTES = 9_841_760
+PRODUCTION_BASE_REROOT_EVALUATOR_BYTES = (
+    4 * PRODUCTION_BATCH_SIZE * (PRODUCTION_HOST_VERTICES + 3 * PRODUCTION_ROOT_VERTICES)
+    + 8 * COMPLETION_COUNT * PRODUCTION_MAX_LINE_DEGREE_AT_REPRESENTATIVE
+)
+PRODUCTION_EXTRA_A6_EDGE_PLANE_BYTES = 4 * PRODUCTION_BATCH_SIZE * PRODUCTION_HOST_VERTICES
+PRODUCTION_ONE_ROOT_OUTPUT_BYTES = 4 * COMPLETION_COUNT * PRODUCTION_POINT_ORBITS
+PRODUCTION_TRANSIENT_U32_GATHER_BYTES = (
+    4 * COMPLETION_COUNT * PRODUCTION_MAX_LINE_DEGREE_AT_REPRESENTATIVE
+)
+PRODUCTION_FUSED_REROOT_EVALUATOR_BYTES = (
+    PRODUCTION_BASE_REROOT_EVALUATOR_BYTES
+    + PRODUCTION_EXTRA_A6_EDGE_PLANE_BYTES
+    + PRODUCTION_TRANSIENT_U32_GATHER_BYTES
+)
+PRODUCTION_FUSED_REROOT_OUTPUT_BYTES = 2 * PRODUCTION_ONE_ROOT_OUTPUT_BYTES
+PRODUCTION_FUSED_REROOT_PAYLOAD_BYTES = (
+    PRODUCTION_REROOT_SOURCE_PAYLOAD_BYTES
+    + PRODUCTION_CARRIER_RETAINED_BYTES
+    + PRODUCTION_FUSED_REROOT_EVALUATOR_BYTES
+    + PRODUCTION_FUSED_REROOT_OUTPUT_BYTES
+)
+PRODUCTION_FUSED_REROOT_INCREMENT_BYTES = (
+    PRODUCTION_EXTRA_A6_EDGE_PLANE_BYTES
+    + PRODUCTION_ONE_ROOT_OUTPUT_BYTES
+    + PRODUCTION_TRANSIENT_U32_GATHER_BYTES
+)
+PRODUCTION_FUSED_MISSING_OUTPUT_AND_GATHER_BYTES = (
+    PRODUCTION_ONE_ROOT_OUTPUT_BYTES + PRODUCTION_TRANSIENT_U32_GATHER_BYTES
+)
+PRODUCTION_FUSED_REROOT_LAUNCH_AT_128MB_BYTES = (
+    128_000_000
+    + PRODUCTION_CARRIER_RETAINED_BYTES
+    + PRODUCTION_FUSED_REROOT_EVALUATOR_BYTES
+    + PRODUCTION_FUSED_REROOT_OUTPUT_BYTES
+    + 96 * 1024**2
+)
 SOURCE_PATHS = (
     "experiments/_provenance.py",
+    "experiments/benchmarks/benchmark_line_hom_bank_native.py",
+    "experiments/benchmarks/line_hom_bank_native.cpp",
+    "experiments/benchmarks/line_hom_cycle_reroot.py",
     "experiments/brec/common.py",
     "experiments/brec/audit_cfi_backbones.py",
     "experiments/brec/audit_cfi_cycle_wht.py",
@@ -408,12 +450,42 @@ def audit() -> dict[str, Any]:
             "core_edge_column_updates": PRODUCTION_CORE_EDGE_COLUMN_UPDATES,
             "candidate_row_updates": PRODUCTION_CANDIDATE_ROW_UPDATES,
             "fused_two_root_edge_column_updates": PRODUCTION_REROOT_EDGE_COLUMN_UPDATES,
+            "core_edge_sweeps_per_orbit": {
+                "q_endpoint_incidence": 130,
+                "series_seed_incidence": 40,
+                "single_native_transpose": 25,
+                "shared_parallel_products": 53,
+                "fused_two_factor_candidate_reductions": 164,
+                "total": 412,
+            },
+            "native_schedule": (
+                "same-level series nodes grouped by exact power; one unpadded B.T edge "
+                "sweep per requested output; reference-counted eager release; each "
+                "two-factor candidate multiplied and column-reduced in one exact sweep"
+            ),
+            "maximum_line_degree_at_representative": (PRODUCTION_MAX_LINE_DEGREE_AT_REPRESENTATIVE),
             "core_estimated_payload_bytes": 435_912_688,
             "core_estimated_launch_rss_at_128mb_observed_bytes": 656_565_296,
-            "fused_two_root_estimated_payload_bytes": 47_621_808,
-            "fused_two_root_estimated_launch_rss_at_128mb_observed_bytes": 267_578_400,
-            "fused_memory_increment_over_neighbor_only_bytes": 13_553_328,
-            "fused_missing_output_and_gather_bytes": 749_808,
+            "fused_two_root_memory_derivation": {
+                "source_payload_bytes": PRODUCTION_REROOT_SOURCE_PAYLOAD_BYTES,
+                "carrier_retained_bytes": PRODUCTION_CARRIER_RETAINED_BYTES,
+                "base_neighbor_evaluator_bytes": PRODUCTION_BASE_REROOT_EVALUATOR_BYTES,
+                "extra_a6_edge_plane_bytes": PRODUCTION_EXTRA_A6_EDGE_PLANE_BYTES,
+                "one_root_output_bytes": PRODUCTION_ONE_ROOT_OUTPUT_BYTES,
+                "transient_u32_gather_bytes": PRODUCTION_TRANSIENT_U32_GATHER_BYTES,
+                "fused_evaluator_bytes": PRODUCTION_FUSED_REROOT_EVALUATOR_BYTES,
+                "fused_outputs_bytes": PRODUCTION_FUSED_REROOT_OUTPUT_BYTES,
+            },
+            "fused_two_root_estimated_payload_bytes": PRODUCTION_FUSED_REROOT_PAYLOAD_BYTES,
+            "fused_two_root_estimated_launch_rss_at_128mb_observed_bytes": (
+                PRODUCTION_FUSED_REROOT_LAUNCH_AT_128MB_BYTES
+            ),
+            "fused_memory_increment_over_neighbor_only_bytes": (
+                PRODUCTION_FUSED_REROOT_INCREMENT_BYTES
+            ),
+            "fused_missing_output_and_gather_bytes": (
+                PRODUCTION_FUSED_MISSING_OUTPUT_AND_GATHER_BYTES
+            ),
             "execution_order": "core then fused closures in one side process; sides sequential",
             "hard_side_rss_cap_bytes": 896 * 1024**2,
             "hard_side_timeout_seconds": 180,
@@ -427,11 +499,22 @@ def audit() -> dict[str, Any]:
             "shared_series_recurrences_20": bank.series_recurrences == 20,
             "shared_pair_nodes_45": shared_pair_nodes == EXPECTED_SHARED_PAIR_NODES,
             "projected_core_work_identity": PRODUCTION_CORE_EDGE_COLUMN_UPDATES
-            == PRODUCTION_HOST_VERTICES * PRODUCTION_POINT_ORBITS * 601,
+            == PRODUCTION_HOST_VERTICES * PRODUCTION_POINT_ORBITS * 412,
             "projected_candidate_work_identity": PRODUCTION_CANDIDATE_ROW_UPDATES
             == PRODUCTION_HOST_VERTICES * PRODUCTION_POINT_ORBITS * COMPLETION_COUNT,
             "projected_reroot_work_identity": PRODUCTION_REROOT_EDGE_COLUMN_UPDATES
-            == PRODUCTION_HOST_VERTICES * PRODUCTION_POINT_ORBITS * 14,
+            == PRODUCTION_HOST_VERTICES * PRODUCTION_POINT_ORBITS * 12,
+            "production_max_line_degree_at_representative_98": (
+                PRODUCTION_MAX_LINE_DEGREE_AT_REPRESENTATIVE == 98
+            ),
+            "fused_reroot_payload_identity": PRODUCTION_FUSED_REROOT_PAYLOAD_BYTES == 47_653_296,
+            "fused_reroot_launch_identity": PRODUCTION_FUSED_REROOT_LAUNCH_AT_128MB_BYTES
+            == 267_609_888,
+            "fused_reroot_increment_identity": PRODUCTION_FUSED_REROOT_INCREMENT_BYTES
+            == 13_563_824,
+            "fused_missing_output_and_gather_identity": (
+                PRODUCTION_FUSED_MISSING_OUTPUT_AND_GATHER_BYTES == 760_304
+            ),
             "all_finite_simple_connected": all(
                 _graph_record_is_finite_simple_connected(record["graph"]) for record in records
             ),
