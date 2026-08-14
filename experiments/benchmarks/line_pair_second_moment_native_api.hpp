@@ -31,14 +31,14 @@ struct PointOrbitView {
   std::span<const std::uint32_t> labels;
   std::span<const std::uint32_t> representatives;
   std::span<const std::uint64_t> weights;
-  // Canonical line-point-orbit artifact digest, likewise recomputed by the
-  // loader rather than copied unchecked from receipt metadata.
+  // Canonical native-payload digest over labels/representatives/weights,
+  // recomputed by the loader rather than copied from artifact metadata.
   std::array<std::uint8_t, 32> sha256{};
 };
 
 struct MomentConfigView {
-  // Channels are evaluated in this order and never concurrently. The public
-  // channel index selects the matching seed fixed by the Python reference.
+  // The evaluator accepts either the first channel or the complete fixed
+  // three-channel prefix. Support traversal is shared across active channels.
   std::span<const std::uint32_t> moduli;
   std::span<const std::uint32_t> moment_orders;
   std::uint32_t workers{1};
@@ -76,9 +76,9 @@ struct SparsePlan {
 
 enum class Conclusion : std::uint8_t {
   // A mismatch is an exact positive certificate for literal second-round
-  // pair refinement. Equal moments never select an equality conclusion.
+  // pair refinement. Equal screens never select an equality conclusion.
   kDistinguished,
-  kEqualPublicMomentsInconclusive,
+  kEqualPublicScreensInconclusive,
 };
 
 struct MomentResult {
@@ -86,10 +86,13 @@ struct MomentResult {
   // modulus. evaluated_representatives is a terminal completeness check.
   std::vector<std::uint32_t> residues;
   // Canonical point-orbit order and unweighted row moments.  The latter is
-  // row-major [point_orbit][moment] and permits an independent exact
+  // row-major [point_orbit][channel][moment] and permits an independent exact
   // recomputation of every weighted aggregate from the bound orbit sizes.
   std::vector<std::uint32_t> representative_ids;
   std::vector<std::uint32_t> representative_residues;
+  // Exact dense histogram of the first-channel fingerprint.  Index is the
+  // residue modulo 524,287 and counts sum to line_vertices squared.
+  std::vector<std::uint64_t> first_channel_histogram;
   std::uint64_t line_vertices{};
   std::vector<std::uint32_t> moduli;
   std::vector<std::uint32_t> moment_orders;
@@ -99,6 +102,9 @@ struct MomentResult {
   std::uint32_t moments_per_channel{};
   std::uint32_t point_orbits{};
   std::uint32_t evaluated_representatives{};
+  // Number of unique target replacements actually made after orbit-baseline
+  // aggregation. This is bounded by the preflight radius-four total.
+  std::uint64_t evaluated_target_replacements{};
 };
 
 using FirstColor = std::array<std::uint32_t, 4>;
@@ -117,12 +123,12 @@ using FirstColor = std::array<std::uint32_t, 4>;
     EndpointTableView root, PointOrbitView point_orbits,
     MomentConfigView config);
 
-// Deterministic schedule:
-//   channel -> fixed weighted representative ranges -> target-vector reduce.
-// Each worker owns its accumulator/stamps/touched queue; immutable incidence,
-// degrees, labels, orbit weights, and base tables are shared. Worker residues
-// merge by increasing representative range, although modular exactness is
-// independent of merge order.
+// Deterministic schedule: fixed weighted representative ranges, one shared
+// support traversal across active channels, orbit-baseline aggregation, and
+// generation-stamped target replacement. Each worker owns corrections,
+// independent support/replacement stamps, a touched queue, and a channel-one
+// histogram. Worker outputs merge in increasing range order, although exact
+// modular arithmetic is independent of merge order.
 [[nodiscard]] MomentResult EvaluateSparseSecondRoundMoments(
     EndpointTableView root, PointOrbitView point_orbits,
     MomentConfigView config, const SparsePlan& admitted_plan);

@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Bounded production runner for the exact second-round public-moment screen.
+"""Bounded production runner for exact second-round fingerprint screens.
 
 The default mode is preflight.  ``--mode evaluate`` is deliberately gated by
 a separately validated preflight receipt.  Both modes consume the pinned
 artifact-only L3 endpoint/full-Aut orbit payloads; neither loads the BREC
 object array nor rebuilds the line-graph tower.
 
-The first public channel is exact modulo 524,287 at moment orders 1--4.  A
-mismatch is a rigorous literal second-round 2-FWL separation certificate.
-Equality remains inconclusive.
+The first public channel retains its complete 524,287-bin fingerprint
+histogram, and one or three public channels retain moment orders 1--4.  Any
+histogram or moment mismatch is a rigorous literal second-round 2-FWL
+separation certificate.  Equality remains inconclusive.
 """
 
 from __future__ import annotations
@@ -27,10 +28,12 @@ import time
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
+from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import numpy as np
 import psutil
 
 from experiments._provenance import (
@@ -43,8 +46,10 @@ from experiments._provenance import (
 )
 from experiments.benchmarks.benchmark_line_pair_second_moment_native import (
     HEADER,
+    MODULI,
     MODULUS,
     MOMENT_ORDERS,
+    NATIVE_PLAN_SCHEMA,
     SOURCE,
     TOKEN_MAP_VERSION,
     CompiledNativeSecondMoment,
@@ -54,6 +59,7 @@ from experiments.benchmarks.benchmark_line_pair_second_moment_native import (
     NativeSecondMomentPlan,
     configure_native_library,
     evaluate_native_second_moments,
+    first_channel_histogram_sha256,
     native_config_record,
     native_config_sha256,
     native_self_test,
@@ -71,11 +77,13 @@ from experiments.brec.evaluate_pair354_q4_full_aut import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = "ilg-tower-brec-pair354-second-round-moments-v1"
-SIDE_SCHEMA = "ilg-tower-brec-pair354-second-round-moments-side-v1"
-RAW_SCHEMA = "ilg-tower-brec-pair354-second-round-raw-moments-v1"
-BUILD_SCHEMA = "ilg-tower-brec-pair354-second-round-native-build-v1"
-DEFAULT_OUTPUT_DIR = Path("results/brec_pair354_second_round_moments")
+SCHEMA = "ilg-tower-brec-pair354-second-round-fingerprints-v2"
+SIDE_SCHEMA = "ilg-tower-brec-pair354-second-round-fingerprints-side-v2"
+RAW_SCHEMA = "ilg-tower-brec-pair354-second-round-raw-fingerprints-v2"
+BUILD_SCHEMA = "ilg-tower-brec-pair354-second-round-native-build-v2"
+DEFAULT_OUTPUT_DIR = Path("results/brec_pair354_second_round_fingerprints_v2")
+HISTOGRAM_SUFFIX = ".histogram.u64le"
+HISTOGRAM_BYTES = MODULUS * 8
 ABSOLUTE_JOB_RSS_CAP_BYTES = 1024**3
 DEFAULT_JOB_RSS_CAP_BYTES = 960 * 1024**2
 DEFAULT_NATIVE_RSS_CAP_BYTES = 896 * 1024**2
@@ -93,27 +101,135 @@ EXPECTED_LINE_DEGREE_CLASSES = 27
 EXPECTED_MAX_DEVIATION_SUPPORT = 2_603
 EXPECTED_MAX_RADIUS_FOUR_BALL = 100_997
 EXPECTED_INPUT_PAYLOAD_BYTES = 4_814_052
-EXPECTED_PER_WORKER_PAYLOAD_BYTES = 5_182_856
-# All shared native numeric payload other than the worker-count-dependent
-# boundary/partial arrays.  The row-evidence buffers are included exactly.
-EXPECTED_SHARED_PAYLOAD_BASE_BYTES = 146_308_128
-EXPECTED_SELF_TEST_MOMENTS = [339_278, 97_210, 299_216, 365_355]
+EXPECTED_GRAPH_INCIDENCE_BYTES = 3_360_296
+EXPECTED_COLOR_LOOKUP_BYTES = 11_643_588
+EXPECTED_PALETTE_UPPER_BOUND = 3_618_821
+EXPECTED_SELF_TEST_MOMENTS = [
+    339_278,
+    97_210,
+    299_216,
+    365_355,
+    7_990,
+    29_957,
+    104_504,
+    52_230,
+    28_268,
+    18_788,
+    56_105,
+    46_860,
+]
 EXPECTED_TOKEN_PROBE = [
-    [332_585, 412_103, 364_708],
-    [39_848, 300_143, 511_410],
-    [290_264, 28_708, 402_177],
+    [
+        [332_585, 412_103, 364_708],
+        [39_848, 300_143, 511_410],
+        [290_264, 28_708, 402_177],
+    ],
+    [
+        [124_949, 17_799, 48_396],
+        [15_330, 87_961, 107_967],
+        [130_198, 40_364, 73_966],
+    ],
+    [
+        [62_975, 39_260, 8_874],
+        [24_697, 4_497, 11_487],
+        [3_287, 30_491, 64_781],
+    ],
 ]
 EXPECTED_SELF_TEST_REPRESENTATIVE_IDS = [0, 1, 2, 3, 4, 5]
 EXPECTED_SELF_TEST_REPRESENTATIVE_MOMENTS = [
-    [483_989, 475_998, 433_909, 480_208],
-    [359_146, 236_754, 504_400, 490_926],
-    [404_050, 397_065, 459_685, 19_726],
-    [483_989, 475_998, 433_909, 480_208],
-    [404_050, 397_065, 459_685, 19_726],
-    [301_202, 211_478, 104_776, 447_422],
+    [
+        483_989,
+        475_998,
+        433_909,
+        480_208,
+        124_629,
+        75_366,
+        129_299,
+        47_516,
+        20_259,
+        14_693,
+        41_888,
+        19_852,
+    ],
+    [
+        359_146,
+        236_754,
+        504_400,
+        490_926,
+        17_967,
+        95_965,
+        51_851,
+        122_197,
+        3_238,
+        53_123,
+        30_881,
+        14_198,
+    ],
+    [
+        404_050,
+        397_065,
+        459_685,
+        19_726,
+        78_971,
+        94_209,
+        51_456,
+        107_235,
+        38_001,
+        62_537,
+        19_202,
+        15_549,
+    ],
+    [
+        483_989,
+        475_998,
+        433_909,
+        480_208,
+        124_629,
+        75_366,
+        129_299,
+        47_516,
+        20_259,
+        14_693,
+        41_888,
+        19_852,
+    ],
+    [
+        404_050,
+        397_065,
+        459_685,
+        19_726,
+        78_971,
+        94_209,
+        51_456,
+        107_235,
+        38_001,
+        62_537,
+        19_202,
+        15_549,
+    ],
+    [
+        301_202,
+        211_478,
+        104_776,
+        447_422,
+        107_107,
+        119_126,
+        84_356,
+        13_744,
+        39_552,
+        7_768,
+        34_086,
+        27_381,
+    ],
 ]
 EXPECTED_SELF_TEST_REPRESENTATIVE_SHA256 = (
-    "d65f4ce493c1bd5bfc1ecf635c373a59eeea68d9ac756b2b82eb2220bf6ebb5f"
+    "9d3a1aa633dcfea24d046e332d114293f13c4bd4dcb50b54d285d82047d54f72"
+)
+EXPECTED_SELF_TEST_HISTOGRAM_SHA256 = (
+    "b165bf777796f7918e31c2f47cae371a6d936243f8868a2b2c8486ea57e26c03"
+)
+EXPECTED_SELF_TEST_CONFIG_SHA256 = (
+    "fe3cdd3713374144d30ee487d53ec0eb3de13a865e2b45c52c3225e7e1038863"
 )
 SOURCE_PATHS = tuple(
     dict.fromkeys(
@@ -145,6 +261,7 @@ EXECUTION_KEYS = frozenset(
 )
 PROMOTION_KEYS = frozenset({"path", "file_sha256", "bytes", "suffix"})
 RAW_PROMOTION_KEYS = PROMOTION_KEYS | {"content_sha256"}
+HISTOGRAM_PROMOTION_KEYS = PROMOTION_KEYS | {"descriptor_sha256"}
 WORKER_FILE_KEYS = frozenset({"path", "file_sha256", "bytes"})
 BUILD_DOCUMENT_KEYS = frozenset(
     {
@@ -178,7 +295,7 @@ SELF_TEST_KEYS = frozenset(
         "line_vertices",
         "point_orbits",
         "workers",
-        "modulus",
+        "moduli",
         "moment_orders",
         "token_map_version",
         "config_sha256",
@@ -186,8 +303,12 @@ SELF_TEST_KEYS = frozenset(
         "representative_ids",
         "representative_moments",
         "representative_evidence_sha256",
+        "first_channel_histogram_sha256",
+        "first_channel_histogram_nonzero_bins",
+        "first_channel_histogram_total",
         "token_probe",
         "nested_deviation_updates",
+        "evaluated_target_replacements",
         "first_color_palette",
         "passed",
     }
@@ -221,6 +342,10 @@ ARITHMETIC_KEYS = frozenset(
         "representative_ids",
         "representative_moments",
         "representative_evidence_sha256",
+        "first_channel_histogram_bins",
+        "first_channel_histogram_total",
+        "first_channel_histogram_sha256",
+        "evaluated_target_replacements",
     }
 )
 SIDE_KEYS = frozenset(
@@ -242,6 +367,7 @@ SIDE_KEYS = frozenset(
 PREFLIGHT_RESULT_KEYS = frozenset({"plan", "plan_sha256"})
 EVALUATE_RESULT_KEYS = PREFLIGHT_RESULT_KEYS | {
     "raw_moment_receipt",
+    "histogram_receipt",
     "elapsed_seconds",
     "peak_rss_bytes",
 }
@@ -270,6 +396,14 @@ TOP_KEYS = frozenset(
 
 class Pair354SecondRoundError(RuntimeError):
     """A source, artifact, arithmetic, cache, or resource contract failed."""
+
+
+@dataclass(frozen=True, slots=True)
+class ValidatedRawResult:
+    """A strict raw JSON receipt paired with its physically verified histogram."""
+
+    document: dict[str, Any]
+    first_channel_histogram: np.ndarray
 
 
 def _require(condition: bool, message: str) -> None:
@@ -332,8 +466,9 @@ def _validate_promotion(
     expected_suffix: str,
     expected_parent_name: str,
     with_content: bool = False,
+    extra_keys: frozenset[str] = frozenset(),
 ) -> Path:
-    expected = RAW_PROMOTION_KEYS if with_content else PROMOTION_KEYS
+    expected = (RAW_PROMOTION_KEYS if with_content else PROMOTION_KEYS) | extra_keys
     _require_exact_keys(value, expected, f"{label} promotion")
     assert isinstance(value, dict)
     digest = value["file_sha256"]
@@ -370,15 +505,63 @@ def _limits(settings: dict[str, Any]) -> NativeSecondMomentLimits:
         max_radius_four_targets=int(settings["max_radius_four_targets"]),
         max_rss_bytes=int(settings["native_max_rss_bytes"]),
         workers=int(settings["workers"]),
+        channels=int(settings["channels"]),
     )
 
 
+def _expected_pair_payload_bytes(*, channels: int, workers: int) -> tuple[int, int, int]:
+    """Recompute the exact pair-354 numeric inventory used by native v2."""
+
+    _require(
+        type(channels) is int and channels in (1, len(MODULI)),
+        "pair payload channel count is invalid",
+    )
+    _require(type(workers) is int and workers >= 1, "pair payload worker count is invalid")
+    base_table = channels * EXPECTED_LINE_DEGREE_CLASSES * EXPECTED_POINT_ORBITS * 4
+    representative_output = EXPECTED_POINT_ORBITS * (2 + 8 * channels) * 4
+    schedule_output = (
+        (workers + 1) * 8
+        + workers * (4 * channels + 3) * 8
+        + (8 * channels * 4 + 4 * 8)
+        + representative_output
+        + 2 * MODULUS * 8
+    )
+    shared = (
+        EXPECTED_GRAPH_INCIDENCE_BYTES
+        + EXPECTED_ROOT_VERTICES * 4
+        + EXPECTED_LINE_VERTICES * (3 * 4 + 8)
+        + EXPECTED_COLOR_LOOKUP_BYTES
+        + EXPECTED_PALETTE_UPPER_BOUND * (16 + channels * 3 * 4)
+        + EXPECTED_REPRESENTATIVE_DEVIATIONS * 12
+        + EXPECTED_POINT_ORBITS * (3 * 8 + 4)
+        + base_table
+        + schedule_output
+    )
+    per_worker = (
+        EXPECTED_LINE_VERTICES * (channels + 2) * 4
+        + EXPECTED_MAX_RADIUS_FOUR_BALL * 4
+        + EXPECTED_ROOT_VERTICES * 4 * 4
+        + EXPECTED_MAX_DEVIATION_SUPPORT * 12 * 2
+        + EXPECTED_LINE_DEGREE_CLASSES * channels * (8 + 2 * 4)
+        + len(MODULI) * len(MOMENT_ORDERS) * 8
+        + MODULUS * 8
+    )
+    peak = EXPECTED_INPUT_PAYLOAD_BYTES + shared + workers * per_worker
+    return shared, per_worker, peak
+
+
 def _settings(args: argparse.Namespace) -> dict[str, Any]:
+    channels = getattr(args, "channels", None)
+    _require(
+        type(channels) is int and channels in (1, len(MODULI)),
+        "channels must select one or three",
+    )
     settings = {
         "pair_index": 354,
         "mode": args.mode,
         "workers": args.workers,
-        "moduli": [MODULUS],
+        "channels": channels,
+        "moduli": list(MODULI[:channels]),
         "moment_orders": list(MOMENT_ORDERS),
         "token_map_version": TOKEN_MAP_VERSION,
         "native_memory_bytes": args.native_memory_bytes,
@@ -456,18 +639,21 @@ def _valid_self_test(value: object) -> bool:
         and value.get("line_vertices") == 6
         and value.get("point_orbits") == 6
         and value.get("workers") == 2
-        and value.get("modulus") == MODULUS
+        and value.get("moduli") == list(MODULI)
         and value.get("moment_orders") == list(MOMENT_ORDERS)
         and value.get("token_map_version") == TOKEN_MAP_VERSION
         and value.get("moments") == EXPECTED_SELF_TEST_MOMENTS
         and value.get("representative_ids") == EXPECTED_SELF_TEST_REPRESENTATIVE_IDS
         and value.get("representative_moments") == EXPECTED_SELF_TEST_REPRESENTATIVE_MOMENTS
         and value.get("representative_evidence_sha256") == EXPECTED_SELF_TEST_REPRESENTATIVE_SHA256
+        and value.get("first_channel_histogram_sha256") == EXPECTED_SELF_TEST_HISTOGRAM_SHA256
+        and value.get("first_channel_histogram_nonzero_bins") == 20
+        and value.get("first_channel_histogram_total") == 36
         and value.get("token_probe") == EXPECTED_TOKEN_PROBE
         and value.get("nested_deviation_updates") == 216
+        and value.get("evaluated_target_replacements") == 36
         and value.get("first_color_palette") == 24
-        and value.get("config_sha256")
-        == "ecc03747d9219f4ad0b0ca946c7ec49b890df024f667b48d1bde384de916789b"
+        and value.get("config_sha256") == EXPECTED_SELF_TEST_CONFIG_SHA256
     )
 
 
@@ -490,6 +676,40 @@ def _promote_file(source: Path, directory: Path) -> dict[str, Any]:
         "bytes": destination.stat().st_size,
         "suffix": suffix,
     }
+
+
+def _write_first_channel_histogram(path: Path, histogram: np.ndarray) -> None:
+    """Atomically persist the canonical little-endian uint64 dense histogram."""
+
+    values = np.asarray(histogram)
+    _require(
+        values.dtype == np.dtype("<u8")
+        and values.shape == (MODULUS,)
+        and values.flags.c_contiguous,
+        "native first-channel histogram payload changed",
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.parent / f".{path.name}.{uuid.uuid4().hex}.tmp"
+    try:
+        with temporary.open("xb") as handle:
+            written = handle.write(memoryview(values).cast("B"))
+            _require(written == HISTOGRAM_BYTES, "histogram write was incomplete")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    finally:
+        with suppress(FileNotFoundError):
+            temporary.unlink()
+
+
+def _moments_from_first_channel_histogram(histogram: np.ndarray) -> list[int]:
+    """Recompute the four public residues from exact dense histogram counts."""
+
+    occupied = np.flatnonzero(histogram)
+    return [
+        sum(int(histogram[index]) * pow(int(index), order, MODULUS) for index in occupied) % MODULUS
+        for order in MOMENT_ORDERS
+    ]
 
 
 def _process_tree(pid: int) -> list[psutil.Process]:
@@ -1029,7 +1249,7 @@ def _raw_record(
         "native_build_sha256": build_sha256,
         "arithmetic": {
             "line_vertices": result.plan.line_vertices,
-            "moduli": [MODULUS],
+            "moduli": list(result.moduli),
             "moment_orders": list(MOMENT_ORDERS),
             "token_map_version": TOKEN_MAP_VERSION,
             "native_config_sha256": result.config_sha256,
@@ -1039,8 +1259,12 @@ def _raw_record(
             "representative_ids": list(result.representative_ids),
             "representative_moments": [list(row) for row in result.representative_moments],
             "representative_evidence_sha256": result.representative_evidence_sha256,
+            "first_channel_histogram_bins": len(result.first_channel_histogram),
+            "first_channel_histogram_total": int(result.first_channel_histogram.sum()),
+            "first_channel_histogram_sha256": result.first_channel_histogram_sha256,
             "evaluated_representatives": result.evaluated_representatives,
             "nested_deviation_updates": result.nested_deviation_updates,
+            "evaluated_target_replacements": result.evaluated_target_replacements,
         },
         "plan": result.plan.to_dict(),
     }
@@ -1085,7 +1309,6 @@ def _side_worker(request: dict[str, Any], output_path: Path) -> None:
             admitted_plan_sha256 is None or plan.digest == admitted_plan_sha256,
             "admitted preflight changed",
         )
-        raw_path: Path | None = None
         result_record: dict[str, Any] = {"plan": plan.to_dict(), "plan_sha256": plan.digest}
         if settings["mode"] == "evaluate":
             result = evaluate_native_second_moments(
@@ -1102,6 +1325,12 @@ def _side_worker(request: dict[str, Any], output_path: Path) -> None:
                 build_sha256=build["binding_sha256"],
                 result=result,
             )
+            histogram_path = output_path.with_suffix(HISTOGRAM_SUFFIX)
+            _write_first_channel_histogram(histogram_path, result.first_channel_histogram)
+            _require(
+                histogram_path.stat().st_size == HISTOGRAM_BYTES,
+                "worker histogram byte count changed",
+            )
             raw_path = output_path.with_suffix(".moments.json")
             atomic_write_json(raw_path, raw)
             result_record["raw_moment_receipt"] = {
@@ -1109,6 +1338,12 @@ def _side_worker(request: dict[str, Any], output_path: Path) -> None:
                 "file_sha256": file_sha256(raw_path),
                 "bytes": raw_path.stat().st_size,
                 "content_sha256": _load_json(raw_path)["content_sha256"],
+            }
+            result_record["histogram_receipt"] = {
+                "path": str(histogram_path.resolve()),
+                "file_sha256": file_sha256(histogram_path),
+                "bytes": histogram_path.stat().st_size,
+                "descriptor_sha256": result.first_channel_histogram_sha256,
             }
             result_record["elapsed_seconds"] = result.elapsed_seconds
             result_record["peak_rss_bytes"] = result.peak_rss_bytes
@@ -1131,6 +1366,7 @@ def _side_worker(request: dict[str, Any], output_path: Path) -> None:
 
 def _validate_raw_receipt(
     receipt: object,
+    histogram_receipt: object,
     *,
     side: str,
     source_sha256: str,
@@ -1140,8 +1376,14 @@ def _validate_raw_receipt(
     plan_sha256: str,
     native_config_sha256_value: str,
     point_orbits: Any,
+    native_input: NativeInput,
+    channels: int,
     output_root: Path,
-) -> dict[str, Any]:
+) -> ValidatedRawResult:
+    _require(
+        type(channels) is int and channels in (1, len(MODULI)),
+        f"{side} raw channel count changed",
+    )
     path = _validate_promotion(
         receipt,
         label=f"{side} raw moment",
@@ -1170,7 +1412,13 @@ def _validate_raw_receipt(
     )
     plan = document.get("plan")
     _require(
-        isinstance(plan, dict) and set(plan) == PLAN_KEYS and canonical_sha256(plan) == plan_sha256,
+        isinstance(plan, dict)
+        and set(plan) == PLAN_KEYS
+        and canonical_sha256(plan) == plan_sha256
+        and plan.get("schema") == NATIVE_PLAN_SCHEMA
+        and plan.get("endpoint_sha256") == native_input.endpoint_sha256
+        and plan.get("orbit_sha256") == native_input.orbit_sha256
+        and plan.get("config_sha256") == native_config_sha256_value,
         f"{side} raw plan changed",
     )
     arithmetic = document.get("arithmetic")
@@ -1180,29 +1428,42 @@ def _validate_raw_receipt(
     representative_ids = arithmetic["representative_ids"]
     representative_rows = arithmetic["representative_moments"]
     expected_ids = [int(value) for value in point_orbits.representatives]
+    expected_moduli = list(MODULI[:channels])
+    row_width = channels * len(MOMENT_ORDERS)
     _require(
         arithmetic["line_vertices"] == EXPECTED_LINE_VERTICES
-        and arithmetic["moduli"] == [MODULUS]
+        and arithmetic["moduli"] == expected_moduli
         and arithmetic["moment_orders"] == list(MOMENT_ORDERS)
         and arithmetic["token_map_version"] == TOKEN_MAP_VERSION
         and arithmetic["native_config_sha256"] == native_config_sha256_value
         and arithmetic["evaluated_representatives"] == EXPECTED_POINT_ORBITS
         and arithmetic["representative_count"] == EXPECTED_POINT_ORBITS
         and arithmetic["nested_deviation_updates"] == plan.get("nested_deviation_updates")
+        and type(arithmetic["evaluated_target_replacements"]) is int
+        and 0
+        <= arithmetic["evaluated_target_replacements"]
+        <= int(plan.get("radius_four_target_evaluations", -1))
+        and arithmetic["first_channel_histogram_bins"] == MODULUS
+        and arithmetic["first_channel_histogram_total"] == EXPECTED_LINE_VERTICES**2
+        and _is_sha256(arithmetic["first_channel_histogram_sha256"])
         and isinstance(moments, list)
-        and len(moments) == 4
-        and all(type(value) is int and 0 <= value < MODULUS for value in moments)
+        and len(moments) == row_width
         and representative_ids == expected_ids
         and isinstance(representative_rows, list)
         and len(representative_rows) == EXPECTED_POINT_ORBITS
-        and all(
-            isinstance(row, list)
-            and len(row) == len(MOMENT_ORDERS)
-            and all(type(value) is int and 0 <= value < MODULUS for value in row)
-            for row in representative_rows
-        ),
+        and all(isinstance(row, list) and len(row) == row_width for row in representative_rows),
         f"{side} arithmetic receipt is invalid",
     )
+    for channel, modulus in enumerate(expected_moduli):
+        bounds = slice(channel * len(MOMENT_ORDERS), (channel + 1) * len(MOMENT_ORDERS))
+        _require(
+            all(type(value) is int and 0 <= value < modulus for value in moments[bounds])
+            and all(
+                all(type(value) is int and 0 <= value < modulus for value in row[bounds])
+                for row in representative_rows
+            ),
+            f"{side} arithmetic channel {channel} contains an unreduced residue",
+        )
     evidence_sha256 = representative_moment_evidence_sha256(
         representative_ids,
         representative_rows,
@@ -1213,41 +1474,95 @@ def _validate_raw_receipt(
     )
     recomputed_moments = [
         sum(
-            int(weight) * int(representative_rows[orbit][moment])
+            int(weight) * int(representative_rows[orbit][channel * len(MOMENT_ORDERS) + moment])
             for orbit, weight in enumerate(point_orbits.sizes)
         )
-        % MODULUS
+        % modulus
+        for channel, modulus in enumerate(expected_moduli)
         for moment in range(len(MOMENT_ORDERS))
     ]
     _require(
         moments == recomputed_moments,
         f"{side} aggregate moments differ from exact representative rows",
     )
+    histogram_path = _validate_promotion(
+        histogram_receipt,
+        label=f"{side} first-channel histogram",
+        expected_suffix=HISTOGRAM_SUFFIX,
+        expected_parent_name="dense_histograms",
+        extra_keys=frozenset({"descriptor_sha256"}),
+    )
+    assert isinstance(histogram_receipt, dict)
+    _require(
+        histogram_path.parent.parent == output_root.resolve()
+        and histogram_path.stat().st_size == HISTOGRAM_BYTES
+        and histogram_receipt["bytes"] == HISTOGRAM_BYTES,
+        f"{side} histogram physical binding changed",
+    )
+    histogram = np.fromfile(histogram_path, dtype="<u8")
+    _require(histogram.shape == (MODULUS,), f"{side} histogram length changed")
+    histogram_total = sum(int(value) for value in histogram)
+    _require(
+        histogram_total == EXPECTED_LINE_VERTICES**2,
+        f"{side} histogram total differs from the carrier square",
+    )
+    histogram_sha256 = first_channel_histogram_sha256(
+        histogram,
+        line_vertices=EXPECTED_LINE_VERTICES,
+        endpoint_sha256=native_input.endpoint_sha256,
+        orbit_sha256=native_input.orbit_sha256,
+        config_sha256=native_config_sha256_value,
+    )
+    _require(
+        histogram_receipt["descriptor_sha256"]
+        == arithmetic["first_channel_histogram_sha256"]
+        == histogram_sha256,
+        f"{side} histogram descriptor is not recomputable from physical bins",
+    )
+    _require(
+        moments[: len(MOMENT_ORDERS)] == _moments_from_first_channel_histogram(histogram),
+        f"{side} first-channel moments differ from the physical histogram",
+    )
+    histogram.flags.writeable = False
     expected_moment_sha256 = canonical_sha256(
         {
-            "schema": "ilg-pair-second-public-moments-v3",
+            "schema": "ilg-pair-second-public-moments-v4",
             "line_vertices": EXPECTED_LINE_VERTICES,
-            "moduli": [MODULUS],
+            "moduli": expected_moduli,
             "moment_orders": list(MOMENT_ORDERS),
             "token_map_version": TOKEN_MAP_VERSION,
             "config_sha256": arithmetic["native_config_sha256"],
             "moments": moments,
             "evaluated_representatives": EXPECTED_POINT_ORBITS,
             "representative_evidence_sha256": evidence_sha256,
+            "first_channel_histogram_sha256": histogram_sha256,
         }
     )
     _require(
         arithmetic["moment_sha256"] == expected_moment_sha256,
         f"{side} raw moment digest is not recomputable",
     )
-    return document
+    return ValidatedRawResult(document=document, first_channel_histogram=histogram)
 
 
-def _comparison(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
-    left_arithmetic = left["arithmetic"]
-    right_arithmetic = right["arithmetic"]
+def _comparison(left: ValidatedRawResult, right: ValidatedRawResult) -> dict[str, Any]:
+    left_arithmetic = left.document["arithmetic"]
+    right_arithmetic = right.document["arithmetic"]
+    if left_arithmetic["line_vertices"] != right_arithmetic["line_vertices"]:
+        return {
+            "separated": True,
+            "conclusion": "carrier-order-distinguished",
+            "moduli": left_arithmetic["moduli"],
+            "moment_orders": list(MOMENT_ORDERS),
+            "histogram_mismatch_bins": None,
+            "left_histogram_sha256": left_arithmetic["first_channel_histogram_sha256"],
+            "right_histogram_sha256": right_arithmetic["first_channel_histogram_sha256"],
+            "left_moments": left_arithmetic["moments"],
+            "right_moments": right_arithmetic["moments"],
+            "hashes_decide_equality": False,
+            "equal_screens_claim_literal_equality": False,
+        }
     descriptor_keys = (
-        "line_vertices",
         "moduli",
         "moment_orders",
         "token_map_version",
@@ -1258,20 +1573,30 @@ def _comparison(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
         all(left_arithmetic[key] == right_arithmetic[key] for key in descriptor_keys),
         "left and right raw moment configurations are incomparable",
     )
-    separated = left_arithmetic["moments"] != right_arithmetic["moments"]
+    histogram_mismatch = left.first_channel_histogram != right.first_channel_histogram
+    mismatch_bins = int(np.count_nonzero(histogram_mismatch))
+    moment_mismatch = left_arithmetic["moments"] != right_arithmetic["moments"]
+    separated = mismatch_bins != 0 or moment_mismatch
     return {
         "separated": separated,
         "conclusion": (
-            "literal-second-round-2-FWL-distinguished"
-            if separated
-            else "equal-public-moments-inconclusive"
+            "literal-second-round-fingerprint-histogram-distinguished"
+            if mismatch_bins
+            else (
+                "literal-second-round-public-moments-distinguished"
+                if moment_mismatch
+                else "equal-public-screens-inconclusive"
+            )
         ),
-        "modulus": MODULUS,
+        "moduli": left_arithmetic["moduli"],
         "moment_orders": list(MOMENT_ORDERS),
+        "histogram_mismatch_bins": mismatch_bins,
+        "left_histogram_sha256": left_arithmetic["first_channel_histogram_sha256"],
+        "right_histogram_sha256": right_arithmetic["first_channel_histogram_sha256"],
         "left_moments": left_arithmetic["moments"],
         "right_moments": right_arithmetic["moments"],
         "hashes_decide_equality": False,
-        "equal_moments_claim_literal_equality": False,
+        "equal_screens_claim_literal_equality": False,
     }
 
 
@@ -1361,7 +1686,7 @@ def _validate_side_document(
         f"{side} plan digest changed",
     )
     _require(
-        plan.get("schema") == "ilg-line-pair-second-moment-native-plan-v1"
+        plan.get("schema") == NATIVE_PLAN_SCHEMA
         and plan.get("root_vertices") == EXPECTED_ROOT_VERTICES
         and plan.get("line_vertices") == EXPECTED_LINE_VERTICES
         and plan.get("point_orbits") == EXPECTED_POINT_ORBITS
@@ -1374,11 +1699,11 @@ def _validate_side_document(
     )
     settings = request["config"]["settings"]
     workers = settings["workers"]
-    expected_shared_bytes = EXPECTED_SHARED_PAYLOAD_BASE_BYTES + 56 * workers
-    expected_peak_bytes = (
-        EXPECTED_INPUT_PAYLOAD_BYTES
-        + expected_shared_bytes
-        + EXPECTED_PER_WORKER_PAYLOAD_BYTES * workers
+    expected_shared_bytes, expected_per_worker_bytes, expected_peak_bytes = (
+        _expected_pair_payload_bytes(
+            channels=int(settings["channels"]),
+            workers=int(workers),
+        )
     )
     _require(
         plan["representative_deviation_entries"] == EXPECTED_REPRESENTATIVE_DEVIATIONS
@@ -1392,7 +1717,7 @@ def _validate_side_document(
         and plan["max_radius_four_ball"] == EXPECTED_MAX_RADIUS_FOUR_BALL
         and plan["input_payload_bytes"] == EXPECTED_INPUT_PAYLOAD_BYTES
         and plan["shared_working_payload_bytes"] == expected_shared_bytes
-        and plan["per_worker_payload_bytes"] == EXPECTED_PER_WORKER_PAYLOAD_BYTES
+        and plan["per_worker_payload_bytes"] == expected_per_worker_bytes
         and plan["estimated_peak_payload_bytes"] == expected_peak_bytes
         and plan["estimated_peak_payload_bytes"] <= settings["native_memory_bytes"]
         and plan["representative_row_states"] <= settings["max_representative_row_states"]
@@ -1421,10 +1746,16 @@ def _validate_side_document(
     _require(path.parent.parent == output_root.resolve(), f"{side} side output root changed")
     if expected_result_keys == EVALUATE_RESULT_KEYS:
         raw_receipt = result["raw_moment_receipt"]
+        histogram_receipt = result["histogram_receipt"]
         _require(
             isinstance(raw_receipt, dict)
             and Path(str(raw_receipt.get("path"))).parent.parent == path.parent.parent,
             f"{side} raw and side promotions do not share one output root",
+        )
+        _require(
+            isinstance(histogram_receipt, dict)
+            and Path(str(histogram_receipt.get("path"))).parent.parent == path.parent.parent,
+            f"{side} histogram and side promotions do not share one output root",
         )
     _require(_load_json(path) == document, f"{side} promoted receipt content changed")
     return document
@@ -1544,8 +1875,11 @@ def _side_request(
 
 def _exactness_record() -> dict[str, str]:
     return {
-        "mismatch": "rigorous literal second-round 2-FWL separation certificate",
-        "equality": "equal public moments are inconclusive",
+        "histogram_mismatch": (
+            "rigorous literal second-round 2-FWL fingerprint separation certificate"
+        ),
+        "moment_mismatch": "rigorous literal second-round 2-FWL separation certificate",
+        "equality": "equal public histogram and moments are inconclusive",
         "hashes": "provenance and cache binding only; never mathematical equality",
         "side_schedule": "strictly sequential fresh setsid children",
         "dataset_access": "artifact-only; BREC object array is never loaded",
@@ -1562,6 +1896,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--preflight", type=Path)
     parser.add_argument("--compiler", default="clang++")
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--channels", type=int, choices=(1, len(MODULI)), default=1)
     parser.add_argument("--native-memory-bytes", type=int, default=704 * 1024**2)
     parser.add_argument("--native-max-rss-bytes", type=int, default=DEFAULT_NATIVE_RSS_CAP_BYTES)
     parser.add_argument("--job-max-rss-bytes", type=int, default=DEFAULT_JOB_RSS_CAP_BYTES)
@@ -1575,7 +1910,7 @@ def _parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = _parser().parse_args()
-    output_dir = args.output_dir.resolve()
+    output_dir = args.output_dir.resolve() / f"channels_{args.channels}"
     output_path = output_dir / args.mode / "pair_000354.json"
     settings = _settings(args)
     source = source_manifest(SOURCE_PATHS, root=REPO_ROOT)
@@ -1658,7 +1993,7 @@ def main() -> None:
                 and set(side_receipts) == {"left", "right"},
                 "cached side receipts are incomplete",
             )
-            raw_documents = {}
+            raw_documents: dict[str, ValidatedRawResult] = {}
             for side in ("left", "right"):
                 admitted_plan_sha256 = (
                     None if admitted is None else admitted["sides"][side]["result"]["plan_sha256"]
@@ -1691,6 +2026,7 @@ def main() -> None:
                 if args.mode == "evaluate":
                     raw_documents[side] = _validate_raw_receipt(
                         side_doc["result"]["raw_moment_receipt"],
+                        side_doc["result"]["histogram_receipt"],
                         side=side,
                         source_sha256=source["sha256"],
                         config_sha256=config_sha256,
@@ -1699,6 +2035,8 @@ def main() -> None:
                         plan_sha256=side_doc["result"]["plan_sha256"],
                         native_config_sha256_value=config["native_config_sha256"],
                         point_orbits=point_orbits,
+                        native_input=native_input,
+                        channels=int(settings["channels"]),
                         output_root=output_dir,
                     )
             if args.mode == "evaluate":
@@ -1730,7 +2068,7 @@ def main() -> None:
 
     side_documents: dict[str, Any] = {}
     side_receipts: dict[str, Any] = {}
-    raw_documents: dict[str, Any] = {}
+    raw_documents: dict[str, ValidatedRawResult] = {}
     for side in ("left", "right"):
         if admitted is not None:
             plan_sha256 = admitted["sides"][side]["result"]["plan_sha256"]
@@ -1766,6 +2104,14 @@ def main() -> None:
             promoted_raw = _promote_file(raw_path, output_dir / "raw_moment_receipts")
             promoted_raw["content_sha256"] = raw_worker_receipt["content_sha256"]
             document["result"]["raw_moment_receipt"] = promoted_raw
+            histogram_worker_receipt = document["result"]["histogram_receipt"]
+            histogram_path = Path(histogram_worker_receipt["path"])
+            promoted_histogram = _promote_file(
+                histogram_path,
+                output_dir / "dense_histograms",
+            )
+            promoted_histogram["descriptor_sha256"] = histogram_worker_receipt["descriptor_sha256"]
+            document["result"]["histogram_receipt"] = promoted_histogram
         document["execution"] = execution
         document.pop("content_sha256", None)
         finalized = worker_dir / f"{side}.final.json"
@@ -1778,6 +2124,7 @@ def main() -> None:
         if args.mode == "evaluate":
             raw_documents[side] = _validate_raw_receipt(
                 side_document["result"]["raw_moment_receipt"],
+                side_document["result"]["histogram_receipt"],
                 side=side,
                 source_sha256=source["sha256"],
                 config_sha256=config_sha256,
@@ -1786,6 +2133,8 @@ def main() -> None:
                 plan_sha256=side_document["result"]["plan_sha256"],
                 native_config_sha256_value=config["native_config_sha256"],
                 point_orbits=point_orbits,
+                native_input=native_input,
+                channels=int(settings["channels"]),
                 output_root=output_dir,
             )
         _validate_side_document(

@@ -51,37 +51,51 @@ def _root(seed: int) -> IndexedGraph:
     return index_graph(sorted(edges), nodes=range(order))
 
 
-def _oracle(root: IndexedGraph, orbits: LinePointOrbits) -> tuple[int, int, int, int]:
+def _oracle(
+    root: IndexedGraph,
+    orbits: LinePointOrbits,
+    *,
+    moduli: tuple[int, ...] = (native.MODULUS,),
+) -> tuple[int, ...]:
     result = sparse_second_round_moments(
         root,
         orbits,
-        moduli=(native.MODULUS,),
+        moduli=moduli,
         moment_orders=native.MOMENT_ORDERS,
     )
-    return tuple(int(value) for value in result.values[0])  # type: ignore[return-value]
+    return tuple(int(value) for row in result.values for value in row)
 
 
 def _representative_oracle(
     root: IndexedGraph,
     orbits: LinePointOrbits,
-) -> tuple[tuple[int, int, int, int], ...]:
+    *,
+    moduli: tuple[int, ...] = (native.MODULUS,),
+) -> tuple[tuple[int, ...], ...]:
     rows = []
     for representative in orbits.representatives:
-        values = [
-            second_signature_fingerprint(
-                sparse_second_round_signature(root, int(representative), target),
-                modulus=native.MODULUS,
-                channel=0,
-            )
+        signature_row = [
+            sparse_second_round_signature(root, int(representative), target)
             for target in range(root.edge_count)
         ]
         rows.append(
             tuple(
-                sum(pow(value, order, native.MODULUS) for value in values) % native.MODULUS
+                sum(pow(value, order, modulus) for value in values) % modulus
+                for channel, modulus in enumerate(moduli)
+                for values in (
+                    [
+                        second_signature_fingerprint(
+                            signature,
+                            modulus=modulus,
+                            channel=channel,
+                        )
+                        for signature in signature_row
+                    ],
+                )
                 for order in native.MOMENT_ORDERS
             )
         )
-    return tuple(rows)  # type: ignore[return-value]
+    return tuple(rows)
 
 
 def _moments_with_old_color_forced_to_baseline(
@@ -132,6 +146,7 @@ def _raw_arguments(
         native._pointer(problem.weights),
         len(problem.representatives),
         limits.workers,
+        limits.channels,
         limits.memory_bytes,
         limits.max_representative_row_states,
         limits.max_nested_deviation_updates,
@@ -146,7 +161,7 @@ def test_private_compile_receipt_and_self_test(
     compiled: native.CompiledNativeSecondMoment,
 ) -> None:
     receipt = compiled.build_receipt
-    assert compiled.library.ilg_pair2_abi_version() == 1
+    assert compiled.library.ilg_pair2_abi_version() == 2
     assert compiled.library.ilg_pair2_modulus() == native.MODULUS
     assert receipt.source_sha256 == receipt.verified_source_sha256
     assert receipt.header_sha256 == receipt.verified_header_sha256
@@ -155,7 +170,7 @@ def test_private_compile_receipt_and_self_test(
 
     observed = native.native_self_test(compiled)
     assert observed["passed"] is True
-    assert observed["modulus"] == native.MODULUS
+    assert observed["moduli"] == list(native.MODULI)
     assert observed["moment_orders"] == list(native.MOMENT_ORDERS)
     assert observed["nested_deviation_updates"] > 0
     assert len(observed["token_probe"]) == 3
@@ -194,6 +209,11 @@ def test_randomized_native_matches_scalar_oracle_and_exact_preflight(
     assert observed.representative_moments == _representative_oracle(root, orbits)
     assert observed.evaluated_representatives == orbits.orbit_count
     assert observed.nested_deviation_updates == scalar_plan.nested_deviation_updates
+    assert np.array_equal(
+        observed.first_channel_histogram,
+        native._scalar_first_channel_histogram(root, orbits),
+    )
+    assert observed.evaluated_target_replacements <= observed.plan.radius_four_target_evaluations
     for field in (
         "ordered_pair_states",
         "representative_row_states",
@@ -249,17 +269,109 @@ def test_exact_orbit_weighting_matches_scalar_oracle(
     orbits = line_point_orbits_from_automorphisms(root, (rotation,))
     assert orbits.orbit_count == 1
     assert int(orbits.sizes[0]) == root.edge_count
-    expected = _oracle(root, orbits)
+    for channels in (1, 3):
+        moduli = native.MODULI[:channels]
+        expected = _oracle(root, orbits, moduli=moduli)
+        for workers in (1, 2, 4):
+            observed = native.evaluate_native_second_moments(
+                root,
+                orbits,
+                compiled=compiled,
+                limits=native.NativeSecondMomentLimits(
+                    workers=workers,
+                    channels=channels,
+                ),
+            )
+            assert observed.moments == expected
+            assert observed.representative_moments == _representative_oracle(
+                root,
+                orbits,
+                moduli=moduli,
+            )
+            assert observed.plan.representative_row_states == root.edge_count
+            assert np.array_equal(
+                observed.first_channel_histogram,
+                native._scalar_first_channel_histogram(root, orbits),
+            )
 
-    for workers in (1, 2, 4):
-        observed = native.evaluate_native_second_moments(
-            root,
-            orbits,
-            compiled=compiled,
-            limits=native.NativeSecondMomentLimits(workers=workers),
-        )
-        assert observed.moments == expected
-        assert observed.plan.representative_row_states == root.edge_count
+
+@pytest.mark.parametrize("workers", (1, 2, 4))
+@pytest.mark.parametrize("seed", range(4))
+def test_three_channel_fused_native_matches_literal_scalar_oracle(
+    compiled: native.CompiledNativeSecondMoment,
+    workers: int,
+    seed: int,
+) -> None:
+    root = _root(seed + 20)
+    orbits = line_point_orbits_from_automorphisms(root, ())
+    observed = native.evaluate_native_second_moments(
+        root,
+        orbits,
+        compiled=compiled,
+        limits=native.NativeSecondMomentLimits(workers=workers, channels=3),
+    )
+
+    assert observed.moduli == native.MODULI
+    assert observed.moments == _oracle(root, orbits, moduli=native.MODULI)
+    assert observed.representative_moments == _representative_oracle(
+        root,
+        orbits,
+        moduli=native.MODULI,
+    )
+    assert np.array_equal(
+        observed.first_channel_histogram,
+        native._scalar_first_channel_histogram(root, orbits),
+    )
+
+
+def test_fused_channels_preserve_the_complete_first_channel_pushforward(
+    compiled: native.CompiledNativeSecondMoment,
+) -> None:
+    root = _root(31)
+    orbits = line_point_orbits_from_automorphisms(root, ())
+    one = native.evaluate_native_second_moments(
+        root,
+        orbits,
+        compiled=compiled,
+        limits=native.NativeSecondMomentLimits(workers=4, channels=1),
+    )
+    three = native.evaluate_native_second_moments(
+        root,
+        orbits,
+        compiled=compiled,
+        limits=native.NativeSecondMomentLimits(workers=4, channels=3),
+    )
+
+    assert one.moments == three.moments[: len(native.MOMENT_ORDERS)]
+    assert np.array_equal(one.first_channel_histogram, three.first_channel_histogram)
+    assert one.first_channel_histogram_sha256 != three.first_channel_histogram_sha256
+    with pytest.raises(ValueError, match="incomparable"):
+        one.distinguished_from(three)
+
+
+def test_common_neighbour_coordinates_above_uint8_remain_exact(
+    compiled: native.CompiledNativeSecondMoment,
+) -> None:
+    leaves = 260
+    root = index_graph([(0, leaf) for leaf in range(1, leaves + 1)], nodes=range(leaves + 1))
+    rotation = np.arange(leaves + 1, dtype=np.int64)
+    rotation[1:] = np.roll(rotation[1:], -1)
+    orbits = line_point_orbits_from_automorphisms(root, (rotation,))
+    assert orbits.orbit_count == 1
+    assert sparse_second_round_signature(root, 0, 0)[0][3] == leaves - 1
+    assert sparse_second_round_signature(root, 0, 1)[0][3] == leaves - 2
+
+    observed = native.evaluate_native_second_moments(
+        root,
+        orbits,
+        compiled=compiled,
+        limits=native.NativeSecondMomentLimits(workers=4, channels=3),
+    )
+    assert observed.moments == _oracle(root, orbits, moduli=native.MODULI)
+    assert np.array_equal(
+        observed.first_channel_histogram,
+        native._scalar_first_channel_histogram(root, orbits),
+    )
 
 
 def test_preflight_plan_is_bound_to_input_orbits_and_config(
@@ -279,6 +391,12 @@ def test_preflight_plan_is_bound_to_input_orbits_and_config(
         compiled=compiled,
         limits=native.NativeSecondMomentLimits(workers=2),
     )
+    three_channels = native.preflight_native_second_moments(
+        root,
+        orbits,
+        compiled=compiled,
+        limits=native.NativeSecondMomentLimits(workers=1, channels=3),
+    )
 
     assert one_worker.root_vertices == root.order
     assert one_worker.line_vertices == root.edge_count
@@ -289,6 +407,8 @@ def test_preflight_plan_is_bound_to_input_orbits_and_config(
     assert one_worker.orbit_sha256 == two_workers.orbit_sha256
     assert one_worker.config_sha256 != two_workers.config_sha256
     assert one_worker.digest != two_workers.digest
+    assert one_worker.config_sha256 != three_channels.config_sha256
+    assert one_worker.per_worker_payload_bytes < three_channels.per_worker_payload_bytes
 
 
 def test_wrapper_rejects_orbits_bound_to_another_endpoint_table(
@@ -373,13 +493,15 @@ def test_native_rejects_zero_config_digest_and_tampered_admitted_plan(
     assert status == 0
     plan.representative_row_states += 1
     output = np.empty(4, dtype=np.uint32)
+    histogram = np.empty(native.MODULUS, dtype="<u8")
     representative_ids = np.empty(orbits.orbit_count, dtype=np.uint32)
     representative_moments = np.empty((orbits.orbit_count, 4), dtype=np.uint32)
-    metrics = np.empty(3, dtype=np.uint64)
+    metrics = np.empty(4, dtype=np.uint64)
     status = compiled.library.ilg_pair2_evaluate(
         *_raw_arguments(problem, limits, endpoint_digest, orbit_digest, valid_digest),
         ctypes.byref(plan),
         native._pointer(output),
+        native._pointer(histogram),
         native._pointer(representative_ids),
         native._pointer(representative_moments),
         native._pointer(metrics),
@@ -424,6 +546,8 @@ int main() {
   left.residues = {1U, 2U, 3U, 4U};
   left.representative_ids = {0U, 1U, 2U, 3U, 4U, 5U, 6U};
   left.representative_residues.resize(28U, 0U);
+  left.first_channel_histogram.resize(524287U, 0U);
+  left.first_channel_histogram[0] = 49U;
   left.line_vertices = 7U;
   left.moduli = {524287U};
   left.moment_orders = {1U, 2U, 3U, 4U};
@@ -437,6 +561,12 @@ int main() {
   different_order.line_vertices = 8U;
   if (CompareMomentResults(left, different_order) != Conclusion::kDistinguished) {
     return 2;
+  }
+  auto different_histogram = left;
+  different_histogram.first_channel_histogram[0] -= 1U;
+  different_histogram.first_channel_histogram[1] += 1U;
+  if (CompareMomentResults(left, different_histogram) != Conclusion::kDistinguished) {
+    return 3;
   }
   auto right = left;
   right.config_sha256[11] ^= 1U;

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Exact native backend and synthetic benchmark for second-round moments.
+"""Exact native backend and synthetic benchmark for second-round screens.
 
 The scalar implementation in :mod:`ilg_tower.line_pair_second_round` remains
 the collision-free oracle.  This module compiles a private C++20 shared
 library, validates its public token ABI, and exposes shape-checked preflight
-and evaluation wrappers for the first public channel ``p=524287`` with
-moments ``1,2,3,4``.
+and evaluation wrappers for either the first public channel or all three
+fused channels.  Every run also returns the complete ``p=524287`` histogram;
+all active channels retain moments ``1,2,3,4``.
 
 The pair-shaped benchmark uses an explicit 19,926-vertex, 400,110-edge
 disjoint union of cliques with a genuine 1,061-block automorphism-orbit
@@ -36,17 +37,20 @@ from ilg_tower.graphs import IndexedGraph, index_graph
 from ilg_tower.line_pair_round import LinePointOrbits, line_point_orbits_from_automorphisms
 from ilg_tower.line_pair_second_round import (
     public_signature_token,
+    second_signature_fingerprint,
     sparse_second_round_moments,
+    sparse_second_round_signature,
 )
 
-MODULUS = 524_287
+MODULI = (524_287, 131_071, 65_521)
+MODULUS = MODULI[0]
 MOMENT_ORDERS = (1, 2, 3, 4)
 TOKEN_MAP_VERSION = 1
 SOURCE = Path(__file__).with_name("line_pair_second_moment_native.cpp")
 HEADER = Path(__file__).with_name("line_pair_second_moment_native_api.hpp")
-NATIVE_BUILD_SCHEMA = "ilg-line-pair-second-moment-native-build-v1"
-NATIVE_CONFIG_SCHEMA = "ilg-line-pair-second-moment-native-config-v1"
-NATIVE_PLAN_SCHEMA = "ilg-line-pair-second-moment-native-plan-v1"
+NATIVE_BUILD_SCHEMA = "ilg-line-pair-second-moment-native-build-v2"
+NATIVE_CONFIG_SCHEMA = "ilg-line-pair-second-moment-native-config-v2"
+NATIVE_PLAN_SCHEMA = "ilg-line-pair-second-moment-native-plan-v2"
 NATIVE_COMPILE_FLAGS = (
     "-std=c++20",
     "-O3",
@@ -164,6 +168,7 @@ class NativeSecondMomentLimits:
     max_radius_four_targets: int = 250_000_000
     max_rss_bytes: int = 896 * 1024**2
     workers: int = 4
+    channels: int = 1
 
     def __post_init__(self) -> None:
         for name, value in asdict(self).items():
@@ -173,6 +178,8 @@ class NativeSecondMomentLimits:
             raise ValueError("numeric memory budget must be below the live RSS cap")
         if self.workers > 64:
             raise ValueError("workers must not exceed 64")
+        if self.channels not in (1, len(MODULI)):
+            raise ValueError("channels must select the first or all fixed channels")
 
 
 class _CNativePlan(ctypes.Structure):
@@ -274,13 +281,16 @@ class NativeSecondMomentPlan:
 
 @dataclass(frozen=True, slots=True)
 class NativeSecondMomentResult:
-    moments: tuple[int, int, int, int]
+    moments: tuple[int, ...]
     representative_ids: tuple[int, ...]
-    representative_moments: tuple[tuple[int, int, int, int], ...]
+    representative_moments: tuple[tuple[int, ...], ...]
+    first_channel_histogram: np.ndarray
+    moduli: tuple[int, ...]
     plan: NativeSecondMomentPlan
     nested_deviation_updates: int
     evaluated_representatives: int
     first_color_palette: int
+    evaluated_target_replacements: int
     elapsed_seconds: float
     peak_rss_bytes: int
     native_build_sha256: str
@@ -295,10 +305,14 @@ class NativeSecondMomentResult:
             raise ValueError("native result is not terminally complete")
         if self.nested_deviation_updates != self.plan.nested_deviation_updates:
             raise ValueError("native result update count differs from its plan")
-        if len(self.moments) != len(MOMENT_ORDERS):
+        if self.moduli not in (MODULI[:1], MODULI):
+            raise ValueError("native result moduli are not a fixed public prefix")
+        if len(self.moments) != len(self.moduli) * len(MOMENT_ORDERS):
             raise ValueError("native result moment count changed")
-        if any(not 0 <= value < MODULUS for value in self.moments):
-            raise ValueError("native result contains an unreduced residue")
+        for channel, modulus in enumerate(self.moduli):
+            row = self.moments[channel * len(MOMENT_ORDERS) : (channel + 1) * len(MOMENT_ORDERS)]
+            if any(not 0 <= value < modulus for value in row):
+                raise ValueError("native result contains an unreduced residue")
         if len(self.representative_ids) != self.plan.point_orbits:
             raise ValueError("native representative identifier count is incomplete")
         if len(set(self.representative_ids)) != self.plan.point_orbits:
@@ -307,11 +321,31 @@ class NativeSecondMomentResult:
             raise ValueError("native representative identifier lies outside the carrier")
         if len(self.representative_moments) != self.plan.point_orbits:
             raise ValueError("native representative moment rows are incomplete")
-        if any(
-            len(row) != len(MOMENT_ORDERS) or any(not 0 <= value < MODULUS for value in row)
-            for row in self.representative_moments
+        row_width = len(self.moduli) * len(MOMENT_ORDERS)
+        for row in self.representative_moments:
+            if len(row) != row_width:
+                raise ValueError("native representative moment row is malformed")
+            for channel, modulus in enumerate(self.moduli):
+                values = row[channel * len(MOMENT_ORDERS) : (channel + 1) * len(MOMENT_ORDERS)]
+                if any(not 0 <= value < modulus for value in values):
+                    raise ValueError("native representative moment row is unreduced")
+        if (
+            not isinstance(self.first_channel_histogram, np.ndarray)
+            or self.first_channel_histogram.dtype != np.dtype("<u8")
+            or self.first_channel_histogram.shape != (MODULUS,)
+            or not self.first_channel_histogram.flags.c_contiguous
+            or self.first_channel_histogram.flags.writeable
+            or sum(int(value) for value in self.first_channel_histogram)
+            != self.plan.ordered_pair_states
         ):
-            raise ValueError("native representative moment row is malformed")
+            raise ValueError("native first-channel histogram is malformed")
+        if (
+            type(self.evaluated_target_replacements) is not int
+            or not 0
+            <= self.evaluated_target_replacements
+            <= self.plan.radius_four_target_evaluations
+        ):
+            raise ValueError("native target replacement count is invalid")
         if (
             type(self.elapsed_seconds) not in (int, float)
             or isinstance(self.elapsed_seconds, bool)
@@ -330,17 +364,28 @@ class NativeSecondMomentResult:
         )
 
     @property
+    def first_channel_histogram_sha256(self) -> str:
+        return first_channel_histogram_sha256(
+            self.first_channel_histogram,
+            line_vertices=self.plan.line_vertices,
+            endpoint_sha256=self.plan.endpoint_sha256,
+            orbit_sha256=self.plan.orbit_sha256,
+            config_sha256=self.config_sha256,
+        )
+
+    @property
     def digest(self) -> str:
         record = {
-            "schema": "ilg-pair-second-public-moments-v3",
+            "schema": "ilg-pair-second-public-moments-v4",
             "line_vertices": self.plan.line_vertices,
-            "moduli": [MODULUS],
+            "moduli": list(self.moduli),
             "moment_orders": list(MOMENT_ORDERS),
             "token_map_version": TOKEN_MAP_VERSION,
             "config_sha256": self.config_sha256,
             "moments": list(self.moments),
             "evaluated_representatives": self.evaluated_representatives,
             "representative_evidence_sha256": self.representative_evidence_sha256,
+            "first_channel_histogram_sha256": self.first_channel_histogram_sha256,
         }
         return _canonical_sha256(record)
 
@@ -350,24 +395,27 @@ class NativeSecondMomentResult:
         if self.plan.line_vertices != other.plan.line_vertices:
             return True
         descriptor = (
-            (MODULUS,),
+            self.moduli,
             MOMENT_ORDERS,
             TOKEN_MAP_VERSION,
             self.config_sha256,
         )
         other_descriptor = (
-            (MODULUS,),
+            other.moduli,
             MOMENT_ORDERS,
             TOKEN_MAP_VERSION,
             other.config_sha256,
         )
         if descriptor != other_descriptor:
             raise ValueError("native moment results have incomparable configurations")
-        return self.moments != other.moments
+        return self.moments != other.moments or not np.array_equal(
+            self.first_channel_histogram,
+            other.first_channel_histogram,
+        )
 
     def to_dict(self) -> dict[str, object]:
         return {
-            "modulus": MODULUS,
+            "moduli": list(self.moduli),
             "moment_orders": list(MOMENT_ORDERS),
             "token_map_version": TOKEN_MAP_VERSION,
             "config_sha256": self.config_sha256,
@@ -376,9 +424,13 @@ class NativeSecondMomentResult:
             "moment_sha256": self.digest,
             "representative_evidence_sha256": self.representative_evidence_sha256,
             "representative_count": len(self.representative_ids),
+            "first_channel_histogram_sha256": self.first_channel_histogram_sha256,
+            "first_channel_histogram_bins": len(self.first_channel_histogram),
+            "first_channel_histogram_total": int(self.first_channel_histogram.sum()),
             "nested_deviation_updates": self.nested_deviation_updates,
             "evaluated_representatives": self.evaluated_representatives,
             "first_color_palette": self.first_color_palette,
+            "evaluated_target_replacements": self.evaluated_target_replacements,
             "elapsed_seconds": self.elapsed_seconds,
             "peak_rss_bytes": self.peak_rss_bytes,
             "native_build_sha256": self.native_build_sha256,
@@ -429,7 +481,7 @@ class NativeInput:
         if point_orbits.root_order != root.order or point_orbits.line_order != root.edge_count:
             raise ValueError("point orbits and endpoint table have different dimensions")
         if root.order > np.iinfo(np.uint32).max or root.edge_count > np.iinfo(np.uint32).max:
-            raise NativeSecondMomentError("native v1 indices require uint32")
+            raise NativeSecondMomentError("native v2 indices require uint32")
         endpoint_digest = hashlib.sha256(
             np.asarray([root.order, root.edge_count], dtype="<u8").tobytes()
             + np.asarray(root.endpoints, dtype="<i8").tobytes(order="C")
@@ -468,9 +520,10 @@ def native_config_record(limits: NativeSecondMomentLimits) -> dict[str, object]:
 
     return {
         "schema": NATIVE_CONFIG_SCHEMA,
-        "moduli": [MODULUS],
+        "moduli": list(MODULI[: limits.channels]),
         "moment_orders": list(MOMENT_ORDERS),
         "token_map_version": TOKEN_MAP_VERSION,
+        "channels": limits.channels,
         "workers": limits.workers,
         "memory_bytes": limits.memory_bytes,
         "max_representative_row_states": limits.max_representative_row_states,
@@ -510,7 +563,9 @@ def representative_moment_evidence_sha256(
     if (
         identifiers.ndim != 1
         or identifiers.dtype.kind not in {"i", "u"}
-        or rows.shape != (len(identifiers), len(MOMENT_ORDERS))
+        or rows.ndim != 2
+        or rows.shape[0] != len(identifiers)
+        or rows.shape[1] not in (len(MOMENT_ORDERS), len(MODULI) * len(MOMENT_ORDERS))
         or rows.dtype.kind not in {"i", "u"}
     ):
         raise ValueError("representative moment evidence has invalid shape or dtype")
@@ -524,7 +579,7 @@ def representative_moment_evidence_sha256(
         raise ValueError("representative identifier exceeds uint32")
     if rows.size and not np.array_equal(rows, rows_u32):
         raise ValueError("representative moment exceeds uint32")
-    descriptor = np.asarray([len(identifiers_u32), len(MOMENT_ORDERS)], dtype="<u8")
+    descriptor = np.asarray([len(identifiers_u32), rows_u32.shape[1]], dtype="<u8")
     digest = hashlib.sha256(b"ilg-pair2/representative-row-moments/v1\0")
     digest.update(descriptor.tobytes())
     digest.update(identifiers_u32.tobytes(order="C"))
@@ -532,11 +587,60 @@ def representative_moment_evidence_sha256(
     return digest.hexdigest()
 
 
+def first_channel_histogram_sha256(
+    histogram: object,
+    *,
+    line_vertices: int,
+    endpoint_sha256: str,
+    orbit_sha256: str,
+    config_sha256: str,
+) -> str:
+    """Hash the exact little-endian dense channel-one histogram and bindings."""
+
+    for name, value in (
+        ("endpoint_sha256", endpoint_sha256),
+        ("orbit_sha256", orbit_sha256),
+        ("config_sha256", config_sha256),
+    ):
+        _validate_digest(name, value)
+    if type(line_vertices) is not int or not 0 <= line_vertices <= np.iinfo(np.uint32).max:
+        raise ValueError("histogram carrier order is invalid")
+    values = np.asarray(histogram)
+    if values.shape != (MODULUS,) or values.dtype.kind != "u":
+        raise ValueError("first-channel histogram has invalid shape or dtype")
+    canonical = np.asarray(values, dtype="<u8", order="C")
+    if not np.array_equal(values, canonical):
+        raise ValueError("first-channel histogram count exceeds uint64")
+    descriptor = np.asarray(
+        [
+            line_vertices,
+            MODULUS,
+            TOKEN_MAP_VERSION,
+            1,
+            2,
+            3,
+            len(canonical),
+        ],
+        dtype="<u8",
+    )
+    digest = hashlib.sha256(b"ilg-pair2/first-channel-dense-histogram/v1\0")
+    digest.update(descriptor.tobytes())
+    digest.update(bytes.fromhex(endpoint_sha256))
+    digest.update(bytes.fromhex(orbit_sha256))
+    digest.update(bytes.fromhex(config_sha256))
+    digest.update(canonical.tobytes(order="C"))
+    return digest.hexdigest()
+
+
 def configure_native_library(library: ctypes.CDLL) -> None:
     library.ilg_pair2_abi_version.restype = ctypes.c_uint32
     library.ilg_pair2_modulus.restype = ctypes.c_uint32
     library.ilg_pair2_last_error.restype = ctypes.c_char_p
-    library.ilg_pair2_public_token.argtypes = [_VOID, ctypes.c_uint32]
+    library.ilg_pair2_public_token.argtypes = [
+        _VOID,
+        ctypes.c_uint32,
+        ctypes.c_uint32,
+    ]
     library.ilg_pair2_public_token.restype = ctypes.c_uint32
     common = [
         ctypes.c_uint32,
@@ -545,6 +649,7 @@ def configure_native_library(library: ctypes.CDLL) -> None:
         _VOID,
         _VOID,
         _VOID,
+        ctypes.c_uint32,
         ctypes.c_uint32,
         ctypes.c_uint32,
         ctypes.c_uint64,
@@ -564,9 +669,10 @@ def configure_native_library(library: ctypes.CDLL) -> None:
         _VOID,
         _VOID,
         _VOID,
+        _VOID,
     ]
     library.ilg_pair2_evaluate.restype = ctypes.c_int
-    if library.ilg_pair2_abi_version() != 1 or library.ilg_pair2_modulus() != MODULUS:
+    if library.ilg_pair2_abi_version() != 2 or library.ilg_pair2_modulus() != MODULUS:
         raise NativeSecondMomentError("native ABI or modulus changed")
 
 
@@ -694,6 +800,7 @@ def _native_arguments(
         _pointer(problem.weights),
         len(problem.representatives),
         limits.workers,
+        limits.channels,
         limits.memory_bytes,
         limits.max_representative_row_states,
         limits.max_nested_deviation_updates,
@@ -767,15 +874,18 @@ def evaluate_native_second_moments(
         problem=problem,
         config_sha256=config_sha256,
     )
-    output = np.empty(4, dtype=np.uint32)
+    row_width = limits.channels * len(MOMENT_ORDERS)
+    output = np.empty(row_width, dtype=np.uint32)
+    native_histogram = np.empty(MODULUS, dtype=np.uint64)
     representative_ids = np.empty(point_orbits.orbit_count, dtype=np.uint32)
-    representative_rows = np.empty((point_orbits.orbit_count, len(MOMENT_ORDERS)), dtype=np.uint32)
-    metrics = np.empty(3, dtype=np.uint64)
+    representative_rows = np.empty((point_orbits.orbit_count, row_width), dtype=np.uint32)
+    metrics = np.empty(4, dtype=np.uint64)
     started = perf_counter()
     status = compiled.library.ilg_pair2_evaluate(
         *_native_arguments(problem, limits, endpoint_digest, orbit_digest, config_digest),
         ctypes.byref(plan_raw),
         _pointer(output),
+        _pointer(native_histogram),
         _pointer(representative_ids),
         _pointer(representative_rows),
         _pointer(metrics),
@@ -784,8 +894,11 @@ def evaluate_native_second_moments(
     if status:
         _raise_native(compiled.library, "native evaluation", status)
     moments = tuple(int(value) for value in output)
-    if any(not 0 <= value < MODULUS for value in moments):
-        raise NativeSecondMomentError("native output contains an unreduced residue")
+    active_moduli = MODULI[: limits.channels]
+    for channel, modulus in enumerate(active_moduli):
+        values = moments[channel * len(MOMENT_ORDERS) : (channel + 1) * len(MOMENT_ORDERS)]
+        if any(not 0 <= value < modulus for value in values):
+            raise NativeSecondMomentError("native output contains an unreduced residue")
     if int(metrics[0]) != plan.nested_deviation_updates:
         raise NativeSecondMomentError("native update receipt disagrees with preflight")
     if int(metrics[1]) != point_orbits.orbit_count:
@@ -795,14 +908,21 @@ def evaluate_native_second_moments(
         raise NativeSecondMomentError("native representative order differs from its orbit input")
     recomputed = tuple(
         sum(
-            int(weight) * int(representative_rows[orbit, moment])
+            int(weight) * int(representative_rows[orbit, channel * 4 + moment])
             for orbit, weight in enumerate(point_orbits.sizes)
         )
-        % MODULUS
+        % modulus
+        for channel, modulus in enumerate(active_moduli)
         for moment in range(len(MOMENT_ORDERS))
     )
     if recomputed != moments:
         raise NativeSecondMomentError("native aggregate differs from representative row moments")
+    if sys.byteorder != "little":
+        native_histogram.byteswap(inplace=True)
+    first_channel_histogram = native_histogram.view("<u8")
+    if sum(int(value) for value in first_channel_histogram) != plan.ordered_pair_states:
+        raise NativeSecondMomentError("native histogram total differs from the carrier square")
+    first_channel_histogram.flags.writeable = False
     peak_rss_bytes = _peak_rss_bytes()
     if peak_rss_bytes >= limits.max_rss_bytes:
         raise NativeSecondMomentError("native evaluation reached its live RSS cap")
@@ -812,15 +932,39 @@ def evaluate_native_second_moments(
         representative_moments=tuple(
             tuple(int(value) for value in row) for row in representative_rows
         ),  # type: ignore[arg-type]
+        first_channel_histogram=first_channel_histogram,
+        moduli=active_moduli,
         plan=plan,
         nested_deviation_updates=int(metrics[0]),
         evaluated_representatives=int(metrics[1]),
         first_color_palette=int(metrics[2]),
+        evaluated_target_replacements=int(metrics[3]),
         elapsed_seconds=elapsed,
         peak_rss_bytes=peak_rss_bytes,
         native_build_sha256=compiled.build_receipt.binding_sha256,
         config_sha256=config_sha256,
     )
+
+
+def _scalar_first_channel_histogram(
+    root: IndexedGraph,
+    point_orbits: LinePointOrbits,
+) -> np.ndarray:
+    histogram = np.zeros(MODULUS, dtype="<u8")
+    for representative, weight in zip(
+        point_orbits.representatives,
+        point_orbits.sizes,
+        strict=True,
+    ):
+        for target in range(root.edge_count):
+            fingerprint = second_signature_fingerprint(
+                sparse_second_round_signature(root, int(representative), target),
+                modulus=MODULUS,
+                channel=0,
+            )
+            histogram[fingerprint] += int(weight)
+    histogram.flags.writeable = False
+    return histogram
 
 
 def native_self_test(compiled: CompiledNativeSecondMoment) -> dict[str, object]:
@@ -829,7 +973,7 @@ def native_self_test(compiled: CompiledNativeSecondMoment) -> dict[str, object]:
         nodes=range(5),
     )
     point_orbits = line_point_orbits_from_automorphisms(root, [])
-    limits = NativeSecondMomentLimits(workers=2)
+    limits = NativeSecondMomentLimits(workers=2, channels=len(MODULI))
     native = evaluate_native_second_moments(
         root,
         point_orbits,
@@ -839,35 +983,43 @@ def native_self_test(compiled: CompiledNativeSecondMoment) -> dict[str, object]:
     oracle = sparse_second_round_moments(
         root,
         point_orbits,
-        moduli=(MODULUS,),
+        moduli=MODULI,
         moment_orders=MOMENT_ORDERS,
     )
-    expected = tuple(int(value) for value in oracle.values[0])
+    expected = tuple(int(value) for row in oracle.values for value in row)
     if native.moments != expected:
         raise AssertionError("native deterministic self-test differs from scalar oracle")
+    expected_histogram = _scalar_first_channel_histogram(root, point_orbits)
+    if not np.array_equal(native.first_channel_histogram, expected_histogram):
+        raise AssertionError("native dense histogram differs from scalar oracle")
     colors = ((0, 2, 2, 2), (1, 5, 4, 1), (2, 3, 5, 0))
-    token_probe: list[list[int]] = []
-    for color in colors:
-        payload = np.asarray(color, dtype=np.uint32)
-        row = []
-        for domain in (1, 2, 3):
-            observed = int(compiled.library.ilg_pair2_public_token(_pointer(payload), domain))
-            expected_token = public_signature_token(
-                color,
-                modulus=MODULUS,
-                channel=0,
-                domain=domain,
-            )
-            if observed != expected_token:
-                raise AssertionError("native public token differs from scalar oracle")
-            row.append(observed)
-        token_probe.append(row)
+    token_probe: list[list[list[int]]] = []
+    for channel, modulus in enumerate(MODULI):
+        channel_probe = []
+        for color in colors:
+            payload = np.asarray(color, dtype=np.uint32)
+            row = []
+            for domain in (1, 2, 3):
+                observed = int(
+                    compiled.library.ilg_pair2_public_token(_pointer(payload), channel, domain)
+                )
+                expected_token = public_signature_token(
+                    color,
+                    modulus=modulus,
+                    channel=channel,
+                    domain=domain,
+                )
+                if observed != expected_token:
+                    raise AssertionError("native public token differs from scalar oracle")
+                row.append(observed)
+            channel_probe.append(row)
+        token_probe.append(channel_probe)
     return {
         "root_vertices": root.order,
         "line_vertices": root.edge_count,
         "point_orbits": point_orbits.orbit_count,
         "workers": limits.workers,
-        "modulus": MODULUS,
+        "moduli": list(MODULI),
         "moment_orders": list(MOMENT_ORDERS),
         "token_map_version": TOKEN_MAP_VERSION,
         "config_sha256": native.config_sha256,
@@ -875,8 +1027,14 @@ def native_self_test(compiled: CompiledNativeSecondMoment) -> dict[str, object]:
         "representative_ids": list(native.representative_ids),
         "representative_moments": [list(row) for row in native.representative_moments],
         "representative_evidence_sha256": native.representative_evidence_sha256,
+        "first_channel_histogram_sha256": native.first_channel_histogram_sha256,
+        "first_channel_histogram_nonzero_bins": int(
+            np.count_nonzero(native.first_channel_histogram)
+        ),
+        "first_channel_histogram_total": int(native.first_channel_histogram.sum()),
         "token_probe": token_probe,
         "nested_deviation_updates": native.nested_deviation_updates,
+        "evaluated_target_replacements": native.evaluated_target_replacements,
         "first_color_palette": native.first_color_palette,
         "passed": True,
     }
@@ -901,7 +1059,7 @@ def differential_benchmark(
                 nodes=range(root_order),
             )
             point_orbits = line_point_orbits_from_automorphisms(root, [])
-            limits = NativeSecondMomentLimits(workers=1)
+            limits = NativeSecondMomentLimits(workers=1, channels=len(MODULI))
             native = evaluate_native_second_moments(
                 root,
                 point_orbits,
@@ -911,11 +1069,15 @@ def differential_benchmark(
             oracle = sparse_second_round_moments(
                 root,
                 point_orbits,
-                moduli=(MODULUS,),
+                moduli=MODULI,
                 moment_orders=MOMENT_ORDERS,
             )
-            if native.moments != tuple(int(value) for value in oracle.values[0]):
+            expected = tuple(int(value) for row in oracle.values for value in row)
+            if native.moments != expected:
                 raise AssertionError("randomized native/scalar differential failed")
+            expected_histogram = _scalar_first_channel_histogram(root, point_orbits)
+            if not np.array_equal(native.first_channel_histogram, expected_histogram):
+                raise AssertionError("randomized native/scalar histogram differential failed")
             cases += 1
     return {"cases": cases, "exact_differential_match": True}
 
@@ -990,9 +1152,10 @@ def pair_shaped_benchmark(
     compiled: CompiledNativeSecondMoment,
     *,
     workers: int = 4,
+    channels: int = 1,
 ) -> dict[str, object]:
     root, point_orbits = pair_shaped_synthetic_problem()
-    limits = NativeSecondMomentLimits(workers=workers)
+    limits = NativeSecondMomentLimits(workers=workers, channels=channels)
     result = evaluate_native_second_moments(
         root,
         point_orbits,
@@ -1000,11 +1163,19 @@ def pair_shaped_benchmark(
         limits=limits,
     )
     updates_per_second = result.nested_deviation_updates / result.elapsed_seconds
-    pair_corrections = 3_469_155_678
-    pair_row_states = 424_516_710
-    measured_row_states = result.plan.representative_row_states
-    correction_seconds = pair_corrections / updates_per_second
-    row_seconds = result.elapsed_seconds * pair_row_states / measured_row_states
+    modular_updates_per_second = result.nested_deviation_updates * channels / result.elapsed_seconds
+    nominal_row_targets = result.plan.representative_row_states
+    orbit_baseline_targets = point_orbits.orbit_count**2
+    effective_target_values = orbit_baseline_targets + result.evaluated_target_replacements
+    measured_schedule_units = channels * (
+        result.nested_deviation_updates
+        + 5 * result.plan.radius_four_target_evaluations
+        + 5 * orbit_baseline_targets
+        + result.plan.representative_deviation_entries * result.plan.line_degree_classes
+    )
+    pair_schedule_units = channels * (
+        3_469_155_678 + 5 * 69_240_429 + 5 * 1_061**2 + 1_809_046 * 27
+    )
     return {
         "synthetic_only": True,
         "reads_brec": False,
@@ -1013,17 +1184,34 @@ def pair_shaped_benchmark(
         "line_vertices": root.edge_count,
         "point_orbits": point_orbits.orbit_count,
         "workers": workers,
+        "channels": channels,
         "measured_seconds": result.elapsed_seconds,
         "measured_nested_deviation_updates": result.nested_deviation_updates,
         "nested_deviation_updates_per_second": updates_per_second,
-        "projected_pair354_seconds_one_side": max(correction_seconds, row_seconds),
+        "modular_lane_updates_per_second": modular_updates_per_second,
+        "evaluated_target_replacements": result.evaluated_target_replacements,
+        "orbit_baseline_target_values": orbit_baseline_targets,
+        "effective_target_value_evaluations": effective_target_values,
+        "nominal_full_row_target_states": nominal_row_targets,
+        "target_value_scan_reduction_fraction": 1 - effective_target_values / nominal_row_targets,
+        "measured_schedule_units": measured_schedule_units,
+        "projected_pair354_schedule_units": pair_schedule_units,
+        "projected_pair354_seconds_one_side": (
+            result.elapsed_seconds * pair_schedule_units / measured_schedule_units
+        ),
         "projection_method": (
-            "maximum of correction-throughput and row-state linear projections; "
-            "not a BREC runtime measurement"
+            "linear projection by the native deterministic scheduler weights, using the exact "
+            "pair nested/dense counts and conservative radius-four replacement bound; not a "
+            "BREC runtime measurement"
         ),
         "moments": list(result.moments),
         "moment_sha256": result.digest,
         "representative_evidence_sha256": result.representative_evidence_sha256,
+        "first_channel_histogram_sha256": result.first_channel_histogram_sha256,
+        "first_channel_histogram_nonzero_bins": int(
+            np.count_nonzero(result.first_channel_histogram)
+        ),
+        "first_channel_histogram_total": int(result.first_channel_histogram.sum()),
         "native_build_sha256": result.native_build_sha256,
         "peak_rss_bytes": result.peak_rss_bytes,
         "plan": result.plan.to_dict(),
@@ -1035,6 +1223,7 @@ def main() -> None:
     parser.add_argument("--compiler", default="clang++")
     parser.add_argument("--pair-shaped", action="store_true")
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--channels", type=int, choices=(1, len(MODULI)), default=1)
     parser.add_argument("--differential-trials", type=int, default=4)
     args = parser.parse_args()
     with CompiledNativeSecondMoment(args.compiler) as compiled:
@@ -1049,7 +1238,11 @@ def main() -> None:
             "differential": differential_benchmark(compiled, trials=args.differential_trials),
         }
         if args.pair_shaped:
-            result["pair_shaped"] = pair_shaped_benchmark(compiled, workers=args.workers)
+            result["pair_shaped"] = pair_shaped_benchmark(
+                compiled,
+                workers=args.workers,
+                channels=args.channels,
+            )
     print(json.dumps(result, indent=2, sort_keys=True))
 
 

@@ -1,7 +1,7 @@
-// Exact bounded native public-moment screen for the second pair-refinement
+// Exact bounded native public-fingerprint screens for the second pair-refinement
 // round on a line graph.  The mathematical identity and result scope are in
 // docs/PAIR354_SECOND_ROUND_DESIGN.md.  This implementation specializes the
-// first production channel to p=2^19-1 and moments 1,2,3,4.
+// one or all three fixed public channels and moments 1,2,3,4.
 
 #include "line_pair_second_moment_native_api.hpp"
 
@@ -22,7 +22,14 @@
 namespace ilg_tower::pair_second_moment {
 namespace {
 
-constexpr std::uint32_t kModulus = (1U << 19U) - 1U;
+constexpr std::array<std::uint32_t, 3> kModuli{
+    (1U << 19U) - 1U,
+    (1U << 17U) - 1U,
+    65521U,
+};
+constexpr std::uint32_t kMaxChannels = kModuli.size();
+constexpr std::uint32_t kMoments = 4U;
+constexpr std::uint32_t kMaxMomentColumns = kMaxChannels * kMoments;
 constexpr std::uint64_t kMask64 = std::numeric_limits<std::uint64_t>::max();
 constexpr std::array<std::uint64_t, 3> kSeeds{
     0x243F6A8885A308D3ULL,
@@ -47,17 +54,43 @@ std::uint64_t CheckedMultiply(std::uint64_t left, std::uint64_t right,
   return left * right;
 }
 
-std::uint32_t ReduceM19(std::uint64_t value) noexcept {
-  value = (value & kModulus) + (value >> 19U);
-  value = (value & kModulus) + (value >> 19U);
-  value = (value & kModulus) + (value >> 19U);
-  value = (value & kModulus) + (value >> 19U);
+template <std::uint32_t Bits>
+std::uint32_t ReduceMersenne(std::uint64_t value) noexcept {
+  constexpr auto modulus = (1U << Bits) - 1U;
+  value = (value & modulus) + (value >> Bits);
+  value = (value & modulus) + (value >> Bits);
+  value = (value & modulus) + (value >> Bits);
+  value = (value & modulus) + (value >> Bits);
   const auto folded = static_cast<std::uint32_t>(value);
-  return folded >= kModulus ? folded - kModulus : folded;
+  return folded >= modulus ? folded - modulus : folded;
 }
 
-std::uint32_t MultiplyM19(std::uint32_t left, std::uint32_t right) noexcept {
-  return ReduceM19(static_cast<std::uint64_t>(left) * right);
+std::uint32_t ReduceChannel(std::uint32_t channel,
+                            std::uint64_t value) noexcept {
+  switch (channel) {
+    case 0U:
+      return ReduceMersenne<19U>(value);
+    case 1U:
+      return ReduceMersenne<17U>(value);
+    default:
+      return static_cast<std::uint32_t>(value % kModuli[2]);
+  }
+}
+
+std::uint32_t AddChannel(std::uint32_t channel, std::uint32_t left,
+                         std::uint32_t right) noexcept {
+  const auto sum = left + right;
+  return sum >= kModuli[channel] ? sum - kModuli[channel] : sum;
+}
+
+std::uint32_t SubtractChannel(std::uint32_t channel, std::uint32_t left,
+                              std::uint32_t right) noexcept {
+  return left >= right ? left - right : left + kModuli[channel] - right;
+}
+
+std::uint32_t MultiplyChannel(std::uint32_t channel, std::uint32_t left,
+                              std::uint32_t right) noexcept {
+  return ReduceChannel(channel, static_cast<std::uint64_t>(left) * right);
 }
 
 std::uint64_t SplitMix64(std::uint64_t value) noexcept {
@@ -119,12 +152,22 @@ void ValidateMomentResult(const MomentResult& result) {
       result.representative_ids.size() != result.point_orbits ||
       result.representative_residues.size() !=
           static_cast<std::uint64_t>(result.point_orbits) *
-              result.moments_per_channel ||
+              result.channels * result.moments_per_channel ||
+      result.first_channel_histogram.size() != kModuli[0] ||
       result.evaluated_representatives != result.point_orbits ||
       result.token_map_version != 1U ||
       std::all_of(result.config_sha256.begin(), result.config_sha256.end(),
                   [](std::uint8_t value) { return value == 0U; })) {
     throw std::invalid_argument("native moment result is incomplete or malformed");
+  }
+  std::uint64_t histogram_total = 0U;
+  for (const auto count : result.first_channel_histogram) {
+    histogram_total =
+        CheckedAdd(histogram_total, count, "native histogram count overflow");
+  }
+  if (result.line_vertices > std::numeric_limits<std::uint32_t>::max() ||
+      histogram_total != result.line_vertices * result.line_vertices) {
+    throw std::invalid_argument("native first-channel histogram is incomplete");
   }
   for (std::uint32_t channel = 0; channel < result.channels; ++channel) {
     if (result.moduli[channel] < 2U) {
@@ -149,12 +192,20 @@ void ValidateMomentResult(const MomentResult& result) {
       representatives.end()) {
     throw std::invalid_argument("native moment result repeats a representative");
   }
-  if (!result.moduli.empty() &&
-      std::any_of(result.representative_residues.begin(),
-                  result.representative_residues.end(),
-                  [&](std::uint32_t value) { return value >= result.moduli[0]; })) {
-    throw std::invalid_argument(
-        "native representative row moment is unreduced");
+  const auto row_width = result.channels * result.moments_per_channel;
+  for (std::uint32_t orbit = 0; orbit < result.point_orbits; ++orbit) {
+    for (std::uint32_t channel = 0; channel < result.channels; ++channel) {
+      for (std::uint32_t moment = 0; moment < result.moments_per_channel;
+           ++moment) {
+        const auto offset = static_cast<std::uint64_t>(orbit) * row_width +
+                            channel * result.moments_per_channel + moment;
+        if (result.representative_residues[offset] >=
+            result.moduli[channel]) {
+          throw std::invalid_argument(
+              "native representative row moment is unreduced");
+        }
+      }
+    }
   }
 }
 
@@ -175,7 +226,7 @@ class GraphIndex {
     }
     const auto edges = line_vertices();
     if (edges > std::numeric_limits<std::uint32_t>::max()) {
-      throw std::invalid_argument("native v1 edge identifiers require uint32");
+      throw std::invalid_argument("native v2 edge identifiers require uint32");
     }
     root_degrees_.assign(root_.root_vertices, 0U);
     std::uint32_t previous_left = 0;
@@ -217,7 +268,7 @@ class GraphIndex {
                               root_degrees_[endpoint(edge, 0)]) +
                           root_degrees_[endpoint(edge, 1)] - 2U;
       if (degree > std::numeric_limits<std::uint32_t>::max()) {
-        throw std::invalid_argument("native v1 line degrees require uint32");
+        throw std::invalid_argument("native v2 line degrees require uint32");
       }
       const auto exact_degree = static_cast<std::uint32_t>(degree);
       line_degrees_[edge] = exact_degree;
@@ -455,13 +506,20 @@ class Engine {
     BuildBaseTable();
     const auto orbit_count = orbits_.representatives.size();
     const auto orbit_count_u32 = static_cast<std::uint32_t>(orbit_count);
+    const auto channels = static_cast<std::uint32_t>(config_.moduli.size());
+    const auto row_width = channels * kMoments;
     const auto workers = std::min<std::uint32_t>(
         config_.workers, std::max<std::uint32_t>(1U, orbit_count_u32));
     const auto boundaries = WorkBoundaries(workers);
-    std::vector<std::array<std::uint64_t, 4>> partials(workers);
-    std::vector<std::uint32_t> representative_rows(orbit_count * 4U, 0U);
+    std::vector<std::uint64_t> partials(
+        static_cast<std::size_t>(workers) * row_width, 0U);
+    std::vector<std::uint64_t> worker_histograms(
+        static_cast<std::size_t>(workers) * kModuli[0], 0U);
+    std::vector<std::uint32_t> representative_rows(orbit_count * row_width,
+                                                   0U);
     std::vector<std::uint64_t> update_counts(workers, 0U);
     std::vector<std::uint64_t> evaluated_counts(workers, 0U);
+    std::vector<std::uint64_t> replacement_counts(workers, 0U);
     std::vector<std::exception_ptr> failures(workers);
     std::vector<std::thread> pool;
     pool.reserve(workers > 0 ? workers - 1U : 0U);
@@ -469,8 +527,12 @@ class Engine {
     const auto run_worker = [&](std::uint32_t worker) {
       try {
         EvaluateRange(boundaries[worker], boundaries[worker + 1U],
-                      partials[worker], representative_rows,
-                      update_counts[worker], evaluated_counts[worker]);
+                      partials.data() +
+                          static_cast<std::size_t>(worker) * row_width,
+                      worker_histograms.data() +
+                          static_cast<std::size_t>(worker) * kModuli[0],
+                      representative_rows, update_counts[worker],
+                      evaluated_counts[worker], replacement_counts[worker]);
       } catch (...) {
         failures[worker] = std::current_exception();
       }
@@ -498,6 +560,12 @@ class Engine {
     if (observed_representatives != orbit_count) {
       throw std::logic_error("native representative evaluation is incomplete");
     }
+    const auto observed_replacements =
+        std::accumulate(replacement_counts.begin(), replacement_counts.end(),
+                        std::uint64_t{0});
+    if (observed_replacements > plan_.radius_four_target_evaluations) {
+      throw std::logic_error("native touched-target count exceeds radius-four bound");
+    }
 
     MomentResult result;
     result.line_vertices = graph_.line_vertices();
@@ -506,21 +574,45 @@ class Engine {
                                  config_.moment_orders.end());
     result.token_map_version = config_.token_map_version;
     result.config_sha256 = config_.config_sha256;
-    result.channels = 1U;
-    result.moments_per_channel = 4U;
+    result.channels = channels;
+    result.moments_per_channel = kMoments;
     result.point_orbits = orbit_count_u32;
     result.evaluated_representatives =
         static_cast<std::uint32_t>(observed_representatives);
-    result.residues.resize(4U, 0U);
+    result.evaluated_target_replacements = observed_replacements;
+    result.residues.resize(row_width, 0U);
+    result.first_channel_histogram.assign(kModuli[0], 0U);
     result.representative_ids.assign(orbits_.representatives.begin(),
                                      orbits_.representatives.end());
     result.representative_residues = std::move(representative_rows);
-    for (std::uint32_t moment = 0; moment < 4U; ++moment) {
-      std::uint64_t total = 0;
-      for (std::uint32_t worker = 0; worker < workers; ++worker) {
-        total += partials[worker][moment];
+    for (std::uint32_t channel = 0; channel < channels; ++channel) {
+      for (std::uint32_t moment = 0; moment < kMoments; ++moment) {
+        const auto column = channel * kMoments + moment;
+        std::uint64_t total = 0;
+        for (std::uint32_t worker = 0; worker < workers; ++worker) {
+          total += partials[static_cast<std::size_t>(worker) * row_width +
+                            column];
+        }
+        result.residues[column] = ReduceChannel(channel, total);
       }
-      result.residues[moment] = ReduceM19(total);
+    }
+    for (std::uint32_t fingerprint = 0; fingerprint < kModuli[0];
+         ++fingerprint) {
+      std::uint64_t total = 0U;
+      for (std::uint32_t worker = 0; worker < workers; ++worker) {
+        total = CheckedAdd(
+            total,
+            worker_histograms[static_cast<std::size_t>(worker) * kModuli[0] +
+                              fingerprint],
+            "native histogram reduction overflow");
+      }
+      result.first_channel_histogram[fingerprint] = total;
+    }
+    const auto histogram_total = std::accumulate(
+        result.first_channel_histogram.begin(),
+        result.first_channel_histogram.end(), std::uint64_t{0});
+    if (histogram_total != plan_.ordered_pair_states) {
+      throw std::logic_error("native histogram total differs from ordered-pair count");
     }
     return result;
   }
@@ -534,30 +626,23 @@ class Engine {
     if (config_.workers == 0 || config_.workers > 64U) {
       throw std::invalid_argument("workers must lie in [1,64]");
     }
-    if (config_.moduli.size() != 1U || config_.moduli[0] != kModulus ||
-        config_.moment_orders.size() != 4U) {
-      throw std::invalid_argument("native v1 requires p=524287 and four moments");
+    if ((config_.moduli.size() != 1U &&
+         config_.moduli.size() != kMaxChannels) ||
+        config_.moment_orders.size() != kMoments ||
+        !std::equal(config_.moduli.begin(), config_.moduli.end(),
+                    kModuli.begin())) {
+      throw std::invalid_argument(
+          "native v2 requires the first channel or all three fixed channels");
     }
-    for (std::uint32_t index = 0; index < 4U; ++index) {
+    for (std::uint32_t index = 0; index < kMoments; ++index) {
       if (config_.moment_orders[index] != index + 1U) {
-        throw std::invalid_argument("native v1 moment orders must be 1,2,3,4");
+        throw std::invalid_argument("native v2 moment orders must be 1,2,3,4");
       }
     }
     if (config_.token_map_version != 1U ||
         std::all_of(config_.config_sha256.begin(), config_.config_sha256.end(),
                     [](std::uint8_t value) { return value == 0U; })) {
       throw std::invalid_argument("native token-map version or config binding is invalid");
-    }
-    constexpr auto kOldColorReserve =
-        static_cast<std::uint64_t>(std::numeric_limits<std::uint32_t>::max()) *
-            (3U * kModulus - 2U) +
-        2U * kModulus;
-    constexpr auto kSafeDeferredUpdates =
-        (std::numeric_limits<std::uint64_t>::max() - kOldColorReserve) /
-        (kModulus - 1U);
-    if (config_.nested_deviation_update_cap > kSafeDeferredUpdates) {
-      throw std::invalid_argument(
-          "nested-update cap is unsafe for deferred uint64 modular reduction");
     }
     if (std::all_of(root_.sha256.begin(), root_.sha256.end(),
                     [](std::uint8_t value) { return value == 0U; }) ||
@@ -596,6 +681,7 @@ class Engine {
   void BuildPreflight() {
     const auto edges = graph_.line_vertices();
     const auto orbit_count = orbits_.representatives.size();
+    const auto channels = static_cast<std::uint64_t>(config_.moduli.size());
     plan_.root_vertices = graph_.root_vertices();
     plan_.line_vertices = edges;
     plan_.point_orbits = static_cast<std::uint32_t>(orbit_count);
@@ -697,51 +783,68 @@ class Engine {
                                 orbits_.representatives.size() * sizeof(std::uint32_t) +
                                 orbits_.weights.size() * sizeof(std::uint64_t);
     // Complete numeric-payload inventory.  In particular this includes the
-    // degree-class x point-orbit base table (27 * 1,061 * 4 = 114,588 bytes
-    // for the pinned pair), deterministic schedule/output arrays, and every
-    // worker's dense degree bins below.  Vector/container/allocator overhead
-    // remains covered by the stricter live-RSS watchdog in the process runner.
+    // channel x degree-class x point-orbit base table, deterministic
+    // schedule/output arrays, sparse touched-target state, and every worker's
+    // dense degree bins below. Vector/container/allocator overhead remains
+    // covered by the stricter live-RSS watchdog in the process runner.
     const auto base_table_bytes = CheckedMultiply(
-        graph_.degree_values().size(),
-        CheckedMultiply(orbit_count, sizeof(std::uint32_t),
-                        "base-table payload overflow"),
+        channels,
+        CheckedMultiply(
+            graph_.degree_values().size(),
+            CheckedMultiply(orbit_count, sizeof(std::uint32_t),
+                            "base-table payload overflow"),
+            "base-table payload overflow"),
         "base-table payload overflow");
-    // At the C-ABI copy boundary, the caller buffers (id + four moments) and
-    // returned MomentResult (id + four moments) are live.  Workers fill the
-    // result's flat row buffer directly, so no third row copy exists.  Count
-    // all ten uint32 lanes per representative.
+    // At the C-ABI copy boundary, caller and result each retain one ID and
+    // four residues per channel. Workers fill the result's flat row buffer
+    // directly, so no third row copy exists.
     const auto representative_output_bytes = CheckedMultiply(
-        orbit_count, 10U * sizeof(std::uint32_t),
+        orbit_count,
+        CheckedMultiply(2U + 8U * channels, sizeof(std::uint32_t),
+                        "representative output payload overflow"),
         "representative output payload overflow");
-    const auto schedule_output_bytes = CheckedAdd(
+    const auto schedule_output_bytes_without_histogram = CheckedAdd(
         CheckedMultiply(static_cast<std::uint64_t>(config_.workers) + 1U,
                         sizeof(std::uint64_t), "schedule payload overflow"),
         CheckedAdd(
             CheckedMultiply(config_.workers,
-                            6U * sizeof(std::uint64_t),
+                            (4U * channels + 3U) * sizeof(std::uint64_t),
                             "worker-result payload overflow"),
-            CheckedAdd(8U * sizeof(std::uint32_t) +
-                           3U * sizeof(std::uint64_t),
+            CheckedAdd(8U * channels * sizeof(std::uint32_t) +
+                           4U * sizeof(std::uint64_t),
                        representative_output_bytes,
                        "representative output payload overflow"),
             "output payload overflow"),
+        "schedule/output payload overflow");
+    const auto histogram_output_bytes = CheckedMultiply(
+        2U * kModuli[0], sizeof(std::uint64_t),
+        "histogram output payload overflow");
+    const auto schedule_output_bytes = CheckedAdd(
+        schedule_output_bytes_without_histogram, histogram_output_bytes,
         "schedule/output payload overflow");
     plan_.shared_working_payload_bytes =
         graph_.incidence_payload_bytes() +
         graph_.root_vertices() * sizeof(std::uint32_t) +
         edges * (sizeof(std::uint32_t) * 3U + sizeof(std::uint64_t)) +
         lookup_cells * sizeof(std::uint32_t) +
-        palette_upper_bound * (sizeof(FirstColor) + 3U * sizeof(std::uint32_t)) +
+        palette_upper_bound *
+            (sizeof(FirstColor) + channels * 3U * sizeof(std::uint32_t)) +
         plan_.representative_deviation_entries * sizeof(Deviation) +
         orbit_count * (sizeof(std::uint64_t) * 3U + sizeof(std::uint32_t)) +
         base_table_bytes + schedule_output_bytes;
     plan_.per_worker_payload_bytes =
-        edges * (sizeof(std::uint64_t) + sizeof(std::uint32_t)) +
+        // One modular correction lane per channel, one correction stamp,
+        // and the independent radius-two SupportBuilder edge stamp.
+        edges * ((channels + 2U) * sizeof(std::uint32_t)) +
+        static_cast<std::uint64_t>(plan_.max_radius_four_ball) *
+            sizeof(std::uint32_t) +
         graph_.root_vertices() * sizeof(std::uint32_t) * 4U +
         static_cast<std::uint64_t>(plan_.max_deviation_support) *
             sizeof(Deviation) * 2U +
-        graph_.degree_values().size() * sizeof(std::uint64_t) +
-        4U * sizeof(std::uint64_t);
+        graph_.degree_values().size() * channels *
+            (sizeof(std::uint64_t) + 2U * sizeof(std::uint32_t)) +
+        kMaxMomentColumns * sizeof(std::uint64_t) +
+        kModuli[0] * sizeof(std::uint64_t);
     plan_.estimated_peak_payload_bytes = CheckedAdd(
         plan_.input_payload_bytes,
         CheckedAdd(plan_.shared_working_payload_bytes,
@@ -783,6 +886,23 @@ class Engine {
     return identifier;
   }
 
+  [[nodiscard]] std::uint32_t TokenAt(
+      const std::vector<std::uint32_t>& tokens, std::uint32_t channel,
+      std::uint32_t identifier) const noexcept {
+    return tokens[static_cast<std::size_t>(channel) * colors_.size() +
+                  identifier];
+  }
+
+  [[nodiscard]] std::size_t BaseIndex(std::uint32_t channel,
+                                      std::uint64_t left_bin,
+                                      std::uint64_t orbit) const noexcept {
+    const auto classes = graph_.degree_values().size();
+    const auto orbit_count = orbits_.representatives.size();
+    return (static_cast<std::size_t>(channel) * classes + left_bin) *
+               orbit_count +
+           orbit;
+  }
+
   void BuildPalette() {
     const auto span = static_cast<std::uint64_t>(graph_.max_line_degree()) + 1U;
     const auto cells = 3U * span * span * span;
@@ -801,49 +921,68 @@ class Engine {
         AddColor({deviation.atomic, target_degree, anchor_degree, deviation.common});
       }
     }
-    token_old_.resize(colors_.size());
-    token_left_.resize(colors_.size());
-    token_right_.resize(colors_.size());
-    for (std::uint32_t identifier = 0; identifier < colors_.size(); ++identifier) {
-      token_old_[identifier] = ColorToken(colors_[identifier], kModulus, 0U, 1U);
-      token_left_[identifier] = ColorToken(colors_[identifier], kModulus, 0U, 2U);
-      token_right_[identifier] = ColorToken(colors_[identifier], kModulus, 0U, 3U);
+    const auto channels = static_cast<std::uint32_t>(config_.moduli.size());
+    token_old_.resize(colors_.size() * channels);
+    token_left_.resize(colors_.size() * channels);
+    token_right_.resize(colors_.size() * channels);
+    for (std::uint32_t channel = 0; channel < channels; ++channel) {
+      for (std::uint32_t identifier = 0; identifier < colors_.size();
+           ++identifier) {
+        const auto offset = static_cast<std::size_t>(channel) * colors_.size() +
+                            identifier;
+        token_old_[offset] =
+            ColorToken(colors_[identifier], config_.moduli[channel], channel, 1U);
+        token_left_[offset] =
+            ColorToken(colors_[identifier], config_.moduli[channel], channel, 2U);
+        token_right_[offset] =
+            ColorToken(colors_[identifier], config_.moduli[channel], channel, 3U);
+      }
     }
   }
 
   void BuildBaseTable() {
     const auto classes = graph_.degree_values().size();
     const auto orbit_count = orbits_.representatives.size();
-    base_table_.assign(classes * orbit_count, 0U);
+    const auto channels = static_cast<std::uint32_t>(config_.moduli.size());
+    base_table_.assign(channels * classes * orbit_count, 0U);
     for (std::uint64_t left_bin = 0; left_bin < classes; ++left_bin) {
       const auto left_degree = graph_.degree_values()[left_bin];
       for (std::uint64_t orbit = 0; orbit < orbit_count; ++orbit) {
         const auto target = orbits_.representatives[orbit];
         const auto target_degree = graph_.line_degrees()[target];
-        std::uint64_t total = 0;
-        for (std::uint64_t middle_bin = 0; middle_bin < classes; ++middle_bin) {
-          const auto middle_degree = graph_.degree_values()[middle_bin];
-          const auto left_id = ColorId({kNonedge, middle_degree, target_degree, 0U});
-          const auto right_id = ColorId({kNonedge, left_degree, middle_degree, 0U});
-          total += graph_.degree_counts()[middle_bin] *
-                   static_cast<std::uint64_t>(MultiplyM19(token_left_[left_id],
-                                                          token_right_[right_id]));
+        for (std::uint32_t channel = 0; channel < channels; ++channel) {
+          std::uint64_t total = 0;
+          for (std::uint64_t middle_bin = 0; middle_bin < classes;
+               ++middle_bin) {
+            const auto middle_degree = graph_.degree_values()[middle_bin];
+            const auto left_id =
+                ColorId({kNonedge, middle_degree, target_degree, 0U});
+            const auto right_id =
+                ColorId({kNonedge, left_degree, middle_degree, 0U});
+            total += graph_.degree_counts()[middle_bin] *
+                     static_cast<std::uint64_t>(MultiplyChannel(
+                         channel, TokenAt(token_left_, channel, left_id),
+                         TokenAt(token_right_, channel, right_id)));
+          }
+          auto residue = ReduceChannel(channel, total);
+          for (const auto& deviation : representative_supports_[orbit]) {
+            const auto middle_degree = graph_.line_degrees()[deviation.target];
+            const auto actual_id = ColorId(
+                {deviation.atomic, middle_degree, target_degree, deviation.common});
+            const auto baseline_id =
+                ColorId({kNonedge, middle_degree, target_degree, 0U});
+            const auto right_id =
+                ColorId({kNonedge, left_degree, middle_degree, 0U});
+            const auto left_delta = SubtractChannel(
+                channel, TokenAt(token_left_, channel, actual_id),
+                TokenAt(token_left_, channel, baseline_id));
+            residue = AddChannel(
+                channel, residue,
+                MultiplyChannel(channel, left_delta,
+                                TokenAt(token_right_, channel, right_id)));
+          }
+          base_table_[BaseIndex(channel, left_bin, orbit)] = residue;
         }
-        auto residue = ReduceM19(total);
-        for (const auto& deviation : representative_supports_[orbit]) {
-          const auto middle_degree = graph_.line_degrees()[deviation.target];
-          const auto actual_id =
-              ColorId({deviation.atomic, middle_degree, target_degree, deviation.common});
-          const auto baseline_id =
-              ColorId({kNonedge, middle_degree, target_degree, 0U});
-          const auto right_id = ColorId({kNonedge, left_degree, middle_degree, 0U});
-          const auto left_delta =
-              ReduceM19(static_cast<std::uint64_t>(token_left_[actual_id]) + kModulus -
-                        token_left_[baseline_id]);
-          residue = ReduceM19(static_cast<std::uint64_t>(residue) +
-                              MultiplyM19(left_delta, token_right_[right_id]));
-        }
-        base_table_[left_bin * orbit_count + orbit] = residue;
       }
     }
   }
@@ -851,13 +990,25 @@ class Engine {
   [[nodiscard]] std::vector<std::uint64_t> WorkBoundaries(
       std::uint32_t workers) const {
     const auto orbit_count = orbits_.representatives.size();
+    const auto channels = config_.moduli.size();
     std::vector<std::uint64_t> prefix(orbit_count + 1U, 0U);
     for (std::uint64_t orbit = 0; orbit < orbit_count; ++orbit) {
+      const auto nested_cost = CheckedMultiply(
+          nested_by_orbit_[orbit], channels, "worker schedule cost overflow");
+      const auto replacement_cost = CheckedMultiply(
+          radius_four_sizes_[orbit], 5U * channels,
+          "worker schedule cost overflow");
+      const auto orbit_baseline_cost = CheckedMultiply(
+          orbit_count, 5U * channels, "worker schedule cost overflow");
+      const auto dense_cost = CheckedMultiply(
+          deviation_sizes_[orbit], graph_.degree_values().size() * channels,
+          "worker schedule cost overflow");
       prefix[orbit + 1U] = CheckedAdd(
           prefix[orbit],
-          CheckedAdd(nested_by_orbit_[orbit],
-                     CheckedMultiply(graph_.line_vertices(), 5U,
-                                     "worker schedule cost overflow"),
+          CheckedAdd(CheckedAdd(nested_cost, replacement_cost,
+                                "worker schedule cost overflow"),
+                     CheckedAdd(orbit_baseline_cost, dense_cost,
+                                "worker schedule cost overflow"),
                      "worker schedule cost overflow"),
           "worker schedule prefix overflow");
     }
@@ -875,22 +1026,38 @@ class Engine {
   }
 
   void EvaluateRange(std::uint64_t begin, std::uint64_t end,
-                     std::array<std::uint64_t, 4>& moments,
+                     std::uint64_t* moments,
+                     std::uint64_t* first_channel_histogram,
                      std::vector<std::uint32_t>& representative_rows,
                      std::uint64_t& update_count,
-                     std::uint64_t& evaluated_count) const {
+                     std::uint64_t& evaluated_count,
+                     std::uint64_t& replacement_count) const {
     const auto edges = graph_.line_vertices();
     const auto orbit_count = orbits_.representatives.size();
     const auto classes = graph_.degree_values().size();
+    const auto channels = static_cast<std::uint32_t>(config_.moduli.size());
+    const auto row_width = channels * kMoments;
     SupportBuilder builder(graph_);
     std::vector<Deviation> representative_support;
     std::vector<Deviation> middle_support;
-    std::vector<std::uint64_t> accumulator(edges, 0U);
-    std::vector<std::uint64_t> dense(classes, 0U);
-    moments.fill(0U);
+    std::vector<std::uint32_t> corrections(edges * channels, 0U);
+    std::vector<std::uint32_t> correction_stamps(edges, 0U);
+    std::vector<std::uint32_t> touched;
+    touched.reserve(plan_.max_radius_four_ball);
+    std::vector<std::uint64_t> dense(classes * channels, 0U);
+    std::vector<std::uint32_t> dense_residues(classes * channels, 0U);
+    std::vector<std::uint32_t> old_baselines(classes * channels, 0U);
+    std::uint32_t correction_epoch = 0U;
+    std::fill(moments, moments + row_width, 0U);
 
     for (auto orbit = begin; orbit < end; ++orbit) {
       ++evaluated_count;
+      ++correction_epoch;
+      if (correction_epoch == 0U) {
+        std::fill(correction_stamps.begin(), correction_stamps.end(), 0U);
+        correction_epoch = 1U;
+      }
+      touched.clear();
       const auto representative = orbits_.representatives[orbit];
       const auto representative_degree = graph_.line_degrees()[representative];
       const auto representative_bin = graph_.degree_bins()[representative];
@@ -899,25 +1066,35 @@ class Engine {
         throw std::logic_error("runtime representative support changed after preflight");
       }
 
-      // Dense row initialization: old baseline token plus the precomputed
-      // baseline-message value indexed by target point orbit.
-      for (std::uint64_t target = 0; target < edges; ++target) {
-        const auto target_degree = graph_.line_degrees()[target];
-        const auto old_id =
-            ColorId({kNonedge, representative_degree, target_degree, 0U});
-        accumulator[target] = token_old_[old_id] +
-                              base_table_[representative_bin * orbit_count +
-                                          orbits_.labels[target]];
-      }
+      const auto add_correction = [&](std::uint32_t target,
+                                      std::uint32_t channel,
+                                      std::uint32_t value) {
+        if (correction_stamps[target] != correction_epoch) {
+          correction_stamps[target] = correction_epoch;
+          touched.push_back(target);
+          const auto offset = static_cast<std::size_t>(target) * channels;
+          std::fill(corrections.data() + offset,
+                    corrections.data() + offset + channels, 0U);
+        }
+        const auto offset = static_cast<std::size_t>(target) * channels +
+                            channel;
+        corrections[offset] =
+            AddChannel(channel, corrections[offset], value);
+      };
+
+      // The literal old color differs from its degree baseline only on D_e.
       for (const auto& deviation : representative_support) {
         const auto target_degree = graph_.line_degrees()[deviation.target];
         const auto actual = ColorId({deviation.atomic, representative_degree,
                                      target_degree, deviation.common});
         const auto baseline =
             ColorId({kNonedge, representative_degree, target_degree, 0U});
-        accumulator[deviation.target] +=
-            static_cast<std::uint64_t>(token_old_[actual]) + kModulus -
-            token_old_[baseline];
+        for (std::uint32_t channel = 0; channel < channels; ++channel) {
+          add_correction(
+              deviation.target, channel,
+              SubtractChannel(channel, TokenAt(token_old_, channel, actual),
+                              TokenAt(token_old_, channel, baseline)));
+        }
       }
 
       std::fill(dense.begin(), dense.end(), 0U);
@@ -929,15 +1106,21 @@ class Engine {
                      middle_degree, representative_deviation.common});
         const auto baseline_right =
             ColorId({kNonedge, representative_degree, middle_degree, 0U});
-        const auto right_delta =
-            ReduceM19(static_cast<std::uint64_t>(token_right_[actual_right]) + kModulus -
-                      token_right_[baseline_right]);
+        std::array<std::uint32_t, kMaxChannels> right_delta{};
+        for (std::uint32_t channel = 0; channel < channels; ++channel) {
+          right_delta[channel] = SubtractChannel(
+              channel, TokenAt(token_right_, channel, actual_right),
+              TokenAt(token_right_, channel, baseline_right));
+        }
         for (std::uint64_t target_bin = 0; target_bin < classes; ++target_bin) {
           const auto target_degree = graph_.degree_values()[target_bin];
           const auto baseline_left =
               ColorId({kNonedge, middle_degree, target_degree, 0U});
-          dense[target_bin] +=
-              MultiplyM19(token_left_[baseline_left], right_delta);
+          for (std::uint32_t channel = 0; channel < channels; ++channel) {
+            dense[target_bin * channels + channel] += MultiplyChannel(
+                channel, TokenAt(token_left_, channel, baseline_left),
+                right_delta[channel]);
+          }
         }
         builder.Build(middle, middle_support);
         update_count += middle_support.size();
@@ -948,32 +1131,131 @@ class Engine {
                        target_deviation.common});
           const auto baseline_left =
               ColorId({kNonedge, middle_degree, target_degree, 0U});
-          const auto left_delta =
-              ReduceM19(static_cast<std::uint64_t>(token_left_[actual_left]) + kModulus -
-                        token_left_[baseline_left]);
-          accumulator[target_deviation.target] += MultiplyM19(left_delta, right_delta);
+          for (std::uint32_t channel = 0; channel < channels; ++channel) {
+            const auto left_delta = SubtractChannel(
+                channel, TokenAt(token_left_, channel, actual_left),
+                TokenAt(token_left_, channel, baseline_left));
+            add_correction(
+                target_deviation.target, channel,
+                MultiplyChannel(channel, left_delta, right_delta[channel]));
+          }
         }
       }
 
-      std::array<std::uint64_t, 4> row_sums{};
-      for (std::uint64_t target = 0; target < edges; ++target) {
-        const auto value = ReduceM19(accumulator[target] + dense[graph_.degree_bins()[target]]);
-        const auto square = MultiplyM19(value, value);
-        const auto cube = MultiplyM19(square, value);
-        const auto fourth = MultiplyM19(square, square);
-        row_sums[0] += value;
-        row_sums[1] += square;
-        row_sums[2] += cube;
-        row_sums[3] += fourth;
+      if (touched.size() > radius_four_sizes_[orbit]) {
+        throw std::logic_error("sparse correction escaped the radius-four ball");
       }
-      const auto weight = static_cast<std::uint32_t>(orbits_.weights[orbit] % kModulus);
-      const auto row_offset = static_cast<std::size_t>(orbit) * 4U;
-      for (std::uint32_t moment = 0; moment < 4U; ++moment) {
-        const auto row_residue = ReduceM19(row_sums[moment]);
-        representative_rows[row_offset + moment] = row_residue;
-        moments[moment] = ReduceM19(
-            moments[moment] +
-            static_cast<std::uint64_t>(row_residue) * weight);
+      replacement_count = CheckedAdd(replacement_count, touched.size(),
+                                     "touched-target count overflow");
+
+      for (std::uint64_t target_bin = 0; target_bin < classes; ++target_bin) {
+        const auto target_degree = graph_.degree_values()[target_bin];
+        const auto old_id =
+            ColorId({kNonedge, representative_degree, target_degree, 0U});
+        for (std::uint32_t channel = 0; channel < channels; ++channel) {
+          const auto offset = target_bin * channels + channel;
+          dense_residues[offset] = ReduceChannel(channel, dense[offset]);
+          old_baselines[offset] = TokenAt(token_old_, channel, old_id);
+        }
+      }
+
+      const auto baseline_value = [&](std::uint32_t target_bin,
+                                      std::uint32_t target_orbit,
+                                      std::uint32_t channel) {
+        const auto degree_offset =
+            static_cast<std::size_t>(target_bin) * channels + channel;
+        return AddChannel(
+            channel, old_baselines[degree_offset],
+            AddChannel(channel,
+                       base_table_[BaseIndex(channel, representative_bin,
+                                             target_orbit)],
+                       dense_residues[degree_offset]));
+      };
+
+      std::array<std::uint64_t, kMaxMomentColumns> row_sums{};
+      const auto row_multiplicity = orbits_.weights[orbit];
+      for (std::uint32_t target_orbit = 0; target_orbit < orbit_count;
+           ++target_orbit) {
+        const auto target = orbits_.representatives[target_orbit];
+        const auto target_bin = graph_.degree_bins()[target];
+        const auto multiplicity = orbits_.weights[target_orbit];
+        std::uint32_t first_channel_baseline = 0U;
+        for (std::uint32_t channel = 0; channel < channels; ++channel) {
+          const auto value = baseline_value(target_bin, target_orbit, channel);
+          if (channel == 0U) {
+            first_channel_baseline = value;
+          }
+          const auto square = MultiplyChannel(channel, value, value);
+          const auto cube = MultiplyChannel(channel, square, value);
+          const auto fourth = MultiplyChannel(channel, square, square);
+          const auto column = channel * kMoments;
+          row_sums[column] += multiplicity * value;
+          row_sums[column + 1U] += multiplicity * square;
+          row_sums[column + 2U] += multiplicity * cube;
+          row_sums[column + 3U] += multiplicity * fourth;
+        }
+        first_channel_histogram[first_channel_baseline] = CheckedAdd(
+            first_channel_histogram[first_channel_baseline],
+            CheckedMultiply(row_multiplicity, multiplicity,
+                            "native histogram row weight overflow"),
+            "native histogram count overflow");
+      }
+
+      for (const auto target : touched) {
+        const auto target_orbit = orbits_.labels[target];
+        const auto target_bin = graph_.degree_bins()[target];
+        const auto correction_offset =
+            static_cast<std::size_t>(target) * channels;
+        for (std::uint32_t channel = 0; channel < channels; ++channel) {
+          const auto baseline = baseline_value(target_bin, target_orbit, channel);
+          const auto actual = AddChannel(
+              channel, baseline, corrections[correction_offset + channel]);
+          if (channel == 0U) {
+            if (first_channel_histogram[baseline] < row_multiplicity) {
+              throw std::logic_error(
+                  "native histogram baseline replacement underflow");
+            }
+            first_channel_histogram[baseline] -= row_multiplicity;
+            first_channel_histogram[actual] = CheckedAdd(
+                first_channel_histogram[actual], row_multiplicity,
+                "native histogram replacement overflow");
+          }
+          const auto baseline_square =
+              MultiplyChannel(channel, baseline, baseline);
+          const auto actual_square = MultiplyChannel(channel, actual, actual);
+          const std::array<std::uint32_t, kMoments> baseline_powers{
+              baseline,
+              baseline_square,
+              MultiplyChannel(channel, baseline_square, baseline),
+              MultiplyChannel(channel, baseline_square, baseline_square),
+          };
+          const std::array<std::uint32_t, kMoments> actual_powers{
+              actual,
+              actual_square,
+              MultiplyChannel(channel, actual_square, actual),
+              MultiplyChannel(channel, actual_square, actual_square),
+          };
+          const auto column = channel * kMoments;
+          for (std::uint32_t moment = 0; moment < kMoments; ++moment) {
+            row_sums[column + moment] +=
+                static_cast<std::uint64_t>(actual_powers[moment]) +
+                config_.moduli[channel] - baseline_powers[moment];
+          }
+        }
+      }
+
+      const auto row_offset = static_cast<std::size_t>(orbit) * row_width;
+      for (std::uint32_t channel = 0; channel < channels; ++channel) {
+        const auto weight = static_cast<std::uint32_t>(
+            orbits_.weights[orbit] % config_.moduli[channel]);
+        for (std::uint32_t moment = 0; moment < kMoments; ++moment) {
+          const auto column = channel * kMoments + moment;
+          const auto row_residue = ReduceChannel(channel, row_sums[column]);
+          representative_rows[row_offset + column] = row_residue;
+          moments[column] = ReduceChannel(
+              channel, moments[column] +
+                           static_cast<std::uint64_t>(row_residue) * weight);
+        }
       }
     }
   }
@@ -1034,8 +1316,10 @@ Conclusion CompareMomentResults(const MomentResult& left,
       left.residues.size() != right.residues.size()) {
     throw std::invalid_argument("native moment result shapes differ");
   }
-  return left.residues == right.residues
-             ? Conclusion::kEqualPublicMomentsInconclusive
+  return left.residues == right.residues &&
+                 left.first_channel_histogram ==
+                     right.first_channel_histogram
+             ? Conclusion::kEqualPublicScreensInconclusive
              : Conclusion::kDistinguished;
 }
 
@@ -1070,32 +1354,42 @@ int Protect(Function function) noexcept {
 }
 
 ilg_tower::pair_second_moment::MomentConfigView MakeConfig(
-    std::uint32_t workers, std::uint64_t memory_cap,
+    std::uint32_t workers, std::uint32_t channel_count,
+    std::uint64_t memory_cap,
     std::uint64_t row_state_cap, std::uint64_t nested_cap,
     std::uint64_t radius_four_cap, const std::uint8_t* config_sha256) {
-  static constexpr std::array<std::uint32_t, 1> moduli{524287U};
+  static constexpr std::array<std::uint32_t, 3> moduli{
+      524287U, 131071U, 65521U};
   static constexpr std::array<std::uint32_t, 4> orders{1U, 2U, 3U, 4U};
+  if (channel_count != 1U &&
+      channel_count != static_cast<std::uint32_t>(moduli.size())) {
+    throw std::invalid_argument("native channel count must be one or three");
+  }
   const auto digest = CopyDigest(config_sha256, "config");
-  return {moduli, orders, workers, memory_cap, row_state_cap, nested_cap,
+  return {std::span<const std::uint32_t>(moduli.data(), channel_count),
+          orders, workers, memory_cap, row_state_cap, nested_cap,
           radius_four_cap, 1U, digest};
 }
 }  // namespace
 
 extern "C" {
 
-std::uint32_t ilg_pair2_abi_version() { return 1U; }
+std::uint32_t ilg_pair2_abi_version() { return 2U; }
 std::uint32_t ilg_pair2_modulus() { return 524287U; }
 const char* ilg_pair2_last_error() { return g_last_error.c_str(); }
 
 std::uint32_t ilg_pair2_public_token(const std::uint32_t* color,
+                                     std::uint32_t channel,
                                      std::uint32_t domain) {
-  if (color == nullptr) {
+  static constexpr std::array<std::uint32_t, 3> moduli{
+      524287U, 131071U, 65521U};
+  if (color == nullptr || channel >= moduli.size()) {
     return 0U;
   }
   const ilg_tower::pair_second_moment::FirstColor value{
       color[0], color[1], color[2], color[3]};
-  return ilg_tower::pair_second_moment::PublicColorToken(value, 524287U, 0U,
-                                                         domain);
+  return ilg_tower::pair_second_moment::PublicColorToken(
+      value, moduli[channel], channel, domain);
 }
 
 int ilg_pair2_preflight(
@@ -1103,6 +1397,7 @@ int ilg_pair2_preflight(
     std::uint64_t line_vertices, const std::uint32_t* labels,
     const std::uint32_t* representatives, const std::uint64_t* weights,
     std::uint32_t orbit_count, std::uint32_t workers,
+    std::uint32_t channel_count,
     std::uint64_t memory_cap, std::uint64_t row_state_cap,
     std::uint64_t nested_cap, std::uint64_t radius_four_cap,
     const std::uint8_t* endpoint_sha256, const std::uint8_t* orbit_sha256,
@@ -1129,7 +1424,7 @@ int ilg_pair2_preflight(
         CopyDigest(orbit_sha256, "orbit")};
     *output = ilg_tower::pair_second_moment::PreflightSparseSecondRound(
         root, orbits,
-        MakeConfig(workers, memory_cap, row_state_cap, nested_cap,
+        MakeConfig(workers, channel_count, memory_cap, row_state_cap, nested_cap,
                    radius_four_cap, config_sha256));
   });
 }
@@ -1139,15 +1434,18 @@ int ilg_pair2_evaluate(
     std::uint64_t line_vertices, const std::uint32_t* labels,
     const std::uint32_t* representatives, const std::uint64_t* weights,
     std::uint32_t orbit_count, std::uint32_t workers,
+    std::uint32_t channel_count,
     std::uint64_t memory_cap, std::uint64_t row_state_cap,
     std::uint64_t nested_cap, std::uint64_t radius_four_cap,
     const std::uint8_t* endpoint_sha256, const std::uint8_t* orbit_sha256,
     const std::uint8_t* config_sha256,
     const ilg_tower::pair_second_moment::SparsePlan* admitted_plan,
-    std::uint32_t* moments, std::uint32_t* representative_ids,
+    std::uint32_t* moments, std::uint64_t* first_channel_histogram,
+    std::uint32_t* representative_ids,
     std::uint32_t* representative_moments, std::uint64_t* metrics) {
   return Protect([&]() {
-    if (admitted_plan == nullptr || moments == nullptr || metrics == nullptr ||
+    if (admitted_plan == nullptr || moments == nullptr ||
+        first_channel_histogram == nullptr || metrics == nullptr ||
         (orbit_count != 0U &&
          (representative_ids == nullptr || representative_moments == nullptr)) ||
         (line_vertices != 0U && (endpoints == nullptr || labels == nullptr)) ||
@@ -1170,7 +1468,7 @@ int ilg_pair2_evaluate(
         CopyDigest(orbit_sha256, "orbit")};
     ilg_tower::pair_second_moment::Engine engine(
         root, orbits,
-        MakeConfig(workers, memory_cap, row_state_cap, nested_cap,
+        MakeConfig(workers, channel_count, memory_cap, row_state_cap, nested_cap,
                    radius_four_cap, config_sha256));
     if (!ilg_tower::pair_second_moment::PlansEqual(engine.plan(),
                                                     *admitted_plan)) {
@@ -1178,6 +1476,8 @@ int ilg_pair2_evaluate(
     }
     const auto result = engine.Evaluate();
     std::copy(result.residues.begin(), result.residues.end(), moments);
+    std::copy(result.first_channel_histogram.begin(),
+              result.first_channel_histogram.end(), first_channel_histogram);
     std::copy(result.representative_ids.begin(), result.representative_ids.end(),
               representative_ids);
     std::copy(result.representative_residues.begin(),
@@ -1185,6 +1485,7 @@ int ilg_pair2_evaluate(
     metrics[0] = engine.plan().nested_deviation_updates;
     metrics[1] = result.evaluated_representatives;
     metrics[2] = engine.palette_size();
+    metrics[3] = result.evaluated_target_replacements;
   });
 }
 

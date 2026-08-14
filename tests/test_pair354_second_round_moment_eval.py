@@ -36,6 +36,7 @@ def _arguments(**overrides: object) -> Namespace:
     values: dict[str, object] = {
         "mode": "preflight",
         "workers": 4,
+        "channels": 1,
         "native_memory_bytes": 256 * 1024**2,
         "native_max_rss_bytes": 384 * 1024**2,
         "job_max_rss_bytes": 512 * 1024**2,
@@ -55,15 +56,14 @@ def _pair_plan(
     endpoint_sha256: str = "ab" * 32,
     orbit_sha256: str = "cd" * 32,
     workers: int = 4,
+    channels: int = 1,
 ) -> dict[str, object]:
-    shared = runner.EXPECTED_SHARED_PAYLOAD_BASE_BYTES + 56 * workers
-    peak = (
-        runner.EXPECTED_INPUT_PAYLOAD_BYTES
-        + shared
-        + runner.EXPECTED_PER_WORKER_PAYLOAD_BYTES * workers
+    shared, per_worker, peak = runner._expected_pair_payload_bytes(
+        channels=channels,
+        workers=workers,
     )
     return {
-        "schema": "ilg-line-pair-second-moment-native-plan-v1",
+        "schema": runner.NATIVE_PLAN_SCHEMA,
         "ordered_pair_states": runner.EXPECTED_LINE_VERTICES**2,
         "representative_row_states": (runner.EXPECTED_LINE_VERTICES * runner.EXPECTED_POINT_ORBITS),
         "representative_deviation_entries": runner.EXPECTED_REPRESENTATIVE_DEVIATIONS,
@@ -77,7 +77,7 @@ def _pair_plan(
         "max_radius_four_ball": runner.EXPECTED_MAX_RADIUS_FOUR_BALL,
         "input_payload_bytes": runner.EXPECTED_INPUT_PAYLOAD_BYTES,
         "shared_working_payload_bytes": shared,
-        "per_worker_payload_bytes": runner.EXPECTED_PER_WORKER_PAYLOAD_BYTES,
+        "per_worker_payload_bytes": per_worker,
         "estimated_peak_payload_bytes": peak,
         "root_vertices": runner.EXPECTED_ROOT_VERTICES,
         "line_vertices": runner.EXPECTED_LINE_VERTICES,
@@ -110,19 +110,44 @@ def _promote_raw(
     return receipt
 
 
-def _raw_document() -> tuple[dict[str, object], SimpleNamespace, str, dict[str, object]]:
+def _promote_histogram(
+    output_root: Path,
+    histogram: np.ndarray,
+    *,
+    name: str,
+    descriptor_sha256: str,
+) -> dict[str, object]:
+    worker = output_root / ".workers" / f"{name}{runner.HISTOGRAM_SUFFIX}"
+    runner._write_first_channel_histogram(worker, histogram)
+    receipt = runner._promote_file(worker, output_root / "dense_histograms")
+    receipt["descriptor_sha256"] = descriptor_sha256
+    return receipt
+
+
+def _raw_document(
+    *, channels: int = 1
+) -> tuple[
+    dict[str, object],
+    SimpleNamespace,
+    str,
+    dict[str, object],
+    np.ndarray,
+    SimpleNamespace,
+]:
     native_config_sha256 = "12" * 32
     point_orbits = _point_orbits()
+    moduli = runner.MODULI[:channels]
     rows = [
-        [
-            (orbit * 101 + moment * 17 + 3) % runner.MODULUS
-            for moment in range(len(runner.MOMENT_ORDERS))
-        ]
-        for orbit in range(runner.EXPECTED_POINT_ORBITS)
+        [0 for _ in range(channels * len(runner.MOMENT_ORDERS))]
+        for _ in range(runner.EXPECTED_POINT_ORBITS)
     ]
     moments = [
-        sum(int(weight) * rows[orbit][moment] for orbit, weight in enumerate(point_orbits.sizes))
-        % runner.MODULUS
+        sum(
+            int(weight) * rows[orbit][channel * len(runner.MOMENT_ORDERS) + moment]
+            for orbit, weight in enumerate(point_orbits.sizes)
+        )
+        % modulus
+        for channel, modulus in enumerate(moduli)
         for moment in range(len(runner.MOMENT_ORDERS))
     ]
     representatives = [int(value) for value in point_orbits.representatives]
@@ -130,25 +155,39 @@ def _raw_document() -> tuple[dict[str, object], SimpleNamespace, str, dict[str, 
         representatives,
         rows,
     )
-    plan = _pair_plan(config_sha256=native_config_sha256)
+    plan = _pair_plan(config_sha256=native_config_sha256, channels=channels)
+    native_input = SimpleNamespace(
+        endpoint_sha256=plan["endpoint_sha256"],
+        orbit_sha256=plan["orbit_sha256"],
+    )
+    histogram = np.zeros(runner.MODULUS, dtype="<u8")
+    histogram[0] = runner.EXPECTED_LINE_VERTICES**2
+    histogram_sha256 = runner.first_channel_histogram_sha256(
+        histogram,
+        line_vertices=runner.EXPECTED_LINE_VERTICES,
+        endpoint_sha256=native_input.endpoint_sha256,
+        orbit_sha256=native_input.orbit_sha256,
+        config_sha256=native_config_sha256,
+    )
     arithmetic = {
         "line_vertices": runner.EXPECTED_LINE_VERTICES,
-        "moduli": [runner.MODULUS],
+        "moduli": list(moduli),
         "moment_orders": list(runner.MOMENT_ORDERS),
         "token_map_version": runner.TOKEN_MAP_VERSION,
         "native_config_sha256": native_config_sha256,
         "moments": moments,
         "moment_sha256": canonical_sha256(
             {
-                "schema": "ilg-pair-second-public-moments-v3",
+                "schema": "ilg-pair-second-public-moments-v4",
                 "line_vertices": runner.EXPECTED_LINE_VERTICES,
-                "moduli": [runner.MODULUS],
+                "moduli": list(moduli),
                 "moment_orders": list(runner.MOMENT_ORDERS),
                 "token_map_version": runner.TOKEN_MAP_VERSION,
                 "config_sha256": native_config_sha256,
                 "moments": moments,
                 "evaluated_representatives": runner.EXPECTED_POINT_ORBITS,
                 "representative_evidence_sha256": evidence_sha256,
+                "first_channel_histogram_sha256": histogram_sha256,
             }
         ),
         "evaluated_representatives": runner.EXPECTED_POINT_ORBITS,
@@ -157,6 +196,10 @@ def _raw_document() -> tuple[dict[str, object], SimpleNamespace, str, dict[str, 
         "representative_ids": representatives,
         "representative_moments": rows,
         "representative_evidence_sha256": evidence_sha256,
+        "first_channel_histogram_bins": runner.MODULUS,
+        "first_channel_histogram_total": runner.EXPECTED_LINE_VERTICES**2,
+        "first_channel_histogram_sha256": histogram_sha256,
+        "evaluated_target_replacements": runner.EXPECTED_RADIUS_FOUR_TARGETS // 2,
     }
     input_binding = {"file_sha256": "34" * 32}
     document: dict[str, object] = {
@@ -170,7 +213,14 @@ def _raw_document() -> tuple[dict[str, object], SimpleNamespace, str, dict[str, 
         "arithmetic": arithmetic,
         "plan": plan,
     }
-    return document, point_orbits, native_config_sha256, input_binding
+    return (
+        document,
+        point_orbits,
+        native_config_sha256,
+        input_binding,
+        histogram,
+        native_input,
+    )
 
 
 def _side_fixture(
@@ -185,6 +235,7 @@ def _side_fixture(
     settings = {
         "mode": "preflight",
         "workers": 4,
+        "channels": 1,
         "native_memory_bytes": 256 * 1024**2,
         "native_max_rss_bytes": 384 * 1024**2,
         "max_representative_row_states": 1_000_000_000,
@@ -192,7 +243,7 @@ def _side_fixture(
         "max_radius_four_targets": 250_000_000,
         "timeout_seconds": 30,
     }
-    request = {"config": {"settings": settings}, "fixture": "strict-side-v1"}
+    request = {"config": {"settings": settings}, "fixture": "strict-side-v2"}
     plan = _pair_plan(
         config_sha256=native_config_sha256,
         endpoint_sha256=endpoint_sha256,
@@ -257,6 +308,7 @@ def _side_fixture(
 def test_default_mode_and_strict_sub_gib_gate() -> None:
     assert runner._parser().parse_args([]).mode == "preflight"
     settings = runner._settings(_arguments())
+    assert settings["channels"] == 1
     assert settings["moduli"] == [524_287]
     assert settings["moment_orders"] == [1, 2, 3, 4]
     assert settings["strictly_sequential_sides"] is True
@@ -268,6 +320,21 @@ def test_default_mode_and_strict_sub_gib_gate() -> None:
         runner._settings(_arguments(timeout_seconds=0))
     with pytest.raises(runner.Pair354SecondRoundError, match="compiler"):
         runner._settings(_arguments(compiler=""))
+    three = runner._settings(_arguments(channels=3))
+    assert three["moduli"] == list(runner.MODULI)
+
+
+def test_exact_pair_payload_inventory_for_one_and_three_channels() -> None:
+    assert runner._expected_pair_payload_bytes(channels=1, workers=4) == (
+        154_696_984,
+        9_781_420,
+        198_636_716,
+    )
+    assert runner._expected_pair_payload_bytes(channels=3, workers=4) == (
+        241_846_088,
+        12_983_164,
+        298_592_796,
+    )
 
 
 def test_source_binding_includes_transitive_brec_metadata_dependency() -> None:
@@ -328,12 +395,30 @@ def test_build_binding_rejects_tampered_promoted_binary(
         )
 
 
-def test_raw_moment_receipt_is_recomputed_not_trusted(tmp_path: Path) -> None:
-    document, point_orbits, native_config_sha256, input_binding = _raw_document()
+@pytest.mark.parametrize("channels", (1, 3))
+def test_raw_moment_receipt_is_recomputed_not_trusted(
+    tmp_path: Path,
+    channels: int,
+) -> None:
+    (
+        document,
+        point_orbits,
+        native_config_sha256,
+        input_binding,
+        histogram,
+        native_input,
+    ) = _raw_document(channels=channels)
     plan_sha256 = canonical_sha256(document["plan"])
     receipt = _promote_raw(tmp_path, document, name="valid")
+    histogram_receipt = _promote_histogram(
+        tmp_path,
+        histogram,
+        name="valid",
+        descriptor_sha256=document["arithmetic"]["first_channel_histogram_sha256"],
+    )
     runner._validate_raw_receipt(
         receipt,
+        histogram_receipt,
         side="left",
         source_sha256="56" * 32,
         config_sha256="78" * 32,
@@ -342,6 +427,8 @@ def test_raw_moment_receipt_is_recomputed_not_trusted(tmp_path: Path) -> None:
         plan_sha256=plan_sha256,
         native_config_sha256_value=native_config_sha256,
         point_orbits=point_orbits,
+        native_input=native_input,
+        channels=channels,
         output_root=tmp_path,
     )
 
@@ -359,6 +446,7 @@ def test_raw_moment_receipt_is_recomputed_not_trusted(tmp_path: Path) -> None:
         with pytest.raises(runner.Pair354SecondRoundError, match=message):
             runner._validate_raw_receipt(
                 hostile_promotion,
+                histogram_receipt,
                 side="left",
                 source_sha256="56" * 32,
                 config_sha256="78" * 32,
@@ -367,8 +455,50 @@ def test_raw_moment_receipt_is_recomputed_not_trusted(tmp_path: Path) -> None:
                 plan_sha256=plan_sha256,
                 native_config_sha256_value=native_config_sha256,
                 point_orbits=point_orbits,
+                native_input=native_input,
+                channels=channels,
                 output_root=tmp_path,
             )
+
+    extra_histogram_receipt = dict(histogram_receipt, unexpected=True)
+    with pytest.raises(runner.Pair354SecondRoundError, match="keys"):
+        runner._validate_raw_receipt(
+            receipt,
+            extra_histogram_receipt,
+            side="left",
+            source_sha256="56" * 32,
+            config_sha256="78" * 32,
+            input_binding=input_binding,
+            build_sha256="9a" * 32,
+            plan_sha256=plan_sha256,
+            native_config_sha256_value=native_config_sha256,
+            point_orbits=point_orbits,
+            native_input=native_input,
+            channels=channels,
+            output_root=tmp_path,
+        )
+
+    promoted_path = Path(str(histogram_receipt["path"]))
+    replacement = "0" if promoted_path.name[0] != "0" else "1"
+    wrong_name = promoted_path.with_name(f"{replacement}{promoted_path.name[1:]}")
+    shutil.copyfile(promoted_path, wrong_name)
+    wrong_name_receipt = dict(histogram_receipt, path=str(wrong_name))
+    with pytest.raises(runner.Pair354SecondRoundError, match="content addressed"):
+        runner._validate_raw_receipt(
+            receipt,
+            wrong_name_receipt,
+            side="left",
+            source_sha256="56" * 32,
+            config_sha256="78" * 32,
+            input_binding=input_binding,
+            build_sha256="9a" * 32,
+            plan_sha256=plan_sha256,
+            native_config_sha256_value=native_config_sha256,
+            point_orbits=point_orbits,
+            native_input=native_input,
+            channels=channels,
+            output_root=tmp_path,
+        )
 
     # Rehashing the aggregate, its public digest, the raw content, and the
     # promoted file is insufficient: pinned per-representative rows determine
@@ -378,21 +508,23 @@ def test_raw_moment_receipt_is_recomputed_not_trusted(tmp_path: Path) -> None:
     arithmetic = hostile["arithmetic"]
     arithmetic["moment_sha256"] = canonical_sha256(
         {
-            "schema": "ilg-pair-second-public-moments-v3",
+            "schema": "ilg-pair-second-public-moments-v4",
             "line_vertices": runner.EXPECTED_LINE_VERTICES,
-            "moduli": [runner.MODULUS],
+            "moduli": list(runner.MODULI[:channels]),
             "moment_orders": list(runner.MOMENT_ORDERS),
             "token_map_version": runner.TOKEN_MAP_VERSION,
             "config_sha256": native_config_sha256,
             "moments": arithmetic["moments"],
             "evaluated_representatives": runner.EXPECTED_POINT_ORBITS,
             "representative_evidence_sha256": arithmetic["representative_evidence_sha256"],
+            "first_channel_histogram_sha256": arithmetic["first_channel_histogram_sha256"],
         }
     )
     hostile_receipt = _promote_raw(tmp_path, hostile, name="coherent-forgery")
     with pytest.raises(runner.Pair354SecondRoundError, match="aggregate moments"):
         runner._validate_raw_receipt(
             hostile_receipt,
+            histogram_receipt,
             side="left",
             source_sha256="56" * 32,
             config_sha256="78" * 32,
@@ -401,8 +533,150 @@ def test_raw_moment_receipt_is_recomputed_not_trusted(tmp_path: Path) -> None:
             plan_sha256=plan_sha256,
             native_config_sha256_value=native_config_sha256,
             point_orbits=point_orbits,
+            native_input=native_input,
+            channels=channels,
             output_root=tmp_path,
         )
+
+    mutated_histogram = histogram.copy()
+    mutated_histogram[0] -= 1
+    mutated_histogram[1] += 1
+    hostile_histogram_receipt = _promote_histogram(
+        tmp_path,
+        mutated_histogram,
+        name="mutated",
+        descriptor_sha256=document["arithmetic"]["first_channel_histogram_sha256"],
+    )
+    with pytest.raises(runner.Pair354SecondRoundError, match="descriptor"):
+        runner._validate_raw_receipt(
+            receipt,
+            hostile_histogram_receipt,
+            side="left",
+            source_sha256="56" * 32,
+            config_sha256="78" * 32,
+            input_binding=input_binding,
+            build_sha256="9a" * 32,
+            plan_sha256=plan_sha256,
+            native_config_sha256_value=native_config_sha256,
+            point_orbits=point_orbits,
+            native_input=native_input,
+            channels=channels,
+            output_root=tmp_path,
+        )
+
+    mutated_sha256 = runner.first_channel_histogram_sha256(
+        mutated_histogram,
+        line_vertices=runner.EXPECTED_LINE_VERTICES,
+        endpoint_sha256=native_input.endpoint_sha256,
+        orbit_sha256=native_input.orbit_sha256,
+        config_sha256=native_config_sha256,
+    )
+    coherently_bound_histogram_receipt = _promote_histogram(
+        tmp_path,
+        mutated_histogram,
+        name="mutated-coherent",
+        descriptor_sha256=mutated_sha256,
+    )
+    histogram_hostile = copy.deepcopy(document)
+    histogram_arithmetic = histogram_hostile["arithmetic"]
+    histogram_arithmetic["first_channel_histogram_sha256"] = mutated_sha256
+    histogram_arithmetic["moment_sha256"] = canonical_sha256(
+        {
+            "schema": "ilg-pair-second-public-moments-v4",
+            "line_vertices": runner.EXPECTED_LINE_VERTICES,
+            "moduli": list(runner.MODULI[:channels]),
+            "moment_orders": list(runner.MOMENT_ORDERS),
+            "token_map_version": runner.TOKEN_MAP_VERSION,
+            "config_sha256": native_config_sha256,
+            "moments": histogram_arithmetic["moments"],
+            "evaluated_representatives": runner.EXPECTED_POINT_ORBITS,
+            "representative_evidence_sha256": histogram_arithmetic[
+                "representative_evidence_sha256"
+            ],
+            "first_channel_histogram_sha256": mutated_sha256,
+        }
+    )
+    histogram_hostile_receipt = _promote_raw(
+        tmp_path,
+        histogram_hostile,
+        name="coherent-histogram-forgery",
+    )
+    with pytest.raises(runner.Pair354SecondRoundError, match="moments differ"):
+        runner._validate_raw_receipt(
+            histogram_hostile_receipt,
+            coherently_bound_histogram_receipt,
+            side="left",
+            source_sha256="56" * 32,
+            config_sha256="78" * 32,
+            input_binding=input_binding,
+            build_sha256="9a" * 32,
+            plan_sha256=plan_sha256,
+            native_config_sha256_value=native_config_sha256,
+            point_orbits=point_orbits,
+            native_input=native_input,
+            channels=channels,
+            output_root=tmp_path,
+        )
+
+    wrong_total = histogram.copy()
+    wrong_total[0] -= 1
+    wrong_total_sha256 = runner.first_channel_histogram_sha256(
+        wrong_total,
+        line_vertices=runner.EXPECTED_LINE_VERTICES,
+        endpoint_sha256=native_input.endpoint_sha256,
+        orbit_sha256=native_input.orbit_sha256,
+        config_sha256=native_config_sha256,
+    )
+    wrong_total_receipt = _promote_histogram(
+        tmp_path,
+        wrong_total,
+        name="wrong-total",
+        descriptor_sha256=wrong_total_sha256,
+    )
+    with pytest.raises(runner.Pair354SecondRoundError, match="carrier square"):
+        runner._validate_raw_receipt(
+            receipt,
+            wrong_total_receipt,
+            side="left",
+            source_sha256="56" * 32,
+            config_sha256="78" * 32,
+            input_binding=input_binding,
+            build_sha256="9a" * 32,
+            plan_sha256=plan_sha256,
+            native_config_sha256_value=native_config_sha256,
+            point_orbits=point_orbits,
+            native_input=native_input,
+            channels=channels,
+            output_root=tmp_path,
+        )
+
+    for field, value, message in (
+        ("suffix", ".u64le", "suffix"),
+        ("bytes", runner.HISTOGRAM_BYTES + 1, "size"),
+        (
+            "path",
+            str(tmp_path / "elsewhere" / Path(str(histogram_receipt["path"])).name),
+            "directory",
+        ),
+    ):
+        hostile_histogram_promotion = dict(histogram_receipt)
+        hostile_histogram_promotion[field] = value
+        with pytest.raises(runner.Pair354SecondRoundError, match=message):
+            runner._validate_raw_receipt(
+                receipt,
+                hostile_histogram_promotion,
+                side="left",
+                source_sha256="56" * 32,
+                config_sha256="78" * 32,
+                input_binding=input_binding,
+                build_sha256="9a" * 32,
+                plan_sha256=plan_sha256,
+                native_config_sha256_value=native_config_sha256,
+                point_orbits=point_orbits,
+                native_input=native_input,
+                channels=channels,
+                output_root=tmp_path,
+            )
 
 
 def test_execution_receipt_is_strict_and_finite() -> None:
@@ -533,7 +807,7 @@ def _assert_not_live(pid: int) -> None:
     ("target", "message", "handshake_timeout", "timeout_seconds", "max_rss_bytes"),
     (
         ("_test_nonzero_descendant", "exited 7", 2.0, 3, 512 * 1024**2),
-        ("_test_no_handshake_descendant", "did not establish", 0.2, 3, 512 * 1024**2),
+        ("_test_no_handshake_descendant", "did not establish", 1.0, 3, 512 * 1024**2),
         ("_test_timeout_descendant", "exceeded", 2.0, 1, 512 * 1024**2),
         ("_test_timeout_descendant", "strict cap", 2.0, 3, 1),
     ),
@@ -560,7 +834,10 @@ def test_isolated_abnormal_paths_leave_no_live_descendants(
     _assert_not_live(descendant_pid)
 
 
-def test_equal_public_moments_are_never_promoted_to_equality() -> None:
+def test_equal_public_screens_are_never_promoted_to_equality() -> None:
+    histogram = np.zeros(runner.MODULUS, dtype="<u8")
+    histogram[0] = runner.EXPECTED_LINE_VERTICES**2
+    histogram.flags.writeable = False
     descriptor = {
         "line_vertices": runner.EXPECTED_LINE_VERTICES,
         "moduli": [runner.MODULUS],
@@ -568,12 +845,43 @@ def test_equal_public_moments_are_never_promoted_to_equality() -> None:
         "token_map_version": runner.TOKEN_MAP_VERSION,
         "native_config_sha256": "ab" * 32,
         "evaluated_representatives": runner.EXPECTED_POINT_ORBITS,
+        "first_channel_histogram_sha256": "cd" * 32,
         "moments": [4, 3, 2, 1],
     }
     comparison = runner._comparison(
-        {"arithmetic": dict(descriptor)},
-        {"arithmetic": dict(descriptor)},
+        runner.ValidatedRawResult(
+            document={"arithmetic": dict(descriptor)},
+            first_channel_histogram=histogram,
+        ),
+        runner.ValidatedRawResult(
+            document={"arithmetic": dict(descriptor)},
+            first_channel_histogram=histogram,
+        ),
     )
     assert comparison["separated"] is False
-    assert comparison["conclusion"] == "equal-public-moments-inconclusive"
-    assert comparison["equal_moments_claim_literal_equality"] is False
+    assert comparison["conclusion"] == "equal-public-screens-inconclusive"
+    assert comparison["equal_screens_claim_literal_equality"] is False
+
+    changed = histogram.copy()
+    changed.flags.writeable = True
+    changed[0] -= 1
+    changed[1] += 1
+    changed.flags.writeable = False
+    distinguished = runner._comparison(
+        runner.ValidatedRawResult(
+            document={"arithmetic": dict(descriptor)},
+            first_channel_histogram=histogram,
+        ),
+        runner.ValidatedRawResult(
+            document={
+                "arithmetic": dict(
+                    descriptor,
+                    first_channel_histogram_sha256="ef" * 32,
+                )
+            },
+            first_channel_histogram=changed,
+        ),
+    )
+    assert distinguished["separated"] is True
+    assert distinguished["histogram_mismatch_bins"] == 2
+    assert distinguished["conclusion"].endswith("histogram-distinguished")
