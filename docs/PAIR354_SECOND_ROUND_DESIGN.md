@@ -244,6 +244,10 @@ for either independent reduction.  Hashes provide provenance rather than an
 authenticated proof against a party able to coherently forge every artifact.
 Raw, histogram, side, build, and terminal receipts use exact schemas and
 content-addressed filenames; runtime fields are finite and type checked.
+Before the build document itself is promoted, it is rewritten and resealed
+to embed the exact content-addressed `native_binaries` receipt.  Cache replay
+therefore requires that persistent binary/document pair to agree exactly and
+never depends on a nonce `.build_workers` path.
 Every spawned build or side process establishes a fresh session, and the
 parent proves recursive cleanup on success, child error, nonzero exit,
 timeout, RSS rejection, and handshake failure.

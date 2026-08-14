@@ -80,7 +80,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = "ilg-tower-brec-pair354-second-round-fingerprints-v2"
 SIDE_SCHEMA = "ilg-tower-brec-pair354-second-round-fingerprints-side-v2"
 RAW_SCHEMA = "ilg-tower-brec-pair354-second-round-raw-fingerprints-v2"
-BUILD_SCHEMA = "ilg-tower-brec-pair354-second-round-native-build-v2"
+BUILD_SCHEMA = "ilg-tower-brec-pair354-second-round-native-build-v3"
 DEFAULT_OUTPUT_DIR = Path("results/brec_pair354_second_round_fingerprints_v2")
 HISTOGRAM_SUFFIX = ".histogram.u64le"
 HISTOGRAM_BYTES = MODULUS * 8
@@ -1008,6 +1008,7 @@ def _validate_build_document(
     *,
     source: dict[str, Any],
     request_record: dict[str, Any],
+    promoted_binary: dict[str, Any] | None,
 ) -> NativeBuildReceipt:
     _require(_valid_content(document, schema=BUILD_SCHEMA), "native build receipt changed")
     _require_exact_keys(document, BUILD_DOCUMENT_KEYS, "native build document")
@@ -1034,13 +1035,36 @@ def _validate_build_document(
         "compiler header digest differs from source manifest",
     )
     binary = document.get("binary")
-    _require_exact_keys(binary, WORKER_FILE_KEYS, "native build worker binary")
-    assert isinstance(binary, dict)
-    binary_path = Path(str(binary["path"]))
-    _require(
-        binary_path.is_absolute() and binary_path.is_file(),
-        "native build worker binary is missing",
-    )
+    if promoted_binary is None:
+        _require_exact_keys(binary, WORKER_FILE_KEYS, "native build worker binary")
+        assert isinstance(binary, dict)
+        binary_path = Path(str(binary["path"]))
+        _require(
+            binary_path.is_absolute() and binary_path.is_file(),
+            "native build worker binary is missing",
+        )
+    else:
+        _require_exact_keys(binary, PROMOTION_KEYS, "native build promoted binary")
+        _require(
+            binary == promoted_binary,
+            "native build document binary promotion changed",
+        )
+        binary_path = _validate_promotion(
+            binary,
+            label="native build embedded binary",
+            expected_suffix=".dylib" if sys.platform == "darwin" else ".so",
+            expected_parent_name="native_binaries",
+        )
+        promoted_path = _validate_promotion(
+            promoted_binary,
+            label="bound native binary",
+            expected_suffix=".dylib" if sys.platform == "darwin" else ".so",
+            expected_parent_name="native_binaries",
+        )
+        _require(
+            binary_path == promoted_path,
+            "native build document binary path changed",
+        )
     _require(
         type(binary["bytes"]) is int
         and binary["bytes"] == binary_path.stat().st_size
@@ -1087,12 +1111,23 @@ def _build_native(
         document,
         source=source,
         request_record=request_record,
+        promoted_binary=None,
     )
     binary = document["binary"]
     binary_path = Path(binary["path"])
     _require(file_sha256(binary_path) == receipt.binary_sha256, "built binary changed")
     promoted_binary = _promote_file(binary_path, output_dir / "native_binaries")
     _require(promoted_binary["file_sha256"] == receipt.binary_sha256, "binary promotion changed")
+    persistent_document = dict(document)
+    persistent_document["binary"] = promoted_binary
+    atomic_write_json(worker_receipt, persistent_document)
+    persistent_document = _load_json(worker_receipt)
+    _validate_build_document(
+        persistent_document,
+        source=source,
+        request_record=request_record,
+        promoted_binary=promoted_binary,
+    )
     promoted_document = _promote_file(worker_receipt, output_dir / "native_build_receipts")
     return {
         "request": request_record,
@@ -1179,7 +1214,12 @@ def _validate_build_binding(
             "native build promotion output root changed",
         )
     document = _load_json(document_path)
-    _validate_build_document(document, source=source, request_record=request)
+    _validate_build_document(
+        document,
+        source=source,
+        request_record=request,
+        promoted_binary=binary,
+    )
     expected_binding = canonical_sha256(
         {
             "request": request,

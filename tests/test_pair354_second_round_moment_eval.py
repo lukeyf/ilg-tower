@@ -371,6 +371,80 @@ def test_isolated_build_receipt_private_reload_and_self_test(
     assert runner._valid_self_test(observed)
 
 
+def test_promoted_build_document_survives_worker_tree_removal(
+    native_build: dict[str, object],
+) -> None:
+    source = runner.source_manifest(runner.SOURCE_PATHS, root=runner.REPO_ROOT)
+    binary_receipt = native_build["binary_receipt"]
+    document_receipt = native_build["document_receipt"]
+    assert isinstance(binary_receipt, dict)
+    assert isinstance(document_receipt, dict)
+    output_root = Path(str(binary_receipt["path"])).parent.parent
+    document = runner._load_json(Path(str(document_receipt["path"])))
+    assert document["binary"] == binary_receipt
+
+    shutil.rmtree(output_root / ".build_workers")
+    assert not (output_root / ".build_workers").exists()
+
+    receipt = runner._validate_build_binding(
+        native_build,
+        source=source,
+        compiler="clang++",
+        job_max_rss_bytes=512 * 1024**2,
+        timeout_seconds=30,
+        expected_output_root=output_root,
+    )
+    assert receipt.binary_sha256 == binary_receipt["file_sha256"]
+    with runner._private_native(native_build) as compiled:
+        assert runner._valid_self_test(runner.native_self_test(compiled))
+
+
+def test_build_document_rejects_resealed_temp_only_binary_path(
+    native_build: dict[str, object],
+    tmp_path: Path,
+) -> None:
+    source = runner.source_manifest(runner.SOURCE_PATHS, root=runner.REPO_ROOT)
+    hostile = copy.deepcopy(native_build)
+    binary_receipt = hostile["binary_receipt"]
+    document_receipt = hostile["document_receipt"]
+    assert isinstance(binary_receipt, dict)
+    assert isinstance(document_receipt, dict)
+    output_root = Path(str(binary_receipt["path"])).parent.parent
+
+    temporary_binary = (
+        output_root / ".build_workers" / "hostile" / f"build{binary_receipt['suffix']}"
+    )
+    temporary_binary.parent.mkdir(parents=True)
+    shutil.copyfile(str(binary_receipt["path"]), temporary_binary)
+    document = runner._load_json(Path(str(document_receipt["path"])))
+    document["binary"] = dict(binary_receipt, path=str(temporary_binary.resolve()))
+    hostile_document = tmp_path / "hostile-build.json"
+    atomic_write_json(hostile_document, document)
+    hostile["document_receipt"] = runner._promote_file(
+        hostile_document,
+        output_root / "native_build_receipts",
+    )
+    hostile["binding_sha256"] = runner.canonical_sha256(
+        {
+            "request": hostile["request"],
+            "build_receipt": hostile["build_receipt"],
+            "self_test": hostile["self_test"],
+            "binary_receipt": hostile["binary_receipt"],
+            "document_receipt": hostile["document_receipt"],
+        }
+    )
+
+    with pytest.raises(runner.Pair354SecondRoundError, match="binary promotion"):
+        runner._validate_build_binding(
+            hostile,
+            source=source,
+            compiler="clang++",
+            job_max_rss_bytes=512 * 1024**2,
+            timeout_seconds=30,
+            expected_output_root=output_root,
+        )
+
+
 def test_build_binding_rejects_tampered_promoted_binary(
     native_build: dict[str, object],
     tmp_path: Path,
