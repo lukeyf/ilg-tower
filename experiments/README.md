@@ -59,6 +59,47 @@ For array jobs, add `--pair-index INDEX`. For one-process diagnostics, add
 `cumulative` is the safe general-simple-graph signature because it retains
 root isolates and earlier Whitney-exception information.
 
+### Exact BREC depth ledger and pair 354
+
+The audited minimum-depth ledger is regenerated from completed exact records:
+
+```bash
+python -m experiments.brec.build_min_depth_ledger
+```
+
+It rejects finite-round or fingerprint equality as lower-bound evidence.  The
+current record has exact minima for 399 pairs; pair 354 alone has the exact
+lower bound `r >= 4`, from stable pair refinement on its depth-three line
+graph.
+
+Pair 354 has a separate, resource-bounded depth-four path.  First generate
+the exact full-automorphism action and point-orbit artifacts; the default is a
+preflight and execution must be requested explicitly:
+
+```bash
+python -m experiments.brec.audit_pair354_full_aut_burnside \
+  --execute --max-rss-mb 640 \
+  --max-burnside-payload-mb 256 \
+  --max-compact-build-payload-mb 256
+```
+
+Then preflight or explicitly evaluate the fixed treewidth-two `Q4`
+homomorphism witness:
+
+```bash
+python -m experiments.brec.evaluate_pair354_q4_full_aut \
+  --evaluate \
+  --r3-lower-bound \
+    results/brec_exact_aligned_stability_pair354_r3/pair_000354.json
+```
+
+The evaluator consumes only the audited orbit artifacts, runs the two mates
+in separate RSS-watched processes, and never materializes a depth-four pair
+table.  Unequal exact modular residues certify separation by pair 2-FWL at
+depth four; equal residues are explicitly inconclusive.  See
+[`docs/PAIR354_R4_OPTIMIZATION.md`](../docs/PAIR354_R4_OPTIMIZATION.md) for the
+mathematical circuit, resource barriers, and optimization ladder.
+
 ## Neural experiment contracts
 
 `configs/brec_neural_legacy_manifest.toml` records the user-verified 359/400

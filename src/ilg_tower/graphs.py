@@ -99,6 +99,105 @@ class IndexedGraph:
 
 
 @dataclass(frozen=True, slots=True)
+class CompactUpperGraph:
+    """A compact simple graph stored by its sorted upper-triangle rows.
+
+    ``upper_neighbors[row_offsets[u]:row_offsets[u + 1]]`` contains exactly
+    the neighbors ``v > u``.  The representation needs one integer per
+    undirected edge, rather than the two endpoint integers used by
+    :class:`IndexedGraph` or the two directed entries used by ordinary CSR.
+
+    This is particularly useful for the final carrier in a line tower: the
+    graph can be inspected by sparse algorithms without paying for a dense
+    adjacency matrix or Python graph objects.  It deliberately does not
+    masquerade as :class:`IndexedGraph`; algorithms that require an endpoint
+    table must opt into materializing one.
+    """
+
+    order: int
+    row_offsets: np.ndarray
+    upper_neighbors: np.ndarray
+
+    def __post_init__(self) -> None:
+        _require_int("order", self.order)
+        offsets = np.asarray(self.row_offsets)
+        neighbors = np.asarray(self.upper_neighbors)
+        if offsets.dtype != np.dtype("<u8"):
+            raise ValueError("row_offsets must have little-endian uint64 dtype")
+        if neighbors.dtype not in (np.dtype("<u4"), np.dtype("<u8")):
+            raise ValueError("upper_neighbors must have little-endian uint32 or uint64 dtype")
+        if offsets.ndim != 1 or len(offsets) != self.order + 1:
+            raise ValueError("row_offsets must have shape (order + 1,)")
+        if neighbors.ndim != 1:
+            raise ValueError("upper_neighbors must be one-dimensional")
+        if not offsets.flags.c_contiguous or not neighbors.flags.c_contiguous:
+            raise ValueError("compact graph arrays must be C-contiguous")
+        if int(offsets[0]) != 0 or int(offsets[-1]) != len(neighbors):
+            raise ValueError("row_offsets do not span upper_neighbors")
+        if len(offsets) > 1 and np.any(offsets[1:] < offsets[:-1]):
+            raise ValueError("row_offsets must be monotone")
+        if neighbors.size and int(neighbors.max()) >= self.order:
+            raise ValueError("an upper neighbor lies outside range(order)")
+        for left in range(self.order):
+            start = int(offsets[left])
+            stop = int(offsets[left + 1])
+            row = neighbors[start:stop]
+            if row.size and int(row[0]) <= left:
+                raise ValueError("upper-neighbor rows must contain only vertices v > u")
+            if row.size > 1 and np.any(row[1:] <= row[:-1]):
+                raise ValueError("upper-neighbor rows must be strictly sorted")
+        if offsets.flags.writeable:
+            offsets = np.array(offsets, copy=True)
+            offsets.flags.writeable = False
+        if neighbors.flags.writeable:
+            neighbors = np.array(neighbors, copy=True)
+            neighbors.flags.writeable = False
+        object.__setattr__(self, "row_offsets", offsets)
+        object.__setattr__(self, "upper_neighbors", neighbors)
+
+    @property
+    def edge_count(self) -> int:
+        return int(self.upper_neighbors.size)
+
+    @property
+    def degrees(self) -> np.ndarray:
+        upper = np.diff(self.row_offsets).astype(np.int64, copy=False)
+        if not self.edge_count:
+            return np.array(upper, copy=True)
+        lower = np.bincount(
+            self.upper_neighbors.astype(np.int64, copy=False),
+            minlength=self.order,
+        )
+        return upper + lower
+
+    @property
+    def max_degree(self) -> int:
+        return int(self.degrees.max(initial=0))
+
+    @property
+    def payload_bytes(self) -> int:
+        return int(self.row_offsets.nbytes + self.upper_neighbors.nbytes)
+
+    def iter_edges(self) -> Iterator[tuple[int, int]]:
+        for left in range(self.order):
+            start = int(self.row_offsets[left])
+            stop = int(self.row_offsets[left + 1])
+            for right in self.upper_neighbors[start:stop]:
+                yield left, int(right)
+
+
+@dataclass(frozen=True, slots=True)
+class CompactLinePreflight:
+    """Exact sizes and conservative NumPy payload for a compact line graph."""
+
+    vertices: int
+    edges: int
+    index_bytes: int
+    retained_bytes: int
+    estimated_peak_payload_bytes: int
+
+
+@dataclass(frozen=True, slots=True)
 class LineGraphLimits:
     """Hard construction limits, checked before allocating a new level."""
 
@@ -238,6 +337,157 @@ def _check_size(
         raise GraphResourceError(
             f"{context} has {edges:,} edges, above the limit {limits.max_edges:,}"
         )
+
+
+def preflight_compact_line_graph(
+    graph: IndexedGraph,
+    *,
+    limits: LineGraphLimits | None = None,
+) -> CompactLinePreflight:
+    """Return exact output sizes before allocating a compact line graph.
+
+    The payload estimate counts the retained upper-triangle representation,
+    the input endpoint table, and every large NumPy work array used by
+    :func:`line_graph_once_compact`.  It is deliberately a payload estimate,
+    not a process-RSS guarantee; callers launching large jobs should add a
+    fixed interpreter headroom and an external RSS watchdog.
+    """
+
+    limits = limits or LineGraphLimits()
+    degrees = graph.degrees
+    line_vertices = graph.edge_count
+    line_edges = _predicted_line_edge_count(degrees)
+    _check_size(
+        vertices=line_vertices,
+        edges=line_edges,
+        limits=limits,
+        context="compact line graph",
+    )
+    index_bytes = 4 if line_vertices <= np.iinfo(np.uint32).max else 8
+    retained = (line_vertices + 1) * 8 + line_edges * index_bytes
+
+    # Large construction arrays, counted at their simultaneous worst case:
+    # input endpoints; compact endpoint copy; stable-sort permutation;
+    # repeated edge IDs and grouped incidence IDs; degree/offset/count/cursor
+    # arrays; and the retained output itself.  Small Python-loop temporaries
+    # are intentionally excluded and belong in caller headroom.
+    endpoint_entries = 2 * graph.edge_count
+    estimated_peak = graph.endpoints.nbytes
+    estimated_peak += endpoint_entries * index_bytes
+    estimated_peak += endpoint_entries * 8
+    estimated_peak += 2 * endpoint_entries * index_bytes
+    estimated_peak += graph.order * 8
+    estimated_peak += (graph.order + 1) * 8
+    estimated_peak += line_vertices * 8
+    estimated_peak += (line_vertices + 1) * 8
+    estimated_peak += line_vertices * 8
+    estimated_peak += line_edges * index_bytes
+    return CompactLinePreflight(
+        vertices=line_vertices,
+        edges=line_edges,
+        index_bytes=index_bytes,
+        retained_bytes=retained,
+        estimated_peak_payload_bytes=int(estimated_peak),
+    )
+
+
+def line_graph_once_compact(
+    graph: IndexedGraph,
+    *,
+    limits: LineGraphLimits | None = None,
+    max_estimated_peak_payload_bytes: int | None = None,
+) -> CompactUpperGraph:
+    """Construct ``L(graph)`` in one-integer-per-edge upper-CSR form.
+
+    Unlike :func:`line_graph_once`, this path never builds an ``(m, 2)``
+    int64 output and never performs a global lexicographic sort.  It groups
+    the input incidence relation once, counts output rows, fills each row
+    directly, and sorts only within that row.  For the last level of a large
+    tower this removes both the Python-object explosion of NetworkX and the
+    full-output sorting copy of :class:`IndexedGraph`.
+    """
+
+    if max_estimated_peak_payload_bytes is not None:
+        _require_int(
+            "max_estimated_peak_payload_bytes",
+            max_estimated_peak_payload_bytes,
+            minimum=1,
+        )
+    preflight = preflight_compact_line_graph(graph, limits=limits)
+    if (
+        max_estimated_peak_payload_bytes is not None
+        and preflight.estimated_peak_payload_bytes > max_estimated_peak_payload_bytes
+    ):
+        raise GraphResourceError(
+            "compact line graph estimated peak payload "
+            f"{preflight.estimated_peak_payload_bytes:,} bytes exceeds "
+            f"{max_estimated_peak_payload_bytes:,}"
+        )
+
+    index_dtype = np.dtype("<u4") if preflight.index_bytes == 4 else np.dtype("<u8")
+    endpoints = graph.endpoints.astype(index_dtype, copy=True)
+    incident_vertices = endpoints.ravel()
+    edge_ids = np.repeat(
+        np.arange(graph.edge_count, dtype=index_dtype),
+        2,
+    )
+    permutation = np.argsort(incident_vertices, kind="stable")
+    incidence_edges = edge_ids[permutation]
+    degrees = np.bincount(
+        incident_vertices.astype(np.int64, copy=False),
+        minlength=graph.order,
+    ).astype(np.uint64, copy=False)
+    incidence_offsets = np.empty(graph.order + 1, dtype=np.uint64)
+    incidence_offsets[0] = 0
+    np.cumsum(degrees, out=incidence_offsets[1:])
+
+    row_counts = np.zeros(preflight.vertices, dtype=np.uint64)
+    for vertex in range(graph.order):
+        start = int(incidence_offsets[vertex])
+        stop = int(incidence_offsets[vertex + 1])
+        bucket = incidence_edges[start:stop]
+        size = len(bucket)
+        if size > 1:
+            row_counts[bucket[:-1]] += np.arange(size - 1, 0, -1, dtype=np.uint64)
+
+    row_offsets = np.empty(preflight.vertices + 1, dtype=np.uint64)
+    row_offsets[0] = 0
+    np.cumsum(row_counts, out=row_offsets[1:])
+    if int(row_offsets[-1]) != preflight.edges:
+        raise AssertionError("compact line row counts changed the exact edge total")
+
+    upper_neighbors = np.empty(preflight.edges, dtype=index_dtype)
+    cursors = row_offsets[:-1].copy()
+    for vertex in range(graph.order):
+        start = int(incidence_offsets[vertex])
+        stop = int(incidence_offsets[vertex + 1])
+        bucket = incidence_edges[start:stop]
+        size = len(bucket)
+        for position in range(size - 1):
+            left = int(bucket[position])
+            length = size - position - 1
+            output_start = int(cursors[left])
+            upper_neighbors[output_start : output_start + length] = bucket[position + 1 :]
+            cursors[left] += length
+    if not np.array_equal(cursors, row_offsets[1:]):
+        raise AssertionError("compact line construction did not fill every row")
+
+    # Each source edge has two endpoint buckets.  Their contributions to one
+    # output row are individually sorted but may be interleaved, so finish
+    # with cheap row-local sorts.  A simple input prevents duplicates.
+    for left in range(preflight.vertices):
+        start = int(row_offsets[left])
+        stop = int(row_offsets[left + 1])
+        if stop - start > 1:
+            upper_neighbors[start:stop].sort()
+
+    row_offsets.flags.writeable = False
+    upper_neighbors.flags.writeable = False
+    return CompactUpperGraph(
+        order=preflight.vertices,
+        row_offsets=row_offsets,
+        upper_neighbors=upper_neighbors,
+    )
 
 
 def line_graph_once(

@@ -16,13 +16,13 @@
     "start": 0
   },
   "config_sha256": "bc47d560f87074a02a7550cbd0ff334cb07c6aa2bdde27cc6a8efbea8c4eea20",
-  "content_sha256": "87bc0731ce6595585f3681fd8bf920bda7cb2559034ec36b51b28b86f00ee42a",
+  "content_sha256": "cd59045cc00799f79cf5325dd2f330756d71cd6bc6a11fcc9ede80785a97b68f",
   "dataset": {
     "main_pairs": 400,
     "path": ".cache/brec/brec_nonGNN.npy",
     "sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208"
   },
-  "elapsed_seconds": 0.05886362500314135,
+  "elapsed_seconds": 0.07589020798332058,
   "experiment": {
     "claim_scope": "structural_audit",
     "id": "brec-line-growth-audit-v1"
@@ -138830,10 +138830,10 @@
     }
   ],
   "runtime": {
-    "hostname": "Lukes-MacBook-Air.local",
+    "hostname": "Mac.mynet",
     "implementation": "CPython",
     "machine": "arm64",
-    "pid": 49663,
+    "pid": 54644,
     "platform": "macOS-26.5.1-arm64-arm-64bit",
     "python": "3.12.4"
   },
@@ -139663,10 +139663,10 @@
       "experiments/_provenance.py": "3114e5235d97cf1fde8321c8bfc34476f8adfdd12eb532396017f907f9cd0b73",
       "experiments/brec/audit_growth.py": "59befb78ccc355e3c5aa8581ddcc0f7a4fcd96143ab37aea55675d934409d38b",
       "experiments/brec/common.py": "f3d39fe796c5d2b6eaddf5748868052c0c0d320a0aa31eec34bd4fd2b84a99e5",
-      "src/ilg_tower/graphs.py": "9f402b9039380c0e7c52f41a76114ec3b000374b52d1131fc2411c426d319f99",
+      "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be",
       "src/ilg_tower/growth.py": "8598b2a22729aaa655b7253ecfdb6fc0913ad930d09b15dfd3cc6a357d29885f"
     },
-    "sha256": "98df5b1124a95bf88fc4f61a3e300a1202478f236eb18c7ced8f1466a877d3f2"
+    "sha256": "94af98e480b95afb3857a05f5259fc414e2ab914014c563d3e9d60feaf484d90"
   },
   "summary": {
     "by_depth": [

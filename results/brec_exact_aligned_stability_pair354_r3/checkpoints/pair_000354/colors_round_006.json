@@ -1,0 +1,131 @@
+{
+  "candidate_stable": true,
+  "color_count": 282746,
+  "config_sha256": "b0d6cb1cc5bf5d9cc3e55625c14c18cdc9cf582b5f00ed2986eb50ee98889c7d",
+  "content_sha256": "30329ea84ad41de041bf576f24dd406c563786e2cd94a0a4dbfbb7056599e7ae",
+  "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
+  "left_sha256": "bd3b2179bc83cd26e3b29e2f8f16ed60a74249808b7a71d464968ea8b13d7cf5",
+  "left_shape": [
+    282746
+  ],
+  "npz_path": "colors_round_006.npz",
+  "npz_sha256": "0a1d5fe133f28197bb4c2c219397f8b0a247c8f88da5b865c9df2dfd4e76684c",
+  "plan_coordinate_sha256": "92c377e9e2b5807780a40459b2df52a7009cc8faaa4139dcd1c4468d76265a3b",
+  "refinements": 6,
+  "right_sha256": "0f53ae8f62c7ca967b42ae8c5c6ad79346eee1188e54ddc9675f401fc3a30cf9",
+  "right_shape": [
+    282746
+  ],
+  "schema": "ilg-tower-brec-aligned-colors-checkpoint-v1",
+  "source_sha256": "5aa2be9e2266c2cb60980985dd7cee09e72b42f0fa2fc71e4ef02dc9a78c04c8",
+  "trace": [
+    {
+      "candidate_stable": false,
+      "fingerprint_singletons": 0,
+      "input_colors": 3,
+      "left_histogram": {
+        "nonzero_colors": 3,
+        "ordered_pairs": 397045476,
+        "sha256": "eed28079a7c61ed084236a18827ee9223565f2881681dc98292848c501966d45"
+      },
+      "output_colors": 428,
+      "refinements_applied": 1,
+      "right_histogram": {
+        "nonzero_colors": 3,
+        "ordered_pairs": 397045476,
+        "sha256": "eed28079a7c61ed084236a18827ee9223565f2881681dc98292848c501966d45"
+      },
+      "seconds": 405.63179429099546
+    },
+    {
+      "candidate_stable": false,
+      "fingerprint_singletons": 0,
+      "input_colors": 428,
+      "left_histogram": {
+        "nonzero_colors": 428,
+        "ordered_pairs": 397045476,
+        "sha256": "6e581de292bda6acd5f59b36fac5d3919cd1dc1e5b95fb3bd1c280fcaaa1dad8"
+      },
+      "output_colors": 55791,
+      "refinements_applied": 2,
+      "right_histogram": {
+        "nonzero_colors": 428,
+        "ordered_pairs": 397045476,
+        "sha256": "6e581de292bda6acd5f59b36fac5d3919cd1dc1e5b95fb3bd1c280fcaaa1dad8"
+      },
+      "seconds": 405.3200991670019
+    },
+    {
+      "candidate_stable": false,
+      "fingerprint_singletons": 0,
+      "input_colors": 55791,
+      "left_histogram": {
+        "nonzero_colors": 55791,
+        "ordered_pairs": 397045476,
+        "sha256": "726ef8ab64e83480321207d0730eb19e827f45ee9b67884f32af4ae6484bebb3"
+      },
+      "output_colors": 276605,
+      "refinements_applied": 3,
+      "right_histogram": {
+        "nonzero_colors": 55791,
+        "ordered_pairs": 397045476,
+        "sha256": "726ef8ab64e83480321207d0730eb19e827f45ee9b67884f32af4ae6484bebb3"
+      },
+      "seconds": 407.3929050419829
+    },
+    {
+      "candidate_stable": false,
+      "fingerprint_singletons": 0,
+      "input_colors": 276605,
+      "left_histogram": {
+        "nonzero_colors": 276605,
+        "ordered_pairs": 397045476,
+        "sha256": "321b4d3beac2a09714a32881e886675ff0bb517132036e6387be3e52c2245836"
+      },
+      "output_colors": 282744,
+      "refinements_applied": 4,
+      "right_histogram": {
+        "nonzero_colors": 276605,
+        "ordered_pairs": 397045476,
+        "sha256": "321b4d3beac2a09714a32881e886675ff0bb517132036e6387be3e52c2245836"
+      },
+      "seconds": 407.865992084
+    },
+    {
+      "candidate_stable": false,
+      "fingerprint_singletons": 0,
+      "input_colors": 282744,
+      "left_histogram": {
+        "nonzero_colors": 282744,
+        "ordered_pairs": 397045476,
+        "sha256": "273ddc6866d05e76da1cae7361629b87694b405c3ff71dd73046e758c79391c1"
+      },
+      "output_colors": 282746,
+      "refinements_applied": 5,
+      "right_histogram": {
+        "nonzero_colors": 282744,
+        "ordered_pairs": 397045476,
+        "sha256": "273ddc6866d05e76da1cae7361629b87694b405c3ff71dd73046e758c79391c1"
+      },
+      "seconds": 402.6626063330041
+    },
+    {
+      "candidate_stable": true,
+      "fingerprint_singletons": 0,
+      "input_colors": 282746,
+      "left_histogram": {
+        "nonzero_colors": 282746,
+        "ordered_pairs": 397045476,
+        "sha256": "091602d91b646db63d5d7443ebe0ef54b0893c332cab81eda54bd2a2ed41793f"
+      },
+      "output_colors": 282746,
+      "refinements_applied": 6,
+      "right_histogram": {
+        "nonzero_colors": 282746,
+        "ordered_pairs": 397045476,
+        "sha256": "091602d91b646db63d5d7443ebe0ef54b0893c332cab81eda54bd2a2ed41793f"
+      },
+      "seconds": 397.19219116700697
+    }
+  ]
+}

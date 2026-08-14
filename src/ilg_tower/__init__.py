@@ -1,5 +1,15 @@
 """ILG tower: structural depth versus Weisfeiler--Leman dimension."""
 
+from .burnside import (
+    BurnsideLimits,
+    BurnsideMoments,
+    BurnsideResourceError,
+    LiftedGeneratorActions,
+    LineActionPointOrbits,
+    line_action_burnside_moments,
+    line_action_point_orbits,
+    preflight_line_action_burnside,
+)
 from .coherent import (
     PairKernelConfig,
     PairRoundResult,
@@ -18,6 +28,8 @@ from .exact import (
     compare_paper_wl,
 )
 from .graphs import (
+    CompactLinePreflight,
+    CompactUpperGraph,
     GraphResourceError,
     IndexedGraph,
     LineGraphLevel,
@@ -25,18 +37,43 @@ from .graphs import (
     index_graph,
     iterated_line_graph,
     line_graph_once,
+    line_graph_once_compact,
+    preflight_compact_line_graph,
 )
 from .growth import GrowthForecast, estimate_fwl_resources, forecast_growth
+from .line_pair_round import (
+    LinePairRoundHistogram,
+    LinePairRoundLimits,
+    LinePairRoundResourceError,
+    LinePointOrbits,
+    compare_line_pair_round_histograms,
+    line_pair_round_histogram,
+    line_point_orbits_from_automorphisms,
+    load_line_pair_round_histogram,
+    load_line_point_orbits,
+    preflight_line_pair_round,
+)
 
 __version__ = "0.1.0"
 
 __all__ = [
+    "BurnsideLimits",
+    "BurnsideMoments",
+    "BurnsideResourceError",
+    "CompactLinePreflight",
+    "CompactUpperGraph",
     "GraphResourceError",
     "GrowthForecast",
     "ILGComparisonResult",
     "IndexedGraph",
     "LineGraphLevel",
     "LineGraphLimits",
+    "LiftedGeneratorActions",
+    "LineActionPointOrbits",
+    "LinePairRoundHistogram",
+    "LinePairRoundLimits",
+    "LinePairRoundResourceError",
+    "LinePointOrbits",
     "PairKernelConfig",
     "PairRoundResult",
     "PairSignatureLimitError",
@@ -46,12 +83,23 @@ __all__ = [
     "WLComparisonResult",
     "compare_ilg_tower",
     "compare_ilg_wl",
+    "compare_line_pair_round_histograms",
     "compare_paper_wl",
     "estimate_pair_workspace_bytes",
     "estimate_fwl_resources",
     "forecast_growth",
     "index_graph",
     "iterated_line_graph",
+    "line_action_burnside_moments",
+    "line_action_point_orbits",
     "line_graph_once",
+    "line_graph_once_compact",
+    "line_pair_round_histogram",
+    "line_point_orbits_from_automorphisms",
+    "load_line_point_orbits",
+    "load_line_pair_round_histogram",
+    "preflight_line_action_burnside",
+    "preflight_compact_line_graph",
+    "preflight_line_pair_round",
     "refine_joint_pair_round",
 ]

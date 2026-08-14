@@ -4,12 +4,15 @@ import numpy as np
 import pytest
 
 from ilg_tower.graphs import (
+    CompactUpperGraph,
     GraphResourceError,
     IndexedGraph,
     LineGraphLimits,
     index_graph,
     iterated_line_graph,
     line_graph_once,
+    line_graph_once_compact,
+    preflight_compact_line_graph,
 )
 
 
@@ -66,6 +69,59 @@ def test_line_size_is_guarded_before_construction() -> None:
             complete_five,
             limits=LineGraphLimits(max_vertices=10, max_edges=29),
         )
+
+
+def test_compact_line_graph_matches_indexed_graph_without_duplicate_storage() -> None:
+    rng = np.random.default_rng(20260814)
+    for order in range(2, 12):
+        for _ in range(8):
+            graph = index_graph(
+                (
+                    (left, right)
+                    for left in range(order)
+                    for right in range(left + 1, order)
+                    if rng.random() < 0.4
+                ),
+                nodes=range(order),
+            )
+            ordinary = line_graph_once(
+                graph,
+                limits=LineGraphLimits(max_vertices=None, max_edges=None),
+            )
+            compact = line_graph_once_compact(
+                graph,
+                limits=LineGraphLimits(max_vertices=None, max_edges=None),
+            )
+            assert compact.order == ordinary.order
+            assert compact.edge_count == ordinary.edge_count
+            assert compact.payload_bytes <= ordinary.endpoints.nbytes + 8 * (ordinary.order + 1)
+            assert list(compact.iter_edges()) == list(ordinary.iter_edges())
+            np.testing.assert_array_equal(compact.degrees, ordinary.degrees)
+            assert not compact.row_offsets.flags.writeable
+            assert not compact.upper_neighbors.flags.writeable
+
+
+def test_compact_line_preflight_and_peak_payload_gate_fail_closed() -> None:
+    graph = index_graph((left, right) for left in range(5) for right in range(left + 1, 5))
+    preflight = preflight_compact_line_graph(
+        graph,
+        limits=LineGraphLimits(max_vertices=10, max_edges=30),
+    )
+    assert (preflight.vertices, preflight.edges, preflight.index_bytes) == (10, 30, 4)
+    assert preflight.retained_bytes == 11 * 8 + 30 * 4
+    with pytest.raises(GraphResourceError, match="estimated peak payload"):
+        line_graph_once_compact(
+            graph,
+            limits=LineGraphLimits(max_vertices=10, max_edges=30),
+            max_estimated_peak_payload_bytes=preflight.estimated_peak_payload_bytes - 1,
+        )
+
+
+def test_compact_upper_graph_rejects_noncanonical_rows() -> None:
+    offsets = np.asarray([0, 2, 2, 2], dtype="<u8")
+    neighbors = np.asarray([2, 1], dtype="<u4")
+    with pytest.raises(ValueError, match="strictly sorted"):
+        CompactUpperGraph(3, offsets, neighbors)
 
 
 def test_root_is_also_checked_against_tower_limits() -> None:

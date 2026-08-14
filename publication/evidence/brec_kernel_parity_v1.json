@@ -55,7 +55,7 @@
   },
   "config_path": "configs/brec_kernel_parity.toml",
   "config_sha256": "cee124a6a22c1250e0bce5fc6d5266cb33ca655f82aa774a9565289a2a1823ab",
-  "content_sha256": "a498b54b64a16a8a2961c133157b6d3b598bab85d1f280489219d71a43cbb66f",
+  "content_sha256": "805f6874ae364c3d383b7574b7c62c4a00c01fdd0dbf6cdad349e51ba537bf6a",
   "contract": {
     "comparison": "joint partition equality up to bijective color renaming",
     "folklore_arity": 2,
@@ -69,7 +69,7 @@
       "alternating_multiset_first"
     ]
   },
-  "elapsed_seconds": 8.500863082997967,
+  "elapsed_seconds": 7.813450083020143,
   "output": "publication/evidence/brec_kernel_parity_v1.json",
   "records": [
     {
@@ -14618,11 +14618,11 @@
     }
   ],
   "runtime": {
-    "hostname": "Lukes-MacBook-Air.local",
+    "hostname": "Mac.mynet",
     "implementation": "CPython",
     "machine": "arm64",
     "numpy": "2.5.0",
-    "pid": 49594,
+    "pid": 54689,
     "platform": "macOS-26.5.1-arm64-arm-64bit",
     "python": "3.12.4"
   },
@@ -14667,11 +14667,11 @@
       "experiments/brec/common.py": "f3d39fe796c5d2b6eaddf5748868052c0c0d320a0aa31eec34bd4fd2b84a99e5",
       "src/ilg_tower/coherent.py": "8db26b9bcdb14349b0b45a388fb580d9f29d411693a91f44d6f3e428a0db7caa",
       "src/ilg_tower/exact.py": "e762ab5dc00cdad2e2b52ed46d56ddc8427fe2872b3c6056870cbffd156d5aea",
-      "src/ilg_tower/graphs.py": "9f402b9039380c0e7c52f41a76114ec3b000374b52d1131fc2411c426d319f99"
+      "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be"
     },
-    "sha256": "8454cb5a902f6b5548543d02e1b3d761058de935dde6cd39f0e587e4985d37a4"
+    "sha256": "9b84f92ff06152264a1abcd7e1794861d0425136b36a24f969170de8b773d83c"
   },
-  "source_sha256": "8454cb5a902f6b5548543d02e1b3d761058de935dde6cd39f0e587e4985d37a4",
+  "source_sha256": "9b84f92ff06152264a1abcd7e1794861d0425136b36a24f969170de8b773d83c",
   "summary": {
     "depth_status_counts": {
       "passed": 72
