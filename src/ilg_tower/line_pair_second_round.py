@@ -524,9 +524,12 @@ def sparse_second_round_moments(
             representative_deviations = deviations[representative]
             accumulator = [0 for _ in range(line_vertices)]
 
-            # Base: old-color token plus messages whose right color is the
-            # all-nonedge baseline b_e(g).  Production caches this value by
-            # (degree(e), point_orbit(f)); the scalar oracle expands it.
+            # Exact old-color part:
+            #   tau_old(b_e(f))
+            # + 1[f in D_e] * (tau_old(c1(e,f))-tau_old(b_e(f))).
+            # The message base is separate and caches by
+            # (degree(e), point_orbit(f)); old color cannot use that cache
+            # because c1(e,f) is not determined by those two coordinates.
             for target in range(line_vertices):
                 target_degree = int(index.line_degrees[target])
                 old_baseline: FirstColor = (
@@ -735,7 +738,7 @@ def preflight_sparse_second_round(
         line_vertices * 4  # one modular row accumulator
         + line_vertices * 4  # generation-stamped edge membership
         + line_vertices * index_bytes  # touched-edge queue
-        + line_vertices  # common-neighbour multiplicity, bounded by four off diagonal
+        + line_vertices * 4  # common-neighbour multiplicity, including diagonal/edge states
         + root.order * 4  # generation-stamped root-vertex frontier
     )
     estimated_peak = input_payload + shared_working + limits.workers * per_worker

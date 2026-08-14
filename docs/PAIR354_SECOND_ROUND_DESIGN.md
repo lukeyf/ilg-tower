@@ -36,10 +36,11 @@ table starts with one baseline cell per degree class and changes only on
 reference implementation in `src/ilg_tower/line_pair_second_round.py` is
 checked against literal second-round 2-FWL on randomized small line graphs.
 It is a scalar control and preflight implementation, not a production-capable
-pair-354 evaluator.  The compile-ready C++20 declaration in
+pair-354 evaluator.  The C++20 declaration in
 `experiments/benchmarks/line_pair_second_moment_native_api.hpp` fixes the
-native widths, resource caps, schedule, and result semantics; its evaluator
-definitions remain to be implemented and audited before any production run.
+native widths, resource caps, schedule, and result semantics.  The isolated
+production evaluator in `line_pair_second_moment_native.cpp` implements the
+first public channel; it must pass independent audit before any BREC run.
 
 ## What the full-group quotient does and does not save
 
@@ -116,15 +117,19 @@ For a fixed representative `e`, put
 b_e(g) = (nonedge, d(e), d(g), 0).
 ```
 
-The accumulator separates as
+Let `base_msg[d(e), point_orbit(f)]` contain only the all-nonedge *message*
+sum.  The accumulator separates exactly as
 
 ```text
-h(e,f) = base[d(e), point_orbit(f)]
+h(e,f) = tau_old(b_e(f)) + base_msg[d(e), point_orbit(f)]
+       + 1_[f in D_e] (tau_old(c1(e,f)) - tau_old(b_e(f)))
        + sum_[g in D_e]
            (tau_msg(c1(g,f),c1(e,g)) - tau_msg(c1(g,f),b_e(g))).
 ```
 
-The base table has only `27 * 1,061` entries per channel and is shared.  Split
+The old-color delta is essential: `c1(e,f)` is not determined by
+`(d(e), point_orbit(f))`.  The message base table has only `27 * 1,061`
+uint32 entries per channel—exactly 114,588 bytes—and is shared.  Split
 each correction again at the baseline color of `(g,f)`.  Its dense part
 depends only on `d(f)` and is applied by one vectorized 27-bin lookup across
 the target row.  Its residual is nonzero only for `f in D_g`.  This produces
@@ -148,14 +153,49 @@ A bounded C++ implementation should use this schedule:
 4. Vectorize row initialization, degree-bin corrections, old-color insertion,
    modular reduction, and moment powers.  The irregular `D_g` corrections are
    contiguous-list gathers followed by a thread-private scatter.
-5. Reduce each completed row immediately, multiply by its exact point-orbit
-   size, and discard the row.  Merge worker residues in fixed range order.
+5. Reduce each completed row immediately and multiply by its exact point-orbit
+   size.  Retain only the four unweighted row residues in canonical
+   representative order, increment an observed-row counter inside the actual
+   evaluation loop, and merge worker residues in fixed range order.
 
-With four workers, the conservative native numeric payload is 35,872,784
+With four workers, the generic conservative numeric payload is 40,674,104
 bytes for the pinned pair-354 dimensions, including both immutable input and
-per-worker scratch.  Output is 96 bytes for three moduli and four moments.
+per-worker scratch.  The generic estimate uses a uint32 common-neighbour lane
+because adjacent and diagonal counts are not bounded by four.  A specialized
+native implementation also uses uint32 for every accepted graph and reports
+its own payload, including the 114,588-byte shared message-base table,
+per-worker dense degree bins, deterministic reduction buffers, and output.
+The persistent first-channel evidence is 21,236 bytes: 16 aggregate bytes,
+4,244 representative-ID bytes, and 16,976 unweighted row-residue bytes.  At
+the C-ABI copy boundary both the native result and caller's ID/row arrays are
+live; the native worker buffer is moved into the result rather than copied.
 The process runner must still add interpreter, allocator, and native-library
 headroom and enforce the existing strict RSS watchdog.
+
+For the pinned dimensions, the implemented first-channel native preflight's
+conservative inventory is 4,814,052 input bytes, 146,308,352 shared working
+bytes, and 5,182,856 bytes per worker.  Four workers therefore admit
+171,853,828 numeric bytes.  The shared figure includes a 101,326,988-byte
+upper bound for all palette/token storage (the runtime palette is smaller),
+the 11,643,588-byte direct color lookup, all 1,809,046 retained
+representative deviations at 12 bytes each, the 114,588-byte base table, and
+42,728 bytes of schedule, independently counted row evidence, C-ABI output,
+and reduction storage.  This last figure includes one evaluated-row counter
+per worker, so the terminal completeness field is observed rather than
+assigned from the requested orbit count.  Container and allocator
+overhead is intentionally governed by the stricter recursive live-RSS gate,
+not hidden in this numeric estimate.
+
+The raw receipt persists all 1,061 unweighted four-residue rows in the pinned
+representative order.  On both fresh and cached validation, Python recomputes
+their public evidence digest and then recomputes each weighted aggregate from
+the physically validated point-orbit sizes.  Aggregate, content, and file
+hashes therefore cannot substitute for this independent reduction.  Raw,
+side, build, and terminal receipts have exact schemas and content-addressed
+filenames; runtime fields are finite and type checked.  Every spawned build
+or side process establishes a fresh session, and the parent proves recursive
+group cleanup on success, child error, nonzero exit, timeout, RSS rejection,
+and handshake failure.
 
 Using deliberately conservative planning throughputs of 250 million nested
 updates/s and 150 million row-state passes/s gives 28.0 seconds per mate for
