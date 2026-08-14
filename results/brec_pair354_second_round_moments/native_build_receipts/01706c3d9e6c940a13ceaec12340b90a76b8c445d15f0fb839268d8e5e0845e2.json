@@ -1,0 +1,159 @@
+{
+  "binary": {
+    "bytes": 94536,
+    "file_sha256": "eda49d54c5b5180f0ed27c9775bc99c7ef53be101be30a4d19c1a08d203cdc09",
+    "path": "/Users/luke/Interests/ILG/ilg-tower/results/brec_pair354_second_round_moments/.build_workers/17aed0864111414f96045036037a2d2a/build.dylib"
+  },
+  "build_receipt": {
+    "binary_bytes": 94536,
+    "binary_sha256": "eda49d54c5b5180f0ed27c9775bc99c7ef53be101be30a4d19c1a08d203cdc09",
+    "binding_sha256": "182f3cfe1cd80c8920404528783ffbcc9ebe135d6d9fab137b0d351905b9ea28",
+    "compiler_path": "/usr/bin/clang++",
+    "compiler_requested": "clang++",
+    "compiler_sha256": "179301dcb41ea78accc3fa0048a7e6f6710d891945a751a34addd622020c1818",
+    "compiler_version": "Apple clang version 17.0.0 (clang-1700.0.13.5)\nTarget: arm64-apple-darwin25.5.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+    "flags": [
+      "-std=c++20",
+      "-O3",
+      "-DNDEBUG",
+      "-fPIC",
+      "-shared",
+      "-pthread"
+    ],
+    "header_bytes": 5741,
+    "header_name": "line_pair_second_moment_native_api.hpp",
+    "header_sha256": "24c9435029a12cdfdae64a91e937777bee4715694897b0e5002bf1e15af5a69a",
+    "schema": "ilg-line-pair-second-moment-native-build-v1",
+    "source_bytes": 53252,
+    "source_name": "line_pair_second_moment_native.cpp",
+    "source_sha256": "1270fa87b4d49497bab17ce46e6287e7fa08b35cef32d711e8b25d66149a84b1",
+    "verified_header_sha256": "24c9435029a12cdfdae64a91e937777bee4715694897b0e5002bf1e15af5a69a",
+    "verified_source_sha256": "1270fa87b4d49497bab17ce46e6287e7fa08b35cef32d711e8b25d66149a84b1"
+  },
+  "content_sha256": "f230a8e782c333c23c98f7d4f926088e24484cb1d6ad75e199c014c257b72a33",
+  "request": {
+    "compile_flags_are_source_fixed": true,
+    "compiler": "clang++",
+    "job_max_rss_bytes": 1006632960,
+    "source_sha256": "d367f1c2ef82a8b870c7cbc38f1f11a8634e302d5cd8b8e87039ee30ac7b5fec",
+    "timeout_seconds": 600
+  },
+  "request_sha256": "4c0b829d52cd632ecf42626c1a896e1d6014272528c0161022e76492106128d5",
+  "runtime": {
+    "hostname": "Mac.mynet",
+    "implementation": "CPython",
+    "machine": "arm64",
+    "pid": 82387,
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "python": "3.12.4"
+  },
+  "schema": "ilg-tower-brec-pair354-second-round-native-build-v1",
+  "self_test": {
+    "config_sha256": "ecc03747d9219f4ad0b0ca946c7ec49b890df024f667b48d1bde384de916789b",
+    "first_color_palette": 24,
+    "line_vertices": 6,
+    "modulus": 524287,
+    "moment_orders": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "moments": [
+      339278,
+      97210,
+      299216,
+      365355
+    ],
+    "nested_deviation_updates": 216,
+    "passed": true,
+    "point_orbits": 6,
+    "representative_evidence_sha256": "d65f4ce493c1bd5bfc1ecf635c373a59eeea68d9ac756b2b82eb2220bf6ebb5f",
+    "representative_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "representative_moments": [
+      [
+        483989,
+        475998,
+        433909,
+        480208
+      ],
+      [
+        359146,
+        236754,
+        504400,
+        490926
+      ],
+      [
+        404050,
+        397065,
+        459685,
+        19726
+      ],
+      [
+        483989,
+        475998,
+        433909,
+        480208
+      ],
+      [
+        404050,
+        397065,
+        459685,
+        19726
+      ],
+      [
+        301202,
+        211478,
+        104776,
+        447422
+      ]
+    ],
+    "root_vertices": 5,
+    "token_map_version": 1,
+    "token_probe": [
+      [
+        332585,
+        412103,
+        364708
+      ],
+      [
+        39848,
+        300143,
+        511410
+      ],
+      [
+        290264,
+        28708,
+        402177
+      ]
+    ],
+    "workers": 2
+  },
+  "source": {
+    "files": {
+      "experiments/_provenance.py": "3114e5235d97cf1fde8321c8bfc34476f8adfdd12eb532396017f907f9cd0b73",
+      "experiments/benchmarks/benchmark_line_pair_second_moment_native.py": "6b4f5992536c46cf01b49d87fc78c829cac7b2c86c66e9b6b08ece2ac80ebd83",
+      "experiments/benchmarks/line_pair_second_moment_native.cpp": "1270fa87b4d49497bab17ce46e6287e7fa08b35cef32d711e8b25d66149a84b1",
+      "experiments/benchmarks/line_pair_second_moment_native_api.hpp": "24c9435029a12cdfdae64a91e937777bee4715694897b0e5002bf1e15af5a69a",
+      "experiments/brec/audit_pair354_beta9_candidate.py": "d8a5905cafc4b4e585e49d503502a92abe231a1e820d3be5dd02eeca5620c5ef",
+      "experiments/brec/audit_pair354_full_aut_burnside.py": "93b263aab9962900f07ef1f7ce09ba756b6b245e84aea1a68be85bd0ad1b5052",
+      "experiments/brec/common.py": "f3d39fe796c5d2b6eaddf5748868052c0c0d320a0aa31eec34bd4fd2b84a99e5",
+      "experiments/brec/evaluate_pair354_q4_full_aut.py": "4547ca86e82bf94f07468c8a27d333101cdebcb40ee6e2d8685994af7b16c426",
+      "experiments/brec/evaluate_pair354_second_round_moments.py": "d057de7e3c5ef6a7a4b38057d58d137525af7ede085af3bf6e1c3ea22bbd3107",
+      "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be",
+      "src/ilg_tower/line_hom_column.py": "9b72b0122e2ac15fe14e1844edeab0fdfe9056b64525d2f1ed8eb6d5fdd385ff",
+      "src/ilg_tower/line_hom_local.py": "e2e1f1f5fea731a0ca223dd6cbedf3dd2d350153b80bf4f1b3425106b75b17d1",
+      "src/ilg_tower/line_pair_round.py": "9be7e4c14617bd306a7d38c45aa51c9fe7e3b23560e9a1acb09ed95ade8d0879",
+      "src/ilg_tower/line_pair_second_round.py": "bd0954c9e33813d9321257b00dbdcd91de88842b2d23fb6de6a194c7e4631b15"
+    },
+    "sha256": "d367f1c2ef82a8b870c7cbc38f1f11a8634e302d5cd8b8e87039ee30ac7b5fec"
+  },
+  "status": "ok"
+}

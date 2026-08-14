@@ -1,0 +1,70 @@
+{
+  "config_sha256": "f7b8ae9629b578d0a6d4cfc200a09b37859a162cb9a491c3bb29a35653f63263",
+  "content_sha256": "f01dac293ee89bede39080a9a4279ff621fb381cb9b35f30420ae22a90ed0dae",
+  "execution": {
+    "elapsed_seconds": 2.899431583995465,
+    "max_rss_bytes": 1006632960,
+    "monitor": "parent plus recursive live child RSS; strict less-than cap",
+    "no_live_descendants": true,
+    "peak_child_tree_rss_bytes": 186580992,
+    "peak_parent_plus_child_rss_bytes": 244301824,
+    "pgid": 82396,
+    "samples": 51,
+    "setsid": true,
+    "timeout_seconds": 600
+  },
+  "input_binding": {
+    "bytes": 5295375,
+    "coordinate_sha256": "309ff7650cf6a2959b58cd7a9b71a16440cc574c27d5a284e65308546859f163",
+    "file_sha256": "d31198c29d9c85026e69ad8b0ac4e71bdabf1147af36f6ec65f90d3d6ec5d2a5",
+    "l3_order": 19926,
+    "l4_vertex_endpoints_sha256": "9b1148aa8b4b48c04851286880bfed1497086fcb18a4b942461e5109c611c717",
+    "orbit_count": 1061,
+    "partition_sha256": "ff92e816fd6a04728e8a92c9b84074217b663b8f3e8ea6be782c7d4bdf956f98",
+    "path": "/Users/luke/Interests/ILG/ilg-tower/results/brec_pair354_full_aut_burnside/artifacts/d31198c29d9c85026e69ad8b0ac4e71bdabf1147af36f6ec65f90d3d6ec5d2a5.npz",
+    "side": "left",
+    "target_graph_sha256": "fd5461d2530ebd173739006539afc89c7e8efe06602c7faedbf6e844da4f8258",
+    "target_order": 400110
+  },
+  "native_build_sha256": "40518f1f191dc7c726e2dc2acbdb3512ad8a5dc1bded24ddac7c56b087f78e8c",
+  "request_sha256": "9d2e189d7e080317a6bbce30d0159a8d82fa35bcf4b9c369987885bf7885bf99",
+  "result": {
+    "plan": {
+      "config_sha256": "35e542da7a2df872301172e307a5c68e6f769c3f0cadf483df0ba6f355e2e9bd",
+      "endpoint_sha256": "f11bf934fa5daf8acb88372bca1b535c5738f5471390f38b014f7f9815338057",
+      "estimated_peak_payload_bytes": 171853828,
+      "input_payload_bytes": 4814052,
+      "line_degree_classes": 27,
+      "line_vertices": 400110,
+      "max_deviation_support": 2603,
+      "max_radius_four_ball": 100997,
+      "nested_deviation_updates": 3469155678,
+      "orbit_sha256": "73f1153db104d62050eb33a59930ffe83afed7a83dd849e7b631c9098b89918c",
+      "ordered_pair_states": 160088012100,
+      "per_worker_payload_bytes": 5182856,
+      "point_orbits": 1061,
+      "radius_four_target_evaluations": 69240429,
+      "representative_deviation_entries": 1809046,
+      "representative_row_states": 424516710,
+      "root_vertices": 19926,
+      "schema": "ilg-line-pair-second-moment-native-plan-v1",
+      "shared_working_payload_bytes": 146308352,
+      "weighted_deviation_entries": 762353646,
+      "weighted_nested_deviation_updates": 1508369352330,
+      "weighted_radius_four_targets": 29381477814
+    },
+    "plan_sha256": "005ca086ce27f9d0e8611016c6914f06a48e2d3192d5700f5f76a21d54a508f5"
+  },
+  "runtime": {
+    "hostname": "Mac.mynet",
+    "implementation": "CPython",
+    "machine": "arm64",
+    "pid": 82396,
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "python": "3.12.4"
+  },
+  "schema": "ilg-tower-brec-pair354-second-round-moments-side-v1",
+  "side": "left",
+  "source_sha256": "d367f1c2ef82a8b870c7cbc38f1f11a8634e302d5cd8b8e87039ee30ac7b5fec",
+  "status": "ok"
+}
