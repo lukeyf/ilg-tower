@@ -1,0 +1,222 @@
+{
+  "binary_receipt": {
+    "bytes": 59680,
+    "file_sha256": "9fbc3b21b3451f7e5d26f4629f745875552cb0c7db861b895ac37ebd7defd5f2",
+    "path": "/Users/luke/Interests/ILG/ilg-tower/results/brec_pair354_phc_witness_bank_eval/native_binaries/9fbc3b21b3451f7e5d26f4629f745875552cb0c7db861b895ac37ebd7defd5f2.native"
+  },
+  "conservative_build_tree_peak_rss_bytes": 238927872,
+  "content_sha256": "eaa20d75a1216c0cb53369edee2e8fd8ed85da55469cb3061112f52856d0279d",
+  "document": {
+    "abi_probe": {
+      "configured_c_abi": true,
+      "reported_modulus": 524287
+    },
+    "backend_profile_sha256": "bc37513463973fc794e9182125cdc8e868e40df0ec07dfb07e41632f32d6a1bb",
+    "binary_artifact": {
+      "backend_profile_sha256": "bc37513463973fc794e9182125cdc8e868e40df0ec07dfb07e41632f32d6a1bb",
+      "build_recipe_sha256": "71d9900ff3670efe2406280dc7e5499c8c121a5f432ee05afe9589a8ad4d5b5e",
+      "bytes": 59680,
+      "content_sha256": "1e99f0a02485241b4d5f2ededcf9ba9a34afbf6e4826c30e00258d05c85cab2f",
+      "file_sha256": "9fbc3b21b3451f7e5d26f4629f745875552cb0c7db861b895ac37ebd7defd5f2",
+      "native_build_sha256": "fbaa6319dff5f811e936b87fc8a0bc33f9afbfb28cd5303d8eee5ec7bf7839f3",
+      "representation": "content-addressed exact shared library compiled once in a data-free isolated build process group from the verified audited C++ source copy",
+      "run_nonce": "be7fa82ea6f34b80841899e7487c6b64",
+      "schema": "ilg-tower-brec-pair354-phc-bank-native-binary-v1",
+      "source_sha256": "12da5aa540f310d516a448bd594177bfc3660e0fba42947a8007d927d1a636e2"
+    },
+    "build_receipt": {
+      "binary_bytes": 59680,
+      "binary_sha256": "9fbc3b21b3451f7e5d26f4629f745875552cb0c7db861b895ac37ebd7defd5f2",
+      "binding_sha256": "fbaa6319dff5f811e936b87fc8a0bc33f9afbfb28cd5303d8eee5ec7bf7839f3",
+      "compiler_path": "/usr/bin/clang++",
+      "compiler_requested": "clang++",
+      "compiler_sha256": "179301dcb41ea78accc3fa0048a7e6f6710d891945a751a34addd622020c1818",
+      "compiler_version": "Apple clang version 17.0.0 (clang-1700.0.13.5)\nTarget: arm64-apple-darwin25.5.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+      "flags": [
+        "-std=c++20",
+        "-O3",
+        "-DNDEBUG",
+        "-fPIC",
+        "-shared",
+        "-pthread"
+      ],
+      "schema": "ilg-line-hom-bank-native-build-v1",
+      "source_bytes": 12789,
+      "source_name": "line_hom_bank_native.cpp",
+      "source_sha256": "5bbef8e18fdd1fb187d82537b756f00b2e5f9d8e6de408baebc1327e6df75e59",
+      "verified_source_sha256": "5bbef8e18fdd1fb187d82537b756f00b2e5f9d8e6de408baebc1327e6df75e59"
+    },
+    "build_recipe_sha256": "71d9900ff3670efe2406280dc7e5499c8c121a5f432ee05afe9589a8ad4d5b5e",
+    "content_sha256": "cbc4eeca0943e80e66d5216606f55f508e262eb0ebc5d43a078e01c4ec64f92f",
+    "elapsed_seconds": 1.6205039170163218,
+    "kernel_self_test": {
+      "canonical_contribution_sha256": "a99699b8b7e8b91f042b788c3d0a5865bf99fe53e4de59f84f6a401fc1f8bf08",
+      "carrier": {
+        "edges": 34,
+        "orbits": 7,
+        "vertices": 17
+      },
+      "content_sha256": "53bb75174777e54f3235ac70f01d48bd0157baecc9c54381b6e3b8a900a96ce4",
+      "modulus": 524287,
+      "native_batch_size": 4,
+      "native_workers": 1,
+      "passed": true,
+      "values": [
+        24418,
+        466751
+      ]
+    },
+    "resource": {
+      "build_process_group_id": 67099,
+      "build_tree_below_declared_cap": true,
+      "build_worker_peak_rss_bytes": 64798720,
+      "build_worker_pid": 67099,
+      "conservative_build_tree_peak_rss_bytes": 238927872,
+      "declared_rss_cap_bytes": 939524096,
+      "maximum_live_descendant_rss_bytes": 174129152,
+      "maximum_live_tree_rss_bytes": 236978176,
+      "monitor": "recursive live process-tree RSS plus conservative peak sum",
+      "parent_launch_peak_rss_bytes": 68550656,
+      "parent_plus_build_tree_below_one_gib": true,
+      "rusage_children_peak_rss_bytes": 157843456,
+      "whole_job_rss_boundary_bytes": 1073741824
+    },
+    "run_nonce": "be7fa82ea6f34b80841899e7487c6b64",
+    "runtime": {
+      "hostname": "Mac.mynet",
+      "implementation": "CPython",
+      "machine": "arm64",
+      "pid": 67099,
+      "platform": "macOS-26.5.1-arm64-arm-64bit",
+      "python": "3.12.4"
+    },
+    "schema": "ilg-tower-brec-pair354-phc-bank-native-build-artifact-v1",
+    "source_sha256": "12da5aa540f310d516a448bd594177bfc3660e0fba42947a8007d927d1a636e2",
+    "status": "ok"
+  },
+  "document_receipt": {
+    "bytes": 3826,
+    "file_sha256": "ca95d91a24d34cf586c4703bc02802cbe9cce30e3249bdb805ff5d672b501957",
+    "path": "/Users/luke/Interests/ILG/ilg-tower/results/brec_pair354_phc_witness_bank_eval/native_build_receipts/ca95d91a24d34cf586c4703bc02802cbe9cce30e3249bdb805ff5d672b501957.json"
+  },
+  "parent_observed_peak_rss_bytes": 70844416,
+  "parent_observed_tree_peak_rss_bytes": 233816064,
+  "request": {
+    "backend_profile": {
+      "backend": "native-m19",
+      "bank_sha256": "15b004544ae532d9fb7fb23d5e4afdb860da071ed0af70ef812767b34f1d944c",
+      "batch_size": 8,
+      "compiler": {
+        "binding_sha256": "57019f120f32c9f944f06826769b62964b5ae6aae1a8bad8dc03e84145055616",
+        "compiler_path": "/usr/bin/clang++",
+        "compiler_requested": "clang++",
+        "compiler_sha256": "179301dcb41ea78accc3fa0048a7e6f6710d891945a751a34addd622020c1818",
+        "compiler_version": "Apple clang version 17.0.0 (clang-1700.0.13.5)\nTarget: arm64-apple-darwin25.5.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+        "flags": [
+          "-std=c++20",
+          "-O3",
+          "-DNDEBUG",
+          "-fPIC",
+          "-shared",
+          "-pthread"
+        ]
+      },
+      "content_sha256": "bc37513463973fc794e9182125cdc8e868e40df0ec07dfb07e41632f32d6a1bb",
+      "max_native_columns": 64,
+      "max_series_recurrences": 32,
+      "modulus": 524287,
+      "native_cpp": {
+        "bytes": 12789,
+        "file_sha256": "5bbef8e18fdd1fb187d82537b756f00b2e5f9d8e6de408baebc1327e6df75e59",
+        "path": "/Users/luke/Interests/ILG/ilg-tower/experiments/benchmarks/line_hom_bank_native.cpp"
+      },
+      "native_wrapper": {
+        "bytes": 60069,
+        "file_sha256": "1c6a1917ae6c090ebb69c710386e53ed02368fb25bc9696038c0ed48647fca78",
+        "path": "/Users/luke/Interests/ILG/ilg-tower/experiments/benchmarks/benchmark_line_hom_bank_native.py"
+      },
+      "process_tree_monitor": {
+        "implementation": "psutil recursive RSS sampling",
+        "psutil_version": "7.2.2"
+      },
+      "production": true,
+      "profile": "native-m19-production-v1",
+      "schema": "ilg-tower-brec-pair354-phc-bank-backend-profile-v1",
+      "series_group_size": 4,
+      "workers": 4
+    },
+    "build_recipe": {
+      "abi": {
+        "byteorder": "little",
+        "machine": "arm64",
+        "pointer_bytes": 8,
+        "sys_platform": "darwin",
+        "uint32_bytes": 4,
+        "uint64_bytes": 8
+      },
+      "backend_profile_sha256": "bc37513463973fc794e9182125cdc8e868e40df0ec07dfb07e41632f32d6a1bb",
+      "compile_flags": [
+        "-std=c++20",
+        "-O3",
+        "-DNDEBUG",
+        "-fPIC",
+        "-shared",
+        "-pthread"
+      ],
+      "compiler_binding_sha256": "57019f120f32c9f944f06826769b62964b5ae6aae1a8bad8dc03e84145055616",
+      "content_sha256": "71d9900ff3670efe2406280dc7e5499c8c121a5f432ee05afe9589a8ad4d5b5e",
+      "native_build_schema": "ilg-line-hom-bank-native-build-v1",
+      "native_cpp_sha256": "5bbef8e18fdd1fb187d82537b756f00b2e5f9d8e6de408baebc1327e6df75e59",
+      "native_wrapper_sha256": "1c6a1917ae6c090ebb69c710386e53ed02368fb25bc9696038c0ed48647fca78",
+      "schema": "ilg-tower-brec-pair354-phc-bank-native-build-recipe-v1",
+      "settings_sha256": "ab5ce493245b23407ae4066456927382d2c1565341fad8aecb3e6deb5f664cf5",
+      "source_sha256": "12da5aa540f310d516a448bd594177bfc3660e0fba42947a8007d927d1a636e2"
+    },
+    "parent_launch_peak_rss_bytes": 68550656,
+    "run_nonce": "be7fa82ea6f34b80841899e7487c6b64",
+    "settings": {
+      "backend": "native-m19",
+      "batch_size": 8,
+      "candidate_count": 32,
+      "compiler": "clang++",
+      "depth": 4,
+      "edge_chunk_size": 262144,
+      "fresh_child_per_side": true,
+      "max_candidate_row_updates": 100000000000,
+      "max_edge_column_updates": 200000000000,
+      "max_payload_bytes": 738197504,
+      "max_q_scalar_matvecs": 2000000,
+      "max_rss_bytes": 939524096,
+      "max_series_recurrences": 32,
+      "mode": "evaluate",
+      "modulus": 524287,
+      "pair_index": 354,
+      "parent_loads_brec_object_array": false,
+      "rebuilds_graph_or_line_tower": false,
+      "rss_headroom_bytes": 100663296,
+      "sequential_sides": true,
+      "series_group_size": 4,
+      "timeout_seconds": 21600,
+      "workers": 4
+    },
+    "source": {
+      "files": {
+        "experiments/_provenance.py": "3114e5235d97cf1fde8321c8bfc34476f8adfdd12eb532396017f907f9cd0b73",
+        "experiments/benchmarks/benchmark_line_hom_bank_native.py": "1c6a1917ae6c090ebb69c710386e53ed02368fb25bc9696038c0ed48647fca78",
+        "experiments/benchmarks/line_hom_bank_native.cpp": "5bbef8e18fdd1fb187d82537b756f00b2e5f9d8e6de408baebc1327e6df75e59",
+        "experiments/brec/audit_pair354_beta9_candidate.py": "d8a5905cafc4b4e585e49d503502a92abe231a1e820d3be5dd02eeca5620c5ef",
+        "experiments/brec/audit_pair354_full_aut_burnside.py": "93b263aab9962900f07ef1f7ce09ba756b6b245e84aea1a68be85bd0ad1b5052",
+        "experiments/brec/audit_pair354_phc_witness_bank.py": "d5752163dd21de2800ecc9a7f9efc4186ac36e3c71341f0877042def17d8c73d",
+        "experiments/brec/evaluate_pair354_phc_witness_bank.py": "64bfeaa4d69232963df360cb072c6810275bad60391d44e909f848b933971057",
+        "experiments/brec/evaluate_pair354_q4_full_aut.py": "4547ca86e82bf94f07468c8a27d333101cdebcb40ee6e2d8685994af7b16c426",
+        "src/ilg_tower/burnside.py": "9ef564aa21ad53e2b1df5a2da535663b008fc6c6b35ba73a0571f403069b2dcd",
+        "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be",
+        "src/ilg_tower/line_hom_bank.py": "d07899aba1063696d4d5702541f5d3495d2b5c029be7d2c75deb9d46ac57da68",
+        "src/ilg_tower/line_hom_column.py": "9b72b0122e2ac15fe14e1844edeab0fdfe9056b64525d2f1ed8eb6d5fdd385ff",
+        "src/ilg_tower/line_pair_round.py": "9be7e4c14617bd306a7d38c45aa51c9fe7e3b23560e9a1acb09ed95ade8d0879"
+      },
+      "sha256": "12da5aa540f310d516a448bd594177bfc3660e0fba42947a8007d927d1a636e2"
+    },
+    "source_sha256": "12da5aa540f310d516a448bd594177bfc3660e0fba42947a8007d927d1a636e2"
+  }
+}

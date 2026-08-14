@@ -114,6 +114,30 @@ sub-GiB envelope.  The audited pair-354 result has equal first-round
 histograms; this rules out separation in round one only and makes no claim
 about later rounds.
 
+The compiled 32-member path--Hadamard witness bank uses the exact native
+`p=524287` backend by default.  Preflight is the default; evaluation is
+explicit:
+
+```bash
+python -m experiments.brec.evaluate_pair354_phc_witness_bank --evaluate
+```
+
+The native library is built once in an isolated monitored process group,
+content-addressed, and privately verified by each sequential side worker.
+Every native contribution is normalized to the same canonical `uint64`
+receipt used by the NumPy/SciPy oracle.  The audited pair-354 run found no
+mismatch among the 32 explicit treewidth-two witnesses.
+
+The retained rooted contributions admit an exact, graph-free closure under
+one-point unions of two through four bank members:
+
+```bash
+python -m experiments.brec.evaluate_pair354_rooted_gluing_closure --evaluate
+```
+
+This checks another 58,872 explicit treewidth-two witnesses.  The current
+pair-354 closure also has equal residues and is therefore inconclusive.
+
 ## Neural experiment contracts
 
 `configs/brec_neural_legacy_manifest.toml` records the user-verified 359/400

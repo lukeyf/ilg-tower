@@ -207,6 +207,42 @@ above: reuse the same sparse Krylov columns across many independently
 certified series-parallel source graphs, stop at the first residue mismatch,
 and retain every equal result only as an inconclusive screen outcome.
 
+### Compiled bank and rooted-closure results
+
+The first compiled bank contains 32 pairwise non-isomorphic explicit
+treewidth-two graphs: twelve nested path--Hadamard circuits and twenty
+low-symmetry four-round theta descendants.  All are simple, connected, and
+have cyclomatic number nine.  They share `K2` through `K6`, four parallel
+kernels, and exactly 32 series recurrences.
+
+The production `p=524287` backend compiles one audited C++20 kernel in an
+isolated, RSS-monitored process group, promotes the hashed binary once, and
+then runs the two mates sequentially.  Native `uint32` output is widened to
+the backend-independent canonical `uint64` contribution receipt before any
+comparison.  Relative to the canonical NumPy implementation on a
+pair-shaped synthetic carrier, the native path measured a 14.3-fold speedup.
+
+On pair 354, each side used 133 batches of width eight, 103,978
+scalar-equivalent `Q` matvecs, 185,938,318,980 edge-column updates, and
+13,584,534,720 candidate-row updates.  The native evaluations took 73.51 and
+73.34 seconds and peaked at 612,171,776 and 643,596,288 bytes.  The recorded
+parent-plus-maximum-child envelope was 822,378,496 bytes, below one GiB.
+All 32 modular residues agreed.  More strongly, the two complete
+`32 x 1,061` rooted contribution matrices were byte-identical, with canonical
+digest `914ef543...a79a495`.  This is an exact miss for the finite bank, not a
+depth-four nonseparation certificate.
+
+The retained rooted matrix supports a much larger exact postpass without
+another graph scan.  Identifying the fixed roots of two, three, or four bank
+members gives respectively 528, 5,984, and 52,360 explicit one-point-union
+witnesses.  A shared-prefix evaluator checked all 58,872 witnesses using
+62,497,144 modular multiplications instead of the literal 242,383,328, with
+under one MiB of active state.  No residue differed.  The next banks must
+therefore change the rooted information---for example through asymmetric
+rerooting, rooted tree/cycle tags, odd path profiles, or alternative local
+spanning-tree supports---rather than forming more polynomials of the same
+rooted vectors.
+
 ## Exact first-round screen
 
 For `G=L(H)`, the complete first pair-refinement signature of `(e,f)` is
@@ -416,9 +452,10 @@ Every optimized backend must pass all of the following before a pair-354 run:
 7. explicit result semantics: exact positive, exact equality, or inconclusive.
 
 The Burnside metadata stage is complete.  The remaining execution order is:
-the compiled beta-nine treewidth-two circuit bank, then progressively richer
-shared path--Hadamard circuits.  The exact `Q4` residue and the exact
-first-round control are complete and equal on the two mates.  A
+asymmetric rerooted and rooted-tag banks, then progressively richer shared
+path--Hadamard circuits with alternative core collapses.  The exact `Q4`
+residue, the 32-member beta-nine bank, its 58,872-member rooted closure, and
+the exact first-round control are complete and equal on the two mates.  A
 representation-level little-group backend remains the lossless fallback if
 the targeted banks miss; a direct pair-orbital or cycle-WHT materialization
 remains outside the machine envelope.
