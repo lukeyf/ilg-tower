@@ -2,10 +2,30 @@
 
 ## Exact invariant
 
-For depth $r$ and paper dimension $k$, the exact implementation constructs
-$L^r(G)$ from endpoint tables and runs joint folklore refinement on tuples
-of arity $k-1$. Pair comparison always uses one shared color namespace.
-Round signatures are exact byte keys; hash collisions cannot merge unequal
+The primary finite-depth algorithm implements the endpoint theorem for stable
+paper-3 WL.  At requested depth $R>0$ it first scans each root for
+
+$$
+D_R(G)=(\#K_{1,3}\text{ components},\#P_1,\ldots,\#P_R).
+$$
+
+Unequal ledgers certify a distinction immediately.  For equal ledgers, the
+algorithm constructs explicit levels only through $R-1$, treats the rows of
+$E(L^{R-1}(G))$ as the vertices of the top carrier, derives adjacency by
+shared endpoints, and runs joint stable paper-3 refinement exactly once at
+depth $R$.  The top edge table is not materialized.  At $R=0$ the ledger is
+empty and the algorithm simply runs stable paper-3 WL on the root.
+
+The result records zero or one WL invocations and the conceptual statistics
+of every constructed or implicitly represented carrier.  It computes the
+same distinguishing partition as the cumulative stable prefix, but cannot
+recover the first separating depth.  A resource-guard exception is an
+unresolved abort, never an equivalence decision.
+
+The general exact implementation remains available for a selected depth and
+paper dimension $k\geq3$.  It runs joint folklore refinement on tuples of
+arity $k-1$. Pair comparison always uses one shared color namespace. Round
+signatures are exact byte keys; hash collisions cannot merge unequal
 signatures.
 
 For paper 3, the adaptive kernel may instead serialize the full coherent
@@ -14,8 +34,9 @@ It is exactly bijective with the joint replacement multiset; route selection
 therefore changes cost, not the partition.  The generic higher-arity
 implementation remains the exact sorted-multiset path.
 
-The cumulative comparison runs every depth from zero through $r$ and stops
-on the first distinction when requested.
+The cumulative-history comparison runs WL at every depth from zero through
+$r$ and stops on the first distinction when requested.  It is retained for
+audits, per-depth diagnostics, and validation of the endpoint reduction.
 
 ## Endpoint-native tower
 

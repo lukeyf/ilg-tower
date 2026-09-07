@@ -1,8 +1,9 @@
 # ILG Tower
 
-Efficient iterated-line-graph depth versus Weisfeiler--Leman dimension.
+Exact endpoint theory and algorithms for iterated-line-graph depth versus
+Weisfeiler--Leman dimension.
 
-This repository implements the model family
+This repository implements the exact line-depth invariant
 
 $$
 \operatorname{ILG}^{r}\text{-}k\operatorname{WL}(G)
@@ -10,9 +11,10 @@ $$
 k\operatorname{WL}(L^r(G)),
 $$
 
-plus the cumulative signature across depths $0,\ldots,r$. It is a clean
-repository for the new line-depth work; the prior ILG-WL repository is not a
-dependency and has not been modified.
+and, for stable paper-3 WL, its theorem-equivalent endpoint executor.  The
+executor compares the root loss ledger with one requested top signature,
+without running WL at intermediate depths.  The full cumulative executor is
+retained as validation and diagnostic infrastructure.
 
 ## Main result and computational verdict
 
@@ -34,8 +36,9 @@ The computational conclusion is deliberately conditional:
   $O_r(n^3)$ replacement work;
 - root paper-$k$-WL uses $n^{k-1}$ tuple states and $n^k$ replacement
   work;
-- line depth is therefore often the cheaper practical expressivity axis for
-  $r=1,2$, but it is **not** uniformly cheaper;
+- line depth can therefore be a cheaper expressivity axis at shallow depth,
+  but measured execution/scaling claims in this package stop at depth one and
+  the method is **not** uniformly cheaper;
 - cubic CFI families can require $\Omega(n)$ line depth, where a literal
   line tower reaches $2^{\Omega(n^2)}$ vertices, worse than the
   $2^{\Theta(n\log n)}$ tuple scale of worst-case linear-dimensional root
@@ -46,18 +49,19 @@ See the [theorem scope and conventions](docs/THEORY.md) and the
 
 ## What is implemented
 
+- a stable paper-3 ledger-plus-top endpoint comparison;
+- a cumulative-history executor for theorem validation and per-depth audits;
 - endpoint-native line graphs with exact pre-allocation limits;
-- collision-safe joint paper-$k$-WL for arbitrary $r$ and $k\ge3$;
-- exact-depth and cumulative ILG comparisons;
+- collision-safe exact-depth joint paper-$k$-WL for $k\ge3$;
 - exact growth and tuple-resource forecasts;
-- an optimized paper-3 neural layer that exactly factors the original
-  unrestricted message MLP;
-- a PPGN/2-FGNN-style channelwise matrix-product backend;
-- cumulative depth readout, required for unrestricted simple graphs;
-- pinned BREC growth, exact-oracle, neural-planning, and scaling experiments;
-- resumable content-addressed experiment records with source provenance.
+- resumable content-addressed experiment records with source provenance;
+- optional neural baselines: an exact affine factorization of the paper-3
+  recurrence, a PPGN/2-FGNN-style matrix-product layer, and an exploratory
+  cumulative readout;
+- pinned BREC growth and exact-oracle audits, plus exploratory neural and
+  scaling runners.
 
-The exact oracle supports arbitrary paper $k$. The optimized neural model
+The exact oracle supports arbitrary paper $k$. The optional neural baseline
 currently specializes to paper $k=3$; higher-$k$ neural tensors are left as
 an explicit future baseline rather than hidden behind an impractical generic
 implementation.
@@ -77,12 +81,12 @@ python -m pip install -e '.[dev,neural]'
 ## Exact comparison
 
 ```python
-from ilg_tower import compare_ilg_tower
+from ilg_tower import compare_ilg_endpoint
 
 left = [(0, 1), (1, 2), (2, 0)]  # triangle
 right = [(0, 1), (0, 2), (0, 3)]  # claw
 
-result = compare_ilg_tower(
+result = compare_ilg_endpoint(
     left,
     right,
     left_nodes=range(4),  # retain the triangle's isolate
@@ -91,12 +95,22 @@ result = compare_ilg_tower(
     max_depth=2,
 )
 assert result.distinguished
-assert result.first_separating_depth == 0
+assert result.ledger_distinguished
+assert result.wl_depths == ()  # the unequal ledgers short-circuit at the root
 ```
 
-The cumulative form is intentional. A deepest-only line graph forgets
-isolated vertices and merges the componentwise $K_3/K_{1,3}$ Whitney
-choice.
+For a requested positive depth $R$, the ledger records claw components and
+the multiplicities of $P_1,\ldots,P_R$.  If the two ledgers match, the
+executor represents the top vertices by the edge rows of $L^{R-1}(G)$ and
+runs stable paper-3 WL exactly once at depth $R$.  It does not materialize the
+top edge table.  If the ledgers differ, it returns before any line construction
+or WL call.  This computes the same distinguishing partition as the complete
+stable history but deliberately does not report the first separating depth.
+Use `compare_ilg_tower(..., early_stop=False)` when that history is required.
+
+The reduction is proved only for stable paper-3 WL.  The endpoint API rejects
+other dimensions and has no finite-round option; resource-limit failures raise
+an exception rather than being reported as equivalence.
 
 Paper-3 refinement now uses an exact adaptive coherent kernel.  When the
 incoming color palette is small it forms the complete joint color-pair count
@@ -111,12 +125,13 @@ The CLI consumes graph JSON files of the form
 
 ```bash
 ilg-tower growth graph.json --depth 3 --paper-k 3
+ilg-tower compare left.json right.json --depth 2
 ilg-tower compare left.json right.json --depth 2 --signature cumulative
 ilg-tower compare left.json right.json --pair-kernel adaptive --count-color-limit 8 \
   --max-signature-bytes 536870912 --memory-budget-mb 2048
 ```
 
-## Optimized neural model
+## Optional cumulative neural baseline
 
 ```python
 from ilg_tower import index_graph

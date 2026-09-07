@@ -31,6 +31,7 @@ from .coherent import (
 )
 from .graphs import (
     Edge,
+    GraphResourceError,
     GraphStats,
     IndexedGraph,
     LineGraphLimits,
@@ -341,6 +342,201 @@ class TowerComparisonResult:
         }
 
 
+@dataclass(frozen=True, slots=True)
+class RootLossLedger:
+    """Root-side information that can disappear below one requested depth.
+
+    ``path_component_multiplicities[m - 1]`` is the number of connected
+    components isomorphic to ``P_m``.  Together with the claw-component
+    count, these are exactly the losses in the all-graph backward criterion
+    through positive ``depth``.  At depth zero the ledger is empty (and its
+    claw count is zero), because the executor evaluates ``T_0`` directly.
+    """
+
+    depth: int
+    claw_components: int
+    path_component_multiplicities: tuple[int, ...]
+
+    def __post_init__(self) -> None:
+        _require_int("depth", self.depth)
+        _require_int("claw_components", self.claw_components)
+        if len(self.path_component_multiplicities) != self.depth:
+            raise ValueError("the path ledger must contain exactly P_1 through P_depth")
+        for multiplicity in self.path_component_multiplicities:
+            _require_int("path component multiplicity", multiplicity)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "depth": self.depth,
+            "claw_components": self.claw_components,
+            "path_components": [
+                {"order": order, "multiplicity": multiplicity}
+                for order, multiplicity in enumerate(
+                    self.path_component_multiplicities,
+                    start=1,
+                )
+            ],
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class WLInvocation:
+    """Observable record of one WL invocation made by an endpoint executor."""
+
+    depth: int
+    left_order: int
+    right_order: int
+    carrier_representation: str = "explicit_graph"
+
+    def __post_init__(self) -> None:
+        _require_int("depth", self.depth)
+        _require_int("left_order", self.left_order)
+        _require_int("right_order", self.right_order)
+        if self.carrier_representation not in {"explicit_graph", "parent_endpoint_rows"}:
+            raise ValueError("unsupported WL carrier representation")
+
+    def to_dict(self) -> dict[str, int | str]:
+        return {
+            "purpose": "top_signature",
+            "depth": self.depth,
+            "left_order": self.left_order,
+            "right_order": self.right_order,
+            "carrier_representation": self.carrier_representation,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class EndpointComparisonResult:
+    """Decision certificate for the stable paper-3 invariant ``(D_R, T_R)``.
+
+    The endpoint theorem identifies this pair invariant with the distinguishing
+    partition of the full cumulative prefix ``T_0, ..., T_R``.  It does not
+    identify the first depth at which a distinction occurs, so this result
+    intentionally has no ``first_separating_depth`` field.  When the two
+    ledgers already differ, the executor short-circuits without constructing
+    the top carrier or evaluating ``T_R``.
+    """
+
+    paper_k: int
+    requested_depth: int
+    left_ledger: RootLossLedger
+    right_ledger: RootLossLedger
+    top_comparison: WLComparisonResult | None
+    left_levels: tuple[GraphStats, ...]
+    right_levels: tuple[GraphStats, ...]
+    wl_invocations: tuple[WLInvocation, ...]
+
+    def __post_init__(self) -> None:
+        if self.paper_k != 3:
+            raise ValueError("the endpoint reduction is proved only for stable paper-3 WL")
+        _require_int("requested_depth", self.requested_depth)
+        if self.left_ledger.depth != self.requested_depth:
+            raise ValueError("left loss-ledger depth does not match the requested depth")
+        if self.right_ledger.depth != self.requested_depth:
+            raise ValueError("right loss-ledger depth does not match the requested depth")
+        if not self.left_levels or self.left_levels[0].depth != 0:
+            raise ValueError("left execution statistics must start at the root")
+        if not self.right_levels or self.right_levels[0].depth != 0:
+            raise ValueError("right execution statistics must start at the root")
+        if self.ledger_distinguished:
+            if self.top_comparison is not None or self.wl_invocations:
+                raise ValueError("a ledger distinction must return before top-level WL")
+            if len(self.left_levels) != 1 or len(self.right_levels) != 1:
+                raise ValueError("a ledger distinction must return before line construction")
+            return
+        if self.top_comparison is None:
+            raise ValueError("matching ledgers require a top-level WL comparison")
+        if len(self.left_levels) != self.requested_depth + 1:
+            raise ValueError("left level statistics do not span the requested tower")
+        if len(self.right_levels) != self.requested_depth + 1:
+            raise ValueError("right level statistics do not span the requested tower")
+        if len(self.wl_invocations) != 1:
+            raise ValueError("matching ledgers require exactly one WL invocation")
+        invocation = self.wl_invocations[0]
+        if invocation.depth != self.requested_depth:
+            raise ValueError("the endpoint WL invocation must occur at the requested top depth")
+        expected_representation = (
+            "explicit_graph" if self.requested_depth == 0 else "parent_endpoint_rows"
+        )
+        if invocation.carrier_representation != expected_representation:
+            raise ValueError("WL invocation uses the wrong endpoint carrier representation")
+        if (
+            invocation.left_order != self.top_comparison.left_order
+            or invocation.right_order != self.top_comparison.right_order
+        ):
+            raise ValueError("WL invocation telemetry disagrees with the top comparison")
+        if not (self.top_comparison.distinguished or self.top_comparison.stable):
+            raise ValueError("the endpoint theorem requires a stable top-level WL decision")
+
+    @property
+    def ledger_distinguished(self) -> bool:
+        return self.left_ledger != self.right_ledger
+
+    @property
+    def top_distinguished(self) -> bool:
+        return bool(self.top_comparison and self.top_comparison.distinguished)
+
+    @property
+    def distinguished(self) -> bool:
+        return self.ledger_distinguished or self.top_distinguished
+
+    @property
+    def decision_complete(self) -> bool:
+        return self.ledger_distinguished or bool(
+            self.top_comparison
+            and (self.top_comparison.distinguished or self.top_comparison.stable)
+        )
+
+    @property
+    def top_computed(self) -> bool:
+        return self.top_comparison is not None
+
+    @property
+    def completed_carrier_depth(self) -> int:
+        """Deepest conceptual carrier represented by the execution record."""
+
+        return self.left_levels[-1].depth
+
+    @property
+    def wl_depths(self) -> tuple[int, ...]:
+        return tuple(invocation.depth for invocation in self.wl_invocations)
+
+    @property
+    def stop_reason(self) -> str:
+        if self.ledger_distinguished:
+            return "ledger_distinguished"
+        if self.top_distinguished:
+            return "top_distinguished"
+        return "equivalent_through_requested_depth"
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "algorithm": "root-loss-ledger-plus-top",
+            "paper_k": self.paper_k,
+            "requested_depth": self.requested_depth,
+            "distinguished": self.distinguished,
+            "decision_complete": self.decision_complete,
+            "ledger_distinguished": self.ledger_distinguished,
+            "top_distinguished": self.top_distinguished,
+            "top_computed": self.top_computed,
+            "left_ledger": self.left_ledger.to_dict(),
+            "right_ledger": self.right_ledger.to_dict(),
+            "top_comparison": (
+                self.top_comparison.to_dict() if self.top_comparison is not None else None
+            ),
+            "left_levels": [level.to_dict() for level in self.left_levels],
+            "right_levels": [level.to_dict() for level in self.right_levels],
+            "completed_carrier_depth": self.completed_carrier_depth,
+            "wl_invocation_count": len(self.wl_invocations),
+            "wl_depths": list(self.wl_depths),
+            "wl_invocations": [invocation.to_dict() for invocation in self.wl_invocations],
+            "stop_reason": self.stop_reason,
+            "cumulative_partition_equivalent": True,
+            "exact": True,
+            "exactness": EXACTNESS,
+        }
+
+
 GraphInput = Iterable[Edge] | IndexedGraph
 
 
@@ -390,6 +586,29 @@ def _adjacency(graph: IndexedGraph) -> np.ndarray:
     return adjacency
 
 
+def _line_atomic_matrix(vertex_endpoints: np.ndarray) -> np.ndarray:
+    """Return same/incident/disjoint codes without materializing line edges."""
+
+    endpoints = np.asarray(vertex_endpoints)
+    if endpoints.size == 0:
+        endpoints = np.empty((0, 2), dtype=np.int64)
+    if endpoints.ndim != 2 or endpoints.shape[1] != 2:
+        raise ValueError("line-vertex endpoints must have shape (order, 2)")
+    order = len(endpoints)
+    atomic = np.full((order, order), 2, dtype=np.uint8)
+    np.fill_diagonal(atomic, 0)
+    incidence: dict[int, list[int]] = {}
+    for edge_index, (left, right) in enumerate(endpoints):
+        incidence.setdefault(int(left), []).append(edge_index)
+        incidence.setdefault(int(right), []).append(edge_index)
+    for bucket in incidence.values():
+        for position, left_edge in enumerate(bucket[:-1]):
+            right_edges = bucket[position + 1 :]
+            atomic[left_edge, right_edges] = 1
+            atomic[right_edges, left_edge] = 1
+    return atomic
+
+
 def _decode_row(state_index: int, order: int, arity: int) -> list[int]:
     row = [0] * arity
     remaining = state_index
@@ -412,28 +631,49 @@ def _atomic_key(row: Sequence[int], adjacency: np.ndarray) -> bytes:
 
 
 def _initial_colors(
-    graphs: Sequence[IndexedGraph], arity: int
+    graphs: Sequence[IndexedGraph],
+    arity: int,
+    *,
+    pair_vertex_endpoints: Sequence[np.ndarray | None] | None = None,
 ) -> tuple[
     list[np.ndarray],
     int,
     list[tuple[int, ...] | None],
 ]:
-    """Create canonical joint atomic-type colors."""
+    """Create canonical joint atomic-type colors.
 
+    For paper-3 WL, a non-``None`` ``pair_vertex_endpoints[i]`` overrides the
+    edge table of ``graphs[i]``: its rows are the carrier vertices, and two
+    distinct rows are adjacent exactly when they share an endpoint.  This is
+    the implicit top-line representation used by the endpoint executor.
+    """
+
+    if pair_vertex_endpoints is not None:
+        if arity != 2:
+            raise ValueError("line-vertex endpoints require paper-3 WL")
+        if len(pair_vertex_endpoints) != len(graphs):
+            raise ValueError("one line-vertex endpoint entry is required per graph")
     stride_tables: list[tuple[int, ...] | None] = []
     provisional_tables: list[np.ndarray] = []
     namespace: dict[bytes, int] = {}
 
-    for graph in graphs:
-        adjacency = _adjacency(graph)
+    for graph_index, graph in enumerate(graphs):
         if arity == 2:
             # The hot path needs no O(n^2)-by-2 coordinate table.
-            atomic = np.full((graph.order, graph.order), 2, dtype=np.uint8)
-            np.fill_diagonal(atomic, 0)
-            if graph.edge_count:
-                left, right = graph.endpoints.T
-                atomic[left, right] = 1
-                atomic[right, left] = 1
+            vertex_endpoints = (
+                None if pair_vertex_endpoints is None else pair_vertex_endpoints[graph_index]
+            )
+            if vertex_endpoints is None:
+                atomic = np.full((graph.order, graph.order), 2, dtype=np.uint8)
+                np.fill_diagonal(atomic, 0)
+                if graph.edge_count:
+                    left, right = graph.endpoints.T
+                    atomic[left, right] = 1
+                    atomic[right, left] = 1
+            else:
+                atomic = _line_atomic_matrix(vertex_endpoints)
+                if atomic.shape != (graph.order, graph.order):
+                    raise ValueError("line-vertex endpoints have the wrong carrier order")
             code_map = np.zeros(3, dtype=np.uint64)
             for value in np.unique(atomic):
                 key = bytes((int(value),))
@@ -445,6 +685,7 @@ def _initial_colors(
             provisional = code_map[atomic]
             stride_tables.append(None)
         else:
+            adjacency = _adjacency(graph)
             state_count = graph.order**arity
             provisional = np.empty(state_count, dtype=np.uint64)
             for state_index in range(state_count):
@@ -735,13 +976,18 @@ def _joint_fwl(
     rounds: int | None,
     limits: ResourceLimits,
     pair_kernel: PairKernelConfig | None = None,
+    pair_vertex_endpoints: Sequence[np.ndarray | None] | None = None,
 ) -> WLComparisonResult:
     if len(graphs) != 2:
         raise ValueError("exact comparison requires exactly two graphs")
     pair_kernel = pair_kernel or PairKernelConfig()
     arity = _validate_wl_request(graphs, paper_k, rounds, limits, pair_kernel)
     backend_name = BACKEND if arity == 2 else "joint-exact-generic-fwl"
-    matrices, color_count, strides = _initial_colors(graphs, arity)
+    matrices, color_count, strides = _initial_colors(
+        graphs,
+        arity,
+        pair_vertex_endpoints=pair_vertex_endpoints,
+    )
     state_counts = [matrix.size for matrix in matrices]
     trace: list[RoundRecord] = []
 
@@ -904,6 +1150,228 @@ def _joint_fwl(
         tuple(trace),
         "round_limit",
         backend_name,
+    )
+
+
+def _root_loss_ledger(graph: IndexedGraph, depth: int) -> RootLossLedger:
+    """Compute ``D_depth`` in one connected-component traversal."""
+
+    if depth == 0:
+        return RootLossLedger(
+            depth=0,
+            claw_components=0,
+            path_component_multiplicities=(),
+        )
+
+    incidence: list[list[int]] = [[] for _ in range(graph.order)]
+    for left, right in graph.endpoints:
+        left_vertex = int(left)
+        right_vertex = int(right)
+        incidence[left_vertex].append(right_vertex)
+        incidence[right_vertex].append(left_vertex)
+
+    seen = np.zeros(graph.order, dtype=np.bool_)
+    path_multiplicities = [0] * depth
+    claw_components = 0
+    for start in range(graph.order):
+        if seen[start]:
+            continue
+        seen[start] = True
+        stack = [start]
+        component_order = 0
+        degree_sum = 0
+        maximum_degree = 0
+        degree_one = 0
+        degree_three = 0
+        while stack:
+            vertex = stack.pop()
+            degree = len(incidence[vertex])
+            component_order += 1
+            degree_sum += degree
+            maximum_degree = max(maximum_degree, degree)
+            degree_one += int(degree == 1)
+            degree_three += int(degree == 3)
+            for neighbor in incidence[vertex]:
+                if not seen[neighbor]:
+                    seen[neighbor] = True
+                    stack.append(neighbor)
+
+        component_edges = degree_sum // 2
+        if component_order <= depth and (
+            component_order == 1 or (component_edges == component_order - 1 and maximum_degree <= 2)
+        ):
+            path_multiplicities[component_order - 1] += 1
+        if component_order == 4 and component_edges == 3 and degree_one == 3 and degree_three == 1:
+            claw_components += 1
+
+    return RootLossLedger(
+        depth=depth,
+        claw_components=claw_components,
+        path_component_multiplicities=tuple(path_multiplicities),
+    )
+
+
+def root_loss_ledger(
+    graph: GraphInput,
+    *,
+    depth: int,
+    nodes: Iterable[Hashable] | None = None,
+) -> RootLossLedger:
+    """Return ``(number of claws, number of P_1, ..., number of P_depth)``.
+
+    Supplying ``nodes`` is necessary to include isolated vertices when
+    ``graph`` is an edge iterable.  The computation performs no WL refinement.
+    At depth zero it returns the empty ledger used by the endpoint executor.
+    """
+
+    _require_int("depth", depth)
+    return _root_loss_ledger(index_graph(graph, nodes=nodes), depth)
+
+
+def _graph_stats(graph: IndexedGraph, depth: int) -> GraphStats:
+    return GraphStats(
+        depth=depth,
+        vertices=graph.order,
+        edges=graph.edge_count,
+        max_degree=graph.max_degree,
+    )
+
+
+def _stream_line_top(
+    graph: IndexedGraph,
+    depth: int,
+    limits: ResourceLimits,
+) -> tuple[IndexedGraph, np.ndarray | None, tuple[GraphStats, ...]]:
+    """Build only the rows needed to initialize the requested top carrier."""
+
+    # Reuse the graph module's root-size check without retaining a tower.
+    root_level = iterated_line_graph(graph, 0, limits=limits.line_graph_limits)[0]
+    statistics = [root_level.stats]
+    if depth == 0:
+        return graph, None, tuple(statistics)
+
+    current = graph
+    for current_depth in range(1, depth):
+        current = line_graph_once(current, limits=limits.line_graph_limits)
+        statistics.append(_graph_stats(current, current_depth))
+
+    # Vertices of L^depth(G) are exactly these parent-edge rows.  Pair-WL only
+    # needs their same/incident/disjoint relation, so do not allocate the edge
+    # table of the top line graph (which would have one row per L^(depth+1)
+    # vertex).  The max-edge guard therefore applies only to materialized
+    # levels; the top order still obeys max_vertices and the WL state guards.
+    top_order = current.edge_count
+    if limits.max_vertices is not None and top_order > limits.max_vertices:
+        raise GraphResourceError(
+            f"line depth {depth} has {top_order:,} vertices, above the limit "
+            f"{limits.max_vertices:,}"
+        )
+    parent_degrees = current.degrees
+    top_edges = sum(int(degree) * (int(degree) - 1) // 2 for degree in parent_degrees)
+    if current.edge_count:
+        left, right = current.endpoints.T
+        top_degrees = parent_degrees[left] + parent_degrees[right] - 2
+        top_max_degree = int(top_degrees.max(initial=0))
+    else:
+        top_max_degree = 0
+    statistics.append(
+        GraphStats(
+            depth=depth,
+            vertices=top_order,
+            edges=top_edges,
+            max_degree=top_max_degree,
+        )
+    )
+    order_only_top = IndexedGraph(top_order, np.empty((0, 2), dtype=np.int64))
+    return order_only_top, current.endpoints, tuple(statistics)
+
+
+def compare_ilg_endpoint(
+    left: GraphInput,
+    right: GraphInput,
+    *,
+    left_nodes: Iterable[Hashable] | None = None,
+    right_nodes: Iterable[Hashable] | None = None,
+    paper_k: int = 3,
+    max_depth: int = 0,
+    limits: ResourceLimits | None = None,
+    pair_kernel: PairKernelConfig | None = None,
+) -> EndpointComparisonResult:
+    """Compare the theorem-equivalent endpoint invariant ``(D_R, T_R)``.
+
+    This is the production finite-depth executor for stable paper-3 WL.  It
+    scans each root once for the loss ledger.  Unequal ledgers certify a root
+    distinction immediately, before line construction.  Otherwise it builds
+    the requested top carrier sequentially and invokes WL exactly once at
+    ``max_depth``.  It never refines an intermediate line level and never
+    retains intermediate pair-color tensors.
+
+    The reduction has only been proved for stable paper-3 signatures, so this
+    API deliberately provides no finite-round option and rejects other paper
+    dimensions.  Use :func:`compare_ilg_tower` as the history/diagnostic
+    executor when per-depth decisions are required.
+    """
+
+    _require_int("paper_k", paper_k, minimum=3)
+    if paper_k != 3:
+        raise ValueError("the endpoint reduction is proved only for stable paper_k=3")
+    _require_int("max_depth", max_depth)
+    limits = limits or ResourceLimits()
+    left_root = index_graph(left, nodes=left_nodes)
+    right_root = index_graph(right, nodes=right_nodes)
+    left_ledger = _root_loss_ledger(left_root, max_depth)
+    right_ledger = _root_loss_ledger(right_root, max_depth)
+    left_root_stats = (_graph_stats(left_root, 0),)
+    right_root_stats = (_graph_stats(right_root, 0),)
+    if left_ledger != right_ledger:
+        return EndpointComparisonResult(
+            paper_k=3,
+            requested_depth=max_depth,
+            left_ledger=left_ledger,
+            right_ledger=right_ledger,
+            top_comparison=None,
+            left_levels=left_root_stats,
+            right_levels=right_root_stats,
+            wl_invocations=(),
+        )
+
+    left_top, left_top_vertex_endpoints, left_levels = _stream_line_top(
+        left_root,
+        max_depth,
+        limits,
+    )
+    right_top, right_top_vertex_endpoints, right_levels = _stream_line_top(
+        right_root,
+        max_depth,
+        limits,
+    )
+
+    invocation = WLInvocation(
+        depth=max_depth,
+        left_order=left_top.order,
+        right_order=right_top.order,
+        carrier_representation=("explicit_graph" if max_depth == 0 else "parent_endpoint_rows"),
+    )
+    top_comparison = _joint_fwl(
+        (left_top, right_top),
+        paper_k=3,
+        rounds=None,
+        limits=limits,
+        pair_kernel=pair_kernel,
+        pair_vertex_endpoints=(
+            left_top_vertex_endpoints,
+            right_top_vertex_endpoints,
+        ),
+    )
+    return EndpointComparisonResult(
+        paper_k=3,
+        requested_depth=max_depth,
+        left_ledger=left_ledger,
+        right_ledger=right_ledger,
+        top_comparison=top_comparison,
+        left_levels=left_levels,
+        right_levels=right_levels,
+        wl_invocations=(invocation,),
     )
 
 

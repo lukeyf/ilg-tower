@@ -55,7 +55,7 @@
   },
   "config_path": "configs/brec_kernel_parity.toml",
   "config_sha256": "cee124a6a22c1250e0bce5fc6d5266cb33ca655f82aa774a9565289a2a1823ab",
-  "content_sha256": "805f6874ae364c3d383b7574b7c62c4a00c01fdd0dbf6cdad349e51ba537bf6a",
+  "content_sha256": "949ddaeca68a38684ca97a0191441479f5b191ed19e08636378946af1a397035",
   "contract": {
     "comparison": "joint partition equality up to bijective color renaming",
     "folklore_arity": 2,
@@ -69,8 +69,13 @@
       "alternating_multiset_first"
     ]
   },
-  "elapsed_seconds": 7.813450083020143,
+  "elapsed_seconds": 8.332139459002065,
   "output": "publication/evidence/brec_kernel_parity_v1.json",
+  "publication_sanitization": {
+    "previous_content_sha256": "a7fb9e722bfdf6493a930c6fda509a4849ae89284cda3c9eda0c15ef9057b020",
+    "runtime_hostname": null,
+    "runtime_pid": null
+  },
   "records": [
     {
       "category": "Basic",
@@ -14618,12 +14623,12 @@
     }
   ],
   "runtime": {
-    "hostname": "Mac.mynet",
+    "hostname": null,
     "implementation": "CPython",
     "machine": "arm64",
     "numpy": "2.5.0",
-    "pid": 54689,
-    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "pid": null,
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
     "python": "3.12.4"
   },
   "schema": "ilg-tower-brec-kernel-parity-v1",
@@ -14666,12 +14671,12 @@
       "experiments/brec/audit_kernel_parity.py": "4121ba8fd6c5651c5a9af5f23059296598834d518c8b6604e567de8797613c0b",
       "experiments/brec/common.py": "f3d39fe796c5d2b6eaddf5748868052c0c0d320a0aa31eec34bd4fd2b84a99e5",
       "src/ilg_tower/coherent.py": "8db26b9bcdb14349b0b45a388fb580d9f29d411693a91f44d6f3e428a0db7caa",
-      "src/ilg_tower/exact.py": "e762ab5dc00cdad2e2b52ed46d56ddc8427fe2872b3c6056870cbffd156d5aea",
+      "src/ilg_tower/exact.py": "0617b6e88afaee48883fda1e9e84d2af8373c3e525c798854a132d15572c4075",
       "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be"
     },
-    "sha256": "9b84f92ff06152264a1abcd7e1794861d0425136b36a24f969170de8b773d83c"
+    "sha256": "57a9cdcbe0f51654221e3bd57e0bbce15f7e16f9ac0797b77c88181bb01bf5d8"
   },
-  "source_sha256": "9b84f92ff06152264a1abcd7e1794861d0425136b36a24f969170de8b773d83c",
+  "source_sha256": "57a9cdcbe0f51654221e3bd57e0bbce15f7e16f9ac0797b77c88181bb01bf5d8",
   "summary": {
     "depth_status_counts": {
       "passed": 72

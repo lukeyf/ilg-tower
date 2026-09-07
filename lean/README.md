@@ -6,19 +6,42 @@ map and exact proof boundary are in
 [`TOWER_THEOREM_INDEX.md`](TOWER_THEOREM_INDEX.md), with the live dependency
 chain in [`TOWER_VERIFICATION_DAG.md`](TOWER_VERIFICATION_DAG.md).
 
-The current mechanically checked tower layer includes:
+The September 7 revision closes the actual finite coordinate construction.
+`HighDegreePartialIdentification` proves connected minimum-degree-five
+all-depth equivalence implies isomorphism, with no assumed frame or
+successor. `PartialFrameFinalAssembly` proves the all-graph statement from
+only the cited growth and Whitney theorems. The all-graph endpoint criterion
+is unconditional. Run `lake build --wfail` to check the public imports and
+guarded axiom audits. The declaration index above records the exact scope.
+
+The following inventory includes historical modules as well as the current
+construction:
 
 - a finite-simple-graph package whose carrier can change at each line step;
 - the literal iterated mathlib line graph at every finite depth;
 - stable paper-3-WL, exact-depth, cumulative, and all-depth predicates;
 - equivalence between all-depth and every finite cumulative signature;
+- the exact-depth pullback identity, the line-closed plateau lemma, and the
+  derivation of a strict cumulative step from explicit finite-depth survivor
+  and all-depth rigidity premises;
 - an adapter to the fully checked one-step 3-WL backward-transfer theorem;
 - finite iteration of that backward step while all earlier roots are
   connected and Whitney-general;
-- exact line-degree growth, finite nested-matching compactness, and
-  full-width tuple completeness;
+- exact line-degree growth, line/root component correspondence, finite
+  nested-matching compactness, and full-width tuple completeness;
+- preservation by stable paper-3-WL of the full vertex-degree multiset and of
+  the exact number of isolated vertices and isolated connected components;
+- closed connected degree-five tails after an explicit eventual
+  degree-three input, plus conditional component matching and
+  Whitney-exception-free inverse-line descent;
+- an exact equivalence between nonvacuous prolific minimum-degree divergence
+  and that eventual degree-three input for connected roots, explicitly
+  retaining a vertex witness so an empty line iterate cannot satisfy the
+  bound vacuously;
 - normalized nonuniform block quotients, exact centre-fibre sizes, and
   concrete centre-block inflation with reciprocal fibre normalizers;
+- normalized two-sided rectangular quotient composition, including exact
+  quotient Gram and sandwich identities;
 - recursively nested centre blocks on every even line depth, including exact
   normalized multiplication and injectivity back to the root matrix algebra;
 - exact one-line forward incidence, four-endpoint path counts, and explicit
@@ -63,6 +86,12 @@ The current mechanically checked tower layer includes:
   theorem for two graphs from explicit root/current residual contexts and
   four finite prefixes; the recovered current-level alternating-Gram element
   and its `Omega` equation are constructed from the fixed coherent syntax;
+- under the even-root degree-five prefix, the actual finite quotient by the
+  completed odd endpoint equivalence and its unique descended
+  endpoint-class/root-vertex incidence: saturated rows are the two outer
+  endpoint indicators and nonsaturated singleton rows are zero; under the
+  existing supplied-term hypotheses, the odd parabolic matrix is exactly the
+  identity inflated from this quotient;
 - construction, at every fixed `m`, of the current-even residual context from
   a root residual context, the two line-rooted degree-five prefixes, and
   paper-3-WL equivalence at odd depth `2m+1`; composing this with the recovered
@@ -111,25 +140,129 @@ The current mechanically checked tower layer includes:
   incidence term constant on the checked row and column equivalences, whose
   normalized same-root-class incidence mass is exactly two on saturated rows
   and zero otherwise; at depth zero this is multiplicity two on one class,
-  and the layer deliberately asserts neither orientation nor a quotient-block
-  bijection;
+  together with the actual quotient carrier of completed endpoint classes,
+  the unique descended endpoint-class by root-vertex incidence matrix, and
+  its exact two-endpoint row semantics; the even endpoint parabolic is exactly
+  the identity inflated from this quotient;
+- a coherent even typed carrier score and score-one selector with exact
+  quotient semantics and structural bridge transport; this selects a carrier
+  class but does not order its two endpoints and its disjoint typed premises
+  are inconsistent at depth zero, while the odd analogue is checked only as
+  semantic quotient data and deliberately has no bridge claim;
+- the abstract finite tuple-block identities behind paper equations
+  (37)--(42): coordinate cylinders, Hadamard tensor lifts, constant-tuple
+  selection at positive arity, normalized quotient multiplication, and
+  faithful inflation; the arity-zero/empty-graph route remains a separate
+  base branch;
+- adapters from transported coherent predicate matrices to literal predicate
+  transport, coherent-element and raw-matrix packages for all full-width
+  cylinders, and a representative-independent graph-isomorphism extraction
+  theorem, including empty graphs;
+- the exact fourth-line physical tag carrier, its surjective
+  `(root vertex, bit)` class map, the `4/2/2/1` tag Gram, and normalized
+  ordered tag blocks; restricting the tag parabolic is literally identity
+  inflation along that class map;
+- two actual tag rounds on eighth-line vertices, with a surjective
+  `(root vertex, bit, bit)` class map, injective forgetful embedding, exact
+  twice-lifted root values, and literal four-word class parabolic; the range
+  subtype gives a canonical surjective fine tag-grid cover and discharges the
+  product normalizer's abstract cover premise in that specialization;
+- one shared coherent four-line lift of an arbitrary root coherent term, and
+  a finite jointly aligned family of such lifts on the same canonical tag
+  carrier, with exact values on all four ordered tag rectangles;
+- the finite-matrix kernel of the binary carrier product on a literal subtype
+  of one later line-graph carrier: ordered colour fusion includes same-colour
+  blocks, fine-fibre normalization gives the exact product multiplicity,
+  coordinate incidences have their advertised values, and repeated product
+  classes are nonempty under an explicit surjective fine-cover input;
+- a physical selected carrier for every connected disjointly typed
+  fixed-distance relation, with a surjective ordered endpoint-pair map, and a
+  genuine same-parity padding equivalence from depth `r` to `r + 2n` under
+  the explicit degree-five prefix; the value-four padded selector also gives
+  a surjective physical root carrier in `L³` and hence an opposite-parity
+  range equivalence from depth `r` to `r + 3`;
+- stable-3-WL component parabolic matching, component/line naturality, and
+  exact traces for both fixed and partially surviving component families;
+  finite nested matching now produces one all-depth equivalence on the
+  prolific roots and reattaches the canonical complement with multiplicity;
+- exact triangle- and claw-component multiplicities under stable paper-3-WL,
+  including repeated isomorphic components, together with the corresponding
+  `isolates + triangles` and `isolates + claws` forward conditions;
+- exact multiplicities of every nonempty path component under stable
+  paper-3-WL, including repeated components;
+- endpoint-only cumulative-signature bookkeeping: root plus top, or top plus
+  the finite claw/path loss ledger, recovers the full prefix under the
+  explicitly supplied all-graph loss-resolved one-step descent premise; the
+  premise itself is not hidden or claimed as Lean-checked here;
+- the stable direct sum of two pair partitions, including both oriented
+  cross-component fiber colors, all four token-multiset cases,
+  equality/adjacency compatibility, and refinement of every exact round;
+- kernel-checked rigidity of every canonical nonprolific connected family
+  (`K₁`, `K₂`, paths, cycles, and the claw), including their exhaustive
+  canonical-path/cycle certificates;
+- an unconditional inverse-line reconstruction for minimum-degree-five
+  roots, and a reduced exact final-assembly theorem deriving
+  `LineWLTowerStatement` from explicit classical inputs; the new direct
+  assembly supplies high-degree identification internally;
 - coherent nested root-block inflation and the reciprocal normalizer for the
   composite, nonuniform root-centre fibres; and
 - an axiom-footprint audit for the new headline declarations, with exhaustive
   guards for the current-even residual-context API.
 
 `ILGTower.LineWLTowerStatement` is presently the exact **definition of the
-target proposition**.  The high-degree centre/quotient, even-depth square
-ancestry compiler, recovered odd ancestry and supplied-term saturation,
-coherent even saturation mask, completed even and conditional odd
-unordered-endpoint parabolics, simple-path coverage, and unoriented
-endpoint/root-centre incidence are checked.  The root residual context and
-finite degree prefixes remain explicit inputs; the current-level residual
-context is now derived at each fixed depth.  The oriented tuple-frame compiler
-and global graph reduction have not yet been fully formalized.
-Therefore no declaration
-asserts the unrestricted isomorphism conclusion, and the project contains no
-placeholder proof or custom axiom for it.
+target proposition**.  The odd orientation term, one-round physical tags,
+arbitrary finite jointly aligned tag lifts, stable-WL component parabolics,
+nonprolific rigidity, mixed prolific/nonprolific component persistence,
+finite-top extraction, and the complete conditional final assembly are now
+checked.
+The September revision uses a shorter partial-coordinate proof. The actual
+source tuple only has to survive each extension; there is no requirement to
+represent every tuple. One positive distance relation selects the next
+partial product, and one jointly transported binary copy separates the new
+tuple domain from a common root domain. The older full-cover/fusion route is
+retained as mathematical infrastructure, not as the current proof obligation.
+
+The physical source-enumeration extraction, selected partial-product matrix
+identities, globally masked even selector, and common-root coordinate
+inheritance are checked. The endpoint equivalences are also now closed:
+`EndpointSignatureCriterion` constructs its descent property from the
+all-graph isolate/claw criterion and the exact extinction of path components.
+No assumed descent property remains in those final endpoint declarations.
+
+The full finite composition is now checked in
+`HighDegreePartialIdentification`. Its actual base, endpoint construction,
+partial-coordinate successor, and binary copy retain the prescribed source
+enumeration; ordinary coherent equality and adjacency terms give the root
+isomorphism. The final theorem has only connectedness, minimum degree five,
+and all-depth equivalence as hypotheses. Strict builds and guarded axiom
+audits pass with `propext`, `Classical.choice`, and `Quot.sound` only.
+
+The new `PartialFrameFinalAssembly` supplies that theorem internally and
+retains only the cited Hartke--Higgins eventual-growth theorem and connected
+Whitney reconstruction as explicit inputs. The hard-prefix counting-logic
+pullback and CFI bound are also outside the completed formal layer. The
+unrestricted target is therefore not claimed as an unconditional Lean export.
+Coherent-term realization is noncomputable and gives no effective term
+generator or term-size bound.
+
+For the growth input, all formal bookkeeping is discharged: on a connected
+root, nonvacuous minimum-degree divergence is equivalent to the existence of
+one nonempty line iterate of minimum degree at least three.  The reverse
+direction uses the checked bound `2^r + 2` along the connected tail.  Proving
+that witness for every connected non-path/non-cycle/non-claw graph is the
+remaining Hartke--Higgins graph-theoretic lemma.
+
+The paper's separate hard-prefix and strict-depth-hierarchy chain is not yet
+an unconditional Lean result.  The exact line-depth pullback, plateau lemma,
+and final strictness logic are checked in
+`ILGTower.Theorem.DepthHierarchyBookkeeping`.  The actual local proof domain
+is checked in `ILGTower.Theorem.RegularDepthHierarchy`: connected regular
+graphs of degree at least three are line-closed, remain Whitney-general, and
+therefore admit exact-depth descent.  Exactly two load-bearing premises remain
+explicit: a Lean construction of the cubic CFI survivors at every finite
+prefix and an unconditional proof of line-tower rigidity.  The history
+homomorphism/counting-logic pullback needed for the first premise is not yet
+formalized.
 
 The `ILGProof/` library below is vendored from the prior ILG--WL repository at
 the exact checked revision recorded in

@@ -44,8 +44,10 @@ pair-dependent line depth. This does **not** provide a single universal depth
 that works for all graph orders, nor an explicit practical bound on the first
 separating depth.
 
-The cumulative qualifier is essential on the full simple-graph class. For
-example,
+The top exact-depth signature alone is unsafe on the full simple-graph class;
+some root-side loss information is essential.  The literal cumulative tuple
+is not essential, because the endpoint theorem later compresses it to the top
+signature plus a root ledger.  For example,
 
 $$
 G=K_3\sqcup K_1,
@@ -95,13 +97,20 @@ ingredients:
 2. paths, cycles, claws, and isolates are already controlled at depth zero;
 3. every prolific connected component eventually reaches a common
    minimum-degree-five line level;
-4. at high degree, line-history center blocks, endpoint covers, common
-   anchors, and normalized tuple frames compile an arbitrary finite
-   extension inside one sufficiently deep unmarked pair algebra;
-5. geometricity at that level and Whitney descent recover the original
-   components, while a descending-perfect-matching argument synchronizes the
-   disconnected case.
+4. at high degree, shared endpoint relations and normalized partial
+   coordinate domains retain one prescribed source enumeration; a diagonal
+   equality/adjacency selector then gives an isomorphism directly;
+5. Whitney descent recovers the original components, while nested perfect
+   matchings synchronize the disconnected case.
 
-The implementation uses only the theorem's observable consequence: cumulative
-signatures are the safe unrestricted-graph API. It does not assume a practical
-depth bound.
+The complete high-degree construction and the all-graph endpoint criterion
+are checked in Lean. The final all-graph completeness export retains the
+cited eventual-growth and Whitney theorems as explicit inputs; the
+counting-logic/CFI lower-bound argument is outside that completed formal layer.
+See [the declaration index](../lean/TOWER_THEOREM_INDEX.md).
+
+The primary stable paper-3 implementation uses the theorem's sharper endpoint
+consequence: the root loss ledger plus the requested top signature induces the
+same unrestricted-graph partition as the cumulative prefix.  The cumulative
+executor remains available for proof audits and per-depth diagnostics.  Neither
+API assumes a practical depth bound.

@@ -370,8 +370,12 @@ Primary sources:
 7. **Persistent exact quotient.** Cache structural class/token plans across
    seeds.  The research target is quotient-first line lifting that never
    expands highly symmetric $n_r^2$ carriers.
-8. **Cumulative depth.** Retain depths $0,\ldots,r$ for the theorem on all
-   simple graphs.
+8. **Endpoint execution.** For stable paper-3 distinguishing partitions on
+   unrestricted simple graphs, retain the linear root loss ledger and refine
+   only the prescribed top carrier.  Retain all depths only in the history
+   executor when validating endpoint parity or locating the first separating
+   depth.  This compression does not identify literal intermediate learned
+   features and is not asserted for arbitrary paper $k$.
 9. **Component factorization.** It is exact for stable uncolored graph
    comparison; finite neural cross-component recurrence needs a separate
    proof or quotient treatment.
@@ -381,10 +385,11 @@ Primary sources:
 The defensible claim is:
 
 > Fixed pair arity plus adaptive line depth provides a distinct
-> expressivity--efficiency axis.  It is pair-dependently complete under the
-> cumulative Line-WL Tower Theorem, often cheaper than increasing dimension
-> at shallow depth on bounded-degree graphs, and has an exact measurable
-> failure mode when line growth becomes too large.
+> expressivity--efficiency axis.  The stable paper-3 endpoint invariant is
+> pair-dependently complete, and its ledger-plus-top implementation eliminates
+> redundant intermediate WL runs.  At measured shallow depth on bounded-degree
+> graphs it can be cheaper than increasing dimension; literal line growth is
+> an explicit failure mode rather than a general scalability guarantee.
 
 Report BREC separated pairs against wall time and peak memory, and always
 include transformed order, degree profile, predicted pair/triple work,

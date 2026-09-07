@@ -18,14 +18,19 @@ from .coherent import (
     refine_joint_pair_round,
 )
 from .exact import (
+    EndpointComparisonResult,
     ILGComparisonResult,
     ResourceLimitError,
     ResourceLimits,
+    RootLossLedger,
     TowerComparisonResult,
     WLComparisonResult,
+    WLInvocation,
+    compare_ilg_endpoint,
     compare_ilg_tower,
     compare_ilg_wl,
     compare_paper_wl,
+    root_loss_ledger,
 )
 from .graphs import (
     CompactLinePreflight,
@@ -62,6 +67,7 @@ __all__ = [
     "BurnsideResourceError",
     "CompactLinePreflight",
     "CompactUpperGraph",
+    "EndpointComparisonResult",
     "GraphResourceError",
     "GrowthForecast",
     "ILGComparisonResult",
@@ -79,8 +85,11 @@ __all__ = [
     "PairSignatureLimitError",
     "ResourceLimitError",
     "ResourceLimits",
+    "RootLossLedger",
     "TowerComparisonResult",
+    "WLInvocation",
     "WLComparisonResult",
+    "compare_ilg_endpoint",
     "compare_ilg_tower",
     "compare_ilg_wl",
     "compare_line_pair_round_histograms",
@@ -102,4 +111,5 @@ __all__ = [
     "preflight_compact_line_graph",
     "preflight_line_pair_round",
     "refine_joint_pair_round",
+    "root_loss_ledger",
 ]

@@ -16,13 +16,45 @@ namespace ILGTower
 
 open ILGProof.BackwardTransfer ILGProof.Framework ILGProof.PairRefinement
 
-universe u v
+universe u v w
 
 /-- Stable paper-3-WL equivalence, in the shared exact-signature encoding
 whose equivalence to all-round tuple refinement is proved in `ILGProof`. -/
 def ThreeWLEquivalent (G : FiniteSimpleGraph.{u})
     (H : FiniteSimpleGraph.{v}) : Prop :=
   StableGraphTupleRefinementEquivalent (k := 3) G.graph H.graph
+
+namespace ThreeWLEquivalent
+
+/-- Graph isomorphism implies paper-3-WL equivalence.  Keeping this adapter
+at the packaged-graph level avoids repeatedly unpacking exact pair
+refinement when component carriers are reindexed by graph isomorphisms. -/
+theorem of_iso {G : FiniteSimpleGraph.{u}} {H : FiniteSimpleGraph.{v}}
+    (e : G.graph ≃g H.graph) : ThreeWLEquivalent G H := by
+  unfold ThreeWLEquivalent
+  rw [stableGraphTupleRefinementEquivalent_iff_exact]
+  exact tupleThreeEquivalent_of_pairRefinementEquivalent
+    (exactGraphPairRefinementEquivalent_of_iso e)
+
+theorem refl (G : FiniteSimpleGraph.{u}) : ThreeWLEquivalent G G := by
+  unfold ThreeWLEquivalent
+  exact ⟨0, fun _ ↦ rfl⟩
+
+theorem symm {G : FiniteSimpleGraph.{u}} {H : FiniteSimpleGraph.{v}}
+    (h : ThreeWLEquivalent G H) : ThreeWLEquivalent H G := by
+  unfold ThreeWLEquivalent at h ⊢
+  rcases h with ⟨T, hT⟩
+  exact ⟨T, fun d ↦ (hT d).symm⟩
+
+theorem trans {G : FiniteSimpleGraph.{u}} {H : FiniteSimpleGraph.{v}}
+    {K : FiniteSimpleGraph.{w}}
+    (hGH : ThreeWLEquivalent G H) (hHK : ThreeWLEquivalent H K) :
+    ThreeWLEquivalent G K := by
+  unfold ThreeWLEquivalent at hGH hHK ⊢
+  rw [stableGraphTupleRefinementEquivalent_iff_exact] at hGH hHK ⊢
+  exact fun t ↦ (hGH t).trans (hHK t)
+
+end ThreeWLEquivalent
 
 /-- Paper-3-WL equivalence at exactly line depth `r`. -/
 noncomputable def LevelThreeWLEquivalent (r : Nat)

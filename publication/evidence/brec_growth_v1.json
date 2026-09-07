@@ -16,7 +16,7 @@
     "start": 0
   },
   "config_sha256": "bc47d560f87074a02a7550cbd0ff334cb07c6aa2bdde27cc6a8efbea8c4eea20",
-  "content_sha256": "cd59045cc00799f79cf5325dd2f330756d71cd6bc6a11fcc9ede80785a97b68f",
+  "content_sha256": "df225524fa481c18195a744f5f4a0e3e1537b869b2ed7224b1efdb1b80198eb0",
   "dataset": {
     "main_pairs": 400,
     "path": ".cache/brec/brec_nonGNN.npy",
@@ -26,6 +26,11 @@
   "experiment": {
     "claim_scope": "structural_audit",
     "id": "brec-line-growth-audit-v1"
+  },
+  "publication_sanitization": {
+    "previous_content_sha256": "cd59045cc00799f79cf5325dd2f330756d71cd6bc6a11fcc9ede80785a97b68f",
+    "runtime_hostname": null,
+    "runtime_pid": null
   },
   "results": [
     {
@@ -138830,10 +138835,10 @@
     }
   ],
   "runtime": {
-    "hostname": "Mac.mynet",
+    "hostname": null,
     "implementation": "CPython",
     "machine": "arm64",
-    "pid": 54644,
+    "pid": null,
     "platform": "macOS-26.5.1-arm64-arm-64bit",
     "python": "3.12.4"
   },

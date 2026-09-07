@@ -8,7 +8,13 @@ from pathlib import Path
 from typing import Any
 
 from .coherent import PairKernelConfig
-from .exact import ResourceLimits, compare_ilg_tower, compare_ilg_wl, compare_paper_wl
+from .exact import (
+    ResourceLimits,
+    compare_ilg_endpoint,
+    compare_ilg_tower,
+    compare_ilg_wl,
+    compare_paper_wl,
+)
 from .graphs import index_graph
 from .growth import forecast_growth
 
@@ -74,8 +80,12 @@ def build_parser() -> argparse.ArgumentParser:
     compare.add_argument("--rounds", type=int)
     compare.add_argument(
         "--signature",
-        choices=("root", "exact-depth", "cumulative"),
-        default="cumulative",
+        choices=("endpoint", "root", "exact-depth", "cumulative"),
+        default="endpoint",
+        help=(
+            "endpoint computes the stable paper-3 root-loss ledger plus one "
+            "top-level WL signature; cumulative retains the per-depth history"
+        ),
     )
     compare.add_argument("--no-early-stop", action="store_true")
     compare.add_argument(
@@ -121,7 +131,22 @@ def main(argv: list[str] | None = None) -> int:
                 accumulator=arguments.count_accumulator,
             ),
         }
-        if arguments.signature == "root":
+        if arguments.signature == "endpoint":
+            if arguments.rounds is not None:
+                raise ValueError("finite --rounds are incompatible with endpoint reduction")
+            if arguments.no_early_stop:
+                raise ValueError("--no-early-stop applies only to cumulative history execution")
+            result = compare_ilg_endpoint(
+                left,
+                right,
+                left_nodes=left_nodes,
+                right_nodes=right_nodes,
+                paper_k=arguments.paper_k,
+                max_depth=arguments.depth,
+                limits=common["limits"],
+                pair_kernel=common["pair_kernel"],
+            ).to_dict()
+        elif arguments.signature == "root":
             result = compare_paper_wl(left, right, **common).to_dict()
         elif arguments.signature == "exact-depth":
             result = compare_ilg_wl(

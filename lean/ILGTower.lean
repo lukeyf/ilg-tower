@@ -1,8 +1,12 @@
 import ILGTower.Algebra.BlockQuotient
+import ILGTower.Algebra.BiBlockQuotient
+import ILGTower.Algebra.BiBlockNormalizedProduct
+import ILGTower.Algebra.BinaryTupleCarrier
 import ILGTower.Algebra.CenterBlockInflation
 import ILGTower.Algebra.CenterArmTransfer
 import ILGTower.Algebra.CenterTermInflation
 import ILGTower.Algebra.CoherentFunctionalCalculus
+import ILGTower.Algebra.CoherentPredicateTransport
 import ILGTower.Algebra.CoherentTerm
 import ILGTower.Algebra.CoherentTermRealization
 import ILGTower.Algebra.CurrentResidualContext
@@ -10,17 +14,33 @@ import ILGTower.Algebra.CurrentResidualContextFromPrefix
 import ILGTower.Algebra.DistanceTerm
 import ILGTower.Algebra.EvenForwardAncestryTerm
 import ILGTower.Algebra.ForwardIncidence
+import ILGTower.Algebra.FourLineTagBlocks
+import ILGTower.Algebra.FourLineTagFusion
+import ILGTower.Algebra.FourStepTagLift
+import ILGTower.Algebra.FourStepTagTransport
 import ILGTower.Algebra.IteratedForwardIncidence
 import ILGTower.Algebra.OddCurrentLineTransport
 import ILGTower.Algebra.OddForwardAncestry
+import ILGTower.Algebra.PhysicalBinaryCarrierProduct
+import ILGTower.Algebra.PhysicalEvenPadding
+import ILGTower.Algebra.PhysicalThreeLinePadding
+import ILGTower.Algebra.PhysicalTypedEndpointCover
+import ILGTower.Algebra.PhysicalTwoRoundFineCover
 import ILGTower.Algebra.RecoveredCoherentTermElement
 import ILGTower.Algebra.RecoveredExactDistanceTerm
 import ILGTower.Algebra.RecoveredForwardIncidenceTerm
+import ILGTower.Algebra.RecoveredFourLineTagFusion
+import ILGTower.Algebra.RecoveredFourStepTagTransport
 import ILGTower.Algebra.RecoveredOddEndpointCompiler
 import ILGTower.Algebra.RecoveredOddEndpointCompilerFromThreeWL
 import ILGTower.Algebra.RecoveredOddEndpointGramTerm
+import ILGTower.Algebra.RecoveredOddEndpointOrientationTerm
 import ILGTower.Algebra.RecoveredOddEndpointParabolicTerm
+import ILGTower.Algebra.RecoveredThreeLineTagPadding
 import ILGTower.Algebra.RootTermInflation
+import ILGTower.Algebra.ThreeLineTagPadding
+import ILGTower.Algebra.TupleBlockInflation
+import ILGTower.Algebra.TwoRoundTagWords
 import ILGTower.Combinatorics.EndpointStencil
 import ILGTower.Combinatorics.KneserPairs
 import ILGTower.Combinatorics.OddPathStencil
@@ -37,12 +57,32 @@ import ILGTower.Graph.ShortestPathHistory
 import ILGTower.Graph.KneserCenterRelation
 import ILGTower.Graph.CenterQuotientMediator
 import ILGTower.Graph.CenterArmGeometry
+import ILGTower.Graph.ComponentIsoAssembly
 import ILGTower.Graph.DegreeGrowth
+import ILGTower.Graph.FourStepTagGeometry
+import ILGTower.Graph.HighDegreeTail
+import ILGTower.Graph.LineComponentCorrespondence
 import ILGTower.Graph.EvenHistoryWindows
 import ILGTower.Graph.EvenLevelResidualConditions
 import ILGTower.Graph.NestedCenterBlocks
+import ILGTower.Graph.NonprolificCanonicalPaths
+import ILGTower.Graph.NonprolificClassification
+import ILGTower.Graph.NonprolificPathRigidity
+import ILGTower.Graph.NonprolificRigidity
 import ILGTower.Graph.OddHistoryWindows
+import ILGTower.Graph.ProlificGrowthReduction
 import ILGTower.Theorem.ConditionalReduction
+import ILGTower.Theorem.DepthHierarchyBookkeeping
+import ILGTower.Theorem.EndpointSignatureReduction
+import ILGTower.Theorem.RegularDepthHierarchy
+import ILGTower.Theorem.ComponentTailMatching
+import ILGTower.Theorem.FinalTowerAssembly
+import ILGTower.Theorem.HighDegreeLineRoot
+import ILGTower.Theorem.HighDegreeOddCompiler
+import ILGTower.Theorem.WhitneyDescent
+import ILGTower.WL.ComponentParabolicMatching
+import ILGTower.WL.ComponentwiseCongruence
+import ILGTower.WL.ExceptionalComponentMultiplicity
 import ILGTower.WL.HighDegreeCenter
 import ILGTower.WL.HighDegreeCenterQuotient
 import ILGTower.WL.CenterArmRelation
@@ -54,41 +94,82 @@ import ILGTower.WL.EvenEndpointGram
 import ILGTower.WL.EvenShortestPathSelector
 import ILGTower.WL.EvenEndpointParabolic
 import ILGTower.WL.EvenEndpointIncidence
+import ILGTower.WL.EvenEndpointQuotient
+import ILGTower.WL.EvenEndpointOrientation
 import ILGTower.WL.OddEndpointGram
 import ILGTower.WL.OddEndpointParabolic
+import ILGTower.WL.OddEndpointIncidence
+import ILGTower.WL.OddEndpointQuotient
+import ILGTower.WL.OddEndpointOrientation
 import ILGTower.WL.OddShortestPathSelector
+import ILGTower.WL.FiniteTopExtraction
+import ILGTower.WL.FixedComponentTowerMatching
+import ILGTower.WL.FullWidthCylinderExtraction
+import ILGTower.WL.FullWidthCoherentCylinderExtraction
+import ILGTower.WL.IsolatedVertexInvariant
+import ILGTower.WL.MixedComponentTowerMatching
+import ILGTower.WL.PathComponentMultiplicity
+import ILGTower.WL.SurvivingComponentTrace
 import ILGTower.WL.TupleCompleteness
 
+import ILGTower.Theorem.EndpointSignatureCriterion
+import ILGTower.WL.PhysicalFullWidthExtraction
+import ILGTower.Algebra.PhysicalPartialTupleCover
+import ILGTower.Algebra.CoherentEvenPartialCover
+import ILGTower.Algebra.CommonRootCoordinateSuccessor
+
+import ILGTower.Algebra.PartialBlockNormalizedProduct
+import ILGTower.Algebra.CoherentPartialProduct
+import ILGTower.Algebra.CommonRootBinaryCopy
+import ILGTower.Graph.InternalTagCanonicalAnchor
+import ILGTower.Graph.OddAnchorGeometry
+import ILGTower.Algebra.IntersectionNormalizedIncidence
+import ILGTower.Algebra.RestrictedOddAnchorIncidence
+import ILGTower.Algebra.RecoveredPaddedMatrixLift
+import ILGTower.Algebra.TypedDistanceRelation
+import ILGTower.Algebra.CoherentOddPartialCover
+import ILGTower.Algebra.InternalClassLift
+import ILGTower.Algebra.HighDegreeForwardTerm
+import ILGTower.Graph.OddAnchorInternalClasses
+
+import ILGTower.Algebra.OptionMatrixProduct
+import ILGTower.Algebra.IntrinsicNormalizerTerm
+import ILGTower.Algebra.SelectedParentNormalization
+import ILGTower.Algebra.PartialCoordinateBase
+import ILGTower.Algebra.PartialCoordinateCopy
+import ILGTower.Algebra.PartialCoordinateSuccessor
+import ILGTower.WL.PartialFrameExtraction
+import ILGTower.Algebra.OddCanonicalAnchorRow
+import ILGTower.Algebra.OddCanonicalEndpointSemantics
+import ILGTower.Algebra.OddCanonicalAnchorInflation
+
+import ILGTower.Algebra.OddAnchorChosenDomain
+import ILGTower.Algebra.EvenPhysicalEndpointFrame
+import ILGTower.Algebra.OddPhysicalEndpointFrame
+import ILGTower.Algebra.RecoveredOddCanonicalRow
+
+import ILGTower.Algebra.HighDegreePhysicalEndpointFrame
+
+import ILGTower.Algebra.PartialCoordinateExtension
+
+import ILGTower.Theorem.HighDegreePartialIdentification
+import ILGTower.Theorem.PartialFrameFinalAssembly
+
 /-!
-# Lean verification for the Line-WL Tower project
+# Checked proof layer for iterated line refinement
 
-This is the public import for the tower-specific formalization.  It imports
-every checked module in the tower layer: the finite dependent line-graph
-tower and elementary line geometry, exact minimum-degree growth, the
-second-line root-centre fibres and their Kneser closure, the exact paper-3-WL
-predicate and full-width tuple completeness, normalized block quotients and
-coherent term transport, recursively nested even-level centre blocks, the
-exact forward-incidence endpoint-path calculus, square even-depth ancestry
-and exact-distance compilers, existential coherent-term realization,
-recovered square forward-incidence transport and the explicit odd ancestry
-factorization, the supplied-term odd saturation selector and recovered shared
-exact-distance base terms, packaged current-line transport, the normalized odd
-endpoint Gram and completed supplied-term odd parabolic, recovered conditional
-sharing of that parabolic on two odd carriers with the alternating-Gram
-element constructed from coherent syntax, construction of the current-even
-residual context from the root residual context, odd-level degree prefixes,
-and odd-depth paper-3-WL equivalence, the global even
-saturated-history selector and completed unordered-endpoint parabolic,
-simple-path-to-history coverage and the checked degree-five-prefix unoriented
-endpoint/root-centre incidence semantics, saturated odd-parent window
-alignment and the exact two-window alternating cancellation, the statement of
-the unrestricted tower result, the
-checked adapter to the vendored one-step backward-transfer theorem, and the
-unconditional finite nested-matching plus explicitly conditional tower
-reductions.
+The public import includes the vendored one-step foundation, the unconditional
+all-graph endpoint criterion, and the actual finite partial-coordinate
+construction. `HighDegreePartialIdentification` proves all-depth equivalence
+implies isomorphism for connected minimum-degree-five roots, with no supplied
+frame or successor. `PartialFrameFinalAssembly` reduces the unrestricted
+`LineWLTowerStatement` to the cited eventual-growth and connected Whitney
+reconstruction theorems, retained as explicit arguments.
 
-The proposition `ILGTower.LineWLTowerStatement` is currently a definition of
-the target statement, not a theorem claiming that the target has been proved.
-The headline declarations proved in this layer are sampled in
-`ILGTowerAudit.lean`; the newly added residual-context API is guarded in full.
+The historical full-cover and quotient modules remain reusable identities;
+they are not missing prerequisites of the new direct enumeration proof.
+`ILGTowerAudit.lean` guards the axiom footprints of headline declarations.
+The declaration index records the classical and counting-logic results that
+remain outside this formalization. Coherent-term realization is noncomputable;
+no effective term generator or term-size bound is supplied.
 -/
