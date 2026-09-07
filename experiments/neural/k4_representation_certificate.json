@@ -1,0 +1,846 @@
+{
+  "schema_version": 1,
+  "status": "Deterministic hand-constructed representability certificate; no learned weights",
+  "interpretation": "The existing shallow bilinear/ReLU architecture can represent exact root K4 count. This does not establish successful optimization, learned generalization, or architectural novelty.",
+  "formula": "K4(G) = sum_{nonadjacent e,f in L(G)} ReLU((A_L^2)[e,f] - 3) / 6",
+  "model": {
+    "class": "EndpointQuotientGNN",
+    "hidden_dim": 4,
+    "layers": 1,
+    "line_depth": 1,
+    "maximum_top_order": 256,
+    "initialization": "Analytically prescribed sparse weights; all other weights zero",
+    "optimizer_steps": 0
+  },
+  "environment": {
+    "python": "3.12.4",
+    "torch": "2.12.1",
+    "networkx": "3.6.1",
+    "dtype": "float64",
+    "device": "cpu",
+    "threads": 1
+  },
+  "verified_graphs": 80,
+  "verified_by_family": {
+    "atlas_le5": 53,
+    "complete": 4,
+    "modules": 14,
+    "seeded_random": 9
+  },
+  "dense_quotient_parity_cases": 7,
+  "maximum_absolute_count_error": 0.0,
+  "elapsed_seconds": 3.3349453340051696,
+  "source_commit": "743d5c52288e75f5744fff896c92dd3f6f99abbf",
+  "source_sha256": {
+    "experiments/neural/k4_representation_certificate.py": "8a5ec70a2f1b1c2b92659a604fee0d094c3cb7148d68e756316d2495e69c6b85",
+    "experiments/neural/structural_task_probe.py": "fa8b224720ccd1934b08c88893f4e45d8540ec518288ad2bfcf259ecdb9f4121",
+    "experiments/tower_endpoints/audit_cfi_endpoint_search.py": "8765dd47da08e556a52dabbd5294d1fae3417eb454d8b1d63757ce95ae407ab6",
+    "src/ilg_tower/neural/quotient_endpoint.py": "18e02e7b102962945e98dddbc135019b4fb52fc9f0c297ec25802963aa88e7fd",
+    "src/ilg_tower/neural/layers.py": "c0870c2c365186a9ffab41e2e1d1e632b6b45bb0190ae235f8af8edaed23ea77",
+    "src/ilg_tower/neural/relations.py": "aaee4d49caaa848beddf681e3ff16373a53d0774bdc7e707af3d586ac73f7dc1",
+    "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be",
+    "src/ilg_tower/exact.py": "0617b6e88afaee48883fda1e9e84d2af8373c3e525c798854a132d15572c4075"
+  },
+  "records": [
+    {
+      "family": "modules",
+      "name": "s1_a0",
+      "root_order": 17,
+      "top_order": 64,
+      "enumerated_k4": 32,
+      "constructed_model_k4": 32.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": 0.0
+    },
+    {
+      "family": "modules",
+      "name": "s1_a1",
+      "root_order": 17,
+      "top_order": 64,
+      "enumerated_k4": 40,
+      "constructed_model_k4": 40.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": 0.0
+    },
+    {
+      "family": "modules",
+      "name": "s2_a0",
+      "root_order": 33,
+      "top_order": 128,
+      "enumerated_k4": 64,
+      "constructed_model_k4": 64.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "modules",
+      "name": "s2_a1",
+      "root_order": 33,
+      "top_order": 128,
+      "enumerated_k4": 72,
+      "constructed_model_k4": 72.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "modules",
+      "name": "s2_a2",
+      "root_order": 33,
+      "top_order": 128,
+      "enumerated_k4": 80,
+      "constructed_model_k4": 80.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "modules",
+      "name": "s3_a0",
+      "root_order": 49,
+      "top_order": 192,
+      "enumerated_k4": 96,
+      "constructed_model_k4": 96.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "modules",
+      "name": "s3_a1",
+      "root_order": 49,
+      "top_order": 192,
+      "enumerated_k4": 104,
+      "constructed_model_k4": 104.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "modules",
+      "name": "s3_a2",
+      "root_order": 49,
+      "top_order": 192,
+      "enumerated_k4": 112,
+      "constructed_model_k4": 112.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "modules",
+      "name": "s3_a3",
+      "root_order": 49,
+      "top_order": 192,
+      "enumerated_k4": 120,
+      "constructed_model_k4": 120.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "modules",
+      "name": "s4_a0",
+      "root_order": 65,
+      "top_order": 256,
+      "enumerated_k4": 128,
+      "constructed_model_k4": 128.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "modules",
+      "name": "s4_a1",
+      "root_order": 65,
+      "top_order": 256,
+      "enumerated_k4": 136,
+      "constructed_model_k4": 136.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "modules",
+      "name": "s4_a2",
+      "root_order": 65,
+      "top_order": 256,
+      "enumerated_k4": 144,
+      "constructed_model_k4": 144.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": 0.0
+    },
+    {
+      "family": "modules",
+      "name": "s4_a3",
+      "root_order": 65,
+      "top_order": 256,
+      "enumerated_k4": 152,
+      "constructed_model_k4": 152.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "modules",
+      "name": "s4_a4",
+      "root_order": 65,
+      "top_order": 256,
+      "enumerated_k4": 160,
+      "constructed_model_k4": 160.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_0",
+      "root_order": 0,
+      "top_order": 0,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": 0.0
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_1",
+      "root_order": 1,
+      "top_order": 0,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": 0.0
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_2",
+      "root_order": 2,
+      "top_order": 0,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_3",
+      "root_order": 2,
+      "top_order": 1,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_4",
+      "root_order": 3,
+      "top_order": 0,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_5",
+      "root_order": 3,
+      "top_order": 1,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_6",
+      "root_order": 3,
+      "top_order": 2,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_7",
+      "root_order": 3,
+      "top_order": 3,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_8",
+      "root_order": 4,
+      "top_order": 0,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_9",
+      "root_order": 4,
+      "top_order": 1,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_10",
+      "root_order": 4,
+      "top_order": 2,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_11",
+      "root_order": 4,
+      "top_order": 2,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_12",
+      "root_order": 4,
+      "top_order": 3,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_13",
+      "root_order": 4,
+      "top_order": 3,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_14",
+      "root_order": 4,
+      "top_order": 3,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_15",
+      "root_order": 4,
+      "top_order": 4,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_16",
+      "root_order": 4,
+      "top_order": 4,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_17",
+      "root_order": 4,
+      "top_order": 5,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_18",
+      "root_order": 4,
+      "top_order": 6,
+      "enumerated_k4": 1,
+      "constructed_model_k4": 1.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_19",
+      "root_order": 5,
+      "top_order": 0,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_20",
+      "root_order": 5,
+      "top_order": 1,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_21",
+      "root_order": 5,
+      "top_order": 2,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_22",
+      "root_order": 5,
+      "top_order": 2,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_23",
+      "root_order": 5,
+      "top_order": 3,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_24",
+      "root_order": 5,
+      "top_order": 3,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_25",
+      "root_order": 5,
+      "top_order": 3,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_26",
+      "root_order": 5,
+      "top_order": 3,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_27",
+      "root_order": 5,
+      "top_order": 4,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_28",
+      "root_order": 5,
+      "top_order": 4,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_29",
+      "root_order": 5,
+      "top_order": 4,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_30",
+      "root_order": 5,
+      "top_order": 4,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_31",
+      "root_order": 5,
+      "top_order": 4,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_32",
+      "root_order": 5,
+      "top_order": 4,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_33",
+      "root_order": 5,
+      "top_order": 5,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_34",
+      "root_order": 5,
+      "top_order": 5,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_35",
+      "root_order": 5,
+      "top_order": 5,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_36",
+      "root_order": 5,
+      "top_order": 5,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_37",
+      "root_order": 5,
+      "top_order": 5,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_38",
+      "root_order": 5,
+      "top_order": 5,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_39",
+      "root_order": 5,
+      "top_order": 6,
+      "enumerated_k4": 1,
+      "constructed_model_k4": 1.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_40",
+      "root_order": 5,
+      "top_order": 6,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_41",
+      "root_order": 5,
+      "top_order": 6,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_42",
+      "root_order": 5,
+      "top_order": 6,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_43",
+      "root_order": 5,
+      "top_order": 6,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_44",
+      "root_order": 5,
+      "top_order": 6,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_45",
+      "root_order": 5,
+      "top_order": 7,
+      "enumerated_k4": 1,
+      "constructed_model_k4": 1.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_46",
+      "root_order": 5,
+      "top_order": 7,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_47",
+      "root_order": 5,
+      "top_order": 7,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_48",
+      "root_order": 5,
+      "top_order": 7,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_49",
+      "root_order": 5,
+      "top_order": 8,
+      "enumerated_k4": 1,
+      "constructed_model_k4": 1.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_50",
+      "root_order": 5,
+      "top_order": 8,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_51",
+      "root_order": 5,
+      "top_order": 9,
+      "enumerated_k4": 2,
+      "constructed_model_k4": 2.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "atlas_le5",
+      "name": "atlas_52",
+      "root_order": 5,
+      "top_order": 10,
+      "enumerated_k4": 5,
+      "constructed_model_k4": 5.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "seeded_random",
+      "name": "n8_p0.2_seed20260989",
+      "root_order": 8,
+      "top_order": 7,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "seeded_random",
+      "name": "n8_p0.5_seed20260992",
+      "root_order": 8,
+      "top_order": 18,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "seeded_random",
+      "name": "n8_p0.8_seed20260995",
+      "root_order": 8,
+      "top_order": 27,
+      "enumerated_k4": 55,
+      "constructed_model_k4": 55.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "seeded_random",
+      "name": "n12_p0.2_seed20261029",
+      "root_order": 12,
+      "top_order": 9,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "seeded_random",
+      "name": "n12_p0.5_seed20261032",
+      "root_order": 12,
+      "top_order": 34,
+      "enumerated_k4": 13,
+      "constructed_model_k4": 13.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "seeded_random",
+      "name": "n12_p0.8_seed20261035",
+      "root_order": 12,
+      "top_order": 50,
+      "enumerated_k4": 78,
+      "constructed_model_k4": 78.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "seeded_random",
+      "name": "n16_p0.2_seed20261069",
+      "root_order": 16,
+      "top_order": 28,
+      "enumerated_k4": 0,
+      "constructed_model_k4": 0.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "seeded_random",
+      "name": "n16_p0.5_seed20261072",
+      "root_order": 16,
+      "top_order": 64,
+      "enumerated_k4": 38,
+      "constructed_model_k4": 38.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "seeded_random",
+      "name": "n16_p0.8_seed20261075",
+      "root_order": 16,
+      "top_order": 101,
+      "enumerated_k4": 585,
+      "constructed_model_k4": 585.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "complete",
+      "name": "K4",
+      "root_order": 4,
+      "top_order": 6,
+      "enumerated_k4": 1,
+      "constructed_model_k4": 1.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": 0.0
+    },
+    {
+      "family": "complete",
+      "name": "K6",
+      "root_order": 6,
+      "top_order": 15,
+      "enumerated_k4": 15,
+      "constructed_model_k4": 15.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "complete",
+      "name": "K10",
+      "root_order": 10,
+      "top_order": 45,
+      "enumerated_k4": 210,
+      "constructed_model_k4": 210.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": null
+    },
+    {
+      "family": "complete",
+      "name": "K16",
+      "root_order": 16,
+      "top_order": 120,
+      "enumerated_k4": 1820,
+      "constructed_model_k4": 1820.0,
+      "absolute_count_error": 0.0,
+      "dense_quotient_max_absolute_error": 0.0
+    }
+  ]
+}

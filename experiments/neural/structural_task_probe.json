@@ -1,0 +1,2784 @@
+{
+  "schema_version": 1,
+  "status": "exact structural-task feasibility probe; no neural training",
+  "construction": "One universal hub joined to s disjoint 16-vertex rook/Shrikhande modules",
+  "label": "Number of unlabelled K4 subgraphs: 32*s + 8*rook_modules",
+  "scope": "Only s=1 and s=2 are executed; common coherent partition explains root equivalence for every fixed s",
+  "generalization_caveat": "A two-module vocabulary supports compositional-size generalization, not unseen-motif generalization",
+  "records": [
+    {
+      "module_count": 1,
+      "graphs": [
+        {
+          "rook_modules": 0,
+          "shrikhande_modules": 1,
+          "vertices": 17,
+          "edges": 64,
+          "degree_histogram": [
+            [
+              7,
+              16
+            ],
+            [
+              16,
+              1
+            ]
+          ],
+          "k4_count_exact": 32,
+          "k4_count_formula": 32
+        },
+        {
+          "rook_modules": 1,
+          "shrikhande_modules": 0,
+          "vertices": 17,
+          "edges": 64,
+          "degree_histogram": [
+            [
+              7,
+              16
+            ],
+            [
+              16,
+              1
+            ]
+          ],
+          "k4_count_exact": 40,
+          "k4_count_formula": 40
+        }
+      ],
+      "common_coherent_certificate": {
+        "relation_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "relation_names": {
+          "0": "hub diagonal",
+          "1": "module vertex diagonal",
+          "2": "hub to module vertex",
+          "3": "module vertex to hub",
+          "4": "adjacent in the same module",
+          "5": "distinct nonadjacent in the same module",
+          "6": "different modules"
+        },
+        "sizes": [
+          1,
+          16,
+          16,
+          16,
+          96,
+          144
+        ],
+        "transpose_ids": [
+          0,
+          1,
+          3,
+          2,
+          4,
+          5
+        ],
+        "intersection_coefficients_by_ordered_relation_pair": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            9,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            6,
+            0,
+            0
+          ],
+          [
+            0,
+            6,
+            0,
+            0,
+            2,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3,
+            4
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            9,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3,
+            4
+          ],
+          [
+            0,
+            9,
+            0,
+            0,
+            6,
+            4
+          ]
+        ]
+      },
+      "comparisons": [
+        {
+          "left_rook_modules": 0,
+          "right_rook_modules": 1,
+          "root": {
+            "elapsed_seconds": 0.002314041994395666,
+            "result": {
+              "paper_k": 3,
+              "arity": 2,
+              "left_order": 17,
+              "right_order": 17,
+              "distinguished": false,
+              "stable": true,
+              "first_separating_round": null,
+              "rounds_executed": 2,
+              "round_trace": [
+                {
+                  "round": 0,
+                  "colors": 3,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      17
+                    ],
+                    [
+                      1,
+                      128
+                    ],
+                    [
+                      2,
+                      144
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      17
+                    ],
+                    [
+                      1,
+                      128
+                    ],
+                    [
+                      2,
+                      144
+                    ]
+                  ],
+                  "left_histogram_classes": 3,
+                  "right_histogram_classes": 3,
+                  "left_state_count": 289,
+                  "right_state_count": 289,
+                  "left_histogram_digest": "afdc912119965866647512fc308a7839",
+                  "right_histogram_digest": "afdc912119965866647512fc308a7839",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": null,
+                  "pair_kernel": "atomic",
+                  "count_accumulator": null,
+                  "pair_row_chunk_size": null,
+                  "estimated_pair_workspace_bytes": 0,
+                  "pair_route_reason": "atomic",
+                  "unique_signature_bytes": 0
+                },
+                {
+                  "round": 1,
+                  "colors": 6,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      16
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      96
+                    ],
+                    [
+                      3,
+                      16
+                    ],
+                    [
+                      4,
+                      16
+                    ],
+                    [
+                      5,
+                      144
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      16
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      96
+                    ],
+                    [
+                      3,
+                      16
+                    ],
+                    [
+                      4,
+                      16
+                    ],
+                    [
+                      5,
+                      144
+                    ]
+                  ],
+                  "left_histogram_classes": 6,
+                  "right_histogram_classes": 6,
+                  "left_state_count": 289,
+                  "right_state_count": 289,
+                  "left_histogram_digest": "15e24d19428c8429fd1118224668e5c6",
+                  "right_histogram_digest": "15e24d19428c8429fd1118224668e5c6",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": 3,
+                  "pair_kernel": "count",
+                  "count_accumulator": "float64",
+                  "pair_row_chunk_size": 32,
+                  "estimated_pair_workspace_bytes": 51969,
+                  "pair_route_reason": "palette",
+                  "unique_signature_bytes": 102
+                },
+                {
+                  "round": 2,
+                  "colors": 6,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      16
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      96
+                    ],
+                    [
+                      3,
+                      16
+                    ],
+                    [
+                      4,
+                      16
+                    ],
+                    [
+                      5,
+                      144
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      16
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      96
+                    ],
+                    [
+                      3,
+                      16
+                    ],
+                    [
+                      4,
+                      16
+                    ],
+                    [
+                      5,
+                      144
+                    ]
+                  ],
+                  "left_histogram_classes": 6,
+                  "right_histogram_classes": 6,
+                  "left_state_count": 289,
+                  "right_state_count": 289,
+                  "left_histogram_digest": "15e24d19428c8429fd1118224668e5c6",
+                  "right_histogram_digest": "15e24d19428c8429fd1118224668e5c6",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": 6,
+                  "pair_kernel": "count",
+                  "count_accumulator": "float64",
+                  "pair_row_chunk_size": 32,
+                  "estimated_pair_workspace_bytes": 220116,
+                  "pair_route_reason": "palette",
+                  "unique_signature_bytes": 264
+                }
+              ],
+              "recorded_signatures_complete": true,
+              "stop_reason": "stable",
+              "backend": "joint-exact-adaptive-fwl",
+              "exact": true,
+              "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision"
+            }
+          },
+          "line_depth_one": {
+            "elapsed_seconds": 0.005597125003987458,
+            "result": {
+              "paper_k": 3,
+              "arity": 2,
+              "left_order": 64,
+              "right_order": 64,
+              "distinguished": true,
+              "stable": false,
+              "first_separating_round": 1,
+              "rounds_executed": 1,
+              "round_trace": [
+                {
+                  "round": 0,
+                  "colors": 3,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      64
+                    ],
+                    [
+                      1,
+                      912
+                    ],
+                    [
+                      2,
+                      3120
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      64
+                    ],
+                    [
+                      1,
+                      912
+                    ],
+                    [
+                      2,
+                      3120
+                    ]
+                  ],
+                  "left_histogram_classes": 3,
+                  "right_histogram_classes": 3,
+                  "left_state_count": 4096,
+                  "right_state_count": 4096,
+                  "left_histogram_digest": "c894427885dad546cb56fa731db2e6ba",
+                  "right_histogram_digest": "c894427885dad546cb56fa731db2e6ba",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": null,
+                  "pair_kernel": "atomic",
+                  "count_accumulator": null,
+                  "pair_row_chunk_size": null,
+                  "estimated_pair_workspace_bytes": 0,
+                  "pair_route_reason": "atomic",
+                  "unique_signature_bytes": 0
+                },
+                {
+                  "round": 1,
+                  "colors": 19,
+                  "distinguished": true,
+                  "left_histogram": [
+                    [
+                      0,
+                      48
+                    ],
+                    [
+                      1,
+                      16
+                    ],
+                    [
+                      2,
+                      288
+                    ],
+                    [
+                      3,
+                      192
+                    ],
+                    [
+                      4,
+                      96
+                    ],
+                    [
+                      5,
+                      96
+                    ],
+                    [
+                      6,
+                      144
+                    ],
+                    [
+                      7,
+                      96
+                    ],
+                    [
+                      8,
+                      384
+                    ],
+                    [
+                      9,
+                      768
+                    ],
+                    [
+                      10,
+                      432
+                    ],
+                    [
+                      11,
+                      288
+                    ],
+                    [
+                      12,
+                      288
+                    ],
+                    [
+                      13,
+                      192
+                    ],
+                    [
+                      14,
+                      288
+                    ],
+                    [
+                      15,
+                      288
+                    ],
+                    [
+                      17,
+                      96
+                    ],
+                    [
+                      18,
+                      96
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      48
+                    ],
+                    [
+                      1,
+                      16
+                    ],
+                    [
+                      2,
+                      288
+                    ],
+                    [
+                      3,
+                      192
+                    ],
+                    [
+                      4,
+                      96
+                    ],
+                    [
+                      5,
+                      96
+                    ],
+                    [
+                      6,
+                      144
+                    ],
+                    [
+                      7,
+                      96
+                    ],
+                    [
+                      8,
+                      432
+                    ],
+                    [
+                      9,
+                      576
+                    ],
+                    [
+                      10,
+                      720
+                    ],
+                    [
+                      11,
+                      288
+                    ],
+                    [
+                      12,
+                      288
+                    ],
+                    [
+                      14,
+                      288
+                    ],
+                    [
+                      15,
+                      288
+                    ],
+                    [
+                      16,
+                      48
+                    ],
+                    [
+                      17,
+                      96
+                    ],
+                    [
+                      18,
+                      96
+                    ]
+                  ],
+                  "left_histogram_classes": 18,
+                  "right_histogram_classes": 18,
+                  "left_state_count": 4096,
+                  "right_state_count": 4096,
+                  "left_histogram_digest": "a053d0ccec220ccac7a77e91f99e8798",
+                  "right_histogram_digest": "a0ded49a7e78fafd215f2824ea988932",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": 3,
+                  "pair_kernel": "count",
+                  "count_accumulator": "float64",
+                  "pair_row_chunk_size": 32,
+                  "estimated_pair_workspace_bytes": 414720,
+                  "pair_route_reason": "palette",
+                  "unique_signature_bytes": 323
+                }
+              ],
+              "recorded_signatures_complete": true,
+              "stop_reason": "distinguished",
+              "backend": "joint-exact-adaptive-fwl",
+              "exact": true,
+              "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "module_count": 2,
+      "graphs": [
+        {
+          "rook_modules": 0,
+          "shrikhande_modules": 2,
+          "vertices": 33,
+          "edges": 128,
+          "degree_histogram": [
+            [
+              7,
+              32
+            ],
+            [
+              32,
+              1
+            ]
+          ],
+          "k4_count_exact": 64,
+          "k4_count_formula": 64
+        },
+        {
+          "rook_modules": 1,
+          "shrikhande_modules": 1,
+          "vertices": 33,
+          "edges": 128,
+          "degree_histogram": [
+            [
+              7,
+              32
+            ],
+            [
+              32,
+              1
+            ]
+          ],
+          "k4_count_exact": 72,
+          "k4_count_formula": 72
+        },
+        {
+          "rook_modules": 2,
+          "shrikhande_modules": 0,
+          "vertices": 33,
+          "edges": 128,
+          "degree_histogram": [
+            [
+              7,
+              32
+            ],
+            [
+              32,
+              1
+            ]
+          ],
+          "k4_count_exact": 80,
+          "k4_count_formula": 80
+        }
+      ],
+      "common_coherent_certificate": {
+        "relation_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "relation_names": {
+          "0": "hub diagonal",
+          "1": "module vertex diagonal",
+          "2": "hub to module vertex",
+          "3": "module vertex to hub",
+          "4": "adjacent in the same module",
+          "5": "distinct nonadjacent in the same module",
+          "6": "different modules"
+        },
+        "sizes": [
+          1,
+          32,
+          32,
+          32,
+          192,
+          288,
+          512
+        ],
+        "transpose_ids": [
+          0,
+          1,
+          3,
+          2,
+          4,
+          5,
+          6
+        ],
+        "intersection_coefficients_by_ordered_relation_pair": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            32,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            6,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            6,
+            0,
+            0,
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            9,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3,
+            4,
+            0
+          ],
+          [
+            0,
+            9,
+            0,
+            0,
+            6,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            9
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            16,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            9
+          ],
+          [
+            0,
+            16,
+            0,
+            0,
+            16,
+            16,
+            0
+          ]
+        ]
+      },
+      "comparisons": [
+        {
+          "left_rook_modules": 0,
+          "right_rook_modules": 1,
+          "root": {
+            "elapsed_seconds": 0.0044068749994039536,
+            "result": {
+              "paper_k": 3,
+              "arity": 2,
+              "left_order": 33,
+              "right_order": 33,
+              "distinguished": false,
+              "stable": true,
+              "first_separating_round": null,
+              "rounds_executed": 2,
+              "round_trace": [
+                {
+                  "round": 0,
+                  "colors": 3,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      33
+                    ],
+                    [
+                      1,
+                      256
+                    ],
+                    [
+                      2,
+                      800
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      33
+                    ],
+                    [
+                      1,
+                      256
+                    ],
+                    [
+                      2,
+                      800
+                    ]
+                  ],
+                  "left_histogram_classes": 3,
+                  "right_histogram_classes": 3,
+                  "left_state_count": 1089,
+                  "right_state_count": 1089,
+                  "left_histogram_digest": "f280b55615cbf721d49e8920f6a89274",
+                  "right_histogram_digest": "f280b55615cbf721d49e8920f6a89274",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": null,
+                  "pair_kernel": "atomic",
+                  "count_accumulator": null,
+                  "pair_row_chunk_size": null,
+                  "estimated_pair_workspace_bytes": 0,
+                  "pair_route_reason": "atomic",
+                  "unique_signature_bytes": 0
+                },
+                {
+                  "round": 1,
+                  "colors": 7,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      32
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      192
+                    ],
+                    [
+                      3,
+                      32
+                    ],
+                    [
+                      4,
+                      32
+                    ],
+                    [
+                      5,
+                      512
+                    ],
+                    [
+                      6,
+                      288
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      32
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      192
+                    ],
+                    [
+                      3,
+                      32
+                    ],
+                    [
+                      4,
+                      32
+                    ],
+                    [
+                      5,
+                      512
+                    ],
+                    [
+                      6,
+                      288
+                    ]
+                  ],
+                  "left_histogram_classes": 7,
+                  "right_histogram_classes": 7,
+                  "left_state_count": 1089,
+                  "right_state_count": 1089,
+                  "left_histogram_digest": "44fbe56e7c396e1171443e28805c2bbb",
+                  "right_histogram_digest": "44fbe56e7c396e1171443e28805c2bbb",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": 3,
+                  "pair_kernel": "count",
+                  "count_accumulator": "float64",
+                  "pair_row_chunk_size": 32,
+                  "estimated_pair_workspace_bytes": 189288,
+                  "pair_route_reason": "palette",
+                  "unique_signature_bytes": 119
+                },
+                {
+                  "round": 2,
+                  "colors": 7,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      32
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      192
+                    ],
+                    [
+                      3,
+                      32
+                    ],
+                    [
+                      4,
+                      32
+                    ],
+                    [
+                      5,
+                      512
+                    ],
+                    [
+                      6,
+                      288
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      32
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      192
+                    ],
+                    [
+                      3,
+                      32
+                    ],
+                    [
+                      4,
+                      32
+                    ],
+                    [
+                      5,
+                      512
+                    ],
+                    [
+                      6,
+                      288
+                    ]
+                  ],
+                  "left_histogram_classes": 7,
+                  "right_histogram_classes": 7,
+                  "left_state_count": 1089,
+                  "right_state_count": 1089,
+                  "left_histogram_digest": "44fbe56e7c396e1171443e28805c2bbb",
+                  "right_histogram_digest": "44fbe56e7c396e1171443e28805c2bbb",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": 7,
+                  "pair_kernel": "count",
+                  "count_accumulator": "float64",
+                  "pair_row_chunk_size": 32,
+                  "estimated_pair_workspace_bytes": 1113288,
+                  "pair_route_reason": "palette",
+                  "unique_signature_bytes": 399
+                }
+              ],
+              "recorded_signatures_complete": true,
+              "stop_reason": "stable",
+              "backend": "joint-exact-adaptive-fwl",
+              "exact": true,
+              "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision"
+            }
+          },
+          "line_depth_one": {
+            "elapsed_seconds": 0.01918279199890094,
+            "result": {
+              "paper_k": 3,
+              "arity": 2,
+              "left_order": 128,
+              "right_order": 128,
+              "distinguished": true,
+              "stable": false,
+              "first_separating_round": 1,
+              "rounds_executed": 1,
+              "round_trace": [
+                {
+                  "round": 0,
+                  "colors": 3,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      128
+                    ],
+                    [
+                      1,
+                      2336
+                    ],
+                    [
+                      2,
+                      13920
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      128
+                    ],
+                    [
+                      1,
+                      2336
+                    ],
+                    [
+                      2,
+                      13920
+                    ]
+                  ],
+                  "left_histogram_classes": 3,
+                  "right_histogram_classes": 3,
+                  "left_state_count": 16384,
+                  "right_state_count": 16384,
+                  "left_histogram_digest": "9df8d6752a0752a79675f61792c40df3",
+                  "right_histogram_digest": "9df8d6752a0752a79675f61792c40df3",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": null,
+                  "pair_kernel": "atomic",
+                  "count_accumulator": null,
+                  "pair_row_chunk_size": null,
+                  "estimated_pair_workspace_bytes": 0,
+                  "pair_route_reason": "atomic",
+                  "unique_signature_bytes": 0
+                },
+                {
+                  "round": 1,
+                  "colors": 19,
+                  "distinguished": true,
+                  "left_histogram": [
+                    [
+                      0,
+                      96
+                    ],
+                    [
+                      1,
+                      32
+                    ],
+                    [
+                      2,
+                      576
+                    ],
+                    [
+                      3,
+                      384
+                    ],
+                    [
+                      4,
+                      192
+                    ],
+                    [
+                      5,
+                      192
+                    ],
+                    [
+                      6,
+                      800
+                    ],
+                    [
+                      7,
+                      192
+                    ],
+                    [
+                      8,
+                      5376
+                    ],
+                    [
+                      9,
+                      1536
+                    ],
+                    [
+                      10,
+                      864
+                    ],
+                    [
+                      11,
+                      2112
+                    ],
+                    [
+                      12,
+                      2112
+                    ],
+                    [
+                      13,
+                      384
+                    ],
+                    [
+                      14,
+                      576
+                    ],
+                    [
+                      15,
+                      576
+                    ],
+                    [
+                      17,
+                      192
+                    ],
+                    [
+                      18,
+                      192
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      96
+                    ],
+                    [
+                      1,
+                      32
+                    ],
+                    [
+                      2,
+                      576
+                    ],
+                    [
+                      3,
+                      384
+                    ],
+                    [
+                      4,
+                      192
+                    ],
+                    [
+                      5,
+                      192
+                    ],
+                    [
+                      6,
+                      800
+                    ],
+                    [
+                      7,
+                      192
+                    ],
+                    [
+                      8,
+                      5424
+                    ],
+                    [
+                      9,
+                      1344
+                    ],
+                    [
+                      10,
+                      1152
+                    ],
+                    [
+                      11,
+                      2112
+                    ],
+                    [
+                      12,
+                      2112
+                    ],
+                    [
+                      13,
+                      192
+                    ],
+                    [
+                      14,
+                      576
+                    ],
+                    [
+                      15,
+                      576
+                    ],
+                    [
+                      16,
+                      48
+                    ],
+                    [
+                      17,
+                      192
+                    ],
+                    [
+                      18,
+                      192
+                    ]
+                  ],
+                  "left_histogram_classes": 18,
+                  "right_histogram_classes": 19,
+                  "left_state_count": 16384,
+                  "right_state_count": 16384,
+                  "left_histogram_digest": "194c3e134dc799852cae0766ad355c94",
+                  "right_histogram_digest": "04d82d1c8f0d3b819b896f1c9d7a2669",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": 3,
+                  "pair_kernel": "count",
+                  "count_accumulator": "float64",
+                  "pair_row_chunk_size": 32,
+                  "estimated_pair_workspace_bytes": 1026048,
+                  "pair_route_reason": "palette",
+                  "unique_signature_bytes": 323
+                }
+              ],
+              "recorded_signatures_complete": true,
+              "stop_reason": "distinguished",
+              "backend": "joint-exact-adaptive-fwl",
+              "exact": true,
+              "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision"
+            }
+          }
+        },
+        {
+          "left_rook_modules": 0,
+          "right_rook_modules": 2,
+          "root": {
+            "elapsed_seconds": 0.004047041999001522,
+            "result": {
+              "paper_k": 3,
+              "arity": 2,
+              "left_order": 33,
+              "right_order": 33,
+              "distinguished": false,
+              "stable": true,
+              "first_separating_round": null,
+              "rounds_executed": 2,
+              "round_trace": [
+                {
+                  "round": 0,
+                  "colors": 3,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      33
+                    ],
+                    [
+                      1,
+                      256
+                    ],
+                    [
+                      2,
+                      800
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      33
+                    ],
+                    [
+                      1,
+                      256
+                    ],
+                    [
+                      2,
+                      800
+                    ]
+                  ],
+                  "left_histogram_classes": 3,
+                  "right_histogram_classes": 3,
+                  "left_state_count": 1089,
+                  "right_state_count": 1089,
+                  "left_histogram_digest": "f280b55615cbf721d49e8920f6a89274",
+                  "right_histogram_digest": "f280b55615cbf721d49e8920f6a89274",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": null,
+                  "pair_kernel": "atomic",
+                  "count_accumulator": null,
+                  "pair_row_chunk_size": null,
+                  "estimated_pair_workspace_bytes": 0,
+                  "pair_route_reason": "atomic",
+                  "unique_signature_bytes": 0
+                },
+                {
+                  "round": 1,
+                  "colors": 7,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      32
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      192
+                    ],
+                    [
+                      3,
+                      32
+                    ],
+                    [
+                      4,
+                      32
+                    ],
+                    [
+                      5,
+                      512
+                    ],
+                    [
+                      6,
+                      288
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      32
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      192
+                    ],
+                    [
+                      3,
+                      32
+                    ],
+                    [
+                      4,
+                      32
+                    ],
+                    [
+                      5,
+                      512
+                    ],
+                    [
+                      6,
+                      288
+                    ]
+                  ],
+                  "left_histogram_classes": 7,
+                  "right_histogram_classes": 7,
+                  "left_state_count": 1089,
+                  "right_state_count": 1089,
+                  "left_histogram_digest": "44fbe56e7c396e1171443e28805c2bbb",
+                  "right_histogram_digest": "44fbe56e7c396e1171443e28805c2bbb",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": 3,
+                  "pair_kernel": "count",
+                  "count_accumulator": "float64",
+                  "pair_row_chunk_size": 32,
+                  "estimated_pair_workspace_bytes": 189288,
+                  "pair_route_reason": "palette",
+                  "unique_signature_bytes": 119
+                },
+                {
+                  "round": 2,
+                  "colors": 7,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      32
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      192
+                    ],
+                    [
+                      3,
+                      32
+                    ],
+                    [
+                      4,
+                      32
+                    ],
+                    [
+                      5,
+                      512
+                    ],
+                    [
+                      6,
+                      288
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      32
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      192
+                    ],
+                    [
+                      3,
+                      32
+                    ],
+                    [
+                      4,
+                      32
+                    ],
+                    [
+                      5,
+                      512
+                    ],
+                    [
+                      6,
+                      288
+                    ]
+                  ],
+                  "left_histogram_classes": 7,
+                  "right_histogram_classes": 7,
+                  "left_state_count": 1089,
+                  "right_state_count": 1089,
+                  "left_histogram_digest": "44fbe56e7c396e1171443e28805c2bbb",
+                  "right_histogram_digest": "44fbe56e7c396e1171443e28805c2bbb",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": 7,
+                  "pair_kernel": "count",
+                  "count_accumulator": "float64",
+                  "pair_row_chunk_size": 32,
+                  "estimated_pair_workspace_bytes": 1113288,
+                  "pair_route_reason": "palette",
+                  "unique_signature_bytes": 399
+                }
+              ],
+              "recorded_signatures_complete": true,
+              "stop_reason": "stable",
+              "backend": "joint-exact-adaptive-fwl",
+              "exact": true,
+              "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision"
+            }
+          },
+          "line_depth_one": {
+            "elapsed_seconds": 0.019453000000794418,
+            "result": {
+              "paper_k": 3,
+              "arity": 2,
+              "left_order": 128,
+              "right_order": 128,
+              "distinguished": true,
+              "stable": false,
+              "first_separating_round": 1,
+              "rounds_executed": 1,
+              "round_trace": [
+                {
+                  "round": 0,
+                  "colors": 3,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      128
+                    ],
+                    [
+                      1,
+                      2336
+                    ],
+                    [
+                      2,
+                      13920
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      128
+                    ],
+                    [
+                      1,
+                      2336
+                    ],
+                    [
+                      2,
+                      13920
+                    ]
+                  ],
+                  "left_histogram_classes": 3,
+                  "right_histogram_classes": 3,
+                  "left_state_count": 16384,
+                  "right_state_count": 16384,
+                  "left_histogram_digest": "9df8d6752a0752a79675f61792c40df3",
+                  "right_histogram_digest": "9df8d6752a0752a79675f61792c40df3",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": null,
+                  "pair_kernel": "atomic",
+                  "count_accumulator": null,
+                  "pair_row_chunk_size": null,
+                  "estimated_pair_workspace_bytes": 0,
+                  "pair_route_reason": "atomic",
+                  "unique_signature_bytes": 0
+                },
+                {
+                  "round": 1,
+                  "colors": 19,
+                  "distinguished": true,
+                  "left_histogram": [
+                    [
+                      0,
+                      96
+                    ],
+                    [
+                      1,
+                      32
+                    ],
+                    [
+                      2,
+                      576
+                    ],
+                    [
+                      3,
+                      384
+                    ],
+                    [
+                      4,
+                      192
+                    ],
+                    [
+                      5,
+                      192
+                    ],
+                    [
+                      6,
+                      800
+                    ],
+                    [
+                      7,
+                      192
+                    ],
+                    [
+                      8,
+                      5376
+                    ],
+                    [
+                      9,
+                      1536
+                    ],
+                    [
+                      10,
+                      864
+                    ],
+                    [
+                      11,
+                      2112
+                    ],
+                    [
+                      12,
+                      2112
+                    ],
+                    [
+                      13,
+                      384
+                    ],
+                    [
+                      14,
+                      576
+                    ],
+                    [
+                      15,
+                      576
+                    ],
+                    [
+                      17,
+                      192
+                    ],
+                    [
+                      18,
+                      192
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      96
+                    ],
+                    [
+                      1,
+                      32
+                    ],
+                    [
+                      2,
+                      576
+                    ],
+                    [
+                      3,
+                      384
+                    ],
+                    [
+                      4,
+                      192
+                    ],
+                    [
+                      5,
+                      192
+                    ],
+                    [
+                      6,
+                      800
+                    ],
+                    [
+                      7,
+                      192
+                    ],
+                    [
+                      8,
+                      5472
+                    ],
+                    [
+                      9,
+                      1152
+                    ],
+                    [
+                      10,
+                      1440
+                    ],
+                    [
+                      11,
+                      2112
+                    ],
+                    [
+                      12,
+                      2112
+                    ],
+                    [
+                      14,
+                      576
+                    ],
+                    [
+                      15,
+                      576
+                    ],
+                    [
+                      16,
+                      96
+                    ],
+                    [
+                      17,
+                      192
+                    ],
+                    [
+                      18,
+                      192
+                    ]
+                  ],
+                  "left_histogram_classes": 18,
+                  "right_histogram_classes": 18,
+                  "left_state_count": 16384,
+                  "right_state_count": 16384,
+                  "left_histogram_digest": "194c3e134dc799852cae0766ad355c94",
+                  "right_histogram_digest": "a035bd8be199f72af3756c917eb83aa6",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": 3,
+                  "pair_kernel": "count",
+                  "count_accumulator": "float64",
+                  "pair_row_chunk_size": 32,
+                  "estimated_pair_workspace_bytes": 1026048,
+                  "pair_route_reason": "palette",
+                  "unique_signature_bytes": 323
+                }
+              ],
+              "recorded_signatures_complete": true,
+              "stop_reason": "distinguished",
+              "backend": "joint-exact-adaptive-fwl",
+              "exact": true,
+              "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision"
+            }
+          }
+        },
+        {
+          "left_rook_modules": 1,
+          "right_rook_modules": 2,
+          "root": {
+            "elapsed_seconds": 0.003824042003543582,
+            "result": {
+              "paper_k": 3,
+              "arity": 2,
+              "left_order": 33,
+              "right_order": 33,
+              "distinguished": false,
+              "stable": true,
+              "first_separating_round": null,
+              "rounds_executed": 2,
+              "round_trace": [
+                {
+                  "round": 0,
+                  "colors": 3,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      33
+                    ],
+                    [
+                      1,
+                      256
+                    ],
+                    [
+                      2,
+                      800
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      33
+                    ],
+                    [
+                      1,
+                      256
+                    ],
+                    [
+                      2,
+                      800
+                    ]
+                  ],
+                  "left_histogram_classes": 3,
+                  "right_histogram_classes": 3,
+                  "left_state_count": 1089,
+                  "right_state_count": 1089,
+                  "left_histogram_digest": "f280b55615cbf721d49e8920f6a89274",
+                  "right_histogram_digest": "f280b55615cbf721d49e8920f6a89274",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": null,
+                  "pair_kernel": "atomic",
+                  "count_accumulator": null,
+                  "pair_row_chunk_size": null,
+                  "estimated_pair_workspace_bytes": 0,
+                  "pair_route_reason": "atomic",
+                  "unique_signature_bytes": 0
+                },
+                {
+                  "round": 1,
+                  "colors": 7,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      32
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      192
+                    ],
+                    [
+                      3,
+                      32
+                    ],
+                    [
+                      4,
+                      32
+                    ],
+                    [
+                      5,
+                      512
+                    ],
+                    [
+                      6,
+                      288
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      32
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      192
+                    ],
+                    [
+                      3,
+                      32
+                    ],
+                    [
+                      4,
+                      32
+                    ],
+                    [
+                      5,
+                      512
+                    ],
+                    [
+                      6,
+                      288
+                    ]
+                  ],
+                  "left_histogram_classes": 7,
+                  "right_histogram_classes": 7,
+                  "left_state_count": 1089,
+                  "right_state_count": 1089,
+                  "left_histogram_digest": "44fbe56e7c396e1171443e28805c2bbb",
+                  "right_histogram_digest": "44fbe56e7c396e1171443e28805c2bbb",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": 3,
+                  "pair_kernel": "count",
+                  "count_accumulator": "float64",
+                  "pair_row_chunk_size": 32,
+                  "estimated_pair_workspace_bytes": 189288,
+                  "pair_route_reason": "palette",
+                  "unique_signature_bytes": 119
+                },
+                {
+                  "round": 2,
+                  "colors": 7,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      32
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      192
+                    ],
+                    [
+                      3,
+                      32
+                    ],
+                    [
+                      4,
+                      32
+                    ],
+                    [
+                      5,
+                      512
+                    ],
+                    [
+                      6,
+                      288
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      32
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      192
+                    ],
+                    [
+                      3,
+                      32
+                    ],
+                    [
+                      4,
+                      32
+                    ],
+                    [
+                      5,
+                      512
+                    ],
+                    [
+                      6,
+                      288
+                    ]
+                  ],
+                  "left_histogram_classes": 7,
+                  "right_histogram_classes": 7,
+                  "left_state_count": 1089,
+                  "right_state_count": 1089,
+                  "left_histogram_digest": "44fbe56e7c396e1171443e28805c2bbb",
+                  "right_histogram_digest": "44fbe56e7c396e1171443e28805c2bbb",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": 7,
+                  "pair_kernel": "count",
+                  "count_accumulator": "float64",
+                  "pair_row_chunk_size": 32,
+                  "estimated_pair_workspace_bytes": 1113288,
+                  "pair_route_reason": "palette",
+                  "unique_signature_bytes": 399
+                }
+              ],
+              "recorded_signatures_complete": true,
+              "stop_reason": "stable",
+              "backend": "joint-exact-adaptive-fwl",
+              "exact": true,
+              "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision"
+            }
+          },
+          "line_depth_one": {
+            "elapsed_seconds": 0.01905079100106377,
+            "result": {
+              "paper_k": 3,
+              "arity": 2,
+              "left_order": 128,
+              "right_order": 128,
+              "distinguished": true,
+              "stable": false,
+              "first_separating_round": 1,
+              "rounds_executed": 1,
+              "round_trace": [
+                {
+                  "round": 0,
+                  "colors": 3,
+                  "distinguished": false,
+                  "left_histogram": [
+                    [
+                      0,
+                      128
+                    ],
+                    [
+                      1,
+                      2336
+                    ],
+                    [
+                      2,
+                      13920
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      128
+                    ],
+                    [
+                      1,
+                      2336
+                    ],
+                    [
+                      2,
+                      13920
+                    ]
+                  ],
+                  "left_histogram_classes": 3,
+                  "right_histogram_classes": 3,
+                  "left_state_count": 16384,
+                  "right_state_count": 16384,
+                  "left_histogram_digest": "9df8d6752a0752a79675f61792c40df3",
+                  "right_histogram_digest": "9df8d6752a0752a79675f61792c40df3",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": null,
+                  "pair_kernel": "atomic",
+                  "count_accumulator": null,
+                  "pair_row_chunk_size": null,
+                  "estimated_pair_workspace_bytes": 0,
+                  "pair_route_reason": "atomic",
+                  "unique_signature_bytes": 0
+                },
+                {
+                  "round": 1,
+                  "colors": 19,
+                  "distinguished": true,
+                  "left_histogram": [
+                    [
+                      0,
+                      96
+                    ],
+                    [
+                      1,
+                      32
+                    ],
+                    [
+                      2,
+                      576
+                    ],
+                    [
+                      3,
+                      384
+                    ],
+                    [
+                      4,
+                      192
+                    ],
+                    [
+                      5,
+                      192
+                    ],
+                    [
+                      6,
+                      800
+                    ],
+                    [
+                      7,
+                      192
+                    ],
+                    [
+                      8,
+                      5424
+                    ],
+                    [
+                      9,
+                      1344
+                    ],
+                    [
+                      10,
+                      1152
+                    ],
+                    [
+                      11,
+                      2112
+                    ],
+                    [
+                      12,
+                      2112
+                    ],
+                    [
+                      13,
+                      192
+                    ],
+                    [
+                      14,
+                      576
+                    ],
+                    [
+                      15,
+                      576
+                    ],
+                    [
+                      16,
+                      48
+                    ],
+                    [
+                      17,
+                      192
+                    ],
+                    [
+                      18,
+                      192
+                    ]
+                  ],
+                  "right_histogram": [
+                    [
+                      0,
+                      96
+                    ],
+                    [
+                      1,
+                      32
+                    ],
+                    [
+                      2,
+                      576
+                    ],
+                    [
+                      3,
+                      384
+                    ],
+                    [
+                      4,
+                      192
+                    ],
+                    [
+                      5,
+                      192
+                    ],
+                    [
+                      6,
+                      800
+                    ],
+                    [
+                      7,
+                      192
+                    ],
+                    [
+                      8,
+                      5472
+                    ],
+                    [
+                      9,
+                      1152
+                    ],
+                    [
+                      10,
+                      1440
+                    ],
+                    [
+                      11,
+                      2112
+                    ],
+                    [
+                      12,
+                      2112
+                    ],
+                    [
+                      14,
+                      576
+                    ],
+                    [
+                      15,
+                      576
+                    ],
+                    [
+                      16,
+                      96
+                    ],
+                    [
+                      17,
+                      192
+                    ],
+                    [
+                      18,
+                      192
+                    ]
+                  ],
+                  "left_histogram_classes": 19,
+                  "right_histogram_classes": 18,
+                  "left_state_count": 16384,
+                  "right_state_count": 16384,
+                  "left_histogram_digest": "04d82d1c8f0d3b819b896f1c9d7a2669",
+                  "right_histogram_digest": "a035bd8be199f72af3756c917eb83aa6",
+                  "left_histogram_complete": true,
+                  "right_histogram_complete": true,
+                  "incoming_colors": 3,
+                  "pair_kernel": "count",
+                  "count_accumulator": "float64",
+                  "pair_row_chunk_size": 32,
+                  "estimated_pair_workspace_bytes": 1026048,
+                  "pair_route_reason": "palette",
+                  "unique_signature_bytes": 323
+                }
+              ],
+              "recorded_signatures_complete": true,
+              "stop_reason": "distinguished",
+              "backend": "joint-exact-adaptive-fwl",
+              "exact": true,
+              "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
