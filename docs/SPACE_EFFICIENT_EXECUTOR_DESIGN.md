@@ -1,5 +1,10 @@
 # Exact execution of line-graph GNNs under a memory budget
 
+**Current decision (9 September):** the
+[end-to-end cost review](EXECUTOR_END_TO_END_DECISION.md) rejects uncached
+recursive tiling for the complete experiment. Further implementation requires
+a viable algorithm for complete later-layer contractions and readout.
+
 The candidate design combines **early-round state compression, algebraic
 rewriting of the native sine message, and a streamed reverse-mode schedule**.
 These address different sources of memory growth and can be used together.
