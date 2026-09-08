@@ -45,7 +45,13 @@ from ilg_tower.neural.cosparsify import (
     CoSpPPGNPlusPlusEncoder,
     prepare_cosparsify_backend,
 )
-from ilg_tower.neural.joint_ilg3 import JointILG3Encoder, prepare_joint_backend
+from ilg_tower.neural.gradient_replay import PairGradientReplay
+from ilg_tower.neural.joint_ilg3 import (
+    PAIR_CHUNK_SIZE,
+    REPLACEMENT_CHUNK_SIZE,
+    JointILG3Encoder,
+    prepare_joint_backend,
+)
 from ilg_tower.neural.matrix_backend import (
     MatrixBackendLimits,
     backend_cache_path,
@@ -76,9 +82,12 @@ class BrecTrainingConfig:
     orbital_preparation: str = "root_lifted"
     normalization: str = "layernorm"
     checkpoint_layers: bool = True
+    pair_gradient_replay: bool = False
     diagnostic_ridge: float = 1e-7
     fourier_transform_chunk_entries: int = 65536
     fourier_product_channel_chunk: int = 4
+    joint_pair_chunk_size: int = PAIR_CHUNK_SIZE
+    joint_replacement_chunk_size: int = REPLACEMENT_CHUNK_SIZE
 
     def __post_init__(self):
         for name in (
@@ -90,6 +99,8 @@ class BrecTrainingConfig:
             "batch_graphs",
             "fourier_transform_chunk_entries",
             "fourier_product_channel_chunk",
+            "joint_pair_chunk_size",
+            "joint_replacement_chunk_size",
         ):
             if type(getattr(self, name)) is not int or getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be a positive integer")
@@ -119,6 +130,8 @@ class BrecTrainingConfig:
             raise ValueError("ILG^r-3-GNN (joint messages) currently requires backend='dense'")
         if self.normalization not in ("none", "layernorm"):
             raise ValueError("unsupported normalization")
+        if type(self.pair_gradient_replay) is not bool:
+            raise ValueError("pair_gradient_replay must be Boolean")
         if self.orbital_preparation not in ("root_lifted", "predecessor"):
             raise ValueError("unsupported orbital preparation strategy")
         if self.output_dim < 2 or (self.adapter == "general" and self.output_dim % 2):
@@ -221,6 +234,14 @@ def make_model(config: BrecTrainingConfig) -> UniversalLineAdapter:
         layers=config.layers,
         normalization=config.normalization,
         checkpoint_layers=config.checkpoint_layers,
+        **(
+            {
+                "pair_chunk_size": config.joint_pair_chunk_size,
+                "replacement_chunk_size": config.joint_replacement_chunk_size,
+            }
+            if config.backbone == "jointilg3"
+            else {}
+        ),
     )
     return UniversalLineAdapter(encoder, config.depth, config.adapter).to(
         device=config.device, dtype=getattr(torch, config.dtype)
@@ -301,7 +322,11 @@ class _PlanStore:
             if self.config.backbone == "cospppgnpp":
                 backend = prepare_cosparsify_backend(backend)
             elif self.config.backbone == "jointilg3":
-                backend = prepare_joint_backend(backend)
+                backend = prepare_joint_backend(
+                    backend,
+                    pair_chunk_size=self.config.joint_pair_chunk_size,
+                    replacement_chunk_size=self.config.joint_replacement_chunk_size,
+                )
             self.disk_hits += int(getattr(backend, "cache_hit", False))
             self.estimates[key] = backend.memory_estimate(
                 self.config.hidden_dim,
@@ -340,9 +365,12 @@ def _preflight_pair(store, first, second, parameter_bytes):
     cpu_estimate = 0
     persistent_estimate = 0
     active_estimate = 0
-    # All branch checkpoint inputs coexist, but only one layer is actively
-    # recomputed/backpropagated at once. Non-checkpoint estimates remain summed.
+    graph_device_estimates = []
+    graph_persistent_estimates = []
+    # Root/top inputs coexist within each graph. Pair replay releases one
+    # graph's tape before building the other's; otherwise both tapes coexist.
     for graph in (first, second):
+        graph_device = graph_persistent = graph_active = 0
         depths = [store.config.depth]
         if store.config.adapter == "general" and store.config.depth:
             depths.append(0)
@@ -355,20 +383,30 @@ def _preflight_pair(store, first, second, parameter_bytes):
                 checkpoint_layers=store.config.checkpoint_layers,
             )
             if store.config.checkpoint_layers:
-                persistent_estimate += (
+                graph_persistent += (
                     estimate["checkpoint_input_estimate_bytes"]
                     + estimate["readout_mask_estimate_bytes"]
                 )
-                active_estimate = max(
-                    active_estimate,
+                graph_active = max(
+                    graph_active,
                     estimate["live_layer_reserve_bytes"]
                     + estimate["product_workspace_estimate_bytes"],
                 )
             else:
-                device_estimate += estimate["estimated_device_bytes"]
+                graph_device += estimate["estimated_device_bytes"]
             cpu_estimate += backend.cpu_plan_bytes
             del backend
-    device_estimate += persistent_estimate + active_estimate + 4 * parameter_bytes
+        graph_device_estimates.append(graph_device + graph_persistent + graph_active)
+        graph_persistent_estimates.append(graph_persistent)
+        device_estimate += graph_device
+        persistent_estimate += graph_persistent
+        active_estimate = max(active_estimate, graph_active)
+    if store.config.pair_gradient_replay:
+        device_estimate = max(graph_device_estimates)
+        persistent_estimate = max(graph_persistent_estimates)
+    else:
+        device_estimate += persistent_estimate + active_estimate
+    device_estimate += 4 * parameter_bytes
     if device_estimate > store.limits.hard_device_bytes:
         raise GraphResourceError("two-graph training estimate exceeds the hard device budget")
     if cpu_estimate > store.limits.max_cpu_plan_bytes:
@@ -378,6 +416,7 @@ def _preflight_pair(store, first, second, parameter_bytes):
         "retained_cpu_plan_bytes": cpu_estimate,
         "checkpoint_persistent_bytes": persistent_estimate,
         "checkpoint_active_peak_bytes": active_estimate,
+        "pair_gradient_replay": store.config.pair_gradient_replay,
     }
 
 
@@ -551,14 +590,24 @@ def train_cell(
                 count = min(config.batch_graphs // 2, config.relabelings - offset)
                 optimizer.zero_grad(set_to_none=False)
                 for index in range(offset, offset + count):
-                    first = _forward(model, store, graphs["main_left"][index])
-                    second = _forward(model, store, graphs["main_right"][index])
+                    if config.pair_gradient_replay:
+                        replay = PairGradientReplay(
+                            lambda index=index: _forward(model, store, graphs["main_left"][index]),
+                            lambda index=index: _forward(model, store, graphs["main_right"][index]),
+                        )
+                        first, second = replay.forward()
+                    else:
+                        first = _forward(model, store, graphs["main_left"][index])
+                        second = _forward(model, store, graphs["main_right"][index])
                     if not torch.isfinite(first).all() or not torch.isfinite(second).all():
                         raise FloatingPointError("nonfinite training embedding")
                     loss = training_loss(first, second, omit_root_order=omit_order)
                     if not torch.isfinite(loss):
                         raise FloatingPointError("nonfinite training loss")
-                    (loss / count).backward()
+                    if config.pair_gradient_replay:
+                        replay.backward(loss / count)
+                    else:
+                        (loss / count).backward()
                     epoch_loss += float(loss.detach().item())
                     del first, second, loss
                 if any(
@@ -616,6 +665,7 @@ def train_cell(
                         Path(__file__),
                         "src/ilg_tower/neural/backbones.py",
                         "src/ilg_tower/neural/universal_adapter.py",
+                        "src/ilg_tower/neural/gradient_replay.py",
                     ]
                     + (
                         ["src/ilg_tower/neural/cosparsify.py"]
@@ -726,6 +776,11 @@ def main(argv=None) -> int:
     parser.add_argument("--epochs", type=int, default=20)
     parser.add_argument("--normalization", choices=["none", "layernorm"], default="layernorm")
     parser.add_argument("--checkpoint-layers", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument(
+        "--pair-gradient-replay",
+        action="store_true",
+        help="recompute left/right graph forwards to retain one graph's autograd tape at a time",
+    )
     parser.add_argument("--preferred-device-gb", type=float, default=40)
     parser.add_argument("--hard-device-gb", type=float, default=80)
     parser.add_argument("--cpu-plan-gb", type=float, default=8)
@@ -735,6 +790,18 @@ def main(argv=None) -> int:
     parser.add_argument("--replacement-chunk-size", type=int, default=2048)
     parser.add_argument("--fourier-transform-chunk-entries", type=int, default=65536)
     parser.add_argument("--fourier-product-channel-chunk", type=int, default=4)
+    parser.add_argument(
+        "--joint-pair-chunk-size",
+        type=int,
+        default=PAIR_CHUNK_SIZE,
+        help="jointilg3 only: target pairs per message tile; larger tiles use more memory",
+    )
+    parser.add_argument(
+        "--joint-replacement-chunk-size",
+        type=int,
+        default=REPLACEMENT_CHUNK_SIZE,
+        help="jointilg3 only: replacement vertices per message tile; all replacements are retained",
+    )
     args = parser.parse_args(argv)
     if any(index not in range(400) for index in args.pair_indices):
         parser.error("pair indices must be main BREC rows 0..399")
@@ -761,6 +828,7 @@ def main(argv=None) -> int:
             "src/ilg_tower/neural/backbones.py",
             "src/ilg_tower/neural/matrix_backend.py",
             "src/ilg_tower/neural/universal_adapter.py",
+            "src/ilg_tower/neural/gradient_replay.py",
             "src/ilg_tower/graphs.py",
             "src/ilg_tower/neural/line_adapter.py",
             "experiments/brec/common.py",
@@ -805,8 +873,11 @@ def main(argv=None) -> int:
                     epochs=args.epochs,
                     normalization=args.normalization,
                     checkpoint_layers=args.checkpoint_layers,
+                    pair_gradient_replay=args.pair_gradient_replay,
                     fourier_transform_chunk_entries=args.fourier_transform_chunk_entries,
                     fourier_product_channel_chunk=args.fourier_product_channel_chunk,
+                    joint_pair_chunk_size=args.joint_pair_chunk_size,
+                    joint_replacement_chunk_size=args.joint_replacement_chunk_size,
                 )
                 for index in args.pair_indices:
                     destination = (

@@ -272,7 +272,8 @@ def test_cli_resume_validates_result_and_checkpoint_fingerprints(tmp_path, monke
         train_brec.main([*args, "--resume"])
 
 
-def test_checkpoint_pair_preflight_sums_retained_inputs_and_maximizes_active_layer():
+@pytest.mark.parametrize("replay", [False, True])
+def test_checkpoint_pair_preflight_sums_retained_inputs_and_maximizes_active_layer(replay):
     class Backend:
         cpu_plan_bytes = 7
 
@@ -286,13 +287,73 @@ def test_checkpoint_pair_preflight_sums_retained_inputs_and_maximizes_active_lay
             }
 
     store = SimpleNamespace(
-        config=_config(depth=1, checkpoint_layers=True),
+        config=_config(depth=1, checkpoint_layers=True, pair_gradient_replay=replay),
         limits=MatrixBackendLimits(),
         load=lambda graph, depth: Backend(),
     )
     result = _preflight_pair(store, _graph(), _graph(), parameter_bytes=2)
-    assert result["estimated_device_bytes"] == 4 * 15 + 37 + 4 * 2
+    assert result["estimated_device_bytes"] == (2 if replay else 4) * 15 + 37 + 4 * 2
     assert result["retained_cpu_plan_bytes"] == 4 * 7
+    assert result["pair_gradient_replay"] == replay
+
+
+@pytest.mark.parametrize("backbone", ["ppgnpp", "g2n2", "jointilg3"])
+def test_replayed_training_matches_saved_weights_and_epoch_losses(backbone, tmp_path):
+    records, weights = [], []
+    for replay in (False, True):
+        path = tmp_path / f"weights-{replay}.pt"
+        result = train_cell(
+            _graph(),
+            _graph(triangle=True),
+            pair_index=0,
+            config=_config(
+                backbone=backbone,
+                depth=1,
+                checkpoint_layers=True,
+                pair_gradient_replay=replay,
+                epochs=2,
+            ),
+            cache_dir=tmp_path / "plans",
+            checkpoint_path=path,
+        )
+        assert result["status"] == "completed", result.get("error")
+        records.append(result)
+        weights.append(torch.load(path, weights_only=True)["state_dict"])
+    assert records[0]["optimizer_steps"] == records[1]["optimizer_steps"]
+    assert records[0]["epoch_losses"] == pytest.approx(records[1]["epoch_losses"], abs=1e-12)
+    for key, expected in weights[0].items():
+        torch.testing.assert_close(expected, weights[1][key], rtol=2e-10, atol=2e-12, msg=key)
+
+
+def test_pair_replay_configuration_rejects_non_boolean():
+    with pytest.raises(ValueError, match="pair_gradient_replay must be Boolean"):
+        _config(pair_gradient_replay=1)
+
+
+@pytest.mark.parametrize("checkpoint", [False, True])
+def test_pair_replay_preflight_maximizes_whole_graph_cost(checkpoint):
+    def backend(graph, depth):
+        return SimpleNamespace(
+            cpu_plan_bytes=7,
+            memory_estimate=lambda *args, **kwargs: {
+                "estimated_device_bytes": 40 if graph.order == 4 else 70,
+                "checkpoint_input_estimate_bytes": 10 if graph.order == 4 else 20,
+                "readout_mask_estimate_bytes": 5,
+                "live_layer_reserve_bytes": 30 if graph.order == 4 else 20,
+                "product_workspace_estimate_bytes": 7,
+            },
+        )
+
+    store = SimpleNamespace(
+        config=_config(depth=1, checkpoint_layers=checkpoint, pair_gradient_replay=True),
+        limits=MatrixBackendLimits(),
+        load=backend,
+    )
+    result = _preflight_pair(store, _graph(4), _graph(5), parameter_bytes=2)
+    # Root/top still coexist. Each graph's persistent and active costs must
+    # be combined before taking the peak across the two graph executions.
+    assert result["estimated_device_bytes"] == (77 if checkpoint else 140) + 8
+    assert result["retained_cpu_plan_bytes"] == 28
 
 
 def test_nonfinite_model_output_cannot_leak_nan_into_durable_json(tmp_path, monkeypatch):

@@ -72,7 +72,12 @@ def test_joint_training_cost_and_saved_weight_audit(tmp_path, monkeypatch, check
     record.update(
         dataset_sha256=BREC_ARTIFACT_SHA256,
         source_manifest=source_manifest(
-            ["experiments/neural/train_brec.py", *audit.ARCHITECTURE_SOURCES, *added],
+            [
+                "experiments/neural/train_brec.py",
+                "src/ilg_tower/neural/gradient_replay.py",
+                *audit.ARCHITECTURE_SOURCES,
+                *added,
+            ],
             root=audit.ROOT,
         ),
     )

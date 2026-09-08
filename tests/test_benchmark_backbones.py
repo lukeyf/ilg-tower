@@ -62,6 +62,36 @@ def test_cost_resource_failure_retains_outcome(tmp_path):
     assert "median_seconds" not in r
 
 
+@pytest.mark.parametrize("backbone", ["ppgnpp", "g2n2", "jointilg3"])
+def test_pair_replay_cost_uses_same_outputs_and_records_recomputation(backbone, tmp_path):
+    config = BrecTrainingConfig(
+        backbone=backbone,
+        depth=1,
+        hidden_dim=3,
+        layers=1,
+        device="cpu",
+        dtype="float64",
+        backend="dense",
+    )
+    results = [
+        benchmark_cell(
+            *graphs(),
+            config=replace(config, pair_gradient_replay=replay),
+            cache_dir=tmp_path,
+            warmup=0,
+            repeats=2,
+        )
+        for replay in (False, True)
+    ]
+    assert all(result["status"] == "completed" for result in results), results
+    assert results[0]["initial_outputs"] == results[1]["initial_outputs"]
+    assert (
+        results[1]["preflight"]["estimated_device_bytes"]
+        < results[0]["preflight"]["estimated_device_bytes"]
+    )
+    assert "recomputed forwards to backward time" in results[1]["measurement_note"]
+
+
 def _estimate_store(*, device="cuda", cpu_bytes=10):
     limits = MatrixBackendLimits(
         preferred_device_bytes=100, hard_device_bytes=200, max_cpu_plan_bytes=100

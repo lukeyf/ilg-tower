@@ -37,6 +37,7 @@ from experiments.neural.train_brec import (
     training_loss,
 )
 from ilg_tower.graphs import GraphResourceError
+from ilg_tower.neural.gradient_replay import PairGradientReplay
 from ilg_tower.neural.matrix_backend import MatrixBackendLimits, root_graph_digest
 
 
@@ -185,8 +186,14 @@ def benchmark_cell(
             optimizer.zero_grad(set_to_none=False)
             synchronize()
             before = perf_counter()
-            first = model(left, *prepared[0])
-            second = model(right, *prepared[1])
+            if config.pair_gradient_replay:
+                replay = PairGradientReplay(
+                    lambda: model(left, *prepared[0]), lambda: model(right, *prepared[1])
+                )
+                first, second = replay.forward()
+            else:
+                first = model(left, *prepared[0])
+                second = model(right, *prepared[1])
             loss = training_loss(
                 first,
                 second,
@@ -203,7 +210,10 @@ def benchmark_cell(
                 ]
             synchronize()
             before = perf_counter()
-            loss.backward()
+            if config.pair_gradient_replay:
+                replay.backward(loss)
+            else:
+                loss.backward()
             synchronize()
             backward_seconds = perf_counter() - before
             if any(
@@ -256,6 +266,7 @@ def benchmark_cell(
             "generator preparation is included in preparation and elapsed time; "
             "device-wide driver and other processes are not measured; "
             "warmup=0 includes first-step Adam initialization; zero_grad is outside phase timings"
+            "; pair gradient replay, when enabled, charges recomputed forwards to backward time"
         )
         gc.collect()
     return result
@@ -285,9 +296,26 @@ def main(argv=None):
     parser.add_argument("--hidden-dim", type=int, default=32)
     parser.add_argument("--layers", type=int, default=4)
     parser.add_argument("--normalization", choices=["none", "layernorm"], default="layernorm")
+    parser.add_argument(
+        "--pair-gradient-replay",
+        action="store_true",
+        help="recompute left/right graph forwards to retain one graph's autograd tape at a time",
+    )
     parser.add_argument("--max-orbitals", type=int, default=2_000_000)
     parser.add_argument("--fourier-transform-chunk-entries", type=int, default=65536)
     parser.add_argument("--fourier-product-channel-chunk", type=int, default=4)
+    parser.add_argument(
+        "--joint-pair-chunk-size",
+        type=int,
+        default=BrecTrainingConfig.joint_pair_chunk_size,
+        help="jointilg3 only: target pairs per message tile; larger tiles use more memory",
+    )
+    parser.add_argument(
+        "--joint-replacement-chunk-size",
+        type=int,
+        default=BrecTrainingConfig.joint_replacement_chunk_size,
+        help="jointilg3 only: replacement vertices per message tile; all replacements are retained",
+    )
     parser.add_argument("--warmup", type=int, default=1)
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--seed", type=int, default=100)
@@ -326,8 +354,11 @@ def main(argv=None):
         dtype=args.dtype,
         seed=args.seed,
         normalization=args.normalization,
+        pair_gradient_replay=args.pair_gradient_replay,
         fourier_transform_chunk_entries=args.fourier_transform_chunk_entries,
         fourier_product_channel_chunk=args.fourier_product_channel_chunk,
+        joint_pair_chunk_size=args.joint_pair_chunk_size,
+        joint_replacement_chunk_size=args.joint_replacement_chunk_size,
     )
     root = Path(__file__).resolve().parents[2]
     manifest = source_manifest(
@@ -342,6 +373,7 @@ def main(argv=None):
             "experiments/brec/audit_cfi_backbones.py",
             "publication/evidence/brec_cfi_backbone_manifest_v2.json",
             "src/ilg_tower/neural/universal_adapter.py",
+            "src/ilg_tower/neural/gradient_replay.py",
             "src/ilg_tower/graphs.py",
             "src/ilg_tower/neural/line_adapter.py",
             "experiments/brec/common.py",
