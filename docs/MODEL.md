@@ -1,5 +1,24 @@
 # Model architecture
 
+## Universal graph-learning adapters
+
+The current paper instantiates `UniversalLineAdapter` with `PPGNPlusPlusEncoder`
+and `G2N2Encoder`. General mode concatenates a shared encoder on the root and
+final line graph. Connected mode appends exact root order to the final graph
+embedding. The latter covers disappearing paths and the Whitney exception.
+
+Both backbones use `DensePairBackend` or `OrbitalPairBackend`. Weighted class
+products, transposes, diagonal/vertex operations and readouts preserve the dense
+neural function for every parameter setting. The orbital custom backward
+recomputes bounded replacement chunks; this addresses the activation-retention
+limitation of the earlier exploratory factored layer documented below.
+
+See [paper-equation implementations](BACKBONE_IMPLEMENTATIONS.md) and
+[BREC/CUDA instructions](BREC_NEURAL_RUNBOOK.md). The family-level theorem is
+conditional on a 3-WL-equivalent encoder family; finite trained instances need
+empirical evaluation. Exact BREC results are not neural measurements.
+
+
 ## Exact invariant
 
 The primary finite-depth algorithm implements the endpoint theorem for stable
@@ -102,16 +121,18 @@ On validated integer one-hot input, the uncompressed features are an exact
 one-round 2-FWL signature before canonical relabeling.  Floating soft channels
 give a differentiable neural feature.  A learned compression may collide, so
 the exact interpretation does not transfer to arbitrary weights.  An exact
-bounded-order model needs sufficient rounds plus injective signature and
-histogram/cumulative readouts.  Pair comparison also needs aligned input
+bounded-order model needs sufficient rounds plus an injective top-signature
+readout and a separately protected root loss ledger; the existing cumulative
+readout is only an exploratory baseline.  Pair comparison also needs aligned input
 channels and shared next-color canonicalization across both graphs.  A
 deployed system should compare the integer certificate directly alongside
 learned residual features; merely feeding it to an unconstrained learned head
 does not protect its distinctions.
 
-## Cumulative readout
+## Exploratory cumulative neural readout
 
-Each line depth has a separate readout position.  Missing deeper levels are
+The generic neural adapter is not the primary endpoint algorithm.  Each line
+depth has a separate readout position.  Missing deeper levels are
 zero padded, then all positions are concatenated for the graph head.  This is
 useful for budget-adaptive prefixes, but only a complete prefix through depth
 `r` has the full finite-depth `ILG^r` interpretation.  Every supplied prefix
@@ -120,14 +141,14 @@ retains root-level isolate information and earlier distinctions.
 The present model shares pair-backbone weights across line depths.  Unshared
 weights and learned line-feature propagation are future ablations.
 
-## Recommended optimized execution stack
+## Optional future architecture work
 
-The publication model should combine complementary optimizations rather than
-rely on one dense kernel:
+The following would belong to a separately evaluated architecture paper, not
+to the present theory-first claim.  They remain engineering directions rather
+than measured deep-tower results:
 
-1. **Invariant growth routing.** Forecast every requested line order and pair
-   budget before construction. Select the longest cumulative prefix that fits
-   a declared per-graph budget, and record the decision in the result.
+1. **Invariant growth routing.** Forecast the prescribed top order and pair
+   budget before construction, and record resource-limit aborts as unresolved.
 2. **Endpoint-native construction.** Carry only parent endpoint tables into
    the final neural level; do not build an unused final adjacency.
 3. **Connectivity sparsification.** Apply the AAAI 2026 Co-Sparsify

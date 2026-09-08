@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "ILG Tower: Iterated line-graph depth and Weisfeiler-Leman dimension"
+title: "Complete Graph Encoders via Iterated Line Graphs"
 message: "If you use this software, please cite this repository."
 type: software
 version: 0.1.0

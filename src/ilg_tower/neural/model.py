@@ -1,4 +1,4 @@
-"""Cumulative-depth neural ILG^r-3-WL model."""
+"""Optional cumulative neural baseline for ILG-depth experiments."""
 
 from __future__ import annotations
 
@@ -45,12 +45,16 @@ class LevelInput:
 
 
 class CumulativeILG3Model(nn.Module):
-    """Pair-state GNN over all line levels from zero through ``max_depth``.
+    """Optional pair-state baseline over levels zero through ``max_depth``.
 
-    The cumulative readout is required for the unrestricted simple-graph
-    theorem: a deepest-only line graph forgets isolates and the componentwise
-    triangle/claw choice.  The pair backbone is shared across line depth,
-    while each depth has its own readout map and position in the final
+    This class predates the ledger-plus-top endpoint executor and deliberately
+    retains a learned readout at every supplied depth.  The stable paper-3
+    endpoint theorem says those intermediate *exact distinguishing
+    partitions* are redundant once the root loss ledger is protected; it does
+    not identify finite-width learned features or their optimization behavior.
+    Accordingly this model remains an exploratory cumulative baseline, not the
+    theorem's primary algorithm.  Its pair backbone is shared across depth,
+    while each depth has its own readout and position in the final
     concatenation.
     """
 
@@ -182,12 +186,13 @@ class CumulativeILG3Model(nn.Module):
         return self.depth_readouts[depth](torch.cat((pair_pool, object_pool), dim=-1))
 
     def forward(self, levels: list[LevelInput] | tuple[LevelInput, ...]) -> Tensor:
-        """Encode an available cumulative prefix of the configured tower.
+        """Encode an available cumulative prefix for the optional baseline.
 
         Supplying fewer than ``max_depth + 1`` levels is supported for
-        budget-adaptive inference and zero-pads omitted positions.  Only a
-        complete prefix through depth ``r`` has the full finite-depth
-        ``ILG^r`` architecture interpretation.
+        budget-adaptive inference and zero-pads omitted positions. A complete
+        prefix through depth ``r`` defines this baseline's
+        multilevel architecture; it is not required by the stable exact
+        ledger-plus-top decision algorithm.
         """
 
         if not levels:

@@ -1,82 +1,81 @@
-# ILG Tower
+# Complete Graph Encoders via Iterated Line Graphs
 
-Exact endpoint theory and algorithms for iterated-line-graph depth versus
-Weisfeiler--Leman dimension.
+This repository contains the theory, exact evidence and graph-learning code for
+iterated line-graph adapters. The companion manuscript is in
+`../ilg-tower-iclr-paper`.
 
-This repository implements the exact line-depth invariant
+Every non-isomorphic finite simple graph pair is separated by 3-WL at some
+finite line depth. No uniform finite depth suffices, and every additional depth
+strictly increases the root-plus-top encoder family's expressivity. Here 3-WL uses
+the companion paper's convention: joint ordered-pair refinement, or 2-FWL.
 
-$$
-\operatorname{ILG}^{r}\text{-}k\operatorname{WL}(G)
-=
-k\operatorname{WL}(L^r(G)),
-$$
+The **universal adapter** applies an existing backbone to `G` and `L^r(G)` and
+concatenates their outputs. On connected graphs, the final output plus the
+original vertex count suffices. That scalar handles the Whitney ambiguity and
+short paths that vanish under iteration. These are family-level expressivity
+statements, not guarantees about every trained finite network.
 
-and, for stable paper-3 WL, its theorem-equivalent endpoint executor.  The
-executor compares the root loss ledger with one requested top signature,
-without running WL at intermediate depths.  The full cumulative executor is
-retained as validation and diagnostic infrastructure.
+## Graph-learning implementation
 
-## Main result and computational verdict
+- Paper-equation PPGN++ and G²N² encoders, sharing the same matrix interface.
+- General root-plus-top and connected final-plus-order adapters.
+- Dense reference execution and exact weighted orbital execution, including
+  streamed custom backward and optional layer checkpointing.
+- Optional real Fourier products for verified commuting-involution actions,
+  preserving the same spatial network and first-order gradients.
+- Reproducible BREC training and resource tooling, with independent relabeling
+  controls, source manifests and explicit failure outcomes.
+- Preferred 40 GB / hard 80 GB device budgets. Preflight estimates are distinct
+  from measured CUDA peaks; local validation uses CPU, with CUDA tests ready.
 
-The manuscript's **Line-WL Tower Theorem** says that two finite simple graphs are
-isomorphic if their iterated line graphs are paper-3-WL equivalent at every
-depth. Here paper 3-WL means ordered-pair 2-FWL, equivalently the usual
-3-WL-level pair mechanism used by PPGN.
-
-The Lean development has checked the growing compiler foundation, including
-the new fixed-depth odd endpoint compiler from a root residual context and
-odd-depth 3-WL equivalence.  The unrestricted tower implication itself remains
-a target proposition until the oriented tuple-frame and global reduction are
-kernel-checked; see [the Lean status](lean/README.md).
-
-The computational conclusion is deliberately conditional:
-
-- for bounded-degree inputs and a small fixed $r$, the transformed order
-  remains $O_r(n)$, so the pair model retains $O_r(n^2)$ state and
-  $O_r(n^3)$ replacement work;
-- root paper-$k$-WL uses $n^{k-1}$ tuple states and $n^k$ replacement
-  work;
-- line depth can therefore be a cheaper expressivity axis at shallow depth,
-  but measured execution/scaling claims in this package stop at depth one and
-  the method is **not** uniformly cheaper;
-- cubic CFI families can require $\Omega(n)$ line depth, where a literal
-  line tower reaches $2^{\Omega(n^2)}$ vertices, worse than the
-  $2^{\Theta(n\log n)}$ tuple scale of worst-case linear-dimensional root
-  WL.
-
-See the [theorem scope and conventions](docs/THEORY.md) and the
-[full complexity and literature analysis](docs/COMPLEXITY.md).
-
-## What is implemented
-
-- a stable paper-3 ledger-plus-top endpoint comparison;
-- a cumulative-history executor for theorem validation and per-depth audits;
-- endpoint-native line graphs with exact pre-allocation limits;
-- collision-safe exact-depth joint paper-$k$-WL for $k\ge3$;
-- exact growth and tuple-resource forecasts;
-- resumable content-addressed experiment records with source provenance;
-- optional neural baselines: an exact affine factorization of the paper-3
-  recurrence, a PPGN/2-FGNN-style matrix-product layer, and an exploratory
-  cumulative readout;
-- pinned BREC growth and exact-oracle audits, plus exploratory neural and
-  scaling runners.
-
-The exact oracle supports arbitrary paper $k$. The optional neural baseline
-currently specializes to paper $k=3$; higher-$k$ neural tensors are left as
-an explicit future baseline rather than hidden behind an impractical generic
-implementation.
-
-## Installation
+The exact cumulative BREC profile through depths 0–6 is
+**270, 359, 360, 399, 399, 399, 400**. The last pair's depth-six minimum uses
+lower and upper certificates; its billion-vertex sixth line graph was not
+directly refined. Neural scores and measured GPU costs remain **unmeasured**.
+No exact score is substituted for a trained model's result.
 
 ```bash
-python -m pip install -e '.[dev]'
+python -m pip install -e '.[dev,orbital]'
 ```
 
-For the neural model:
+Run from this editable checkout: optional orbital preparation uses repository
+experiment helpers. See [the backbone audit](docs/BACKBONE_IMPLEMENTATIONS.md)
+and [the BREC/CUDA runbook](docs/BREC_NEURAL_RUNBOOK.md) for source pins,
+configuration and execution. Earlier exploratory models below remain available;
+the new reference models are `PPGNPlusPlusEncoder` and `G2N2Encoder`.
+The [release validation record](docs/RELEASE_VALIDATION_2026-09-08.md) separates
+passing neural/package checks from known failures in older exploratory tests.
 
-```bash
-python -m pip install -e '.[dev,neural]'
+```python
+from ilg_tower import index_graph
+from ilg_tower.neural import (
+    PPGNPlusPlusEncoder,
+    UniversalLineAdapter,
+    build_line_backend,
+)
+
+graph = index_graph([(0, 1), (1, 2), (2, 0)], nodes=range(3))
+root = build_line_backend(graph, depth=0, kind="dense")
+top = build_line_backend(graph, depth=2, kind="dense")
+model = UniversalLineAdapter(PPGNPlusPlusEncoder(), depth=2, mode="general")
+z = model(graph, top, root_backend=root)
+z.square().sum().backward()
 ```
+
+## Proof and cost scope
+
+Lean checks the closed high-degree coordinate construction and all-graph
+endpoint criterion. Unrestricted completeness retains the cited eventual-growth
+and connected Whitney theorems as explicit arguments; the counting-logic/CFI
+lower bound is not claimed as a completed Lean proof. New adapter-family and
+finite regrouping modules state their premises explicitly. See
+[the formalization](lean/README.md) and [the declaration index](lean/TOWER_THEOREM_INDEX.md).
+
+Fixed depth and bounded root degree preserve linear carrier order, but the
+constant grows rapidly. Cubic CFI families can require linear line depth and
+literal carrier size `2^{Ω(n²)}`. Exact class compression can reduce neural
+feature storage dramatically; preparation and replacement work remain costs.
+See [the theory](docs/THEORY.md) and [complexity analysis](docs/COMPLEXITY.md).
 
 ## Exact comparison
 
@@ -206,9 +205,12 @@ The persistent exact-color quotient remains future work.
 Retained, content-addressed development evidence lives under
 [`publication/evidence`](publication/evidence/README.md): the full 800-graph
 growth audit, the bounded 24-pair/72-depth count-versus-multiset parity audit,
-and the machine-local coherent crossover grid. These records bind the pinned
-BREC digest, configuration, runtime, and source manifest; rerun them before a
-release after any covered source changes.
+the machine-local coherent crossover grid, and the exact pair-354
+minimum-depth-six certificate.  The latter binds the complete depth-five
+Duplicator witness to the exact-positive depth-six coherent macro separator;
+it is not a full sixth-carrier execution or a scalability result.  These
+records bind the pinned BREC digest, configuration, runtime, and source
+manifest; rerun them before a release after any covered source changes.
 
 See [experiments/README.md](experiments/README.md) for provenance and resume
 semantics.

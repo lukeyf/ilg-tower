@@ -1,0 +1,913 @@
+{
+  "claim": {
+    "depth": 6,
+    "equality_ancestry_weights": [
+      1,
+      6,
+      15,
+      20,
+      15,
+      6,
+      1
+    ],
+    "equality_iff_canonical_six_edge_path": true,
+    "minimum_ancestry_energy": 924,
+    "next_energy": 926,
+    "universal_for_finite_simple_graphs": true
+  },
+  "content_sha256": "076b5883212d70646b5d3abf219baf823973ad72490149d8ea9d66e0966e7911",
+  "elapsed_seconds": 7.2703407920198515,
+  "enumeration": {
+    "catalogue_sha256": "90f8c53d963bc6d21a4f66f41c6bbf1a447f2eb7370b53f2a0fdb72b4ff0de4c",
+    "connected_unlabeled_support_graphs": 52,
+    "equality_cases": [
+      {
+        "ancestry": [
+          6,
+          15,
+          20,
+          15,
+          6,
+          1,
+          1
+        ],
+        "atlas_index": 286,
+        "graph6": "FhCK?",
+        "history": 0
+      }
+    ],
+    "local_depth6_histories": 405693,
+    "maximum_local_depth6_carrier": 136500,
+    "support_table": [
+      {
+        "atlas_index": 3,
+        "depth6_equality_cases": 0,
+        "edges": 1,
+        "graph6": "A_",
+        "line_carrier_orders": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_depth6_energy": null,
+        "vertices": 2
+      },
+      {
+        "atlas_index": 6,
+        "depth6_equality_cases": 0,
+        "edges": 2,
+        "graph6": "Bo",
+        "line_carrier_orders": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_depth6_energy": null,
+        "vertices": 3
+      },
+      {
+        "atlas_index": 7,
+        "depth6_equality_cases": 0,
+        "edges": 3,
+        "graph6": "Bw",
+        "line_carrier_orders": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "minimum_depth6_energy": 1366,
+        "vertices": 3
+      },
+      {
+        "atlas_index": 13,
+        "depth6_equality_cases": 0,
+        "edges": 3,
+        "graph6": "CF",
+        "line_carrier_orders": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "minimum_depth6_energy": 1366,
+        "vertices": 4
+      },
+      {
+        "atlas_index": 14,
+        "depth6_equality_cases": 0,
+        "edges": 3,
+        "graph6": "Ck",
+        "line_carrier_orders": [
+          3,
+          2,
+          1,
+          0,
+          0,
+          0
+        ],
+        "minimum_depth6_energy": null,
+        "vertices": 4
+      },
+      {
+        "atlas_index": 15,
+        "depth6_equality_cases": 0,
+        "edges": 4,
+        "graph6": "CN",
+        "line_carrier_orders": [
+          4,
+          5,
+          8,
+          18,
+          64,
+          396
+        ],
+        "minimum_depth6_energy": 1176,
+        "vertices": 4
+      },
+      {
+        "atlas_index": 16,
+        "depth6_equality_cases": 0,
+        "edges": 4,
+        "graph6": "Cl",
+        "line_carrier_orders": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "minimum_depth6_energy": 1056,
+        "vertices": 4
+      },
+      {
+        "atlas_index": 17,
+        "depth6_equality_cases": 0,
+        "edges": 5,
+        "graph6": "C|",
+        "line_carrier_orders": [
+          5,
+          8,
+          18,
+          64,
+          396,
+          4552
+        ],
+        "minimum_depth6_energy": 1056,
+        "vertices": 4
+      },
+      {
+        "atlas_index": 18,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "C~",
+        "line_carrier_orders": [
+          6,
+          12,
+          36,
+          180,
+          1620,
+          27540
+        ],
+        "minimum_depth6_energy": 1056,
+        "vertices": 4
+      },
+      {
+        "atlas_index": 29,
+        "depth6_equality_cases": 0,
+        "edges": 4,
+        "graph6": "D?{",
+        "line_carrier_orders": [
+          4,
+          6,
+          12,
+          36,
+          180,
+          1620
+        ],
+        "minimum_depth6_energy": 1296,
+        "vertices": 5
+      },
+      {
+        "atlas_index": 30,
+        "depth6_equality_cases": 0,
+        "edges": 4,
+        "graph6": "DBc",
+        "line_carrier_orders": [
+          4,
+          4,
+          5,
+          8,
+          18,
+          64
+        ],
+        "minimum_depth6_energy": 1184,
+        "vertices": 5
+      },
+      {
+        "atlas_index": 31,
+        "depth6_equality_cases": 0,
+        "edges": 4,
+        "graph6": "Dh_",
+        "line_carrier_orders": [
+          4,
+          3,
+          2,
+          1,
+          0,
+          0
+        ],
+        "minimum_depth6_energy": null,
+        "vertices": 5
+      },
+      {
+        "atlas_index": 34,
+        "depth6_equality_cases": 0,
+        "edges": 5,
+        "graph6": "D@{",
+        "line_carrier_orders": [
+          5,
+          8,
+          19,
+          73,
+          495,
+          6287
+        ],
+        "minimum_depth6_energy": 1128,
+        "vertices": 5
+      },
+      {
+        "atlas_index": 35,
+        "depth6_equality_cases": 0,
+        "edges": 5,
+        "graph6": "Dx_",
+        "line_carrier_orders": [
+          5,
+          7,
+          14,
+          44,
+          239,
+          2404
+        ],
+        "minimum_depth6_energy": 1028,
+        "vertices": 5
+      },
+      {
+        "atlas_index": 36,
+        "depth6_equality_cases": 0,
+        "edges": 5,
+        "graph6": "DJc",
+        "line_carrier_orders": [
+          5,
+          6,
+          10,
+          25,
+          103,
+          760
+        ],
+        "minimum_depth6_energy": 1044,
+        "vertices": 5
+      },
+      {
+        "atlas_index": 37,
+        "depth6_equality_cases": 0,
+        "edges": 5,
+        "graph6": "DbW",
+        "line_carrier_orders": [
+          5,
+          6,
+          9,
+          19,
+          64,
+          380
+        ],
+        "minimum_depth6_energy": 988,
+        "vertices": 5
+      },
+      {
+        "atlas_index": 38,
+        "depth6_equality_cases": 0,
+        "edges": 5,
+        "graph6": "Dhc",
+        "line_carrier_orders": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "minimum_depth6_energy": 948,
+        "vertices": 5
+      },
+      {
+        "atlas_index": 40,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "DjW",
+        "line_carrier_orders": [
+          6,
+          11,
+          31,
+          148,
+          1291,
+          21572
+        ],
+        "minimum_depth6_energy": 988,
+        "vertices": 5
+      },
+      {
+        "atlas_index": 41,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "Db[",
+        "line_carrier_orders": [
+          6,
+          10,
+          25,
+          103,
+          760,
+          10610
+        ],
+        "minimum_depth6_energy": 988,
+        "vertices": 5
+      },
+      {
+        "atlas_index": 42,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "D`{",
+        "line_carrier_orders": [
+          6,
+          10,
+          26,
+          114,
+          906,
+          13698
+        ],
+        "minimum_depth6_energy": 1006,
+        "vertices": 5
+      },
+      {
+        "atlas_index": 43,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "Dlc",
+        "line_carrier_orders": [
+          6,
+          9,
+          19,
+          64,
+          380,
+          4239
+        ],
+        "minimum_depth6_energy": 948,
+        "vertices": 5
+      },
+      {
+        "atlas_index": 44,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "D]o",
+        "line_carrier_orders": [
+          6,
+          9,
+          18,
+          54,
+          270,
+          2430
+        ],
+        "minimum_depth6_energy": 984,
+        "vertices": 5
+      },
+      {
+        "atlas_index": 77,
+        "depth6_equality_cases": 0,
+        "edges": 5,
+        "graph6": "E?Bw",
+        "line_carrier_orders": [
+          5,
+          10,
+          30,
+          150,
+          1350,
+          22950
+        ],
+        "minimum_depth6_energy": 1278,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 78,
+        "depth6_equality_cases": 0,
+        "edges": 5,
+        "graph6": "EhP?",
+        "line_carrier_orders": [
+          5,
+          7,
+          15,
+          51,
+          300,
+          3261
+        ],
+        "minimum_depth6_energy": 1154,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 79,
+        "depth6_equality_cases": 0,
+        "edges": 5,
+        "graph6": "EsCO",
+        "line_carrier_orders": [
+          5,
+          6,
+          10,
+          26,
+          114,
+          906
+        ],
+        "minimum_depth6_energy": 1116,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 80,
+        "depth6_equality_cases": 0,
+        "edges": 5,
+        "graph6": "EiGO",
+        "line_carrier_orders": [
+          5,
+          5,
+          7,
+          14,
+          44,
+          239
+        ],
+        "minimum_depth6_energy": 1062,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 81,
+        "depth6_equality_cases": 0,
+        "edges": 5,
+        "graph6": "EBe?",
+        "line_carrier_orders": [
+          5,
+          5,
+          6,
+          10,
+          25,
+          103
+        ],
+        "minimum_depth6_energy": 1052,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 83,
+        "depth6_equality_cases": 0,
+        "edges": 5,
+        "graph6": "E`EG",
+        "line_carrier_orders": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "minimum_depth6_energy": null,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 92,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "E?Fw",
+        "line_carrier_orders": [
+          6,
+          12,
+          39,
+          219,
+          2265,
+          44937
+        ],
+        "minimum_depth6_energy": 1116,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 93,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "EC{O",
+        "line_carrier_orders": [
+          6,
+          10,
+          26,
+          115,
+          929,
+          14372
+        ],
+        "minimum_depth6_energy": 996,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 94,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "E@dW",
+        "line_carrier_orders": [
+          6,
+          9,
+          21,
+          81,
+          561,
+          7377
+        ],
+        "minimum_depth6_energy": 1028,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 95,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "EG}?",
+        "line_carrier_orders": [
+          6,
+          9,
+          22,
+          90,
+          661,
+          9183
+        ],
+        "minimum_depth6_energy": 1032,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 96,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "E]a?",
+        "line_carrier_orders": [
+          6,
+          9,
+          20,
+          74,
+          492,
+          6184
+        ],
+        "minimum_depth6_energy": 976,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 97,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "EYWO",
+        "line_carrier_orders": [
+          6,
+          8,
+          16,
+          52,
+          297,
+          3169
+        ],
+        "minimum_depth6_energy": 974,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 98,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "E]_O",
+        "line_carrier_orders": [
+          6,
+          8,
+          15,
+          44,
+          225,
+          2154
+        ],
+        "minimum_depth6_energy": 956,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 99,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "EQKo",
+        "line_carrier_orders": [
+          6,
+          8,
+          14,
+          36,
+          152,
+          1148
+        ],
+        "minimum_depth6_energy": 966,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 100,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "EsCW",
+        "line_carrier_orders": [
+          6,
+          8,
+          15,
+          45,
+          237,
+          2337
+        ],
+        "minimum_depth6_energy": 984,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 102,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "EJe?",
+        "line_carrier_orders": [
+          6,
+          7,
+          11,
+          27,
+          112,
+          839
+        ],
+        "minimum_depth6_energy": 964,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 103,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "EBy?",
+        "line_carrier_orders": [
+          6,
+          7,
+          11,
+          26,
+          103,
+          742
+        ],
+        "minimum_depth6_energy": 954,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 104,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "Ehd?",
+        "line_carrier_orders": [
+          6,
+          7,
+          10,
+          20,
+          65,
+          380
+        ],
+        "minimum_depth6_energy": 936,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 105,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "EhEG",
+        "line_carrier_orders": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "minimum_depth6_energy": 926,
+        "vertices": 6
+      },
+      {
+        "atlas_index": 270,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "F??Fw",
+        "line_carrier_orders": [
+          6,
+          15,
+          60,
+          420,
+          5460,
+          136500
+        ],
+        "minimum_depth6_energy": 1276,
+        "vertices": 7
+      },
+      {
+        "atlas_index": 271,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "FhG`?",
+        "line_carrier_orders": [
+          6,
+          11,
+          34,
+          180,
+          1740,
+          32076
+        ],
+        "minimum_depth6_energy": 1152,
+        "vertices": 7
+      },
+      {
+        "atlas_index": 272,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "FiO`?",
+        "line_carrier_orders": [
+          6,
+          9,
+          21,
+          84,
+          612,
+          8508
+        ],
+        "minimum_depth6_energy": 1084,
+        "vertices": 7
+      },
+      {
+        "atlas_index": 273,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "FiOG_",
+        "line_carrier_orders": [
+          6,
+          8,
+          18,
+          67,
+          442,
+          5472
+        ],
+        "minimum_depth6_energy": 1060,
+        "vertices": 7
+      },
+      {
+        "atlas_index": 274,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "FiO_G",
+        "line_carrier_orders": [
+          6,
+          8,
+          16,
+          54,
+          321,
+          3546
+        ],
+        "minimum_depth6_energy": 1050,
+        "vertices": 7
+      },
+      {
+        "atlas_index": 276,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "FIo`?",
+        "line_carrier_orders": [
+          6,
+          7,
+          12,
+          33,
+          158,
+          1402
+        ],
+        "minimum_depth6_energy": 1008,
+        "vertices": 7
+      },
+      {
+        "atlas_index": 278,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "Fk_`?",
+        "line_carrier_orders": [
+          6,
+          7,
+          10,
+          20,
+          64,
+          364
+        ],
+        "minimum_depth6_energy": 964,
+        "vertices": 7
+      },
+      {
+        "atlas_index": 279,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "FaOH_",
+        "line_carrier_orders": [
+          6,
+          6,
+          8,
+          16,
+          52,
+          297
+        ],
+        "minimum_depth6_energy": 988,
+        "vertices": 7
+      },
+      {
+        "atlas_index": 280,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "FEW`?",
+        "line_carrier_orders": [
+          6,
+          6,
+          7,
+          11,
+          27,
+          112
+        ],
+        "minimum_depth6_energy": 944,
+        "vertices": 7
+      },
+      {
+        "atlas_index": 284,
+        "depth6_equality_cases": 0,
+        "edges": 6,
+        "graph6": "Fk_G_",
+        "line_carrier_orders": [
+          6,
+          6,
+          9,
+          21,
+          81,
+          561
+        ],
+        "minimum_depth6_energy": 1062,
+        "vertices": 7
+      },
+      {
+        "atlas_index": 286,
+        "depth6_equality_cases": 1,
+        "edges": 6,
+        "graph6": "FhCK?",
+        "line_carrier_orders": [
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "minimum_depth6_energy": 924,
+        "vertices": 7
+      }
+    ],
+    "support_table_sha256": "f596aeaffc856e0dd5e4db781a6d07485d7dede3e43ec71a02c2e50daecebc78"
+  },
+  "proof_scope": {
+    "atlas_complete_through_vertices": 7,
+    "history_support_connected": true,
+    "history_support_edge_upper_bound": 6,
+    "support_vertex_upper_bound": 7
+  },
+  "publication_provenance": {
+    "raw_content_sha256": "321a0c5add3b2f53f54497619b2d475f150b6338d9c95de31a9621cf36caccd1",
+    "raw_file_sha256": "7e184527ba641d06b40ae9fdd691129c4a4b13a5422d6af1122f4701b6620610",
+    "sanitization": {
+      "absolute_checkout_paths": "repository-relative",
+      "runtime_hostname": null,
+      "runtime_pid": null
+    },
+    "sanitizer": {
+      "path": "experiments/brec/promote_pair354_exact_minimum.py",
+      "sha256": "cd0840a2a87e329c3d53ed07c6f8166e0d84d9d11d2ce7d0ee784ea0c7eee883"
+    }
+  },
+  "runtime": {
+    "hostname": null,
+    "implementation": "CPython",
+    "machine": "arm64",
+    "networkx": "3.6.1",
+    "pid": null,
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "python": "3.12.4"
+  },
+  "schema": "ilg-tower-brec-pair354-r6-history-energy-v1",
+  "source_manifest": {
+    "files": {
+      "experiments/_provenance.py": "3114e5235d97cf1fde8321c8bfc34476f8adfdd12eb532396017f907f9cd0b73",
+      "experiments/brec/audit_pair354_r6_history_energy.py": "8c71237313897c179bc63bca4f1fb1db6eb8babf10c988756f381394361f439c"
+    },
+    "sha256": "2f3877fb724742cee1581753df2f6ccb8d1007b16662a9da853dc6665c23525e"
+  }
+}

@@ -3,11 +3,12 @@ include LICENSE
 include MANIFEST.in
 include README.md
 include pyproject.toml
+include results/brec_min_depth_ledger.json
 
 recursive-include .github *.yml
 recursive-include configs *.toml
-recursive-include docs *.md
-recursive-include experiments *.md *.py
+recursive-include docs *.md *.tex
+recursive-include experiments *.md *.py *.json *.cpp *.hpp *.sh *.bib *.pdf *.png
 recursive-include lean *.json *.lean *.md *.sh *.toml
 recursive-include publication *.json *.md
 recursive-include requirements *.txt

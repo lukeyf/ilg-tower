@@ -154,6 +154,9 @@ import ILGTower.Algebra.PartialCoordinateExtension
 
 import ILGTower.Theorem.HighDegreePartialIdentification
 import ILGTower.Theorem.PartialFrameFinalAssembly
+import ILGTower.Neural.FiniteQuotient
+import ILGTower.Neural.UniversalAdapter
+import ILGTower.Neural.LayerNormalization
 
 /-!
 # Checked proof layer for iterated line refinement

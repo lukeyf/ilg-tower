@@ -405,3 +405,24 @@ multiset aggregation. On a finite graph family at fixed depth, the lower
 construction uses shared finite real state and token-coordinate spaces and
 explicit summed one-hot messages. It does not assert literal ReLU/MLP
 realizability or a width uniform over unbounded inputs.
+
+
+## Neural adapter additions (8 September 2026)
+
+The public `ILGTower` import includes
+`ILGTower.Neural.UniversalAdapter` and `ILGTower.Neural.FiniteQuotient`.
+The first checks family-level root/top and connected/order lifting from
+explicit graph-theoretic endpoint premises. Its four theorems use no axioms.
+The second checks multiplicity-preserving finite regrouping, pair updates and
+readouts; its footprint contains only standard Lean foundations.
+`ILGTower.Neural.LayerNormalization` checks the centered one-hot decoder
+identities underlying the paper's finite-execution simulation. The full
+neural interpolation argument remains a paper proof, not a Lean theorem.
+
+```sh
+lake env lean -DwarningAsError=true NeuralAdapterAudit.lean
+lake env lean -DwarningAsError=true LayerNormalizationAudit.lean
+```
+
+This guarded audit does not claim formal verification of the Python class
+builder, autograd, floating-point arithmetic, CUDA kernels or trained weights.

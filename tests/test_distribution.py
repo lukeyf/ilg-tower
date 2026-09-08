@@ -25,6 +25,7 @@ REQUIRED_ROOT_FILES = {
     Path("MANIFEST.in"),
     Path("README.md"),
     Path("pyproject.toml"),
+    Path("results/brec_min_depth_ledger.json"),
 }
 REQUIRED_TOOLCHAIN_FILES = {
     Path("lean/lake-manifest.json"),

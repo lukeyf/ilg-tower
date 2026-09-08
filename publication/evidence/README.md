@@ -17,6 +17,12 @@ Current retained records:
 - `coherent_scaling_v1.json`: a hardware-specific exact count/multiset
   crossover grid. It is calibration evidence, not a portable complexity
   theorem.
+- `brec_pair354_exact_minimum_v1.json`: the exact minimum line depth six for
+  BREC pair 354.  It binds the complete retained depth-five Duplicator
+  strategy, the universal depth-six ancestry catalogue, the coherent macro
+  separator, the BREC-to-CFI backbone isomorphisms, the proof documents, and
+  the Lean sources.  Its terminal policy treats positive-scan equality as
+  inconclusive and uses only the round-three mismatch as upper-bound evidence.
 
 The embedded source manifest is the authority for the exact checkpoint each
 record covers. A later source commit does not retroactively update a report;

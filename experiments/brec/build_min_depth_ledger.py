@@ -17,6 +17,7 @@ import argparse
 import json
 from collections import Counter
 from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -38,8 +39,10 @@ from experiments.brec.common import (
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_RESULTS_ROOT = REPO_ROOT / "results"
 DEFAULT_OUTPUT = DEFAULT_RESULTS_ROOT / "brec_min_depth_ledger.json"
+RETAINED_EXACT_MINIMUM_RELATIVE = Path("publication/evidence/brec_pair354_exact_minimum_v1.json")
 BACKBONE_MANIFEST = "brec_cfi_backbone_manifest.json"
-SCHEMA = "ilg-tower-brec-minimum-depth-ledger-v1"
+SCHEMA = "ilg-tower-brec-minimum-depth-ledger-v2"
+RETAINED_EXACT_MINIMUM_SCHEMA = "ilg-tower-publication-brec-pair354-exact-minimum-v1"
 SOURCE_PATHS = (
     "experiments/_provenance.py",
     "experiments/brec/common.py",
@@ -66,6 +69,12 @@ CYCLE_SCHEMAS = frozenset(
 SUPPORTED_SCHEMAS = (
     frozenset({EXACT_PAIR_SCHEMA, EXACT_ALIGNED_SCHEMA}) | ORBITAL_SCHEMAS | CYCLE_SCHEMAS
 )
+RETAINED_INPUT_SCHEMAS = {
+    "backbone": "ilg-tower-brec-cfi-backbone-manifest-v2",
+    "depth5_nonseparation": "ilg-tower-brec-pair354-r5-cfi-three-pebble-certificate-v1",
+    "depth6_history_energy": "ilg-tower-brec-pair354-r6-history-energy-v1",
+    "depth6_separator": "ilg-tower-brec-pair354-r6-macro-separator-v2",
+}
 
 EvidenceKind = Literal["exact_minimum", "lower_bound", "upper_bound"]
 
@@ -282,6 +291,224 @@ def validate_record(
         payload=payload,
         schema=str(schema),
         index=index,
+        source_sha256=source_sha,
+        source_live_status=live_status,
+    )
+
+
+def validate_retained_exact_minimum(
+    path: Path,
+    *,
+    repo_root: Path = REPO_ROOT,
+    require_live_sources: bool = False,
+    live_digest_cache: dict[Path, str | None] | None = None,
+) -> Evidence:
+    """Validate the retained two-sided certificate for BREC pair 354."""
+
+    repo_root = repo_root.resolve()
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RecordRejected("retained exact-minimum record is unreadable") from exc
+    _require(isinstance(payload, dict), "retained exact-minimum record must be an object")
+    _require(
+        payload.get("schema") == RETAINED_EXACT_MINIMUM_SCHEMA,
+        "retained exact-minimum schema mismatch",
+    )
+    _require(_is_sha256(payload.get("content_sha256")), "retained content digest missing")
+    _require(
+        payload["content_sha256"] == content_sha256(payload),
+        "retained content digest mismatch",
+    )
+    _require(payload.get("dataset_sha256") == BREC_ARTIFACT_SHA256, "dataset binding mismatch")
+    dataset = payload.get("dataset")
+    _require(isinstance(dataset, Mapping), "retained dataset receipt missing")
+    _require(
+        dataset.get("expected_sha256") == BREC_ARTIFACT_SHA256
+        and dataset.get("observed_sha256") == BREC_ARTIFACT_SHA256
+        and dataset.get("official_pinned_brec") is True,
+        "retained dataset receipt mismatch",
+    )
+
+    cache = {} if live_digest_cache is None else live_digest_cache
+    source_sha, live_status = _validate_source_manifest(
+        payload,
+        repo_root=repo_root,
+        live_digest_cache=cache,
+    )
+    if require_live_sources:
+        _require(live_status == "all_match", "source files differ from recorded manifest")
+
+    _validate_named_digest(payload, "config", required=True)
+    config = payload["config"]
+    _require(
+        config
+        == {
+            "dataset_sha256": BREC_ARTIFACT_SHA256,
+            "logic": "C^3",
+            "lower_bound_depth": 5,
+            "macro_refinement": {
+                "batch_size": 32,
+                "fingerprint_key_words": 8,
+                "mode": "positive-scan",
+                "round_limit": 3,
+                "side_workers": 1,
+                "signature_cap_bytes": 1_000_000,
+            },
+            "minimum_depth": 6,
+            "pair_index": 354,
+            "paper_k": 3,
+            "upper_bound_depth": 6,
+        },
+        "retained exact-minimum config mismatch",
+    )
+
+    terminal = payload.get("terminal_semantics")
+    _require(isinstance(terminal, Mapping), "terminal semantics missing")
+    _require(
+        terminal.get("lower")
+        == {
+            "certificate": "bijective_three_pebble_duplicator_strategy",
+            "c3_equivalent": True,
+            "implication_lower_bound": 6,
+            "line_depth": 5,
+            "terminal": "nonseparable_at_r5",
+        },
+        "retained lower-bound semantics mismatch",
+    )
+    _require(
+        terminal.get("upper")
+        == {
+            "c3_distinguished": True,
+            "certificate": "coherent_macro_exact_positive",
+            "coarsening_equality_is_inconclusive": True,
+            "implication_upper_bound": 6,
+            "line_depth": 6,
+            "positive_mismatch_is_exact": True,
+            "terminal": "distinguished",
+        },
+        "retained upper-bound semantics mismatch",
+    )
+    _require(
+        terminal.get("combined") == {"minimum_depth": 6, "status": "exact_minimum"},
+        "retained combined semantics mismatch",
+    )
+
+    result = payload.get("result")
+    _require(isinstance(result, Mapping), "retained exact-minimum result missing")
+    _require(
+        result
+        == {
+            "category": category_for_index(354),
+            "index": 354,
+            "logic": "C^3",
+            "minimum_depth": 6,
+            "paper_k": 3,
+            "status": "exact_minimum",
+            "subcategory": subcategory_for_index(354),
+        },
+        "retained exact-minimum result mismatch",
+    )
+
+    inputs = payload.get("inputs")
+    _require(isinstance(inputs, Mapping), "retained input receipts missing")
+    _require(set(inputs) == set(RETAINED_INPUT_SCHEMAS), "retained input set mismatch")
+    for name, expected_schema in RETAINED_INPUT_SCHEMAS.items():
+        receipt = inputs[name]
+        _require(isinstance(receipt, Mapping), f"retained {name} receipt missing")
+        _require(receipt.get("schema") == expected_schema, f"retained {name} schema mismatch")
+        _require(_is_sha256(receipt.get("file_sha256")), f"retained {name} file digest missing")
+        _require(
+            _is_sha256(receipt.get("content_sha256")),
+            f"retained {name} content digest missing",
+        )
+        _require(
+            _is_sha256(receipt.get("source_sha256")),
+            f"retained {name} source digest missing",
+        )
+        relative = receipt.get("path")
+        _require(isinstance(relative, str), f"retained {name} path missing")
+        candidate = (repo_root / relative).resolve()
+        try:
+            candidate.relative_to(repo_root)
+        except ValueError as exc:
+            raise RecordRejected(f"retained {name} path escapes repository root") from exc
+        _require(candidate.is_file(), f"retained {name} artifact is missing")
+        if candidate not in cache:
+            cache[candidate] = file_sha256(candidate)
+        _require(
+            cache[candidate] == receipt["file_sha256"],
+            f"retained {name} file digest mismatch",
+        )
+        try:
+            retained_payload = json.loads(candidate.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise RecordRejected(f"retained {name} artifact is unreadable") from exc
+        _require(
+            isinstance(retained_payload, Mapping),
+            f"retained {name} artifact must be an object",
+        )
+        _require(
+            retained_payload.get("schema") == expected_schema,
+            f"retained {name} payload schema mismatch",
+        )
+        _require(
+            retained_payload.get("content_sha256") == receipt["content_sha256"]
+            and receipt["content_sha256"] == content_sha256(retained_payload),
+            f"retained {name} payload content mismatch",
+        )
+        retained_source = retained_payload.get("source", retained_payload.get("source_manifest"))
+        _require(isinstance(retained_source, Mapping), f"retained {name} source missing")
+        retained_files = retained_source.get("files")
+        _require(
+            isinstance(retained_files, Mapping)
+            and retained_source.get("sha256") == canonical_sha256(retained_files),
+            f"retained {name} source manifest mismatch",
+        )
+        _require(
+            retained_source.get("sha256") == receipt["source_sha256"],
+            f"retained {name} source receipt mismatch",
+        )
+
+    theorem = payload.get("theorem_bindings")
+    _require(isinstance(theorem, Mapping), "theorem bindings missing")
+    proof_documents = theorem.get("reviewed_proof_documents")
+    lean_sources = theorem.get("lean_sources")
+    _require(
+        isinstance(proof_documents, Mapping) and len(proof_documents) == 2,
+        "reviewed proof-document bindings incomplete",
+    )
+    _require(
+        isinstance(lean_sources, Mapping) and len(lean_sources) == 4,
+        "Lean source bindings incomplete",
+    )
+    source_files = payload["source"]["files"]
+    for relative, digest in {**proof_documents, **lean_sources}.items():
+        _require(
+            source_files.get(relative) == digest,
+            f"theorem source is not bound by the publication manifest: {relative}",
+        )
+    dependency = theorem.get("stable_prefix_dependency")
+    _require(isinstance(dependency, Mapping), "stable-prefix dependency missing")
+    _require(
+        dependency.get("imported_clause") == "companion absolute reflection clause (P.4)"
+        and dependency.get("relative_reflection_required") is False
+        and dependency.get("pointwise_automorphism_invariance_required") is False,
+        "stable-prefix dependency mismatch",
+    )
+
+    try:
+        relative_path = str(path.resolve().relative_to(repo_root))
+    except ValueError as exc:
+        raise RecordRejected("retained exact-minimum path escapes repository root") from exc
+    return Evidence(
+        index=354,
+        kind="exact_minimum",
+        bound=6,
+        depth=6,
+        path=relative_path,
+        content_sha256=payload["content_sha256"],
+        schema=RETAINED_EXACT_MINIMUM_SCHEMA,
         source_sha256=source_sha,
         source_live_status=live_status,
     )
@@ -651,8 +878,9 @@ def build_ledger(
     results_root: Path = DEFAULT_RESULTS_ROOT,
     repo_root: Path = REPO_ROOT,
     require_live_sources: bool = False,
+    retained_exact_minimum_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Audit all supported pair artifacts below ``results_root`` and combine bounds."""
+    """Audit development and retained pair artifacts, then combine their bounds."""
 
     results_root = results_root.resolve()
     repo_root = repo_root.resolve()
@@ -696,6 +924,25 @@ def build_ledger(
         counters["evidence_bearing_records"] += 1
         events.append(event)
 
+    if retained_exact_minimum_path is None:
+        retained_exact_minimum_path = repo_root / RETAINED_EXACT_MINIMUM_RELATIVE
+    retained_exact_minimum_path = retained_exact_minimum_path.resolve()
+    counters["candidate_pair_records"] += 1
+    try:
+        retained_event = validate_retained_exact_minimum(
+            retained_exact_minimum_path,
+            repo_root=repo_root,
+            require_live_sources=require_live_sources,
+            live_digest_cache=live_digest_cache,
+        )
+    except RecordRejected as exc:
+        rejected_reasons[str(exc)] += 1
+    else:
+        counters["provenance_valid_records"] += 1
+        counters["evidence_bearing_records"] += 1
+        live_statuses[retained_event.source_live_status] += 1
+        events.append(retained_event)
+
     rows, selected_evidence = _combine(events)
     status_counts = Counter(row["status"] for row in rows)
     exact_depths = Counter(
@@ -714,12 +961,19 @@ def build_ledger(
         "pairs": rows,
         "policy": {
             "exact_stable_nonseparation": "at depth d implies minimum_depth >= d+1",
+            "exact_three_pebble_nonseparation": (
+                "a complete Duplicator strategy at depth d implies minimum_depth >= d+1"
+            ),
             "finite_round_equality": "inconclusive",
             "historical_source_manifest": (
                 "the internally content-addressed source manifest is mandatory; current-file "
                 "mismatch is reported, and is rejected only with --require-live-sources"
             ),
             "positive_certificate": "at depth d implies minimum_depth <= d",
+            "retained_two_sided_certificate": (
+                "an independently validated lower and upper bound at the same depth "
+                "implies an exact minimum"
+            ),
             "positive_scan_equality": "inconclusive",
         },
         "schema": SCHEMA,
@@ -737,10 +991,171 @@ def build_ledger(
     return ledger
 
 
+def promote_retained_exact_minimum_into_ledger(
+    ledger_path: Path,
+    *,
+    retained_exact_minimum_path: Path,
+    repo_root: Path = REPO_ROOT,
+    require_live_sources: bool = True,
+) -> dict[str, Any]:
+    """Patch only pair 354 into an existing audited ledger.
+
+    This release path deliberately preserves every historical pair row and
+    evidence record.  It avoids reinterpreting unrelated scratch results that
+    may have appeared below ``results/`` since the base ledger was produced.
+    """
+
+    repo_root = repo_root.resolve()
+    try:
+        base = json.loads(ledger_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RecordRejected("base ledger is unreadable") from exc
+    _require(isinstance(base, dict), "base ledger must be an object")
+    _require(
+        base.get("schema") in {"ilg-tower-brec-minimum-depth-ledger-v1", SCHEMA},
+        "base ledger schema mismatch",
+    )
+    _require(base.get("content_sha256") == content_sha256(base), "base ledger digest mismatch")
+    _require(base.get("dataset_sha256") == BREC_ARTIFACT_SHA256, "base ledger BREC mismatch")
+    pairs = base.get("pairs")
+    evidence = base.get("evidence")
+    _require(
+        isinstance(pairs, list)
+        and len(pairs) == BREC_MAIN_PAIR_COUNT
+        and [row.get("index") for row in pairs] == list(range(BREC_MAIN_PAIR_COUNT)),
+        "base ledger pair table mismatch",
+    )
+    _require(isinstance(evidence, Mapping), "base ledger evidence table missing")
+
+    event = validate_retained_exact_minimum(
+        retained_exact_minimum_path,
+        repo_root=repo_root,
+        require_live_sources=require_live_sources,
+    )
+    _require(event.index == 354 and event.bound == 6, "retained event is not pair 354 at six")
+    old_row = pairs[354]
+    _require(
+        type(old_row.get("lower_bound")) is int and old_row["lower_bound"] <= 6,
+        "base pair-354 lower bound contradicts the retained minimum",
+    )
+    _require(
+        old_row.get("upper_bound") is None or old_row["upper_bound"] >= 6,
+        "base pair-354 upper bound contradicts the retained minimum",
+    )
+
+    promoted = deepcopy(base)
+    superseded_promotion_ids = {
+        identifier
+        for identifier, record in promoted["evidence"].items()
+        if record.get("schema") == RETAINED_EXACT_MINIMUM_SCHEMA
+        and record.get("path") == event.path
+    }
+    superseded_statuses = Counter(
+        promoted["evidence"][identifier].get("source_live_status")
+        for identifier in superseded_promotion_ids
+    )
+    for identifier in superseded_promotion_ids:
+        del promoted["evidence"][identifier]
+    promoted["evidence"][event.identifier] = event.to_record()
+    promoted["pairs"][354] = {
+        "category": category_for_index(354),
+        "evidence": {"lower": event.identifier, "upper": event.identifier},
+        "index": 354,
+        "lower_bound": 6,
+        "minimum_depth": 6,
+        "status": "exact_minimum",
+        "subcategory": subcategory_for_index(354),
+        "upper_bound": 6,
+    }
+
+    policy = promoted.setdefault("policy", {})
+    _require(isinstance(policy, dict), "base ledger policy is malformed")
+    policy["exact_three_pebble_nonseparation"] = (
+        "a complete Duplicator strategy at depth d implies minimum_depth >= d+1"
+    )
+    policy["retained_two_sided_certificate"] = (
+        "an independently validated lower and upper bound at the same depth "
+        "implies an exact minimum"
+    )
+    policy["retained_ledger_promotion"] = (
+        "pair 354 is patched from publication evidence; all other historical "
+        "rows and evidence records are preserved without rescanning results/"
+    )
+
+    count_delta = 1 - len(superseded_promotion_ids)
+    counts = promoted["audit"]["record_counts"]
+    for key in (
+        "candidate_pair_records",
+        "evidence_bearing_records",
+        "provenance_valid_records",
+    ):
+        counts[key] = int(counts.get(key, 0)) + count_delta
+    live = promoted["audit"]["source_live_status"]
+    for status, count in superseded_statuses.items():
+        if status is not None:
+            live[status] = int(live.get(status, 0)) - count
+    live[event.source_live_status] = int(live.get(event.source_live_status, 0)) + 1
+    promoted["audit"]["source_live_status"] = {
+        status: count for status, count in live.items() if count
+    }
+
+    status_counts = Counter(row["status"] for row in promoted["pairs"])
+    exact_depths = Counter(
+        str(row["minimum_depth"]) for row in promoted["pairs"] if row["status"] == "exact_minimum"
+    )
+    promoted["summary"] = {
+        "exact_minimum_by_depth": dict(sorted(exact_depths.items(), key=lambda item: int(item[0]))),
+        "pairs": BREC_MAIN_PAIR_COUNT,
+        "status_counts": dict(sorted(status_counts.items())),
+    }
+
+    base_content_sha256 = base.get("promotions", [{}])[-1].get(
+        "base_ledger_content_sha256", base["content_sha256"]
+    )
+    promoted["promotions"] = [
+        {
+            "all_other_evidence_records_preserved": True,
+            "all_other_pair_rows_preserved": True,
+            "base_ledger_content_sha256": base_content_sha256,
+            "evidence_content_sha256": event.identifier,
+            "index": 354,
+            "mode": "retained_exact_minimum_only",
+        }
+    ]
+    promoted["schema"] = SCHEMA
+    output_source = source_manifest(SOURCE_PATHS, root=repo_root)
+    promoted["source"] = output_source
+    promoted["source_sha256"] = output_source["sha256"]
+    promoted.pop("content_sha256", None)
+    promoted["content_sha256"] = content_sha256(promoted)
+
+    for index, (before, after) in enumerate(zip(base["pairs"], promoted["pairs"], strict=True)):
+        if index != 354:
+            _require(before == after, f"promotion changed unrelated pair row {index}")
+    for identifier, record in base["evidence"].items():
+        if identifier in superseded_promotion_ids:
+            continue
+        _require(
+            promoted["evidence"].get(identifier) == record,
+            f"promotion changed historical evidence {identifier}",
+        )
+    return promoted
+
+
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results-root", type=Path, default=DEFAULT_RESULTS_ROOT)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument(
+        "--promote-retained-only",
+        action="store_true",
+        help="patch only retained pair-354 evidence into the existing output ledger",
+    )
+    parser.add_argument(
+        "--retained-exact-minimum",
+        type=Path,
+        default=REPO_ROOT / RETAINED_EXACT_MINIMUM_RELATIVE,
+    )
     parser.add_argument(
         "--require-live-sources",
         action="store_true",
@@ -751,11 +1166,20 @@ def _parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = _parse_args()
-    ledger = build_ledger(
-        results_root=args.results_root,
-        repo_root=REPO_ROOT,
-        require_live_sources=args.require_live_sources,
-    )
+    if args.promote_retained_only:
+        ledger = promote_retained_exact_minimum_into_ledger(
+            args.output,
+            retained_exact_minimum_path=args.retained_exact_minimum,
+            repo_root=REPO_ROOT,
+            require_live_sources=True,
+        )
+    else:
+        ledger = build_ledger(
+            results_root=args.results_root,
+            repo_root=REPO_ROOT,
+            require_live_sources=args.require_live_sources,
+            retained_exact_minimum_path=args.retained_exact_minimum,
+        )
     atomic_write_json(args.output, ledger)
     print(json.dumps(ledger["summary"], sort_keys=True))
 

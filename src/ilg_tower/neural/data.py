@@ -1,4 +1,4 @@
-"""Convert endpoint-native line levels to uncolored neural inputs."""
+"""Build uncolored inputs for the optional cumulative neural baseline."""
 
 from __future__ import annotations
 
@@ -24,11 +24,13 @@ def uncolored_level_inputs(
     limits: LineGraphLimits | None = None,
     max_pair_states: int | None = 5_000_000,
 ) -> tuple[LevelInput, ...]:
-    """Build cumulative uncolored inputs without a final line adjacency.
+    """Build cumulative baseline inputs without a final line adjacency.
 
     ``max_pair_states`` is checked before allocating any quadratic relation
     tensor.  Set it to ``None`` only when an external memory policy is already
-    enforcing a safe carrier size.
+    enforcing a safe carrier size.  This helper intentionally constructs every
+    requested level for :class:`CumulativeILG3Model`; it is not used by the
+    exact ledger-plus-top endpoint executor.
     """
 
     if type(max_depth) is not int or max_depth < 0:

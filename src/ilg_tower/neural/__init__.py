@@ -1,6 +1,7 @@
-"""Optional PyTorch models for efficient ILG-depth refinement."""
+"""Graph encoders and exact execution for universal iterated-line adapters."""
 
 try:
+    from .backbones import G2N2Encoder, PPGNPlusPlusEncoder
     from .coherent import (
         CoherentCountLayer,
         coherent_count_tensor,
@@ -8,9 +9,17 @@ try:
         exact_coherent_signature_features,
     )
     from .data import uncolored_level_inputs
+    from .fourier_backend import FourierPairBackend, build_fourier_backend
     from .layers import BilinearPairLayer, FactoredJointPairLayer, estimated_dense_bytes
+    from .matrix_backend import (
+        DensePairBackend,
+        MatrixBackendLimits,
+        OrbitalPairBackend,
+        build_line_backend,
+    )
     from .model import CumulativeILG3Model, LevelInput
     from .relations import relation_codes_from_adjacency, relation_codes_from_endpoints
+    from .universal_adapter import UniversalLineAdapter
 except ModuleNotFoundError as exc:  # pragma: no cover - optional dependency guard
     if exc.name == "torch" or (exc.name is not None and exc.name.startswith("torch.")):
         raise RuntimeError(
@@ -19,6 +28,15 @@ except ModuleNotFoundError as exc:  # pragma: no cover - optional dependency gua
     raise
 
 __all__ = [
+    "DensePairBackend",
+    "G2N2Encoder",
+    "FourierPairBackend",
+    "build_fourier_backend",
+    "MatrixBackendLimits",
+    "OrbitalPairBackend",
+    "PPGNPlusPlusEncoder",
+    "UniversalLineAdapter",
+    "build_line_backend",
     "BilinearPairLayer",
     "CoherentCountLayer",
     "CumulativeILG3Model",

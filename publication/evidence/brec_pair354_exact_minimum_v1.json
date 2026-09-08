@@ -1,0 +1,182 @@
+{
+  "config": {
+    "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
+    "logic": "C^3",
+    "lower_bound_depth": 5,
+    "macro_refinement": {
+      "batch_size": 32,
+      "fingerprint_key_words": 8,
+      "mode": "positive-scan",
+      "round_limit": 3,
+      "side_workers": 1,
+      "signature_cap_bytes": 1000000
+    },
+    "minimum_depth": 6,
+    "pair_index": 354,
+    "paper_k": 3,
+    "upper_bound_depth": 6
+  },
+  "config_sha256": "eb845643ad128d42c050e573d3c010968282d1519ea4d9d71e73fa5ac302e382",
+  "content_sha256": "96d58ae560ac36e8d0e0b7bea28600f39dde58588b3d6411b25fc58d781c2409",
+  "dataset": {
+    "expected_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
+    "observed_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
+    "official_pinned_brec": true,
+    "path": ".cache/brec/brec_nonGNN.npy"
+  },
+  "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
+  "inputs": {
+    "backbone": {
+      "content_sha256": "df7e1be124f93ac0bfd897f6fce092049b51d16ca8fcd6f71cedf73a848d29c4",
+      "file_sha256": "7fff6c123f8cf52cfc234ac5687d335380870f0fb8fefabe476810a93f4bcee3",
+      "path": "publication/evidence/brec_cfi_backbone_manifest_v2.json",
+      "raw_content_sha256": "c795e4b34a20045a9f20b9acaa19ea8ff9000e86059cc3ff84305c5cf8fbda43",
+      "raw_file_sha256": "f1b7269684dc0e84a6b9f2375b28e93af06b8ba234a1a26a206b02eecbcdb948",
+      "schema": "ilg-tower-brec-cfi-backbone-manifest-v2",
+      "source_sha256": "587316a08e0440758bd2a4e3074485626ddb973dda1964754d0f4147bc401cf5"
+    },
+    "depth5_nonseparation": {
+      "content_sha256": "0b11f6dc49b5a67b0d66eaf3347fda855a97a7535b9f2435dfb76794ac0e81c4",
+      "file_sha256": "d77abd6584ffa9bc7dcc29782fbea5e854ea3ca298d19bc66caa53a6ae34e2e1",
+      "path": "publication/evidence/brec_pair354_r5_cfi_game_v1.json",
+      "raw_content_sha256": "72f8774cd7bad479649a5cc7c029c102a41b1e59519080080488c6485a4ab5b7",
+      "raw_file_sha256": "303058214101d93fd5c931dd1bb2c5187e7d73765930cea68e4c2c3e33a9823d",
+      "schema": "ilg-tower-brec-pair354-r5-cfi-three-pebble-certificate-v1",
+      "source_sha256": "0e1c75318e93b39b09d87b510765ec1e66d2d034df6c8cb4581296722a040228"
+    },
+    "depth6_history_energy": {
+      "content_sha256": "076b5883212d70646b5d3abf219baf823973ad72490149d8ea9d66e0966e7911",
+      "file_sha256": "da75984cf5e805e71357a60abf9af2291b55d236c208f90043b8d540b4232e71",
+      "path": "publication/evidence/brec_pair354_r6_history_energy_v1.json",
+      "raw_content_sha256": "321a0c5add3b2f53f54497619b2d475f150b6338d9c95de31a9621cf36caccd1",
+      "raw_file_sha256": "7e184527ba641d06b40ae9fdd691129c4a4b13a5422d6af1122f4701b6620610",
+      "schema": "ilg-tower-brec-pair354-r6-history-energy-v1",
+      "source_sha256": "2f3877fb724742cee1581753df2f6ccb8d1007b16662a9da853dc6665c23525e"
+    },
+    "depth6_separator": {
+      "content_sha256": "207a48d948a8186c9c44c1936f78221c2bb8922ee819ffbb1cebadc58e13fc64",
+      "file_sha256": "99c962790406a44ba671b59cd85081f0745874f1c51d3efa2c524cc9869a8d33",
+      "path": "publication/evidence/brec_pair354_r6_macro_separator_v2.json",
+      "raw_content_sha256": "bd02ad62c3e6eb4c357634026aeef7f98bbe1335ad0ace0d60750a786441c59a",
+      "raw_file_sha256": "8ddaaa40903295f75db7b9c02e27f4d3aa532ba7aa80d27b204c902715f4ca33",
+      "schema": "ilg-tower-brec-pair354-r6-macro-separator-v2",
+      "source_sha256": "6ec6ccf41810be4dc8dee706985fca9be54a8c4579b1a9769c3b021c99255d2d"
+    }
+  },
+  "result": {
+    "category": "CFI",
+    "index": 354,
+    "logic": "C^3",
+    "minimum_depth": 6,
+    "paper_k": 3,
+    "status": "exact_minimum",
+    "subcategory": "CFI_4WL"
+  },
+  "runtime": {
+    "hostname": null,
+    "implementation": "CPython",
+    "machine": "arm64",
+    "pid": null,
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "python": "3.12.4"
+  },
+  "schema": "ilg-tower-publication-brec-pair354-exact-minimum-v1",
+  "source": {
+    "files": {
+      "docs/PAIR354_R4_CFI_GAME_CERTIFICATE.md": "7bd566dcb4d13985c72ac07f924e1fc5b6b2035bcef9c7bfcca95b8e4ead3190",
+      "docs/PAIR354_R5_CFI_GAME_CERTIFICATE.md": "b89897f72e81c4fffc3ab7400325702d16cd7b2f21afac6c1c9a61525e180d10",
+      "docs/PAIR354_R6_MACRO_SEPARATOR_CERTIFICATE.md": "4efb3c1580671fbf21dc664f7f7b50abfc98ecc6515fe17961f89b0c86cd9234",
+      "experiments/_provenance.py": "3114e5235d97cf1fde8321c8bfc34476f8adfdd12eb532396017f907f9cd0b73",
+      "experiments/brec/audit_cfi_backbones.py": "240ef22053e5e8c014918f03e6af6bf0e970fd8daef18341227e476b8828f0c5",
+      "experiments/brec/audit_orbital_depth.py": "2a2bf6c7e5416d883c321cf1de2171a071789ff94bb92d6c1c00c5408feb85fd",
+      "experiments/brec/audit_pair354_r4_cfi_game.py": "801b7910e3849a53d8ba3cc5bc75384fe5b258974720e696e549a7dfca451acf",
+      "experiments/brec/audit_pair354_r5_cfi_game.py": "e44e183a0a745335e1f387d886d21b4cdae2c5a07a5e6e355cbc260343bace70",
+      "experiments/brec/audit_pair354_r6_history_energy.py": "8c71237313897c179bc63bca4f1fb1db6eb8babf10c988756f381394361f439c",
+      "experiments/brec/audit_pair354_r6_macro_separator.py": "02efa6035bd0a981ab019a97bbf057bc30323f7bf16b50020469710c1a864085",
+      "experiments/brec/audit_streamed_orbital_depth.py": "73cf8b2dffb3c6a1d36da942f7073cf56c0fe82c647c4b526406cdba41aa6e88",
+      "experiments/brec/common.py": "f3d39fe796c5d2b6eaddf5748868052c0c0d320a0aa31eec34bd4fd2b84a99e5",
+      "experiments/brec/promote_pair354_exact_minimum.py": "cd0840a2a87e329c3d53ed07c6f8166e0d84d9d11d2ce7d0ee784ea0c7eee883",
+      "lean/ILGProof/BackwardTransfer/RootCompressionTransport.lean": "a4f758da4420d8952e56d3002a34527fd92ce72a75d3555d33d2ff1ee13834a9",
+      "lean/ILGProof/BackwardTransfer/StableRootAlgebraBridge.lean": "10da763767e8e388bcacc4332fbc6f17d6abd3f34200ef3d0e132147eef14dce",
+      "lean/ILGProof/BackwardTransfer/StableRootConverse.lean": "8f23dc7a63ae1bfcf7d53a0cb5ead620b0ccee58d33b54e74dfb5293ff664f12",
+      "lean/ILGProof/PairRefinement/ArityShift.lean": "c8a956013ad2f05b264248ee8d1eca6fe724effee33d93f1bd680b2c2c8d38b8",
+      "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be"
+    },
+    "sha256": "13bfeaaaa4e5fb3e3ec88a0de9daf90e270b717eea6e15922e6cfced2755d8a9"
+  },
+  "source_sha256": "13bfeaaaa4e5fb3e3ec88a0de9daf90e270b717eea6e15922e6cfced2755d8a9",
+  "terminal_semantics": {
+    "combined": {
+      "minimum_depth": 6,
+      "status": "exact_minimum"
+    },
+    "lower": {
+      "c3_equivalent": true,
+      "certificate": "bijective_three_pebble_duplicator_strategy",
+      "implication_lower_bound": 6,
+      "line_depth": 5,
+      "terminal": "nonseparable_at_r5"
+    },
+    "upper": {
+      "c3_distinguished": true,
+      "certificate": "coherent_macro_exact_positive",
+      "coarsening_equality_is_inconclusive": true,
+      "implication_upper_bound": 6,
+      "line_depth": 6,
+      "positive_mismatch_is_exact": true,
+      "terminal": "distinguished"
+    }
+  },
+  "theorem_bindings": {
+    "lean_sources": {
+      "lean/ILGProof/BackwardTransfer/RootCompressionTransport.lean": "a4f758da4420d8952e56d3002a34527fd92ce72a75d3555d33d2ff1ee13834a9",
+      "lean/ILGProof/BackwardTransfer/StableRootAlgebraBridge.lean": "10da763767e8e388bcacc4332fbc6f17d6abd3f34200ef3d0e132147eef14dce",
+      "lean/ILGProof/BackwardTransfer/StableRootConverse.lean": "8f23dc7a63ae1bfcf7d53a0cb5ead620b0ccee58d33b54e74dfb5293ff664f12",
+      "lean/ILGProof/PairRefinement/ArityShift.lean": "c8a956013ad2f05b264248ee8d1eca6fe724effee33d93f1bd680b2c2c8d38b8"
+    },
+    "reviewed_proof_documents": {
+      "docs/PAIR354_R5_CFI_GAME_CERTIFICATE.md": "b89897f72e81c4fffc3ab7400325702d16cd7b2f21afac6c1c9a61525e180d10",
+      "docs/PAIR354_R6_MACRO_SEPARATOR_CERTIFICATE.md": "4efb3c1580671fbf21dc664f7f7b50abfc98ecc6515fe17961f89b0c86cd9234"
+    },
+    "stable_prefix_dependency": {
+      "imported_clause": "companion absolute reflection clause (P.4)",
+      "lean_checked_components": {
+        "stable_pair_converse": "ILGProof.BackwardTransfer.RecoveredConcreteRootTransport.residualExactGraphPairRefinementEquivalent",
+        "stable_restriction": "ILGProof.BackwardTransfer.RecoveredConcreteRootTransport.stableRootLinearEquiv",
+        "unsigned_compression": "ILGProof.BackwardTransfer.RecoveredConcreteRootTransport.lineEquiv_leftCompression"
+      },
+      "pointwise_automorphism_invariance_required": false,
+      "proof_location": "PAIR354_R6_MACRO_SEPARATOR_CERTIFICATE.md, Lemma 2.1 and Corollary 2.2",
+      "relative_reflection_required": false
+    }
+  },
+  "verification_receipts": {
+    "depth5": {
+      "content_sha256": "0b11f6dc49b5a67b0d66eaf3347fda855a97a7535b9f2435dfb76794ac0e81c4",
+      "file_sha256": "d77abd6584ffa9bc7dcc29782fbea5e854ea3ca298d19bc66caa53a6ae34e2e1",
+      "raw_content_sha256": "72f8774cd7bad479649a5cc7c029c102a41b1e59519080080488c6485a4ab5b7",
+      "raw_file_sha256": "303058214101d93fd5c931dd1bb2c5187e7d73765930cea68e4c2c3e33a9823d",
+      "replacement_obligations_checked": 2580204,
+      "source_sha256": "0e1c75318e93b39b09d87b510765ec1e66d2d034df6c8cb4581296722a040228",
+      "strategy_kernel_sha256": "1a52fb3dd2ed55ca090b70ecabdd79e34c1239d8fb03b03ba362d2da83880b7c"
+    },
+    "depth6": {
+      "content_sha256": "207a48d948a8186c9c44c1936f78221c2bb8922ee819ffbb1cebadc58e13fc64",
+      "file_sha256": "99c962790406a44ba671b59cd85081f0745874f1c51d3efa2c524cc9869a8d33",
+      "raw_content_sha256": "bd02ad62c3e6eb4c357634026aeef7f98bbe1335ad0ace0d60750a786441c59a",
+      "raw_file_sha256": "8ddaaa40903295f75db7b9c02e27f4d3aa532ba7aa80d27b204c902715f4ca33",
+      "round2_joint_histogram_sha256": "2bb0830361fbd3ef3fb118aac7ff3f5a283460e646edded1daee199ea4b6ac36",
+      "round3_left_histogram_sha256": "1d5045a119e477b8a56a100ecc9af8fdef355a5b8c67b98deb26391bfc5c4cfb",
+      "round3_right_histogram_sha256": "acbe9992fc5986ba085ca5354b8a6a97fccb0d1e1a1a1d976c4b31c2bd9c3302",
+      "source_sha256": "6ec6ccf41810be4dc8dee706985fca9be54a8c4579b1a9769c3b021c99255d2d"
+    },
+    "history_energy": {
+      "content_sha256": "076b5883212d70646b5d3abf219baf823973ad72490149d8ea9d66e0966e7911",
+      "file_sha256": "da75984cf5e805e71357a60abf9af2291b55d236c208f90043b8d540b4232e71",
+      "raw_content_sha256": "321a0c5add3b2f53f54497619b2d475f150b6338d9c95de31a9621cf36caccd1",
+      "raw_file_sha256": "7e184527ba641d06b40ae9fdd691129c4a4b13a5422d6af1122f4701b6620610",
+      "source_sha256": "2f3877fb724742cee1581753df2f6ccb8d1007b16662a9da853dc6665c23525e",
+      "support_table_sha256": "f596aeaffc856e0dd5e4db781a6d07485d7dede3e43ec71a02c2e50daecebc78"
+    }
+  }
+}
