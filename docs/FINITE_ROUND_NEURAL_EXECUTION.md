@@ -96,6 +96,69 @@ executor must explicitly advance the partition at layer boundaries and lift
 old states through the predecessor maps. Substituting smaller arrays into the
 current fixed-orbital backend without these transitions would be incorrect.
 
+## A strict finite-layer ceiling for the current models
+
+**Proposition.** Fix any parameters of either encoder in
+`src/ilg_tower/neural/backbones.py`, with `L` pair-interaction layers, atomic
+uncolored initialization and its declared sum readout. If two graph carriers
+have equal joint 2-FWL color histograms after round `L`, their encoder outputs
+are equal in real arithmetic. This holds at every hidden/output width, with
+or without per-state LayerNorm, and with either last-layer or all-layer
+readout. MLP depth within a pointwise map does not change the interaction-layer
+count.
+
+To prove this, fix the parameters and use one common color namespace for both
+carriers. Inductively there are common functions
+
+\[
+Z_t(x,y)=F_t(c_t(x,y)),\qquad
+H_t(x)=h_t(c_t(x,x))\quad\text{for G²N²}.
+\]
+
+The base case follows from the atomic inputs and constant initial node state.
+The transition and endpoint-map identities above prove the induction for
+PPGN++. For G²N² they also show that its node matrix-vector operation consumes
+only the **old** pair/node memories and is determined by the **next diagonal**
+color. It therefore adds no extra refinement round. The pair product,
+Hadamard branch and diagonal embedding obey the same induction. LayerNorm is
+pointwise across feature channels, so it preserves the implication that equal
+colors give equal states.
+
+Color refinement retains the predecessor, so equal round-`L` histograms imply
+equal histograms at every earlier round. A color determines whether its pairs
+are diagonal; hence the diagonal, off-diagonal and node sums agree separately
+at every readout layer. Their concatenations and final MLP outputs agree.
+This proves the proposition without assuming injective learned maps or
+successful optimization.
+
+For the general adapter at prescribed line depth `r`, apply the proposition
+separately to `G` and `L^r(G)`. If the two roots and the two top carriers each
+agree through `L` rounds, concatenating root and top embeddings cannot
+distinguish them. Sharing encoder weights does not weaken this conclusion;
+it also holds with separate root/top encoders, provided each branch has `L`
+layers and uses the same parameters for both graphs.
+
+For the pinned BREC dataset, pairs **275, 280, 282 and 298** agree through round
+four and first separate at round five on both the root and its first line
+graph. These are delayed-round `CFI_1WL` positives, with minimum line depth
+zero; they are not examples requiring a line transformation for stable 3-WL
+separation. See `docs/DEPTH1_FOUR_LAYER_CEILING.md` and the independently
+recomputed collision-free trace in
+`publication/evidence/brec_depth1_four_layer_obstructions_v1.json`.
+
+Consequently, the current four-layer PPGN++ and G²N² general adapters at `r=1`
+cannot realize all 359 stable depth-one positives. Together with the 41 pairs
+outside that stable depth-one positive set, these four obstructions give a
+**true-separation upper bound of 355/400**. This is an upper bound, not an
+achievable score: additional finite-parameter failures may lower it. More
+width, training epochs or pointwise normalization cannot remove the four-layer
+obstruction. At least five interaction layers are necessary on these four
+pairs, and five layers alone do not guarantee success.
+
+Floating-point reductions can violate exact equalities. A numerical RPC pass
+on an obstructed pair would require a numerical/protocol investigation, not a
+claim that training exceeded the proven finite-layer expressivity bound.
+
 ## Execution metadata and evaluation
 
 Initialize only the current atomic indicators: three channels for PPGN++;

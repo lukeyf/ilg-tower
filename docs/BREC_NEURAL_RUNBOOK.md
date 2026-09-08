@@ -19,6 +19,18 @@ cohort. This measures the ability to fit a distinguishing invariant for that
 pair; it is **not** held-out graph classification or transfer to unseen pairs.
 An independent same-graph cohort checks reliability under vertex relabeling.
 
+**The default four-layer models cannot reach 359/400 at line depth one.**
+Their true-separation count is at most **355/400**, regardless of width or
+training: pairs 275, 280, 282 and 298 require a fifth refinement round on both
+adapter branches. The [finite-layer proof](DEPTH1_FOUR_LAYER_CEILING.md) gives
+the exact evidence. Five interaction layers are necessary for these four
+pairs, but are not sufficient to guarantee separation. Completed five-layer
+controls on pairs 282 and 298, with both backbones at width 32 and seed 100,
+still showed only rounding-scale gaps in saved-weight float64 replay. See the
+[verification report](ILG3_359_VERIFICATION_2026-09-08.md). A full four-layer
+sweep measures that declared configuration; it cannot reproduce the stable
+359-pair result.
+
 The default general adapter returns `[encoder(G), encoder(L^r(G))]`, with shared
 weights and eight outputs per branch, hence 16 outputs for RPC. At depth zero
 the encoder runs once and its output is repeated: the 16-vector has at most

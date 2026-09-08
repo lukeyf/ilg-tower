@@ -35,6 +35,16 @@ four-layer, width-32 model realizes stable 3-WL. All default reductions are
 sums. The default MLPs have one hidden ReLU layer and an unrestricted final
 affine map. Hidden width is configurable independently of state width.
 
+There is also a strict finite-layer restriction: at line depth one, the current
+four-layer root-plus-top models have a true-separation upper bound of
+**355/400 BREC pairs**, not 359/400, for every width and parameter setting.
+The [proof](DEPTH1_FOUR_LAYER_CEILING.md) identifies four pairs whose root and
+line-graph histograms first differ at round five. Five interaction layers are
+necessary on these pairs, but do not guarantee a distinguishing realization.
+The completed five-layer controls on pairs 282 and 298 (both backbones, width
+32, seed 100) still showed no robust separation; see the
+[saved-weight verification report](ILG3_359_VERIFICATION_2026-09-08.md).
+
 ## Interface and configuration
 
 ```python
