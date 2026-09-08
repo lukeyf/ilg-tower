@@ -125,6 +125,18 @@ def main(argv=None):
     parser.add_argument("--seed", type=int, default=100)
     parser.add_argument("--checkpoint-layers", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument(
+        "--fourier-transform-chunk-entries",
+        type=int,
+        default=training.BrecTrainingConfig.fourier_transform_chunk_entries,
+        help="Fourier only: spatial entries per Walsh-transform tile; larger tiles reduce launches",
+    )
+    parser.add_argument(
+        "--fourier-product-channel-chunk",
+        type=int,
+        default=training.BrecTrainingConfig.fourier_product_channel_chunk,
+        help="Fourier only: channels per character-block product; larger tiles use more memory",
+    )
+    parser.add_argument(
         "--joint-pair-chunk-size",
         type=int,
         default=training.BrecTrainingConfig.joint_pair_chunk_size,
@@ -165,6 +177,8 @@ def main(argv=None):
         dtype="float32",
         pair_gradient_replay=args.replay,
         checkpoint_layers=args.checkpoint_layers,
+        fourier_transform_chunk_entries=args.fourier_transform_chunk_entries,
+        fourier_product_channel_chunk=args.fourier_product_channel_chunk,
         joint_pair_chunk_size=args.joint_pair_chunk_size,
         joint_replacement_chunk_size=args.joint_replacement_chunk_size,
         epochs=args.epochs,
