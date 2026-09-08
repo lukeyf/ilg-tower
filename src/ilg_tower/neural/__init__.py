@@ -31,6 +31,7 @@ try:
     from .model import CumulativeILG3Model, LevelInput
     from .regular_line_prefix import compile_regular_r3_prefix
     from .regular_second_plan import compile_regular_r3_two_rounds
+    from .regular_second_tiles import prepare_regular_second_tiles
     from .relations import relation_codes_from_adjacency, relation_codes_from_endpoints
     from .universal_adapter import UniversalLineAdapter
 except ModuleNotFoundError as exc:  # pragma: no cover - optional dependency guard
@@ -52,6 +53,7 @@ __all__ = [
     "plan_from_irregular_r3_prefix",
     "compile_irregular_r3_prefix",
     "compile_regular_r3_two_rounds",
+    "prepare_regular_second_tiles",
     "CoSpDenseBackend",
     "CoSpPPGNPlusPlusEncoder",
     "prepare_cosparsify_backend",

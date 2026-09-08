@@ -302,11 +302,13 @@ def execute_finite_round(
     token_chunk_size: int = 65536,
     joint_execution: JointExecution = "auto",
     return_trace: bool = False,
+    final_source=None,
 ) -> Tensor | FiniteRoundTrace:
     """Execute an existing encoder without replacing or renaming parameters.
 
-    The plan must contain every interaction round, even if an earlier round
-    already distinguished a benchmark pair. Trace mode deliberately retains all
+    The plan must contain every interaction round, or all but the last when
+    ``final_source`` supplies complete exact final-target batches. No requested
+    layer is skipped. Trace mode deliberately retains all
     class states for audit; normal execution retains only autograd dependencies.
     Plan metadata is resident on the model device. GPU allocation and BREC
     numerical reliability must be measured separately before large deployment.
@@ -318,8 +320,15 @@ def execute_finite_round(
         raise ValueError("unknown joint execution mode")
     if type(return_trace) is not bool:
         raise ValueError("return_trace must be Boolean")
-    if len(plan.transitions) != len(encoder.layers):
-        raise ValueError("plan must contain exactly the encoder's interaction rounds")
+    if len(plan.transitions) + int(final_source is not None) != len(encoder.layers):
+        raise ValueError(
+            "plan and final source must cover exactly the encoder's interaction rounds"
+        )
+    if final_source is not None:
+        if return_trace:
+            raise ValueError("streamed final execution cannot retain a full final-state trace")
+        if final_source.order != plan.order:
+            raise ValueError("final source and retained prefix must have the same carrier order")
     parameter = next(encoder.parameters())
     plan = plan.to(parameter.device)
     partition = plan.partitions[0]
@@ -361,7 +370,8 @@ def execute_finite_round(
 
     if encoder.readout_layers == "all":
         summaries.append(summary(states, nodes, partition, 0))
-    for index, (layer, transition) in enumerate(zip(encoder.layers, plan.transitions, strict=True)):
+    for index, transition in enumerate(plan.transitions):
+        layer = encoder.layers[index]
         after = plan.partitions[index + 1]
         options = dict(
             layer=layer, before=partition, after=after, transition=transition, chunk=chunk
@@ -397,7 +407,21 @@ def execute_finite_round(
                 trace_nodes.append(nodes)
         if encoder.readout_layers == "all":
             summaries.append(summary(states, nodes, partition, index + 1))
-    if encoder.readout_layers == "last":
+    if final_source is not None:
+        from .streamed_final import stream_final_summary
+
+        summaries.append(
+            stream_final_summary(
+                encoder,
+                partition,
+                states,
+                nodes,
+                final_source,
+                token_chunk_size=chunk,
+                joint_execution=joint_execution,
+            )
+        )
+    elif encoder.readout_layers == "last":
         summaries.append(summary(states, nodes, partition, 0))
     if is_joint:
         summaries.append(encoder.object_readout(parameter.new_ones((1, 1))).squeeze(0) * plan.order)

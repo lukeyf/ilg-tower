@@ -53,6 +53,7 @@ class PreparedFiniteRoundBackend:
     root_digest: str
     token_chunk_size: int = 65536
     joint_execution: str = "auto"
+    final_source: object | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.plan, FiniteRoundPlan):
@@ -63,6 +64,8 @@ class PreparedFiniteRoundBackend:
         _execution_options(self.token_chunk_size, self.joint_execution)
         if len(self.plan.partitions) != len(self.plan.transitions) + 1:
             raise ValueError("plan must contain a partition for every interaction round")
+        if self.final_source is not None and self.final_source.order != self.plan.order:
+            raise ValueError("final source and prefix must have the same carrier order")
 
     @property
     def order(self) -> int:
@@ -136,6 +139,8 @@ def build_finite_line_backend(
     max_histogram_entries: int = 2_000_000,
     max_group_operations: int = 50_000_000,
     max_target_pairs: int = 100_000,
+    stream_final: bool = False,
+    final_pair_chunk_size: int = 1024,
 ) -> PreparedFiniteRoundBackend:
     """Prepare the exact requested carrier and interaction rounds on CPU.
 
@@ -158,16 +163,26 @@ def build_finite_line_backend(
     and each materialized intermediate. The last parent's edge count is also
     checked against ``max_order`` before allocation. The final edge table is
     never constructed. ``max_signature_entries`` applies to the dense exact
-    histogram and streamed two-round compilers; ``max_tokens`` bounds runtime
-    tokens on every route.
+    histogram and streamed two-round compilers; ``max_tokens`` bounds retained
+    runtime plan tokens on every route.
 
     These are representation guards, not measured process/GPU memory limits.
     Unsupported large multi-round cases raise ``GraphResourceError``. An
     analytic one-round prefix is never passed off as a multi-round plan.
+
+    ``stream_final=True`` currently supports regular roots at depth three with
+    two interactions: it retains the analytic first-round plan and queries all
+    final targets in bounded batches, pooling and replaying the second layer.
+    No complete second-round partition is prepared. ``max_target_pairs`` still
+    bounds total quadratic query work; ``final_pair_chunk_size`` and the query
+    workspace guard bound transient final-batch metadata separately.
     """
 
     if not isinstance(root, IndexedGraph):
         raise TypeError("root must be an IndexedGraph")
+    if type(stream_final) is not bool:
+        raise ValueError("stream_final must be Boolean")
+    _integer("final_pair_chunk_size", final_pair_chunk_size, positive=True)
     for name, value in (
         ("depth", depth),
         ("layers", layers),
@@ -191,6 +206,34 @@ def build_finite_line_backend(
         analytic = _regular(root)
     else:
         analytic = False
+    if stream_final:
+        if not (analytic and depth == 3 and layers == 2):
+            raise ValueError(
+                "analytic final streaming requires a regular root at depth=3, layers=2"
+            )
+        from .regular_second_plan import _regular_degree
+        from .regular_second_stream import RegularSecondFinalSource
+        from .regular_second_tiles import prepare_regular_second_tiles
+
+        degree = _regular_degree(root, max_intermediate_order)
+        line_degree = 2 * degree - 2 if root.edge_count else 0
+        order = root.edge_count * line_degree * (line_degree - 1) // 2 if line_degree >= 2 else 0
+        if order**2 > max_target_pairs:
+            raise GraphResourceError("complete final target enumeration exceeds max_total_pairs")
+
+        query = prepare_regular_second_tiles(
+            root,
+            max_intermediate_order=max_intermediate_order,
+            max_working_bytes=max_working_bytes,
+            max_tile_pairs=final_pair_chunk_size,
+        )
+        plan = plan_from_regular_r3_prefix(query.prefix)
+        if sum(len(step.target) for step in plan.transitions) > max_tokens:
+            raise GraphResourceError("retained prefix transitions exceed max_tokens")
+        source = RegularSecondFinalSource(query, final_pair_chunk_size, max_target_pairs)
+        return PreparedFiniteRoundBackend(
+            plan, depth, root_graph_digest(root), token_chunk_size, joint_execution, source
+        )
     if analytic and layers == 2:
         from .regular_second_plan import compile_regular_r3_two_rounds
 

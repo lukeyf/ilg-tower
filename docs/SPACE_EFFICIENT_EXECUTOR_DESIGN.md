@@ -19,10 +19,11 @@ need not start with the complete dense or orbital tensor.
 
 This is the formulation and research decision document retained with the
 initial algebra audits. The subsequent
-[CPU implementation](FINITE_ROUND_CPU_EXECUTION.md) adds finite-round execution
-and first-layer compilers covering all BREC roots, plus a bounded regular
-two-round compiler. Efficient complete later-round preparation and the fully
-fused GPU schedule remain unimplemented. The two previously used rental
+[CPU implementation](FINITE_ROUND_CPU_EXECUTION.md) adds finite-round execution,
+first-layer compilers covering all BREC roots, exact regular second-round
+tile queries, and a shared final-layer reduction with replay gradients.
+Efficient complete later-round access and the fully fused GPU schedule remain
+unimplemented. The two previously used rental
 machines remain shut down. Supporting derivations are in
 [the scheduling analysis](EXECUTOR_SCHEDULING_ANALYSIS.md),
 [the finite-round formulation](FINITE_ROUND_EXECUTOR_FORMULATION.md), and
@@ -386,6 +387,14 @@ wrong immediate investment. Keep the next formulation small:
 4. Feed completed final-layer tiles through their original nonlinear readout
    and accumulate the pooled result immediately. Replay these tiles with the
    pooled cotangent in backward. Nonlinearity stays before pooling.
+
+Steps 2 and 4 now have bounded CPU implementations and output/gradient audits.
+The regular two-update integration retains only the first-round plan and
+generates final batches on demand. It still enumerates N² targets; the generic
+final reduction does not supply the missing third/later-round access. The
+existing training runner defaults to four updates, while earlier exploratory
+profiles used five; both schedules are covered by small final-replay audits.
+No training configuration is changed by these executor options.
 
 This distinguishes two problems that a class-count bound alone can obscure.
 A huge **final** partition need never be stored; final readout can consume it

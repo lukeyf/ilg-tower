@@ -274,6 +274,7 @@ class PPGNPlusPlusEncoder(nn.Module):
                 backend.plan,
                 token_chunk_size=backend.token_chunk_size,
                 joint_execution=backend.joint_execution,
+                final_source=backend.final_source,
             )
         parameter = next(self.parameters())
         pairs = backend.atomic_features(dtype=parameter.dtype, device=parameter.device)
@@ -349,6 +350,7 @@ class G2N2Encoder(nn.Module):
                 backend.plan,
                 token_chunk_size=backend.token_chunk_size,
                 joint_execution=backend.joint_execution,
+                final_source=backend.final_source,
             )
         parameter = next(self.parameters())
         pairs = backend.atomic_features(dtype=parameter.dtype, device=parameter.device)[..., :2]

@@ -278,6 +278,7 @@ class JointILG3Encoder(nn.Module):
                 backend.plan,
                 token_chunk_size=backend.token_chunk_size,
                 joint_execution=backend.joint_execution,
+                final_source=backend.final_source,
             )
         prepared = prepare_joint_backend(
             backend,

@@ -6,12 +6,17 @@ with exact integer multiplicities and a bounded replacement workspace in
 forward and backward. Analytic counting executes the first interaction round
 of every r=3 BREC carrier without expanding its pair domain. A bounded
 streaming compiler also prepares two complete rounds for small regular roots.
+Final-layer execution can now consume repeatable target batches directly,
+pool them, and replay them for gradients without retaining final pair states.
+For regular roots, an analytic two-interaction route supplies those batches
+without constructing the second-round partition.
 
-These are two complementary capabilities. Full finite-layer execution is
-available when its complete plan can be prepared. The large-carrier analytic
-compiler currently supplies **one round only**. A five-layer encoder rejects
-that one-round plan instead of treating it as a complete computation.
-Later-round implicit compilation, the fully fused Fourier schedule, and GPU
+Full finite-layer execution is available when its complete plan can be
+prepared. Analytic global class counting supplies the first round; the regular
+second-round query source supplies a second update at quadratic target cost.
+A four- or five-layer encoder rejects a shorter plan/source combination
+instead of treating it as a complete computation.
+Efficient complete later-round access, the fully fused Fourier schedule, and GPU
 memory/reliability verification remain outstanding.
 
 ## Implemented execution
@@ -57,6 +62,32 @@ full-state ledger in the
 [Fourier scheduling design](EXECUTOR_SCHEDULING_ANALYSIS.md). Integer plan
 metadata is currently resident on the model device, and all layers' metadata
 contributes to its storage cost.
+
+### Final-layer streaming
+
+[`streamed_final.py`](../src/ilg_tower/neural/streamed_final.py) reuses the same
+three layer implementations on a bounded set of final targets. Each target
+has its complete replacement histogram and exact multiplicity. The routine
+finishes the update and LayerNorm before pooling. For the native joint model,
+its nonlinear pair readout remains before the sum; the graph head executes
+once on the completed summary. G²N² updates/pools vertices only on diagonal
+targets, with their vertex multiplicities.
+
+A custom first-order reverse pass saves the prefix pair/node states and final
+module parameters. It replays one target batch, computes its VJPs, and adds
+them to prefix/parameter gradient accumulators. It retains no final feature
+array or per-batch forward tape. Prefix activations, gradient accumulators,
+prefix metadata and the current batch still cost memory. Source enumeration
+is repeated during backward. This is the implemented final reduction, not a
+complete bounded-memory implementation of all preceding layers.
+
+With `execute_finite_round(..., final_source=source)`, the supplied plan covers
+exactly the first L−1 updates and the source supplies the final one. A source
+must enumerate every target exactly with the correct histogram and weights;
+aggregate pair and diagonal multiplicities are checked. Retaining a full
+final-state trace is incompatible with this path. Autocast and higher
+derivatives are outside the audited contract. Frozen parameters are included
+in version checks, and empty structural branches retain zero gradients.
 
 ## Preparation
 
@@ -114,6 +145,36 @@ pair-color matrix and enumerates no replacement carrier, but still makes N²
 target queries. A query-count guard therefore refuses the largest cases before
 matrix preparation. This is a bounded reference route, not the missing
 large-carrier class-counting algorithm.
+
+[`regular_second_tiles.py`](../src/ilg_tower/neural/regular_second_tiles.py)
+adds vectorized exact second-round queries on selected aligned or Cartesian
+targets. It uses the compact disjoint formula and the existing overlap query.
+Integer unranking generates requested wedge coordinates without storing the
+top vertex list. The fixed eight first-color slots include absent colors;
+the prefix-slot map selects the actual occupied namespace.
+
+[`regular_second_stream.py`](../src/ilg_tower/neural/regular_second_stream.py)
+turns these queries into repeatable final target batches. The factory option
+`stream_final=True` currently supports **regular roots, r=3, L=2**. It retains
+only the first-round plan and prepares each second-layer batch on demand.
+The total N² target work is checked before query preparation, and batch/NumPy
+conversion limits are checked before target-index allocation. This removes
+the full second-round plan, but does not remove quadratic total query work.
+It is not silently substituted for a model with four or five updates.
+
+```python
+top = build_finite_line_backend(
+    graph, depth=3, layers=2, stream_final=True,
+    final_pair_chunk_size=1024, max_target_pairs=100_000,
+)
+encoder = PPGNPlusPlusEncoder(hidden_dim=32, layers=2).double()
+encoder(top).square().sum().backward()
+```
+
+The final reduction itself is also checked on complete three-, four- and
+five-update encoders using small literal prefix/source fixtures. These
+fixtures verify the layer schedule and gradients; they are not a large-graph
+implicit source for the missing later rounds.
 
 [`finite_line_backend.py`](../src/ilg_tower/neural/finite_line_backend.py)
 binds these plans to the existing universal adapter. The prepared backend
@@ -207,6 +268,16 @@ The retained combined validation has **422 passing tests and three CUDA
 skips**. A separate review caught an in-place activation edge case in the
 recomputed reverse pass; the contraction now rejects in-place activations,
 with focused ReLU and SiLU regression coverage.
+
+The subsequent streamed-final validation covers **639 passing CPU cases and
+six CUDA skips**, across the combined regression and the additional four-update
+cases. This includes all parameter/prefix-input gradients, frozen parameters,
+repeat backward, strict pair replay, analytic source integration and preflight
+guards. Saved-tensor checks verify the absence of final-state/per-batch forward
+tapes. The [new evidence](../publication/evidence/streamed_final_cpu_v1/README.md)
+separately records FP32 sine sensitivity and CPU query/fragment timings.
+FP64 equation/gradient agreement must not be presented as FP32 numerical
+reliability or a large-GPU peak measurement.
 
 The bounded two-round query still visits all targets, and the first-layer
 census does not bound later classes. Subsequent

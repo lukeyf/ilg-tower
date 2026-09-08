@@ -1,0 +1,63 @@
+{
+  "scope": "CPU verification of final-layer replay, regular analytic final queries, and existing exact encoders; no full-depth large-BREC or measured CUDA claim",
+  "checks": [
+    {
+      "command": "PYTHONPATH=src /opt/miniconda3/bin/python -m pytest -q tests/test_streamed_final.py tests/test_regular_second_tiles.py tests/test_regular_second_stream.py tests/test_finite_round_executor.py tests/test_finite_round_plan.py tests/test_regular_line_prefix.py tests/test_irregular_line_prefix.py tests/test_irregular_prefix_execution.py tests/test_regular_second_plan.py tests/test_finite_line_backend.py tests/test_neural_backbones.py tests/test_joint_ilg3.py tests/test_gradient_replay.py",
+      "result": "615 passed, 6 skipped in 23.97s",
+      "exit_code": 0,
+      "note": "Before adding the explicit four-update parameter cases; all existing executable source was already final."
+    },
+    {
+      "command": "PYTHONPATH=src /opt/miniconda3/bin/python -m pytest -q tests/test_streamed_final.py::test_complete_encoder_outputs_and_all_parameter_gradients -k 4",
+      "result": "24 passed, 48 deselected in 2.22s",
+      "exit_code": 0,
+      "note": "Exercises the newly added four-update cases."
+    }
+  ],
+  "passing_cpu_cases_across_checks": 639,
+  "cuda_skipped_cases": 6,
+  "precision_scope": "FP64 ReLU/sine5 parity; FP32 ReLU integration parity. FP32 sine5 errors are retained in the separate precision audit and are not passing-parity claims.",
+  "source_hash_timing": "Current source after a docstring-only resource-limit clarification; no executable statement changed after the checks. Test parameter additions are covered by the supplemental command.",
+  "source_sha256": {
+    "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be",
+    "src/ilg_tower/neural/__init__.py": "f275a3fbe2c67eea2c4eabafac876038d54f0565e5bdb2547959fbedad759c36",
+    "src/ilg_tower/neural/backbones.py": "e525324de054dc66b7082a479d3658e84def013d066aa495a6466662200f4dc5",
+    "src/ilg_tower/neural/coherent.py": "f4daea865aadef9a74acbc1d27ab081fcad83f1eb9f2e76a7a6c26b1440f8f2a",
+    "src/ilg_tower/neural/cosparsify.py": "d5804a06305cf6833234eccbf8c797fd66c129b8dc813f305313ff57ceab339e",
+    "src/ilg_tower/neural/data.py": "9aaf0f21f03615521ce5768e6d2ebf3234fecc8e7c60520691b69b9d33ad879b",
+    "src/ilg_tower/neural/finite_line_backend.py": "4cb589075db76d80422796a859d546b1070c1ecb25a4650d79720d465aa8ea76",
+    "src/ilg_tower/neural/finite_round_executor.py": "62cb0eebdf361ec14c2235037ebc264e75f98a7c11f1917a9cb97f66e6424952",
+    "src/ilg_tower/neural/finite_round_plan.py": "fab160ad3bb31992d705d1757d720c5259604229de7cd40672f7cec0f12974e9",
+    "src/ilg_tower/neural/fourier_backend.py": "2b085a755e20829b38e3edfa0665752ca8ad5d652869fae8c37ef167045036b0",
+    "src/ilg_tower/neural/gradient_replay.py": "09d1f0a805e5928944044c94de194483622e9024e4da753993daefbcfe4be07d",
+    "src/ilg_tower/neural/irregular_line_prefix.py": "8af47a0ebbf41012d3f8af1cf0fa9b0bd37856bf91553d5357816d44ee1a2676",
+    "src/ilg_tower/neural/joint_ilg3.py": "a139f81cdd1670d24c633d1d06d14622e8b9b1e01fa7cf92bb8bf936898da2b5",
+    "src/ilg_tower/neural/layers.py": "c0870c2c365186a9ffab41e2e1d1e632b6b45bb0190ae235f8af8edaed23ea77",
+    "src/ilg_tower/neural/line_adapter.py": "fe638d288e5d8d63b1614d0bd0e9a62b85328f45e2b239d7092e1f49c64ff6ae",
+    "src/ilg_tower/neural/matrix_backend.py": "a1cd63546213f66ddc448d1ae795a1b578f743ee240fd3ff0fe2827d9c3e50c1",
+    "src/ilg_tower/neural/model.py": "7f0509c73f5a97f12314e3ab0e4003f6540d7cc49cc833ae473d92b0bd96f2bc",
+    "src/ilg_tower/neural/quotient_endpoint.py": "18e02e7b102962945e98dddbc135019b4fb52fc9f0c297ec25802963aa88e7fd",
+    "src/ilg_tower/neural/regular_line_prefix.py": "15574a2dde3ae7e09c925086acffca33b0e378330f2876e74fea7a0aed5e1dc4",
+    "src/ilg_tower/neural/regular_second_plan.py": "3652de32aa79d5bf657d447f5ef76cc580675d44b6d2ce51ee3c438f62559824",
+    "src/ilg_tower/neural/regular_second_stream.py": "b8680ca5f06338575034a0f91189c6d54d11174628ec5c44a4dbe3ae4f158f25",
+    "src/ilg_tower/neural/regular_second_tiles.py": "0aba576d387e685a32a90c89005e63129ad1552e77eb1dfea0334c278ccb873c",
+    "src/ilg_tower/neural/relations.py": "aaee4d49caaa848beddf681e3ff16373a53d0774bdc7e707af3d586ac73f7dc1",
+    "src/ilg_tower/neural/streamed_final.py": "e4fcbf62c71e4a2cfc2e586ee72593a1774bbc45ce23117d8e553e85af1e621a",
+    "src/ilg_tower/neural/universal_adapter.py": "cf14b33a7cafb2ef4b11499ed91169d7dd453725d0e1b78373904dda335a20c3",
+    "tests/test_finite_line_backend.py": "2b59acd728d44d9300f62b557abd4279f51b6b5ebd748347dfcefb5f9952aaca",
+    "tests/test_finite_round_executor.py": "0830e33d6cf6be4c74a810763ff8ead94e6375f17badd90e83cedfa6f7adbc0b",
+    "tests/test_finite_round_plan.py": "9a20899e96441a7e30c5fe556243f20e73155126e6bc932d335507029a1ef138",
+    "tests/test_gradient_replay.py": "336546653bfdde6152d200fc9ba703a56c7859702d93492af18d51975f7a832f",
+    "tests/test_irregular_line_prefix.py": "4b71278387ca769c57b81bc714205ff15b76f29f70523e5622aca7551be304f4",
+    "tests/test_irregular_prefix_execution.py": "975286fa00b53a7800fc4d32dcc43a3b2384985fb356a894679f50efc09319c9",
+    "tests/test_joint_ilg3.py": "19fa969161f6095b050497074ac86fbfb276e20abc4c74b282c44d0cdc4f87dd",
+    "tests/test_neural_backbones.py": "3ccc7686970fc26ddc3f34bee326c5adc8fae36f32981806b855dec63d7795f1",
+    "tests/test_regular_line_prefix.py": "f80a6182e9b5ccd27e315c16450dbc082270c84acfb670a95c3cebb4551ceab3",
+    "tests/test_regular_second_plan.py": "fb584590b0a992c15752fadebcf4eacca225442de5e471e511868747190f866a",
+    "tests/test_regular_second_stream.py": "66b6bbb73a57e6b1737fbebad9b649af9e52115a4fbc727f8cb13b6934728936",
+    "tests/test_regular_second_tiles.py": "6cfe892741ebe8ddb0b833ca46c56c6b2c880172d62fcb729b737a6be9047c7f",
+    "tests/test_streamed_final.py": "f0f4f4b8c60e75334ac4b3bb0fdd8460bba3bb231fecef8b29973895a9411b3d"
+  },
+  "python": "3.12.4",
+  "platform": "macOS-26.6.2-arm64-arm-64bit"
+}
