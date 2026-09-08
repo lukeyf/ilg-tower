@@ -4,8 +4,12 @@ The new runner fits PPGN++ and G2N2 on the same prescribed line depths. It uses
 the paper-defined implementations in `src/ilg_tower/neural/backbones.py` and
 the unchanged `UniversalLineAdapter`; see `BACKBONE_IMPLEMENTATIONS.md` for
 equations, initialization, pooling and model-family qualifications. This is
-working training code, not a completed BREC experiment. Local validation used
-CPU; CUDA performance and full benchmark scores remain unmeasured.
+working training code, not a completed BREC experiment. A targeted AutoDL A800
+pilot now validates CUDA execution and selected trained comparisons; full
+benchmark scores remain unmeasured. The
+[GPU validation report](AUTODL_VALIDATION_2026-09-08.md) records measured peaks,
+and the [storage audit](AUTODL_R3_MEMORY_BOUNDARY.md) explains why all 400 pairs
+at exactly depth three cannot fit 80 GB with the current pair-orbit execution.
 
 ## What is being tested
 
@@ -43,6 +47,15 @@ The reference is the [official BREC PPGN evaluator at commit
 d09e8c349a8bbc0882d2932f7b37b2726f576ce9](https://github.com/GraphPKU/BREC/blob/d09e8c349a8bbc0882d2932f7b37b2726f576ce9/ProvablyPowerfulGraphNetworks_torch/main_scripts/test_BREC.py).
 The benchmark motivation and RPC protocol are described in the [BREC
 paper](https://arxiv.org/html/2304.07702v4).
+
+Result provenance distinguishes the upstream evaluator from the ILG implementation.
+`brec_protocol_commit` identifies this pinned BREC revision; the older
+`source_commit` field is retained as an alias with the same meaning. It does
+**not** identify the ILG checkout or deployment revision. `source_manifest`
+records hashes of the actual ILG source files used by each command. For archive
+deployments, retain the exported ILG commit and any applied patch in the
+deployment receipt alongside these file hashes. The runners do not infer an
+ILG revision by searching parent directories for a Git repository.
 
 | Setting | Default |
 |---|---|

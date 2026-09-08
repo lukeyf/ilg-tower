@@ -318,6 +318,7 @@ def test_cuda_allocator_cap_precedes_model_creation_and_is_restored(tmp_path, mo
 
     events = []
     monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "current_device", lambda: 0)
     monkeypatch.setattr(torch.cuda, "get_per_process_memory_fraction", lambda _: 0.75)
     monkeypatch.setattr(
         torch.cuda,
@@ -372,3 +373,63 @@ def test_invalid_cuda_device_does_not_query_uninitialized_allocator_statistics(
     assert result["status"] == "failed"
     assert result["error"] == "invalid device ordinal"
     assert result["cuda_peak_allocated_bytes"] is None
+
+
+@pytest.mark.parametrize("runner_name", ("train", "cost"))
+@pytest.mark.parametrize("device, expected_index", (("cuda", 3), ("cuda:1", 1)))
+def test_cuda_allocator_apis_receive_resolved_integer(
+    tmp_path, monkeypatch, runner_name, device, expected_index
+):
+    """Exercise setup/restoration without requiring a GPU on the test host."""
+    from experiments.neural import benchmark_backbones, train_brec
+
+    module = train_brec if runner_name == "train" else benchmark_backbones
+    allocator_calls = []
+
+    def current_device():
+        assert device == "cuda", "an explicit CUDA index must not query the current device"
+        return 3
+
+    def get_fraction(index):
+        assert type(index) is int and index == expected_index
+        return 0.75
+
+    def set_fraction(fraction, index):
+        assert type(index) is int and index == expected_index
+        allocator_calls.append((fraction, index))
+
+    def stop_before_allocation(config):
+        raise RuntimeError("allocator setup succeeded")
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "current_device", current_device)
+    monkeypatch.setattr(torch.cuda, "get_per_process_memory_fraction", get_fraction)
+    monkeypatch.setattr(torch.cuda, "set_per_process_memory_fraction", set_fraction)
+    monkeypatch.setattr(
+        torch.cuda, "get_device_properties", lambda device: SimpleNamespace(total_memory=100e9)
+    )
+    monkeypatch.setattr(torch.cuda, "empty_cache", lambda: None)
+    monkeypatch.setattr(torch.cuda, "reset_peak_memory_stats", lambda device: None)
+    monkeypatch.setattr(torch.cuda, "max_memory_allocated", lambda device: 0)
+    monkeypatch.setattr(torch.cuda, "max_memory_reserved", lambda device: 0)
+    monkeypatch.setattr(torch.cuda, "get_device_name", lambda device: "mock CUDA device")
+    monkeypatch.setattr(torch.cuda, "manual_seed_all", lambda seed: None)
+    monkeypatch.setattr(
+        torch.backends.cuda.matmul, "allow_tf32", torch.backends.cuda.matmul.allow_tf32
+    )
+    monkeypatch.setattr(torch.backends.cudnn, "allow_tf32", torch.backends.cudnn.allow_tf32)
+    monkeypatch.setattr(module, "make_model", stop_before_allocation)
+    config = _config(device=device)
+    if runner_name == "train":
+        result = module.train_cell(
+            _graph(), _graph(triangle=True), pair_index=0, config=config, cache_dir=tmp_path
+        )
+    else:
+        result = module.benchmark_cell(
+            _graph(), _graph(triangle=True), config=config, cache_dir=tmp_path
+        )
+    assert result["status"] == "failed"
+    assert result["error"] == "allocator setup succeeded"
+    assert result["config"]["device"] == device
+    initial_fraction = 0.8 if runner_name == "train" else 0.75
+    assert allocator_calls == [(initial_fraction, expected_index), (0.75, expected_index)]

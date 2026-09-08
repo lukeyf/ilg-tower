@@ -1,0 +1,21 @@
+{
+  "python": "3.12.3 | packaged by Anaconda, Inc. | (main, May  6 2024, 19:46:43) [GCC 11.2.0]",
+  "versions": {
+    "ilg-tower": "0.1.0",
+    "torch": "2.12.1+cu130",
+    "numpy": "2.4.6",
+    "networkx": "3.6.1",
+    "pynauty": "2.8.8.1",
+    "pytest": "9.1.1",
+    "pip": "24.0",
+    "ruff": "0.16.6"
+  },
+  "torch_cuda_build": "13.0",
+  "libc": [
+    "glibc",
+    "2.35"
+  ],
+  "pynauty_triangle_automorphism_order": 6,
+  "gpu_jobs_run": false,
+  "fix": "Prepended /root/miniconda3/bin for Makefile python3 subprocess; installed pynauty==2.8.8.1 and editable dev/orbital extras while constraining existing torch==2.12.1+cu130."
+}

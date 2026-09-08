@@ -11,9 +11,11 @@ from __future__ import annotations
 import argparse
 import gc
 import statistics
+import sys
 from dataclasses import asdict, replace
 from pathlib import Path
 from time import perf_counter
+from types import SimpleNamespace
 
 import torch
 
@@ -26,6 +28,7 @@ from experiments.brec.common import (
 )
 from experiments.neural.train_brec import (
     BrecTrainingConfig,
+    _cuda_device_index,
     _PlanStore,
     _preflight_pair,
     make_model,
@@ -34,6 +37,31 @@ from experiments.neural.train_brec import (
 )
 from ilg_tower.graphs import GraphResourceError
 from ilg_tower.neural.matrix_backend import MatrixBackendLimits, root_graph_digest
+
+
+def _cost_preflight_pair(
+    store, left, right, parameter_bytes, *, measure_over_estimate, cuda_allocator_cap_active
+):
+    """Optionally measure past a device estimate under a real allocator cap.
+
+    Only the final two-graph estimate comparison sees the enlarged allowance.
+    Plan loading remains bound to the original store and its original limits;
+    CPU limits and individual backend operation guards are unchanged.
+    """
+    if type(measure_over_estimate) is not bool:
+        raise ValueError("measure_over_estimate must be Boolean")
+    if not measure_over_estimate:
+        return _preflight_pair(store, left, right, parameter_bytes)
+    if torch.device(store.config.device).type != "cuda" or not cuda_allocator_cap_active:
+        raise ValueError("measuring over an estimate requires CUDA with an active allocator cap")
+    estimate_store = SimpleNamespace(
+        config=store.config,
+        limits=replace(
+            store.limits, hard_device_bytes=max(sys.maxsize, store.limits.hard_device_bytes)
+        ),
+        load=store.load,
+    )
+    return _preflight_pair(estimate_store, left, right, parameter_bytes)
 
 
 def benchmark_cell(
@@ -47,6 +75,7 @@ def benchmark_cell(
     repeats=3,
     root_generators=None,
     root_generator_factory=None,
+    measure_over_estimate=False,
 ):
     """Return timings or an explicit failed cell; CUDA peaks are null on CPU."""
     if type(warmup) is not int or warmup < 0 or type(repeats) is not int or repeats < 1:
@@ -55,6 +84,7 @@ def benchmark_cell(
     store = _PlanStore(config, limits, cache_dir)
     cuda = torch.device(config.device).type == "cuda"
     original_fraction = None
+    cuda_allocator_device = None
     cuda_stats_ready = False
     cap_applied = False
     result = {
@@ -67,6 +97,8 @@ def benchmark_cell(
         "status": "running",
         "cuda_peak_allocated_bytes": None,
         "cuda_peak_reserved_bytes": None,
+        "measure_over_estimate_requested": measure_over_estimate,
+        "gpu_estimate_override_applied": False,
         "scope": "one two-graph adapter loss; no RPC score or trained expressivity claim",
     }
     started = perf_counter()
@@ -76,16 +108,20 @@ def benchmark_cell(
             torch.cuda.synchronize(config.device)
 
     try:
+        if type(measure_over_estimate) is not bool or (measure_over_estimate and not cuda):
+            raise ValueError("measure_over_estimate requires a CUDA device and Boolean flag")
         if cuda:
             if not torch.cuda.is_available():
                 raise RuntimeError("CUDA requested but unavailable")
+            cuda_allocator_device = _cuda_device_index(config.device)
             getter = getattr(torch.cuda, "get_per_process_memory_fraction", None)
-            original_fraction = getter(config.device) if getter else 1.0
+            original_fraction = getter(cuda_allocator_device) if getter else 1.0
             total = torch.cuda.get_device_properties(config.device).total_memory
-            torch.cuda.set_per_process_memory_fraction(
-                min(original_fraction, limits.hard_device_bytes / total, 1.0), config.device
-            )
+            fraction = min(original_fraction, limits.hard_device_bytes / total, 1.0)
+            torch.cuda.set_per_process_memory_fraction(fraction, cuda_allocator_device)
             cap_applied = True
+            result["cuda_allocator_memory_fraction"] = fraction
+            result["cuda_allocator_cap_bytes"] = int(fraction * total)
             torch.cuda.empty_cache()
             torch.cuda.reset_peak_memory_stats(config.device)
             cuda_stats_ready = True
@@ -115,7 +151,17 @@ def benchmark_cell(
                     store.register_generators(right, root_generators[1])
             finally:
                 result["generator_preparation_seconds"] = perf_counter() - generation_started
-            result["preflight"] = _preflight_pair(store, left, right, parameter_bytes)
+            result["preflight"] = _cost_preflight_pair(
+                store,
+                left,
+                right,
+                parameter_bytes,
+                measure_over_estimate=measure_over_estimate,
+                cuda_allocator_cap_active=cap_applied,
+            )
+            result["gpu_estimate_override_applied"] = (
+                result["preflight"]["estimated_device_bytes"] > limits.hard_device_bytes
+            )
             # Keep current root/top plans resident. Generator discovery/binding,
             # compilation and disk reads are charged to preparation, while
             # forward/backward timings measure the neural computation itself.
@@ -198,7 +244,7 @@ def benchmark_cell(
             ):
                 result.update(status="resource_limited", error="reserved CUDA peak exceeded budget")
         if cap_applied and original_fraction is not None:
-            torch.cuda.set_per_process_memory_fraction(original_fraction, config.device)
+            torch.cuda.set_per_process_memory_fraction(original_fraction, cuda_allocator_device)
         result["elapsed_seconds"] = perf_counter() - started
         result["torch_version"] = torch.__version__
         result["cuda_runtime_version"] = torch.version.cuda
@@ -243,7 +289,17 @@ def main(argv=None):
     parser.add_argument("--preferred-device-gb", type=float, default=40)
     parser.add_argument("--hard-device-gb", type=float, default=80)
     parser.add_argument("--cpu-plan-gb", type=float, default=8)
+    parser.add_argument(
+        "--measure-over-estimate",
+        action="store_true",
+        help=(
+            "CUDA only: measure despite the conservative two-graph memory estimate; "
+            "retain the allocator cap, CPU limits and backend operation guards"
+        ),
+    )
     args = parser.parse_args(argv)
+    if args.measure_over_estimate and torch.device(args.device).type != "cuda":
+        parser.error("--measure-over-estimate requires a CUDA device")
     if args.output.exists():
         parser.error("choose a new output path; existing results are never overwritten")
     if any(i not in range(400) for i in args.pair_indices):
@@ -316,6 +372,7 @@ def main(argv=None):
                         warmup=args.warmup,
                         repeats=args.repeats,
                         root_generator_factory=generator_factory,
+                        measure_over_estimate=args.measure_over_estimate,
                     )
                     row["pair_index"] = index
                     records.append(row)

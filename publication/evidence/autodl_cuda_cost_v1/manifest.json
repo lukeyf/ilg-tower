@@ -1,0 +1,14 @@
+{
+  "schema": "ilg-autodl-cost-file-manifest-v1",
+  "files": {
+    "README.md": "2dc35df3eaab55ad1fa7c030ff722293d6ad164cc361f538d90fcf67d6cd4a02",
+    "dependency-versions.json": "0f5c41dc1a96fe9ba89de37922803ba789142238da63f61c85d5ec49e0fe92ba",
+    "jobs-h4.json": "40ff5c0dc145490d66e1664e57613893f051f8f27faba36f6952cb07d995fb6b",
+    "jobs-h8.json": "b8e4c072bc9422da25525b44d7844623f15d98c2e620551c079213d9aa4d2851",
+    "p324-r3-g2n2-h4-L4.json": "6b7d6c715bb67883d4fc3a2318bb7129aae0b342b57f6df0cd7590d0afd6ddc8",
+    "p324-r3-g2n2-h8-L4.json": "48f81b837af61e9877d073365fcfb12fa4a15214672f51f526e26c335c1afc89",
+    "p324-r3-ppgnpp-h4-L4.json": "25178e3be72fc19769650e1d2bd4698ecea2c22167489b176870685ce849e5b2",
+    "p324-r3-ppgnpp-h8-L4.json": "a6252fc542c5065e96f1031170736981d1d4328d9e997be9c51ff25c7eeead13",
+    "pair333-h32.json": "a5087e47a5d8b700d6acc1dab607ed4a43313290ceac8a181b39b213008ecc17"
+  }
+}

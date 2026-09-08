@@ -159,5 +159,7 @@ def evaluate_rpc(
         "raw_rpc": raw,
         "ridge_diagnostic": diagnostic,
         "canonical_rpc_shape": tuple(main_left.shape) == (BREC_RELABELINGS, BREC_OUTPUT_DIM),
+        "brec_protocol_commit": BREC_COMMIT,
+        # Legacy field names the upstream evaluator, not the ILG code revision.
         "source_commit": BREC_COMMIT,
     }

@@ -1,0 +1,35 @@
+{
+  "reason": "User prioritized all400 depth3 memory probes; current detached cell allowed to finish",
+  "unix": 1788865196.1755486,
+  "last_running": [
+    {
+      "name": "ppgnpp-p333-r2",
+      "command": [
+        "/root/miniconda3/bin/python",
+        "-m",
+        "experiments.neural.train_brec",
+        "--output-dir",
+        "/root/autodl-tmp/ilg-validation-20260908/results/autodl/pilot-v2/canonical",
+        "--cache-dir",
+        "/root/autodl-tmp/ilg-validation-20260908/.cache/autodl-dense",
+        "--backend",
+        "dense",
+        "--device",
+        "cuda",
+        "--pair-indices",
+        "333",
+        "--depths",
+        "2",
+        "--backbones",
+        "ppgnpp",
+        "--seeds",
+        "100"
+      ],
+      "timeout_seconds": 600,
+      "started_unix": 1788865142.7287717,
+      "status": "running",
+      "log": "ppgnpp-p333-r2.log",
+      "pid": 3545
+    }
+  ]
+}

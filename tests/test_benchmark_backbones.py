@@ -1,15 +1,16 @@
 # ruff: noqa: E402 -- optional torch is checked before neural imports.
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
 
-from experiments.neural.benchmark_backbones import benchmark_cell
+from experiments.neural.benchmark_backbones import _cost_preflight_pair, benchmark_cell
 from experiments.neural.train_brec import BrecTrainingConfig
-from ilg_tower.graphs import IndexedGraph
+from ilg_tower.graphs import GraphResourceError, IndexedGraph
 from ilg_tower.neural.matrix_backend import MatrixBackendLimits
 
 
@@ -59,6 +60,120 @@ def test_cost_resource_failure_retains_outcome(tmp_path):
     )
     assert r["status"] == "resource_limited"
     assert "median_seconds" not in r
+
+
+def _estimate_store(*, device="cuda", cpu_bytes=10):
+    limits = MatrixBackendLimits(
+        preferred_device_bytes=100, hard_device_bytes=200, max_cpu_plan_bytes=100
+    )
+    backend = SimpleNamespace(
+        limits=limits,
+        cpu_plan_bytes=cpu_bytes,
+        memory_estimate=lambda *args, **kwargs: {
+            "checkpoint_input_estimate_bytes": 100,
+            "readout_mask_estimate_bytes": 20,
+            "live_layer_reserve_bytes": 200,
+            "product_workspace_estimate_bytes": 100,
+        },
+    )
+    return SimpleNamespace(
+        config=BrecTrainingConfig(device=device, depth=0),
+        limits=limits,
+        load=lambda *args: backend,
+    )
+
+
+def test_measurement_override_changes_only_the_aggregate_device_gate():
+    store = _estimate_store()
+    with pytest.raises(GraphResourceError, match="hard device budget"):
+        _cost_preflight_pair(
+            store, *graphs(), 4, measure_over_estimate=False, cuda_allocator_cap_active=True
+        )
+    result = _cost_preflight_pair(
+        store, *graphs(), 4, measure_over_estimate=True, cuda_allocator_cap_active=True
+    )
+    assert result["estimated_device_bytes"] == 556
+    assert store.limits.hard_device_bytes == 200
+    assert store.load(None, 0).limits.hard_device_bytes == 200
+    with pytest.raises(GraphResourceError, match="CPU plan budget"):
+        _cost_preflight_pair(
+            _estimate_store(cpu_bytes=60),
+            *graphs(),
+            4,
+            measure_over_estimate=True,
+            cuda_allocator_cap_active=True,
+        )
+
+
+@pytest.mark.parametrize("device,cap", [("cpu", True), ("cuda", False)])
+def test_measurement_override_requires_cuda_and_an_active_allocator_cap(device, cap):
+    with pytest.raises(ValueError, match="active allocator cap"):
+        _cost_preflight_pair(
+            _estimate_store(device=device),
+            *graphs(),
+            4,
+            measure_over_estimate=True,
+            cuda_allocator_cap_active=cap,
+        )
+
+
+def test_cpu_cost_rejects_measurement_override(tmp_path):
+    result = benchmark_cell(
+        *graphs(),
+        config=BrecTrainingConfig(device="cpu", backend="dense", hidden_dim=3, layers=1),
+        cache_dir=tmp_path,
+        measure_over_estimate=True,
+    )
+    assert result["status"] == "failed"
+    assert result["measure_over_estimate_requested"]
+    assert not result["gpu_estimate_override_applied"]
+    assert result["cuda_peak_allocated_bytes"] is None
+
+
+def test_cuda_oom_after_estimate_override_is_resource_limited_and_restores_cap(
+    tmp_path, monkeypatch
+):
+    from experiments.neural import benchmark_backbones
+
+    fractions = []
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "current_device", lambda: 0)
+    monkeypatch.setattr(torch.cuda, "get_per_process_memory_fraction", lambda device: 0.9)
+    monkeypatch.setattr(
+        torch.cuda, "set_per_process_memory_fraction", lambda value, device: fractions.append(value)
+    )
+    monkeypatch.setattr(
+        torch.cuda, "get_device_properties", lambda device: SimpleNamespace(total_memory=10_000)
+    )
+    monkeypatch.setattr(torch.cuda, "get_device_name", lambda device: "mock CUDA")
+    monkeypatch.setattr(torch.cuda, "max_memory_allocated", lambda device: 500)
+    monkeypatch.setattr(torch.cuda, "max_memory_reserved", lambda device: 600)
+    for name in ("empty_cache", "reset_peak_memory_stats", "manual_seed_all", "synchronize"):
+        monkeypatch.setattr(torch.cuda, name, lambda *args, **kwargs: None)
+
+    class OOMModel(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.weight = torch.nn.Parameter(torch.ones(1))
+
+        def forward(self, *args):
+            raise torch.cuda.OutOfMemoryError("bounded allocator refusal")
+
+    monkeypatch.setattr(benchmark_backbones, "make_model", lambda config: OOMModel())
+    result = benchmark_cell(
+        *graphs(),
+        config=BrecTrainingConfig(device="cuda", backend="dense", hidden_dim=3, layers=1),
+        limits=MatrixBackendLimits(preferred_device_bytes=500, hard_device_bytes=1_000),
+        cache_dir=tmp_path,
+        measure_over_estimate=True,
+    )
+    assert result["status"] == "resource_limited"
+    assert result["gpu_estimate_override_applied"]
+    assert result["preflight"]["estimated_device_bytes"] > 1_000
+    assert result["cuda_allocator_cap_bytes"] == 1_000
+    assert result["cuda_peak_reserved_bytes"] == 600
+    assert "median_seconds" not in result
+    assert fractions == [0.1, 0.9]
 
 
 def test_invalid_repetition_count(tmp_path):

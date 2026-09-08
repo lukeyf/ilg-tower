@@ -10,6 +10,14 @@ repository does not treat unretained development timings as evidence.
 
 Current retained records:
 
+- `autodl_neural_pilot_v1/`: eleven one-seed CUDA training cells and independent
+  float64 replays of their retained weights. Both backbones pass pair 110 after
+  one line transformation; the partial pilot is not a full BREC score.
+- `autodl_cuda_cost_v1/`: measured dense/orbital costs on pair 333 and Fourier
+  training-step peaks on pair 324 at depth three, with widths four and eight.
+- `autodl_r3_orbital_lower_bounds_v1.json`: exact group-order and storage bounds
+  showing that the current complete orbital-state representation cannot fit
+  all 400 pairs at fixed depth three within 80 GB.
 - `brec_growth_v1.json`: exact analytic orders through depth three for all
   800 main BREC graphs and the structural `r`-versus-`k` proxy table;
 - `brec_kernel_parity_v1.json`: 24 pinned BREC pairs at depths 0, 1, and 2

@@ -288,6 +288,14 @@ class _PlanStore:
         return top, root
 
 
+def _cuda_device_index(device):
+    """Resolve unindexed CUDA aliases for allocator APIs requiring an index."""
+    selected = torch.device(device)
+    if selected.type != "cuda":
+        raise ValueError("expected a CUDA device")
+    return torch.cuda.current_device() if selected.index is None else selected.index
+
+
 def _sync(device):
     if torch.device(device).type == "cuda":
         torch.cuda.synchronize(device)
@@ -392,18 +400,20 @@ def train_cell(
     }
     using_cuda = torch.device(config.device).type == "cuda"
     old_memory_fraction = None
+    cuda_allocator_device = None
     cuda_stats_ready = False
     cuda_cap_set = False
     try:
         if using_cuda and not torch.cuda.is_available():
             raise RuntimeError("CUDA requested but unavailable; no CUDA measurements were produced")
         if using_cuda:
+            cuda_allocator_device = _cuda_device_index(config.device)
             getter = getattr(torch.cuda, "get_per_process_memory_fraction", None)
             if getter is not None:
-                old_memory_fraction = getter(config.device)
+                old_memory_fraction = getter(cuda_allocator_device)
             total_memory = torch.cuda.get_device_properties(config.device).total_memory
             memory_fraction = min(1.0, limits.hard_device_bytes / total_memory)
-            torch.cuda.set_per_process_memory_fraction(memory_fraction, config.device)
+            torch.cuda.set_per_process_memory_fraction(memory_fraction, cuda_allocator_device)
             cuda_cap_set = True
             record["cuda_allocator_memory_fraction"] = memory_fraction
             record["cuda_total_device_bytes"] = total_memory
@@ -607,7 +617,7 @@ def train_cell(
                     error="observed CUDA allocation/reservation exceeded the hard budget",
                 )
         if cuda_cap_set and old_memory_fraction is not None:
-            torch.cuda.set_per_process_memory_fraction(old_memory_fraction, config.device)
+            torch.cuda.set_per_process_memory_fraction(old_memory_fraction, cuda_allocator_device)
         record["backend_access_seconds"] = store.access_seconds
         record["backend_accesses"] = store.calls
         record["backend_disk_hits"] = store.disk_hits

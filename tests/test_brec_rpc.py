@@ -4,7 +4,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from experiments.neural.brec_rpc import evaluate_rpc, rpc_statistic  # noqa: E402
+from experiments.neural.brec_rpc import BREC_COMMIT, evaluate_rpc, rpc_statistic  # noqa: E402
 
 
 def test_raw_formula_has_no_sample_count_multiplier_or_normalization():
@@ -31,6 +31,13 @@ def test_exact_invariance_is_degenerate_not_a_fake_raw_success():
     assert raw["reliable"] and not raw["passed"]
     assert evaluation["ridge_diagnostic"]["passed"]
     assert "not standard" in evaluation["ridge_diagnostic"]["interpretation"]
+
+
+def test_protocol_revision_is_explicit_and_keeps_the_legacy_alias():
+    outputs = torch.zeros(2, 2)
+    evaluation = evaluate_rpc(outputs, outputs, outputs, outputs)
+    assert evaluation["brec_protocol_commit"] == BREC_COMMIT
+    assert evaluation["source_commit"] == evaluation["brec_protocol_commit"]
 
 
 def test_one_dimensional_covariance_and_reduced_cohort_are_explicit():
