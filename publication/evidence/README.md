@@ -10,6 +10,11 @@ repository does not treat unretained development timings as evidence.
 
 Current retained records:
 
+- `finite_round_cpu_v1/`: exact finite-round CPU execution, dense output and
+  gradient parity tests, and an analytic first-layer census over all 800 BREC
+  graph sides. Compiles the 288 regular sides; the 512 irregular sides are
+  explicitly outside this prefix compiler. Width-32 first-layer checks do not
+  establish full-model GPU fit, training reliability or a BREC score.
 - `executor_formulation_v1/`: CPU algebra and combinatorial checks for the
   proposed exact executor. Includes the 24-case sine message/gradient audit,
   regular-line first-round and graphlet-lift checks, and future verification

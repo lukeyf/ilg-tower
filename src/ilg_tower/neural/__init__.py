@@ -10,6 +10,13 @@ try:
     )
     from .cosparsify import CoSpDenseBackend, CoSpPPGNPlusPlusEncoder, prepare_cosparsify_backend
     from .data import uncolored_level_inputs
+    from .finite_line_backend import PreparedFiniteRoundBackend, build_finite_line_backend
+    from .finite_round_executor import FiniteRoundTrace, execute_finite_round
+    from .finite_round_plan import (
+        FiniteRoundPlan,
+        build_finite_round_plan,
+        plan_from_regular_r3_prefix,
+    )
     from .fourier_backend import FourierPairBackend, build_fourier_backend
     from .joint_ilg3 import JointDenseBackend, JointILG3Encoder, prepare_joint_backend
     from .layers import BilinearPairLayer, FactoredJointPairLayer, estimated_dense_bytes
@@ -20,6 +27,7 @@ try:
         build_line_backend,
     )
     from .model import CumulativeILG3Model, LevelInput
+    from .regular_line_prefix import compile_regular_r3_prefix
     from .relations import relation_codes_from_adjacency, relation_codes_from_endpoints
     from .universal_adapter import UniversalLineAdapter
 except ModuleNotFoundError as exc:  # pragma: no cover - optional dependency guard
@@ -30,6 +38,14 @@ except ModuleNotFoundError as exc:  # pragma: no cover - optional dependency gua
     raise
 
 __all__ = [
+    "PreparedFiniteRoundBackend",
+    "build_finite_line_backend",
+    "FiniteRoundPlan",
+    "FiniteRoundTrace",
+    "build_finite_round_plan",
+    "execute_finite_round",
+    "compile_regular_r3_prefix",
+    "plan_from_regular_r3_prefix",
     "CoSpDenseBackend",
     "CoSpPPGNPlusPlusEncoder",
     "prepare_cosparsify_backend",

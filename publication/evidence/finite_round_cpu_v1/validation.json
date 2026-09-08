@@ -1,0 +1,55 @@
+{
+  "additional_source_sha256": {
+    "src/ilg_tower/neural/__init__.py": "fb8c11c71642b5fb16d4b1120a3bb7c071bf7a8bee8fbf550d453da9cb00fa36",
+    "src/ilg_tower/neural/universal_adapter.py": "cf14b33a7cafb2ef4b11499ed91169d7dd453725d0e1b78373904dda335a20c3"
+  },
+  "census_summary": {
+    "compiled_sides": 288,
+    "first_classes": {
+      "4": 6,
+      "8": 282
+    },
+    "first_layer_checks": 864,
+    "maximum_numpy_payload": 14809104,
+    "maximum_output_bytes": 2304,
+    "process_memory": {
+      "peak_rss_before_census_bytes": 271024128,
+      "peak_rss_through_census_bytes": 347930624,
+      "scope": "Process lifetime high-water marks including Torch, dataset and all records"
+    },
+    "total_first_layer_forward_backward_seconds": 1.0582090071693528,
+    "total_preparation_seconds": 16.338986957955058
+  },
+  "diff_check": "git diff --check passed",
+  "lint": "Ruff check passed for all changed neural source and focused new tests",
+  "parent_commit": "9e48456",
+  "pytest_command": "PYTHONPATH=src python -m pytest -q -rs tests/test_finite_round_executor.py tests/test_finite_round_plan.py tests/test_regular_line_prefix.py tests/test_finite_line_backend.py tests/test_neural_backbones.py tests/test_joint_ilg3.py",
+  "pytest_result": {
+    "passed": 292,
+    "seconds": 5.25,
+    "skipped": 3,
+    "skipped_reason": "CUDA not available on this host"
+  },
+  "schema": "ilg-tower-finite-round-cpu-validation-v1",
+  "scope": "CPU reference and integration checks; no GPU training or benchmark score",
+  "source_sha256": {
+    "experiments/brec/common.py": "f3d39fe796c5d2b6eaddf5748868052c0c0d320a0aa31eec34bd4fd2b84a99e5",
+    "experiments/neural/probe_finite_round_cpu.py": "c2b119d92cf522fea1103f6167d289e10233a35fc511cb1d0002c8d59306d76c",
+    "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be",
+    "src/ilg_tower/neural/backbones.py": "7571ec0f846faf054528379dd1a96f51d656f15d538e9e94f0528dc205d5158c",
+    "src/ilg_tower/neural/finite_line_backend.py": "40c997065b158d2b211c68a97641b4f2d6712bfcc8ff19ee506564eb713d31f7",
+    "src/ilg_tower/neural/finite_round_executor.py": "1115a1b505fdeeacf46281919d0eafea28f6196484f5bb70cab3e0c88e5be4f1",
+    "src/ilg_tower/neural/finite_round_plan.py": "ec346a4443e614749442d8a33071d6c98a330630e2aac40c8a89977c40f0d431",
+    "src/ilg_tower/neural/joint_ilg3.py": "7ca518252abfb2fc92c1382fcd8aed0dd6c818ee20f07946e6d1509ed1046461",
+    "src/ilg_tower/neural/layers.py": "c0870c2c365186a9ffab41e2e1d1e632b6b45bb0190ae235f8af8edaed23ea77",
+    "src/ilg_tower/neural/regular_line_prefix.py": "15574a2dde3ae7e09c925086acffca33b0e378330f2876e74fea7a0aed5e1dc4"
+  },
+  "test_sha256": {
+    "tests/test_finite_line_backend.py": "5ffe5739d53430a0527484969b0b11661037ea0712eacbb2da75c3d0f82f9095",
+    "tests/test_finite_round_executor.py": "0830e33d6cf6be4c74a810763ff8ead94e6375f17badd90e83cedfa6f7adbc0b",
+    "tests/test_finite_round_plan.py": "9a20899e96441a7e30c5fe556243f20e73155126e6bc932d335507029a1ef138",
+    "tests/test_joint_ilg3.py": "19fa969161f6095b050497074ac86fbfb276e20abc4c74b282c44d0cdc4f87dd",
+    "tests/test_neural_backbones.py": "3ccc7686970fc26ddc3f34bee326c5adc8fae36f32981806b855dec63d7795f1",
+    "tests/test_regular_line_prefix.py": "f80a6182e9b5ccd27e315c16450dbc082270c84acfb670a95c3cebb4551ceab3"
+  }
+}

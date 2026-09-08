@@ -264,6 +264,17 @@ class PPGNPlusPlusEncoder(nn.Module):
         self.head = _mlp(readout_dim, hidden_dim, output_dim)
 
     def forward(self, backend: MatrixBackend) -> Tensor:
+        from .finite_line_backend import PreparedFiniteRoundBackend
+
+        if isinstance(backend, PreparedFiniteRoundBackend):
+            from .finite_round_executor import execute_finite_round
+
+            return execute_finite_round(
+                self,
+                backend.plan,
+                token_chunk_size=backend.token_chunk_size,
+                joint_execution=backend.joint_execution,
+            )
         parameter = next(self.parameters())
         pairs = backend.atomic_features(dtype=parameter.dtype, device=parameter.device)
         summaries = [_pair_summary(pairs, backend)] if self.readout_layers == "all" else []
@@ -328,6 +339,17 @@ class G2N2Encoder(nn.Module):
         self.head = _mlp(readout_dim, hidden_dim, output_dim)
 
     def forward(self, backend: MatrixBackend) -> Tensor:
+        from .finite_line_backend import PreparedFiniteRoundBackend
+
+        if isinstance(backend, PreparedFiniteRoundBackend):
+            from .finite_round_executor import execute_finite_round
+
+            return execute_finite_round(
+                self,
+                backend.plan,
+                token_chunk_size=backend.token_chunk_size,
+                joint_execution=backend.joint_execution,
+            )
         parameter = next(self.parameters())
         pairs = backend.atomic_features(dtype=parameter.dtype, device=parameter.device)[..., :2]
         nodes = backend.node_ones(1, dtype=parameter.dtype, device=parameter.device)

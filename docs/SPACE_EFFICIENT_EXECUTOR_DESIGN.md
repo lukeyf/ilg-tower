@@ -16,10 +16,12 @@ is that the first pair-refinement round on a line graph of a regular graph has
 at most eight classes, regardless of its order. Early neural layers therefore
 need not start with the complete dense or orbital tensor.
 
-This is a formulation and research decision document. The accompanying CPU
-audit checks a new algebraic identity; production executors and GPU kernels
-have not been changed. The two previously used rental machines remain shut
-down. Supporting derivations are in
+This is the formulation and research decision document retained with the
+initial algebra audits. The subsequent
+[CPU implementation](FINITE_ROUND_CPU_EXECUTION.md) adds finite-round execution
+and a regular first-layer compiler; later-round implicit preparation and the
+fully fused GPU schedule remain unimplemented. The two previously used rental
+machines remain shut down. Supporting derivations are in
 [the scheduling analysis](EXECUTOR_SCHEDULING_ANALYSIS.md),
 [the finite-round formulation](FINITE_ROUND_EXECUTOR_FORMULATION.md), and
 [the implicit-plan analysis](IMPLICIT_LINE_PLAN_ANALYSIS.md).
