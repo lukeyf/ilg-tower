@@ -113,6 +113,7 @@ def test_probe_restores_factories_and_records_precision_policy(tmp_path, monkeyp
 
     def cost_cell(*args, config, **kwargs):
         assert config.dtype == "float32"
+        assert config.loss_dtype == "float64"
         assert config.pair_gradient_replay
         model = probe.cost.make_model(config)
         models.append(model.model)
@@ -122,7 +123,7 @@ def test_probe_restores_factories_and_records_precision_policy(tmp_path, monkeyp
         return {"status": "completed", "config": {"dtype": "float32"}}
 
     monkeypatch.setattr(probe.cost, "benchmark_cell", cost_cell)
-    args = _args(tmp_path, "--precision", "amp-bf16", "--replay")
+    args = _args(tmp_path, "--precision", "amp-bf16", "--replay", "--loss-dtype", "float64")
     if fails:
         with pytest.raises(RuntimeError, match="intentional cost failure"):
             probe.main(args)
@@ -131,6 +132,8 @@ def test_probe_restores_factories_and_records_precision_policy(tmp_path, monkeyp
         result = json.loads((tmp_path / "receipt.json").read_text())
         assert result["precision_policy"]["master_parameter_dtype"] == "float32"
         assert result["precision_policy"]["autocast_dtype"] == "bfloat16"
+        assert result["precision_policy"]["loss_compute_dtype"] == "float64"
+        assert result["loss_input_dtype"] == "float32"
         assert not result["standard_fp32_execution"]
         assert result["observed_linear_output_dtypes"] == {"torch.bfloat16": 1}
         assert result["probe_source_manifest"]["files"]["experiments/neural/audit_trained_pair.py"]
@@ -140,7 +143,9 @@ def test_probe_restores_factories_and_records_precision_policy(tmp_path, monkeyp
 
 
 def test_same_weight_audit_uses_fp64_and_records_control_scope(tmp_path):
-    config = BrecTrainingConfig(device="cpu", backend="dense", hidden_dim=3, layers=1, depth=1)
+    config = BrecTrainingConfig(
+        device="cpu", backend="dense", hidden_dim=3, layers=1, depth=1, loss_dtype="float64"
+    )
     torch.manual_seed(13)
     original = make_model(config)
     checkpoint = tmp_path / "weights.pt"

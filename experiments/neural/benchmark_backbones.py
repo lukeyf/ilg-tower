@@ -91,6 +91,9 @@ def benchmark_cell(
     cap_applied = False
     result = {
         "schema": "ilg-adapter-cost-v1",
+        "loss_compute_dtype": "float64"
+        if "float64" in (config.dtype, config.loss_dtype)
+        else "float32",
         "config": asdict(config),
         "backbone_label": backbone_label(config.backbone),
         "limits": asdict(limits),
@@ -198,6 +201,7 @@ def benchmark_cell(
                 first,
                 second,
                 omit_root_order=(config.adapter == "connected" and left.order == right.order),
+                dtype=getattr(torch, config.loss_dtype),
             )
             synchronize()
             forward_seconds = perf_counter() - before
@@ -293,6 +297,12 @@ def main(argv=None):
     )
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--dtype", choices=["float32", "float64"], default="float32")
+    parser.add_argument(
+        "--loss-dtype",
+        choices=["float32", "float64"],
+        default="float32",
+        help="minimum precision for the small-output cosine loss; graph states are unchanged",
+    )
     parser.add_argument("--hidden-dim", type=int, default=32)
     parser.add_argument("--layers", type=int, default=4)
     parser.add_argument("--normalization", choices=["none", "layernorm"], default="layernorm")
@@ -352,6 +362,7 @@ def main(argv=None):
         layers=args.layers,
         device=args.device,
         dtype=args.dtype,
+        loss_dtype=args.loss_dtype,
         seed=args.seed,
         normalization=args.normalization,
         pair_gradient_replay=args.pair_gradient_replay,

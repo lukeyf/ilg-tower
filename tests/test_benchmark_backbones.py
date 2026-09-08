@@ -62,6 +62,35 @@ def test_cost_resource_failure_retains_outcome(tmp_path):
     assert "median_seconds" not in r
 
 
+@pytest.mark.parametrize("replay", [False, True])
+def test_cost_promotes_only_the_loss_to_fp64(replay, tmp_path, monkeypatch):
+    from experiments.neural import benchmark_backbones
+
+    original = benchmark_backbones.training_loss
+    observed = []
+
+    def loss(left, right, **kwargs):
+        assert left.dtype == right.dtype == torch.float32
+        result = original(left, right, **kwargs)
+        observed.append(result.dtype)
+        return result
+
+    monkeypatch.setattr(benchmark_backbones, "training_loss", loss)
+    config = BrecTrainingConfig(
+        device="cpu",
+        backend="dense",
+        hidden_dim=3,
+        layers=1,
+        loss_dtype="float64",
+        pair_gradient_replay=replay,
+    )
+    record = benchmark_cell(*graphs(), config=config, cache_dir=tmp_path, warmup=0, repeats=1)
+    assert record["status"] == "completed", record
+    assert observed == [torch.float64]
+    assert record["config"]["dtype"] == "float32"
+    assert record["loss_compute_dtype"] == "float64"
+
+
 @pytest.mark.parametrize("backbone", ["ppgnpp", "g2n2", "jointilg3"])
 def test_pair_replay_cost_uses_same_outputs_and_records_recomputation(backbone, tmp_path):
     config = BrecTrainingConfig(

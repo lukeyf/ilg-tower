@@ -114,6 +114,7 @@ def main(argv=None):
     parser.add_argument("--width", type=int, default=4)
     parser.add_argument("--layers", type=int, default=4)
     parser.add_argument("--precision", choices=["fp32", "amp-bf16"], default="fp32")
+    parser.add_argument("--loss-dtype", choices=["float32", "float64"], default="float32")
     parser.add_argument("--replay", action="store_true")
     parser.add_argument("--budget-gb", type=float, default=94)
     parser.add_argument("--max-orbitals", type=int, default=160_000_000)
@@ -175,6 +176,7 @@ def main(argv=None):
         layers=args.layers,
         device="cuda",
         dtype="float32",
+        loss_dtype=args.loss_dtype,
         pair_gradient_replay=args.replay,
         checkpoint_layers=args.checkpoint_layers,
         fourier_transform_chunk_entries=args.fourier_transform_chunk_entries,
@@ -243,6 +245,7 @@ def main(argv=None):
         probe_precision=args.precision,
         parameter_dtype="float32",
         loss_input_dtype="float32",
+        loss_compute_dtype=args.loss_dtype,
         probe_mode=args.mode,
         dataset_sha256=BREC_ARTIFACT_SHA256,
         probe_scope="selected-pair experiment; not a complete BREC result or coverage guarantee",
@@ -254,6 +257,7 @@ def main(argv=None):
             "autocast_dtype": "bfloat16" if args.precision == "amp-bf16" else None,
             "master_parameter_dtype": "float32",
             "adapter_output_and_loss_input_dtype": "float32",
+            "loss_compute_dtype": args.loss_dtype,
             "gradient_scaling": False,
             "tf32": False,
             "memory_preflight_dtype": config.dtype,
@@ -262,7 +266,7 @@ def main(argv=None):
         requested_config=asdict(config),
     )
     # BF16 is an experimental numerical variant even when the schedule matches BREC.
-    record["standard_fp32_execution"] = args.precision == "fp32"
+    record["standard_fp32_execution"] = args.precision == "fp32" and args.loss_dtype == "float32"
     root = Path(__file__).resolve().parents[2]
     record["probe_source_manifest"] = source_manifest(
         [

@@ -78,6 +78,7 @@ class BrecTrainingConfig:
     seed: int = 100
     device: str = "cuda"
     dtype: str = "float32"
+    loss_dtype: str = "float32"
     backend: str = "orbital"
     orbital_preparation: str = "root_lifted"
     normalization: str = "layernorm"
@@ -124,6 +125,8 @@ class BrecTrainingConfig:
             "float64",
         ):
             raise ValueError("unsupported matrix backend or dtype")
+        if self.loss_dtype not in ("float32", "float64"):
+            raise ValueError("loss_dtype must be float32 or float64")
         if self.backbone == "cospppgnpp" and self.backend != "dense":
             raise ValueError("CoSp-PPGN++ (paper neighborhoods) currently requires backend='dense'")
         if self.backbone == "jointilg3" and self.backend != "dense":
@@ -248,10 +251,26 @@ def make_model(config: BrecTrainingConfig) -> UniversalLineAdapter:
     )
 
 
-def training_loss(left: Tensor, right: Tensor, *, omit_root_order: bool = False) -> Tensor:
-    """One pair's official margin-zero negative cosine loss."""
+def training_loss(
+    left: Tensor,
+    right: Tensor,
+    *,
+    omit_root_order: bool = False,
+    dtype: torch.dtype | None = None,
+) -> Tensor:
+    """Margin-zero negative cosine loss, optionally promoting only embeddings.
+
+    ``dtype`` specifies a minimum computation precision; existing FP64 inputs
+    are never downcast. Casting the small graph outputs preserves the objective
+    and propagates gradients back to the original parameter/state dtype.
+    """
     if omit_root_order:
         left, right = left[:-1], right[:-1]
+    if dtype is not None:
+        if dtype not in (torch.float32, torch.float64):
+            raise ValueError("loss dtype must be float32 or float64")
+        compute_dtype = torch.promote_types(torch.promote_types(left.dtype, right.dtype), dtype)
+        left, right = left.to(compute_dtype), right.to(compute_dtype)
     # Finite coordinates alone do not guarantee a finite cosine denominator:
     # a norm product can overflow and silently produce a misleading zero loss.
     # Reject that numerical regime instead of counting it as early convergence.
@@ -446,6 +465,9 @@ def train_cell(
     store = _PlanStore(config, limits, cache_dir)
     record = {
         "schema": "ilg-tower-brec-matrix-training-v1",
+        "loss_compute_dtype": "float64"
+        if "float64" in (config.dtype, config.loss_dtype)
+        else "float32",
         "pair_index": pair_index,
         "config": asdict(config),
         "backbone_label": backbone_label(config.backbone),
@@ -601,7 +623,12 @@ def train_cell(
                         second = _forward(model, store, graphs["main_right"][index])
                     if not torch.isfinite(first).all() or not torch.isfinite(second).all():
                         raise FloatingPointError("nonfinite training embedding")
-                    loss = training_loss(first, second, omit_root_order=omit_order)
+                    loss = training_loss(
+                        first,
+                        second,
+                        omit_root_order=omit_order,
+                        dtype=getattr(torch, config.loss_dtype),
+                    )
                     if not torch.isfinite(loss):
                         raise FloatingPointError("nonfinite training loss")
                     if config.pair_gradient_replay:
@@ -770,6 +797,12 @@ def main(argv=None) -> int:
     )
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--dtype", choices=["float32", "float64"], default="float32")
+    parser.add_argument(
+        "--loss-dtype",
+        choices=["float32", "float64"],
+        default="float32",
+        help="minimum precision for the small-output cosine loss; graph states are unchanged",
+    )
     parser.add_argument("--hidden-dim", type=int, default=32)
     parser.add_argument("--layers", type=int, default=4)
     parser.add_argument("--relabelings", type=int, default=32)
@@ -867,6 +900,7 @@ def main(argv=None) -> int:
                     layers=args.layers,
                     device=args.device,
                     dtype=args.dtype,
+                    loss_dtype=args.loss_dtype,
                     backend=args.backend,
                     orbital_preparation=args.orbital_preparation,
                     relabelings=args.relabelings,

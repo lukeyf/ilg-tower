@@ -129,6 +129,54 @@ def test_finite_embeddings_with_overflowing_cosine_denominator_are_rejected():
         training_loss(first, first)
 
 
+def test_fp64_loss_avoids_fp32_norm_overflow_with_finite_fp32_gradients():
+    first = (torch.arange(1, 17, dtype=torch.float32) * 1e19).requires_grad_()
+    second = first.detach().flip(0).requires_grad_()
+    with pytest.raises(FloatingPointError, match="cosine norm product overflow"):
+        training_loss(first, second)
+    loss = training_loss(first, second, dtype=torch.float64)
+    assert loss.dtype == torch.float64 and torch.isfinite(loss)
+    loss.backward()
+    for embedding in (first, second):
+        assert embedding.grad.dtype == torch.float32
+        assert torch.isfinite(embedding.grad).all()
+        assert embedding.grad.abs().max() > 0
+
+
+@pytest.mark.parametrize("replay", [False, True])
+def test_fp64_loss_preserves_moderate_fp32_parameter_gradients(replay):
+    from ilg_tower.neural.gradient_replay import PairGradientReplay
+
+    torch.manual_seed(101)
+    ordinary = torch.nn.Linear(3, 4)
+    promoted = deepcopy(ordinary)
+    left, right = torch.randn(3), torch.randn(3)
+    ordinary_loss = training_loss(ordinary(left), ordinary(right))
+    ordinary_loss.backward()
+    if replay:
+        executor = PairGradientReplay(lambda: promoted(left), lambda: promoted(right))
+        outputs = executor.forward()
+        loss = training_loss(*outputs, dtype=torch.float64)
+        executor.backward(loss)
+    else:
+        loss = training_loss(promoted(left), promoted(right), dtype=torch.float64)
+        loss.backward()
+    torch.testing.assert_close(loss.float(), ordinary_loss, atol=2e-7, rtol=2e-6)
+    for expected, actual in zip(ordinary.parameters(), promoted.parameters(), strict=True):
+        torch.testing.assert_close(expected.grad, actual.grad, atol=2e-7, rtol=2e-6)
+        assert actual.dtype == actual.grad.dtype == torch.float32
+
+
+def test_loss_precision_never_downcasts_fp64_inputs():
+    left = torch.tensor([1e20, 2e20], dtype=torch.float64, requires_grad=True)
+    right = torch.tensor([3e20, 1e20], dtype=torch.float64, requires_grad=True)
+    assert training_loss(left, right, dtype=torch.float32).dtype == torch.float64
+    with pytest.raises(ValueError, match="loss dtype"):
+        training_loss(left, right, dtype=torch.bfloat16)
+    with pytest.raises(ValueError, match="loss_dtype"):
+        _config(loss_dtype="bfloat16")
+
+
 @pytest.mark.parametrize("backbone", ["ppgnpp", "g2n2"])
 @pytest.mark.parametrize("backend", ["dense", "orbital"])
 def test_real_cpu_tiny_training_cell(backbone, backend, tmp_path):
