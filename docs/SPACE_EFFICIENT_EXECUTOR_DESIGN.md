@@ -26,6 +26,13 @@ machines remain shut down. Supporting derivations are in
 [the finite-round formulation](FINITE_ROUND_EXECUTOR_FORMULATION.md), and
 [the implicit-plan analysis](IMPLICIT_LINE_PLAN_ANALYSIS.md).
 
+The [irregular first-round analysis](IRREGULAR_LINE_PREFIX_ANALYSIS.md)
+derives degree-conditioned counts for the remaining BREC roots. The
+[regular second-round query](REGULAR_SECOND_ROUND_QUERY.md) now eliminates
+replacement-carrier enumeration for a fixed target pair, with a retained
+literal audit. Counting every second-round target class efficiently remains
+open; a cheap individual query does not establish a cheap complete plan.
+
 ## 1. What is being optimized
 
 Fix the graph, line depth, encoder parameters, widths, interaction layers,

@@ -10,6 +10,11 @@ repository does not treat unretained development timings as evidence.
 
 Current retained records:
 
+- `regular_second_query_v1/`: a combinatorial second-round query checked
+  against 21,361 literal target queries on all 27 regular NetworkX atlas
+  graphs through seven vertices. No replacement-carrier enumeration is used
+  inside the query. Global class counting and large-carrier feasibility remain
+  outside this receipt.
 - `finite_round_cpu_v1/`: exact finite-round CPU execution, dense output and
   gradient parity tests, and an analytic first-layer census over all 800 BREC
   graph sides. Compiles the 288 regular sides; the 512 irregular sides are
