@@ -31,6 +31,7 @@ from experiments.neural.train_brec import (
     _cuda_device_index,
     _PlanStore,
     _preflight_pair,
+    backbone_label,
     make_model,
     stable_seed,
     training_loss,
@@ -90,6 +91,7 @@ def benchmark_cell(
     result = {
         "schema": "ilg-adapter-cost-v1",
         "config": asdict(config),
+        "backbone_label": backbone_label(config.backbone),
         "limits": asdict(limits),
         "root_digests": [root_graph_digest(g) for g in (left, right)],
         "warmup": warmup,
@@ -267,7 +269,10 @@ def main(argv=None):
     parser.add_argument("--pair-indices", type=int, nargs="+", default=[0, 110, 354, 356, 359])
     parser.add_argument("--depths", type=int, nargs="+", default=[0, 1, 2, 3])
     parser.add_argument(
-        "--backbones", nargs="+", choices=["ppgnpp", "g2n2"], default=["ppgnpp", "g2n2"]
+        "--backbones",
+        nargs="+",
+        choices=["ppgnpp", "g2n2", "cospppgnpp", "jointilg3"],
+        default=["ppgnpp", "g2n2"],
     )
     parser.add_argument(
         "--backends",
@@ -342,7 +347,13 @@ def main(argv=None):
             "experiments/brec/common.py",
             "experiments/brec/audit_orbital_depth.py",
             "experiments/brec/audit_streamed_orbital_depth.py",
-        ],
+        ]
+        + (["src/ilg_tower/neural/cosparsify.py"] if "cospppgnpp" in args.backbones else [])
+        + (
+            ["src/ilg_tower/neural/joint_ilg3.py", "src/ilg_tower/neural/layers.py"]
+            if "jointilg3" in args.backbones
+            else []
+        ),
         root=root,
     )
     planned = len(args.pair_indices) * len(args.depths) * len(args.backbones) * len(args.backends)

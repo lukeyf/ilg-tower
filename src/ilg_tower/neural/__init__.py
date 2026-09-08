@@ -8,8 +8,10 @@ try:
         coherent_signature_features,
         exact_coherent_signature_features,
     )
+    from .cosparsify import CoSpDenseBackend, CoSpPPGNPlusPlusEncoder, prepare_cosparsify_backend
     from .data import uncolored_level_inputs
     from .fourier_backend import FourierPairBackend, build_fourier_backend
+    from .joint_ilg3 import JointDenseBackend, JointILG3Encoder, prepare_joint_backend
     from .layers import BilinearPairLayer, FactoredJointPairLayer, estimated_dense_bytes
     from .matrix_backend import (
         DensePairBackend,
@@ -28,6 +30,12 @@ except ModuleNotFoundError as exc:  # pragma: no cover - optional dependency gua
     raise
 
 __all__ = [
+    "CoSpDenseBackend",
+    "CoSpPPGNPlusPlusEncoder",
+    "prepare_cosparsify_backend",
+    "JointDenseBackend",
+    "JointILG3Encoder",
+    "prepare_joint_backend",
     "DensePairBackend",
     "G2N2Encoder",
     "FourierPairBackend",

@@ -144,6 +144,15 @@ def audit_trained_pair(
     if training.get("status") != "completed":
         raise ValueError("a retained completed cell and its trained checkpoint are required")
     saved_config = BrecTrainingConfig(**training["config"])
+    architecture_sources = (
+        ARCHITECTURE_SOURCES
+        + (("src/ilg_tower/neural/cosparsify.py",) if saved_config.backbone == "cospppgnpp" else ())
+        + (
+            ("src/ilg_tower/neural/joint_ilg3.py", "src/ilg_tower/neural/layers.py")
+            if saved_config.backbone == "jointilg3"
+            else ()
+        )
+    )
     pair_index = training["pair_index"]
     if type(pair_index) is not int or pair_index not in range(400):
         raise ValueError("pair index must be a main BREC row 0..399")
@@ -187,7 +196,7 @@ def audit_trained_pair(
             [
                 Path(__file__),
                 "experiments/neural/train_brec.py",
-                *ARCHITECTURE_SOURCES,
+                *architecture_sources,
                 "src/ilg_tower/neural/matrix_backend.py",
                 "src/ilg_tower/neural/line_adapter.py",
                 "src/ilg_tower/neural/relations.py",
@@ -217,7 +226,7 @@ def audit_trained_pair(
             if training_sources.get(path) != digest:
                 raise ValueError("checkpoint and training source manifests disagree")
         # The factory lives in the runner and can change readout/construction choices.
-        for path in (*ARCHITECTURE_SOURCES, "experiments/neural/train_brec.py"):
+        for path in (*architecture_sources, "experiments/neural/train_brec.py"):
             if checkpoint_sources.get(path) != file_sha256(ROOT / path):
                 raise ValueError(f"current architecture differs from checkpoint: {path}")
         state = checkpoint["state_dict"]

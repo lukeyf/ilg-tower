@@ -40,6 +40,12 @@ from experiments.brec.common import (
 from experiments.neural.brec_rpc import BREC_COMMIT, BREC_SEEDS, evaluate_rpc
 from ilg_tower.graphs import GraphResourceError, IndexedGraph
 from ilg_tower.neural.backbones import G2N2Encoder, PPGNPlusPlusEncoder
+from ilg_tower.neural.cosparsify import (
+    COSPARSE_LABEL,
+    CoSpPPGNPlusPlusEncoder,
+    prepare_cosparsify_backend,
+)
+from ilg_tower.neural.joint_ilg3 import JointILG3Encoder, prepare_joint_backend
 from ilg_tower.neural.matrix_backend import (
     MatrixBackendLimits,
     backend_cache_path,
@@ -92,13 +98,25 @@ class BrecTrainingConfig:
                 raise ValueError(f"{name} must be a nonnegative integer")
         if self.relabelings < 2 or self.batch_graphs % 2:
             raise ValueError("need at least two relabelings and an even graph batch size")
-        if self.backbone not in ("ppgnpp", "g2n2") or self.adapter not in ("general", "connected"):
+        if self.backbone not in (
+            "ppgnpp",
+            "g2n2",
+            "cospppgnpp",
+            "jointilg3",
+        ) or self.adapter not in (
+            "general",
+            "connected",
+        ):
             raise ValueError("unsupported backbone or adapter")
         if self.backend not in ("dense", "orbital", "fourier") or self.dtype not in (
             "float32",
             "float64",
         ):
             raise ValueError("unsupported matrix backend or dtype")
+        if self.backbone == "cospppgnpp" and self.backend != "dense":
+            raise ValueError("CoSp-PPGN++ (paper neighborhoods) currently requires backend='dense'")
+        if self.backbone == "jointilg3" and self.backend != "dense":
+            raise ValueError("ILG^r-3-GNN (joint messages) currently requires backend='dense'")
         if self.normalization not in ("none", "layernorm"):
             raise ValueError("unsupported normalization")
         if self.orbital_preparation not in ("root_lifted", "predecessor"):
@@ -182,9 +200,21 @@ def conjugate_generators(generators, permutation: np.ndarray) -> tuple[np.ndarra
     )
 
 
+def backbone_label(name: str) -> str:
+    return {
+        "cospppgnpp": COSPARSE_LABEL,
+        "jointilg3": "ILG^r-3-GNN (joint messages)",
+    }.get(name, name)
+
+
 def make_model(config: BrecTrainingConfig) -> UniversalLineAdapter:
     dimension = config.output_dim // 2 if config.adapter == "general" else config.output_dim - 1
-    encoder_type = PPGNPlusPlusEncoder if config.backbone == "ppgnpp" else G2N2Encoder
+    encoder_type = {
+        "ppgnpp": PPGNPlusPlusEncoder,
+        "g2n2": G2N2Encoder,
+        "cospppgnpp": CoSpPPGNPlusPlusEncoder,
+        "jointilg3": JointILG3Encoder,
+    }[config.backbone]
     encoder = encoder_type(
         config.hidden_dim,
         dimension,
@@ -268,6 +298,10 @@ class _PlanStore:
                     cache_dir=self.cache_dir,
                     orbital_preparation=self.config.orbital_preparation,
                 )
+            if self.config.backbone == "cospppgnpp":
+                backend = prepare_cosparsify_backend(backend)
+            elif self.config.backbone == "jointilg3":
+                backend = prepare_joint_backend(backend)
             self.disk_hits += int(getattr(backend, "cache_hit", False))
             self.estimates[key] = backend.memory_estimate(
                 self.config.hidden_dim,
@@ -375,6 +409,7 @@ def train_cell(
         "schema": "ilg-tower-brec-matrix-training-v1",
         "pair_index": pair_index,
         "config": asdict(config),
+        "backbone_label": backbone_label(config.backbone),
         "limits": asdict(limits),
         "status": "running",
         "root_digests": [root_graph_digest(left), root_graph_digest(right)],
@@ -581,7 +616,17 @@ def train_cell(
                         Path(__file__),
                         "src/ilg_tower/neural/backbones.py",
                         "src/ilg_tower/neural/universal_adapter.py",
-                    ],
+                    ]
+                    + (
+                        ["src/ilg_tower/neural/cosparsify.py"]
+                        if config.backbone == "cospppgnpp"
+                        else []
+                    )
+                    + (
+                        ["src/ilg_tower/neural/joint_ilg3.py", "src/ilg_tower/neural/layers.py"]
+                        if config.backbone == "jointilg3"
+                        else []
+                    ),
                     root=Path(__file__).resolve().parents[2],
                 ),
             }
@@ -663,7 +708,10 @@ def main(argv=None) -> int:
     parser.add_argument("--depths", type=int, nargs="+", default=[0, 1, 2, 3])
     parser.add_argument("--seeds", type=int, nargs="+", default=list(BREC_SEEDS))
     parser.add_argument(
-        "--backbones", nargs="+", choices=["ppgnpp", "g2n2"], default=["ppgnpp", "g2n2"]
+        "--backbones",
+        nargs="+",
+        choices=["ppgnpp", "g2n2", "cospppgnpp", "jointilg3"],
+        default=["ppgnpp", "g2n2"],
     )
     parser.add_argument("--adapter", choices=["general", "connected"], default="general")
     parser.add_argument("--backend", choices=["orbital", "dense", "fourier"], default="orbital")
@@ -719,6 +767,12 @@ def main(argv=None) -> int:
             "experiments/brec/audit_orbital_depth.py",
             "experiments/brec/audit_streamed_orbital_depth.py",
         ]
+        + (["src/ilg_tower/neural/cosparsify.py"] if "cospppgnpp" in args.backbones else [])
+        + (
+            ["src/ilg_tower/neural/joint_ilg3.py", "src/ilg_tower/neural/layers.py"]
+            if "jointilg3" in args.backbones
+            else []
+        )
         + (
             [
                 "src/ilg_tower/neural/fourier_backend.py",
