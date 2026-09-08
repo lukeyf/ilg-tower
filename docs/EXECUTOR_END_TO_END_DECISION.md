@@ -7,6 +7,9 @@ retain derivations and implementation evidence.
 real, but its complete forward computation is already impractical on the hard
 regular BREC carriers. The existing early compression and final reduction are
 useful components, not a demonstrated solution for the complete experiment.
+The subsequent review below also rejects a fixed local motif algebra as the
+missing fast-product representation. Neither decision is an impossibility
+claim for every exact executor.
 
 ## Fixed problem
 
@@ -108,6 +111,89 @@ for all hard cases. Complete orbital storage fails the retained capacity
 bounds. Exact refinement classes can also proliferate; in one audited graph
 the fourth-round pair partition is discrete. These facts reject particular
 representations, not every possible executor or every learned feature state.
+
+## Review of the structural bulk-product route
+
+For a fixed unlabelled regular root G, a vertex x of L³(G) consists of three
+selected root edges, with one distinguished edge and two unordered arms.
+Their union is a star, path or triangle, on at most four root vertices.
+Let tau(x,y) be the marked induced root graph on the union of the two
+supports, hence at most eight root vertices. The
+[second-round formulas](REGULAR_SECOND_ROUND_QUERY.md) imply that tau
+determines the second-round pair color: adjacency and codegrees in L(G)
+depend only on these marked root incidences, induced edges and root degree.
+Consequently second-layer features admit H2(x,y)=v[tau(x,y)]. This can
+overrefine the exact second-round partition, which does not affect validity.
+
+Pointwise MLPs, sine and channelwise LayerNorm preserve this representation:
+equal feature vectors receive equal outputs. The product is the obstacle.
+With E_s(x,y)=1[tau(x,y)=s], its exact formula is
+
+    (H2_left H2_right)(x,y)
+      = sum_(s,t) p_st(x,y) v_left[s] v_right[t],
+    p_st(x,y) = (E_s E_t)(x,y)
+      = #{z : tau(x,z)=s and tau(z,y)=t}.
+
+These are extension counts involving up to twelve root vertices, including
+vertices outside the target support. A fixed type table supplies a closed
+product only if every p_st is constant on each target type.
+
+**The existing certificates disprove that closure on the hard cases.**
+A diagonal target has at most 13 marked induced root types. For a star,
+the two optional edges from the distinguished leaf to the other leaves have
+three possibilities up to arm swap; their mutual optional edge has two,
+giving six types. A path has the same six possibilities under reversal.
+A triangle has one type. Nevertheless the certified third-round diagonal
+class counts on pairs 146, 360 and 363, in side order, are
+2,713; 4,537; 183; 379; 607; 162. A partition closed under these products
+and containing the second-round colors would contain the third-round
+colors, contradicting its 13 diagonal types. This rejects the proposed
+structural partition; it does not prove that a particular width-32 network
+realizes every certified distinction.
+
+### A small fixed matrix algebra cannot repair this universally
+
+There is a stronger obstruction to replacing the motif table with another
+small, fixed linear basis. Suppose a real matrix space V contains I, J and
+the adjacency A of the top graph, and is closed under ordinary and Hadamard
+products. Then V contains every joint-refinement color mask.
+
+Proof: the atomic masks I, A and J-I-A are in V. If E_a are the current
+color masks, each product P_ab=E_a E_b is in V and gives the corresponding
+replacement count. For every value m occurring in P_ab, finite Lagrange
+interpolation using Hadamard powers and J constructs the matrix
+1[P_ab=m] inside V. The Hadamard product of the required count indicators
+and the predecessor mask is exactly a next-round color mask. Induction
+proves the claim. Transpose closure is natural for these models but is not
+needed for this argument.
+
+For pair 146 side 1 the retained certificate shows that round 4 is discrete.
+Thus V contains every elementary matrix and has dimension
+176,715² = 31,228,191,225. An explicit array with one FP32 coefficient per
+basis element needs 124.91 GB for one channel, or 3,997.21 GB at width 32.
+Changing to another complete linear basis cannot reduce that dimension.
+This is the standard coherent-algebra connection to refinement, specialized
+here to the retained carrier; it is not claimed as a new general theorem.
+See the primary account of [coherent algebras](https://deepblue.lib.umich.edu/items/c473b15b-cf42-4375-83ad-f4d13b7105e6).
+
+**Scope matters:** a full-dimensional algebra can have a short list of
+generators, and a particular matrix can have a compact symbolic expression.
+The dimension argument excludes a small complete basis/coefficient scheme,
+not short circuits, implicit evaluation, parameter-dependent factorizations,
+or a storage lower bound for every fixed-width network. It does not justify
+changing the selected architectures. The polynomial/tensor-contraction
+framework of [Puny et al.](https://proceedings.mlr.press/v202/puny23a.html)
+provides useful representations of graph polynomials; applying sine or
+LayerNorm to extension counts does not by itself yield an exact bounded-degree
+polynomial representation. Finite interpolation remains possible, with no
+small degree or economical evaluation established here.
+
+Two independent theoretical reviews support these scope-limited conclusions.
+The retained certificate source digests were rechecked against the worktree;
+no new benchmark run or implementation was needed. A next candidate must
+exploit the particular finite computation beyond a complete fixed algebra,
+and still provide an affordable product, readout and reverse pass. No such
+complete candidate has passed the feasibility gate yet.
 
 ## Work sequence from here
 
