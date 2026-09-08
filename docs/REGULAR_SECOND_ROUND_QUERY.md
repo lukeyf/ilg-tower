@@ -1,7 +1,17 @@
 # Exact second-round queries from regular line-graph incidence
 
 Status: derived exact query, independently checked on bounded literal graphs;
-not a production compiler or a full-model feasibility result.
+implemented by the bounded
+[two-round compiler](../src/ilg_tower/neural/regular_second_plan.py).
+Efficient largest-carrier preparation and full-model feasibility remain open.
+
+The repository already contains an exact second-signature reconstruction via
+radius-two anchor deviations in
+[line_pair_second_round.py](../src/ilg_tower/line_pair_second_round.py).
+Its modular moment screens establish separation on a mismatch and leave
+equality inconclusive. The query here specializes regular double-line
+incidence to a constant number of counting categories; it is not a claim
+that exact second-round queries were previously unavailable.
 
 Let \(K\) be a finite simple \(d\)-regular graph on \(n\) vertices and let
 

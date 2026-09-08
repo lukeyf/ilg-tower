@@ -1,7 +1,8 @@
 """Root-bound finite-round plans for unchanged universal line-adapter encoders.
 
-The analytic route covers exactly one interaction round at line depth three
-for regular roots. Every other request uses the bounded literal CPU compiler.
+The analytic routes cover exactly one interaction round at line depth three.
+A bounded streaming route adds a second round for regular roots. Other
+requests use the bounded literal CPU compiler.
 No route changes the requested depth, layer count, model or learned inputs.
 """
 
@@ -17,6 +18,7 @@ from ..graphs import GraphResourceError, IndexedGraph, LineGraphLimits, line_gra
 from .finite_round_plan import (
     FiniteRoundPlan,
     build_finite_round_plan,
+    plan_from_irregular_r3_prefix,
     plan_from_regular_r3_prefix,
 )
 from .matrix_backend import root_graph_digest
@@ -131,13 +133,24 @@ def build_finite_line_backend(
     max_intermediate_order: int = 2048,
     max_intermediate_edges: int = 2_000_000,
     max_working_bytes: int = 256_000_000,
+    max_histogram_entries: int = 2_000_000,
+    max_group_operations: int = 50_000_000,
+    max_target_pairs: int = 100_000,
 ) -> PreparedFiniteRoundBackend:
     """Prepare the exact requested carrier and interaction rounds on CPU.
 
-    At ``depth=3, layers=1`` a regular root uses the analytic prefix compiler,
-    with no top-carrier pair enumeration. ``max_intermediate_order`` then
+    At ``depth=3, layers=1`` the root uses an analytic prefix compiler,
+    with no top-carrier pair enumeration. Regular roots use scalar pattern
+    counts; other roots use degree-conditioned counts. ``max_intermediate_order`` then
     bounds ``|L(root)|`` and ``max_working_bytes`` bounds that compiler's NumPy
     payload. The dense-reference ``max_order`` limit does not block this route.
+
+    At ``depth=3, layers=2`` regular roots use a streaming second-round query.
+    ``max_target_pairs`` bounds the number of target queries before preparation.
+    This avoids the top pair-color matrix but still visits every target pair.
+    The irregular compiler's ``max_histogram_entries`` and
+    ``max_group_operations`` separately bound cumulative histogram records
+    and counting groups; they are not process memory/time measurements.
 
     Other requests construct bounded intermediate endpoint tables and the
     final atomic matrix. ``max_order`` bounds that final matrix's order;
@@ -145,7 +158,8 @@ def build_finite_line_backend(
     and each materialized intermediate. The last parent's edge count is also
     checked against ``max_order`` before allocation. The final edge table is
     never constructed. ``max_signature_entries`` applies to the dense exact
-    histogram compiler; ``max_tokens`` bounds runtime tokens on either route.
+    histogram and streamed two-round compilers; ``max_tokens`` bounds runtime
+    tokens on every route.
 
     These are representation guards, not measured process/GPU memory limits.
     Unsupported large multi-round cases raise ``GraphResourceError``. An
@@ -163,10 +177,13 @@ def build_finite_line_backend(
         ("max_intermediate_order", max_intermediate_order),
         ("max_intermediate_edges", max_intermediate_edges),
         ("max_working_bytes", max_working_bytes),
+        ("max_histogram_entries", max_histogram_entries),
+        ("max_group_operations", max_group_operations),
+        ("max_target_pairs", max_target_pairs),
     ):
         _integer(name, value)
     _execution_options(token_chunk_size, joint_execution)
-    if depth == 3 and layers == 1:
+    if depth == 3 and layers in (1, 2):
         # Check before regularity detection allocates a degree vector. This
         # order bound concerns the analytic compiler's first line carrier.
         if root.edge_count > max_intermediate_order:
@@ -174,7 +191,18 @@ def build_finite_line_backend(
         analytic = _regular(root)
     else:
         analytic = False
-    if analytic:
+    if analytic and layers == 2:
+        from .regular_second_plan import compile_regular_r3_two_rounds
+
+        plan = compile_regular_r3_two_rounds(
+            root,
+            max_target_pairs=max_target_pairs,
+            max_tokens=max_tokens,
+            max_signature_entries=max_signature_entries,
+            max_intermediate_order=max_intermediate_order,
+            max_working_bytes=max_working_bytes,
+        )
+    elif analytic:
         prefix = compile_regular_r3_prefix(
             root,
             max_intermediate_order=max_intermediate_order,
@@ -184,6 +212,20 @@ def build_finite_line_backend(
         if tokens > max_tokens:
             raise GraphResourceError("cumulative transition tokens exceed planner limit")
         plan = plan_from_regular_r3_prefix(prefix)
+    elif depth == 3 and layers == 1:
+        from .irregular_line_prefix import compile_irregular_r3_prefix
+
+        prefix = compile_irregular_r3_prefix(
+            root,
+            max_intermediate_order=max_intermediate_order,
+            max_working_bytes=max_working_bytes,
+            max_histogram_entries=max_histogram_entries,
+            max_group_operations=max_group_operations,
+        )
+        tokens = sum(count > 0 for item in prefix.classes for count in item.replacement_counts)
+        if tokens > max_tokens:
+            raise GraphResourceError("cumulative transition tokens exceed planner limit")
+        plan = plan_from_irregular_r3_prefix(prefix)
     else:
         relations = _bounded_relations(
             root,

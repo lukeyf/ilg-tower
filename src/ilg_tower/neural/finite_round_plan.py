@@ -400,3 +400,85 @@ def plan_from_regular_r3_prefix(prefix) -> FiniteRoundPlan:
     plan = FiniteRoundPlan(prefix.order, (initial, after), (transition,), metrics)
     metrics["runtime_tensor_bytes"] = plan.runtime_tensor_bytes
     return plan
+
+
+def plan_from_irregular_r3_prefix(prefix) -> FiniteRoundPlan:
+    """Convert degree-conditioned analytic counts into exactly one round.
+
+    Degrees index structural classes and their endpoint maps; they are not
+    supplied as new features to any encoder. Initialization retains only the
+    original atomic relations and one constant node/object class.
+    """
+    from .irregular_line_prefix import IrregularLinePrefix
+
+    if not isinstance(prefix, IrregularLinePrefix):
+        raise TypeError("prefix must be a compiled IrregularLinePrefix")
+    integers = [prefix.order, *prefix.initial_weights]
+    integers.extend(item.multiplicity for item in prefix.classes)
+    integers.extend(value for item in prefix.classes for value in item.replacement_counts)
+    if any(value < 0 or value > torch.iinfo(torch.long).max for value in integers):
+        raise GraphResourceError("analytic prefix counts exceed runtime int64 metadata")
+    occupied = [atomic for atomic, weight in enumerate(prefix.initial_weights) if weight]
+    old_index = {atomic: index for index, atomic in enumerate(occupied)}
+    initial = PairPartition(
+        _long(occupied),
+        _long(range(len(occupied))),
+        _long([old_index[0]] if prefix.order else []),
+        _long([0] * len(occupied)),
+        _long([0] * len(occupied)),
+        _long([prefix.initial_weights[atomic] for atomic in occupied]),
+    )
+    keys = [
+        (item.atomic_relation, item.source_degree, item.target_degree, item.common_neighbors)
+        for item in prefix.classes
+    ]
+    indices = {key: index for index, key in enumerate(keys)}
+    if len(indices) != len(keys):
+        raise ValueError("analytic prefix contains duplicate classes")
+    diagonal = [index for index, key in enumerate(keys) if key[0] == 0]
+    node_index = {keys[index][1]: node for node, index in enumerate(diagonal)}
+    try:
+        transpose = [indices[(rho, beta, alpha, mu)] for rho, alpha, beta, mu in keys]
+        source = [node_index[alpha] for _, alpha, _, _ in keys]
+        endpoint = [node_index[beta] for _, _, beta, _ in keys]
+    except KeyError as exc:
+        raise ValueError("analytic prefix lacks a required transpose or endpoint class") from exc
+    after = PairPartition(
+        _long([key[0] for key in keys]),
+        _long(transpose),
+        _long(diagonal),
+        _long(source),
+        _long(endpoint),
+        _long([item.multiplicity for item in prefix.classes]),
+    )
+    target, left, right, multiplicity = [], [], [], []
+    for row, item in enumerate(prefix.classes):
+        if len(item.replacement_counts) != 9 or sum(item.replacement_counts) != prefix.order:
+            raise ValueError("analytic replacement rows must have nine entries summing to order")
+        for token, weight in enumerate(item.replacement_counts):
+            if weight:
+                a, b = divmod(token, 3)
+                target.append(row)
+                left.append(old_index[a])
+                right.append(old_index[b])
+                multiplicity.append(weight)
+    transition = PairTransition(
+        _long([old_index[item.atomic_relation] for item in prefix.classes]),
+        *(_long(value) for value in (target, left, right, multiplicity)),
+    )
+    metrics = {
+        **prefix.metrics,
+        "compiler": "analytic_degree_conditioned_r3_first_round_v1",
+        "layers": 1,
+        "class_counts": [initial.class_count, after.class_count],
+        "node_counts": [initial.node_count, after.node_count],
+        "token_counts": [len(target)],
+        "retained_tokens": len(target),
+        "ordered_pair_states": prefix.order**2,
+        "top_pairs_enumerated": 0,
+        "audit_tensor_bytes": 0,
+        "scope": "ONE interaction round; complete later-round plans remain required",
+    }
+    plan = FiniteRoundPlan(prefix.order, (initial, after), (transition,), metrics)
+    metrics["runtime_tensor_bytes"] = plan.runtime_tensor_bytes
+    return plan

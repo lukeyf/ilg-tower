@@ -32,10 +32,18 @@ from ilg_tower.neural.finite_round_executor import (
 )
 from ilg_tower.neural.finite_round_plan import plan_from_regular_r3_prefix
 from ilg_tower.neural.joint_ilg3 import JointILG3Encoder
+from ilg_tower.neural.layers import Sine
 from ilg_tower.neural.regular_line_prefix import compile_regular_r3_prefix
 
 
-def first_layers(plan, width):
+def first_layers(plan, width, *, chunk=8, sine_backbones=False):
+    def replace_relu(module):
+        for name, child in module.named_children():
+            if isinstance(child, torch.nn.ReLU):
+                setattr(module, name, Sine(5))
+            else:
+                replace_relu(child)
+
     rows = []
     before, after = plan.partitions
     for kind, constructor in (
@@ -56,12 +64,14 @@ def first_layers(plan, width):
             normalization="layernorm",
             **kwargs,
         ).double()
+        if sine_backbones:
+            replace_relu(encoder)
         operation = dict(
             layer=encoder.layers[0],
             before=before,
             after=after,
             transition=plan.transitions[0],
-            chunk=8,
+            chunk=chunk,
         )
         start = perf_counter()
         if kind == "jointilg3_sine5":
@@ -112,7 +122,7 @@ def first_layers(plan, width):
                 "executed_interaction_layers": 1,
                 "width": width,
                 "dtype": "float64",
-                "activation": "sine5" if kind.startswith("joint") else "relu",
+                "activation": "sine5" if sine_backbones or kind.startswith("joint") else "relu",
                 "normalization": "layernorm",
                 "output_shapes": [list(value.shape) for value in outputs],
                 "first_layer_output_tensor_bytes": sum(
@@ -135,6 +145,7 @@ def main():
     parser.add_argument("--pairs", default="146,360,363")
     parser.add_argument("--all-regular", action="store_true")
     parser.add_argument("--width", type=int, default=32)
+    parser.add_argument("--sine-backbones", action="store_true")
     parser.add_argument("--output", type=Path, default=Path("results/finite_round_cpu/prefix.json"))
     args = parser.parse_args()
     if args.width < 1:
@@ -185,7 +196,11 @@ def main():
                 "status": "first_round_compiled",
                 "prefix": prefix.to_dict(),
                 "runtime_plan_bytes": plan.runtime_tensor_bytes,
-                "neural_first_layer": first_layers(plan, args.width) if plan.order else [],
+                "neural_first_layer": (
+                    first_layers(plan, args.width, sine_backbones=args.sine_backbones)
+                    if plan.order
+                    else []
+                ),
             }
             records.append(record)
     if source_before != source_hashes():
@@ -206,6 +221,7 @@ def main():
             "parameter_seed": 901,
             "cpu_threads": 1,
             "token_chunk_size": 8,
+            "sine_backbones": args.sine_backbones,
         },
         "process_memory": {
             "peak_rss_before_census_bytes": initial_process_peak,

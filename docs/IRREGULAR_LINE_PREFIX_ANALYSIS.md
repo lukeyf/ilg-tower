@@ -1,6 +1,12 @@
 # Exact first-round compilation for irregular line-graph carriers
 
-Analysis dated 8 September 2026. This note derives a practical extension of
+Analysis dated 8 September 2026. The formulas below are now implemented in
+[`irregular_line_prefix.py`](../src/ilg_tower/neural/irregular_line_prefix.py),
+with independent oracle tests and a retained all-pair CPU census described in
+[the execution report](FINITE_ROUND_CPU_EXECUTION.md). The original derivation
+and planning bounds below are retained with their initial scope.
+
+This note derives a practical extension of
 the regular-root prefix compiler to the 512 irregular graph sides in the
 main BREC cohort. It does not implement that extension, report a runtime for
 it, or supply any later refinement round. Only degree/incidence statistics

@@ -10,6 +10,10 @@ repository does not treat unretained development timings as evidence.
 
 Current retained records:
 
+- `finite_round_cpu_v2/`: first-layer structural and sine5 forward/backward
+  checks for all three models on all 800 BREC sides, plus complete CPU
+  validation of the bounded two-round compiler. Width 32, FP64, LayerNorm;
+  2,400 first-layer checks. This is not a five-layer training or GPU-fit result.
 - `regular_second_query_v1/`: a combinatorial second-round query checked
   against 21,361 literal target queries on all 27 regular NetworkX atlas
   graphs through seven vertices. No replacement-carrier enumeration is used

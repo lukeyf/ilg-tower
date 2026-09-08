@@ -40,9 +40,10 @@ The [exact executor design](docs/SPACE_EFFICIENT_EXECUTOR_DESIGN.md) formulates
 finite-round compression, sine-message matrix products and streamed reverse
 execution for the three selected models. The
 [CPU implementation](docs/FINITE_ROUND_CPU_EXECUTION.md) now executes complete
-models on bounded finite-round plans and compiles the first layer of all 288
-regular BREC graph sides analytically. Later-round implicit compilation and
-full fixed-r3 feasibility remain open.
+models on bounded finite-round plans and compiles the first layer of all 800
+BREC graph sides analytically. A bounded regular two-round compiler avoids the
+top pair-color matrix. Efficient complete later-round preparation and full
+fixed-r3 feasibility remain open.
 
 ```bash
 python -m pip install -e '.[dev,orbital]'

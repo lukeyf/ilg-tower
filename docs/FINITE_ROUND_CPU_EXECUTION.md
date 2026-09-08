@@ -3,9 +3,9 @@
 The three selected encoders now have a common finite-round execution engine.
 It evaluates the existing weights and equations on structural pair classes,
 with exact integer multiplicities and a bounded replacement workspace in
-forward and backward. A separate analytic compiler executes the first
-interaction round of the largest regular r=3 BREC carriers without expanding
-their pair domains.
+forward and backward. Analytic counting executes the first interaction round
+of every r=3 BREC carrier without expanding its pair domain. A bounded
+streaming compiler also prepares two complete rounds for small regular roots.
 
 These are two complementary capabilities. Full finite-layer execution is
 available when its complete plan can be prepared. The large-carrier analytic
@@ -58,7 +58,7 @@ full-state ledger in the
 metadata is currently resident on the model device, and all layers' metadata
 contributes to its storage cost.
 
-## Two preparation routes
+## Preparation
 
 [`finite_round_plan.py`](../src/ilg_tower/neural/finite_round_plan.py) provides
 a bounded exact reference compiler. It interns complete integer histograms,
@@ -96,6 +96,25 @@ overflow guard precedes the NumPy arithmetic; final class/readout weights
 are Python integers and must fit the runtime metadata type before conversion.
 No pairs of L²(G) or L³(G) are enumerated.
 
+The general first-round compiler in
+[`irregular_line_prefix.py`](../src/ilg_tower/neural/irregular_line_prefix.py)
+conditions the same counting argument on endpoint degrees. Its complete
+signature is `(atomic relation, source degree, target degree, common neighbors)`.
+Neighbor-degree and degree-colored common-neighbor histograms on K aggregate
+the five chosen-edge patterns. The numerous nonadjacent pairs with zero common
+neighbors are counted by subtraction. This supports disconnected roots and
+isolates without a top pair matrix. Exact formulas and collision corrections
+are in [the derivation](IRREGULAR_LINE_PREFIX_ANALYSIS.md).
+
+[`regular_second_plan.py`](../src/ilg_tower/neural/regular_second_plan.py)
+uses the [second-round query](REGULAR_SECOND_ROUND_QUERY.md) to prepare exactly
+two rounds for regular roots. It streams target pairs and interns their full
+integer histograms, checking node and transpose maps. It stores no top
+pair-color matrix and enumerates no replacement carrier, but still makes N²
+target queries. A query-count guard therefore refuses the largest cases before
+matrix preparation. This is a bounded reference route, not the missing
+large-carrier class-counting algorithm.
+
 [`finite_line_backend.py`](../src/ilg_tower/neural/finite_line_backend.py)
 binds these plans to the existing universal adapter. The prepared backend
 carries the labelled root digest and requested depth. The three encoder
@@ -116,38 +135,43 @@ top = build_finite_line_backend(graph, depth=3, layers=5)
 model(graph, top, root_backend=root).square().sum().backward()
 ```
 
-The factory chooses the analytic route only for a regular root at depth three
-with exactly one requested interaction round. Other requests use the guarded
-reference compiler. Intermediate endpoint sizes are checked before allocation,
-including the final carrier order before constructing its parent. A large
-five-round request therefore fails explicitly when its reference plan exceeds
-the resource limits; it never substitutes the analytic one-round prefix.
+At depth three, the factory uses analytic counts for one round, or the bounded
+two-round route for regular roots. Other requests use the guarded reference
+compiler. Intermediate endpoint sizes are checked before allocation, including
+the final carrier order before constructing its parent. A large five-round
+request fails explicitly when its reference plan exceeds the resource limits;
+it never substitutes a shorter prefix.
 
 ## Retained all-pair first-round census
 
-The [CPU receipt](../publication/evidence/finite_round_cpu_v1/regular_prefix_brec.json)
-examines both graph sides of all 400 pinned BREC pairs. It records unsupported
-irregular roots explicitly and retains each successful plan's integer counts,
-runtime metadata size, preparation time and first-layer numerical checks.
+The [combined CPU receipt](../publication/evidence/finite_round_cpu_v2/)
+covers both graph sides of all 400 pinned BREC pairs, using the regular and
+degree-conditioned compilers. It retains every plan's integer counts, runtime
+metadata size, preparation time and first-layer numerical checks.
 
 | Quantity | Observed scope/result |
 | --- | --- |
 | Graph sides examined | 800 |
-| Regular sides compiled | 288 |
-| Irregular sides outside this compiler | 512 |
+| Graph sides compiled | All 800: 288 regular, 512 irregular |
 | Largest top carrier order | 1,562,085 vertices |
-| First-round classes | 282 sides have 8; 6 sides have 4 |
-| Largest runtime first-round plan | 1,928 bytes |
-| Largest estimated NumPy preparation payload | 14,809,104 bytes |
-| First-layer forward/backward checks | 864, covering all three models on every compiled side |
-| Feature profile for these checks | Width 32, FP64, LayerNorm; original ReLU PPGN++/G²N² and native sine5 joint |
-| Largest returned first-layer pair/node arrays | 2,304 bytes in total |
+| Largest first-round class count | 4,949, on pair 161 side 1 |
+| Largest runtime first-round plan | 1,159,288 bytes |
+| Largest estimated NumPy preparation payload | 35,813,016 bytes |
+| First-layer forward/backward checks | 2,400, covering all three models on every side |
+| Feature profile for these checks | Width 32, FP64, LayerNorm, sine5 in all three models |
+| Largest returned first-layer pair/node arrays | 1,274,368 bytes in total |
 
-The 2,304-byte number is only the returned pair/node feature storage. It
+The 1,274,368-byte number is only the returned pair/node feature storage. It
 excludes parameters, intermediate activations, metadata and the Python/Torch
 process. The preparation figure is a source-derived NumPy payload bound;
 process lifetime RSS high-water marks are recorded separately. Neither is a
 GPU peak measurement.
+
+Pair 345's 109,156-vertex carrier has 543 first-round classes; pair 352's
+93,478-vertex carrier has 1,599. The sine5 PPGN++ and G²N² configurations replace
+their ReLU modules explicitly; the native joint model uses its existing sine
+option. These are execution checks of those fixed configurations, not a claim
+that changing activation preserves a previously trained ReLU model.
 
 The models are constructed with five interaction layers. These probes execute
 only their actual first layer and apply a deterministic local cotangent to
@@ -179,16 +203,15 @@ sorted reductions, large-argument sine stability, or the final BREC
 reliability decision. The primary finite-round gradient tests use FP64;
 CUDA tests are skipped on this CPU host.
 
-The retained combined validation has **292 passing tests and three CUDA
+The retained combined validation has **422 passing tests and three CUDA
 skips**. A separate review caught an in-place activation edge case in the
 recomputed reverse pass; the contraction now rejects in-place activations,
 with focused ReLU and SiLU regression coverage.
 
-The next essential step is to compile later-round class predicates and
-transitions without a quadratic carrier matrix. The first-layer census does
-not bound those later classes. The 512 irregular sides also require a more
-general implicit preparation route. Until those programs and their sizes are
-known, this implementation does not establish full fixed-r3 feasibility.
+The next essential step is efficient complete class counting beyond the first
+round. The bounded two-round query still visits all targets, and the first-layer
+census does not bound later classes. Until every requested round can be prepared
+within the resource budget, this does not establish full fixed-r3 feasibility.
 
 ## Reproduce
 
@@ -196,11 +219,16 @@ known, this implementation does not establish full fixed-r3 feasibility.
 PYTHONPATH=src python -m pytest -q \
   tests/test_finite_round_executor.py tests/test_finite_round_plan.py \
   tests/test_regular_line_prefix.py tests/test_finite_line_backend.py \
+  tests/test_irregular_line_prefix.py tests/test_irregular_prefix_execution.py \
+  tests/test_regular_second_plan.py \
   tests/test_neural_backbones.py \
   tests/test_joint_ilg3.py
 
 PYTHONPATH=src python -m experiments.neural.probe_finite_round_cpu \
-  --all-regular --output results/finite_round_cpu/regular_prefix_brec.json
+  --all-regular --sine-backbones --output results/finite_round_cpu/regular_sine5_brec.json
+
+PYTHONPATH=src python -m experiments.neural.probe_irregular_prefix_cpu \
+  --all-irregular --output results/finite_round_cpu/irregular_sine5_brec.json.gz
 ```
 
 The BREC probe requires the pinned local artifact used by the existing

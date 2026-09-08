@@ -19,8 +19,9 @@ need not start with the complete dense or orbital tensor.
 This is the formulation and research decision document retained with the
 initial algebra audits. The subsequent
 [CPU implementation](FINITE_ROUND_CPU_EXECUTION.md) adds finite-round execution
-and a regular first-layer compiler; later-round implicit preparation and the
-fully fused GPU schedule remain unimplemented. The two previously used rental
+and first-layer compilers covering all BREC roots, plus a bounded regular
+two-round compiler. Efficient complete later-round preparation and the fully
+fused GPU schedule remain unimplemented. The two previously used rental
 machines remain shut down. Supporting derivations are in
 [the scheduling analysis](EXECUTOR_SCHEDULING_ANALYSIS.md),
 [the finite-round formulation](FINITE_ROUND_EXECUTOR_FORMULATION.md), and

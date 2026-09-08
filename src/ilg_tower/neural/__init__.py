@@ -15,9 +15,11 @@ try:
     from .finite_round_plan import (
         FiniteRoundPlan,
         build_finite_round_plan,
+        plan_from_irregular_r3_prefix,
         plan_from_regular_r3_prefix,
     )
     from .fourier_backend import FourierPairBackend, build_fourier_backend
+    from .irregular_line_prefix import compile_irregular_r3_prefix
     from .joint_ilg3 import JointDenseBackend, JointILG3Encoder, prepare_joint_backend
     from .layers import BilinearPairLayer, FactoredJointPairLayer, estimated_dense_bytes
     from .matrix_backend import (
@@ -28,6 +30,7 @@ try:
     )
     from .model import CumulativeILG3Model, LevelInput
     from .regular_line_prefix import compile_regular_r3_prefix
+    from .regular_second_plan import compile_regular_r3_two_rounds
     from .relations import relation_codes_from_adjacency, relation_codes_from_endpoints
     from .universal_adapter import UniversalLineAdapter
 except ModuleNotFoundError as exc:  # pragma: no cover - optional dependency guard
@@ -46,6 +49,9 @@ __all__ = [
     "execute_finite_round",
     "compile_regular_r3_prefix",
     "plan_from_regular_r3_prefix",
+    "plan_from_irregular_r3_prefix",
+    "compile_irregular_r3_prefix",
+    "compile_regular_r3_two_rounds",
     "CoSpDenseBackend",
     "CoSpPPGNPlusPlusEncoder",
     "prepare_cosparsify_backend",

@@ -182,7 +182,7 @@ def test_large_regular_one_round_runs_without_dense_top_construction(kind, monke
     assert result[-1].item() == root.order
 
 
-@pytest.mark.parametrize("layers", [0, 2, 4])
+@pytest.mark.parametrize("layers", [0, 4])
 def test_large_regular_later_rounds_refuse_before_last_large_intermediate(layers, monkeypatch):
     root = _complete(8)
     actual_line_graph_once = finite_module.line_graph_once
@@ -204,7 +204,7 @@ def test_preparation_guards_bound_actual_intermediates_and_analytic_workspace():
         build_finite_line_backend(root, 0, 1, max_intermediate_order=3)
     with pytest.raises(GraphResourceError, match="root edges"):
         build_finite_line_backend(root, 1, 1, max_intermediate_edges=5)
-    with pytest.raises(GraphResourceError, match="vertices, above the limit"):
+    with pytest.raises(GraphResourceError, match="max_intermediate_order"):
         build_finite_line_backend(root, 3, 2, max_intermediate_order=4)
     with pytest.raises(GraphResourceError, match="final carrier order"):
         build_finite_line_backend(root, 1, 1, max_order=5)
@@ -238,12 +238,8 @@ def test_huge_isolated_roots_never_allocate_an_unbounded_degree_vector(edges, mo
         pytest.fail("root degree allocation must be guarded")
 
     monkeypatch.setattr(IndexedGraph, "degrees", property(forbidden))
-    if edges:
-        with pytest.raises(GraphResourceError, match="root order"):
-            build_finite_line_backend(root, 3, 1)
-    else:
-        prepared = build_finite_line_backend(root, 3, 1, max_working_bytes=0)
-        assert prepared.order == 0 and prepared.plan.runtime_tensor_bytes == 0
+    prepared = build_finite_line_backend(root, 3, 1)
+    assert prepared.order == 0 and prepared.plan.runtime_tensor_bytes == 0
 
 
 @pytest.mark.parametrize(
@@ -259,6 +255,9 @@ def test_huge_isolated_roots_never_allocate_an_unbounded_degree_vector(edges, mo
         ("max_intermediate_order", -1),
         ("max_intermediate_edges", True),
         ("max_working_bytes", -1),
+        ("max_histogram_entries", -1),
+        ("max_group_operations", -1),
+        ("max_target_pairs", -1),
     ],
 )
 def test_invalid_factory_configuration(option, value):
@@ -278,3 +277,45 @@ def test_prepared_backend_rejects_malformed_metadata():
         replace(prepared, root_digest="")
     with pytest.raises(ValueError, match="partition for every"):
         replace(prepared, plan=replace(prepared.plan, partitions=()))
+
+
+@pytest.mark.parametrize("kind", ["ppgn", "g2", "joint"])
+@pytest.mark.parametrize("sine", [False, True])
+def test_regular_second_round_preserves_full_adapter_and_all_gradients(kind, sine):
+    from ilg_tower.neural.layers import Sine
+
+    def replace_relu(module):
+        for name, child in module.named_children():
+            if isinstance(child, torch.nn.ReLU):
+                setattr(module, name, Sine(5))
+            else:
+                replace_relu(child)
+
+    root = _complete(4)
+    torch.manual_seed(861)
+    encoder = _encoder(kind, 2)
+    if sine:
+        replace_relu(encoder)
+    model = UniversalLineAdapter(encoder, 3, "general")
+    reference = deepcopy(model)
+    top = build_finite_line_backend(root, 3, 2, max_order=0)
+    base = build_finite_line_backend(root, 0, 2)
+    assert len(top.plan.transitions) == 2
+    assert top.plan.partitions[-1].node_count == 2
+    assert top.plan.audit_colors is None
+    actual = model(root, top, base)
+    expected = reference(
+        root,
+        build_line_backend(root, depth=3, kind="dense"),
+        build_line_backend(root, depth=0, kind="dense"),
+    )
+    _outputs_and_gradients_match(actual, expected, model, reference)
+
+
+def test_large_second_round_refuses_at_the_query_guard_before_line_construction(monkeypatch):
+    def forbidden(*args, **kwargs):
+        pytest.fail("query guard must precede line construction")
+
+    monkeypatch.setattr(finite_module, "line_graph_once", forbidden)
+    with pytest.raises(GraphResourceError, match="max_target_pairs"):
+        build_finite_line_backend(_complete(8), 3, 2)
