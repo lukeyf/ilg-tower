@@ -1,0 +1,304 @@
+{
+  "carrier_orders": [
+    364,
+    364
+  ],
+  "content_sha256": "05cd33fd7d7111c0351a993eae8f6473dd6379292344880e459d1724e67953a7",
+  "coordinate_diagnostic_limit": "separately sorted feature-coordinate distributions do not characterize the full joint distribution of pair-feature vectors",
+  "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
+  "device": "cpu",
+  "dtype": "float64",
+  "elapsed_seconds": 7.217865208003786,
+  "initialization": "unchanged runner FP32 initialization promoted to FP64 by make_model",
+  "line_depth": 3,
+  "measurement": "relative gap is L2 difference divided by maximum L2 norm of the two summaries; summaries precede the graph head; no root-adapter branch is evaluated",
+  "model_seed": 6858397240312907291,
+  "nominal_runner_seed": 100,
+  "pair_index": 333,
+  "root_digests": [
+    "e8fb670deb2214f5673529099d3af0a2b356da1acb9bc7bfad08d096b7e8c743",
+    "905badee0844f2c21110c1b4840099b8ea0f08475bc1e25038acaace2873a8ef"
+  ],
+  "rows": [
+    {
+      "config": {
+        "adapter": "general",
+        "backbone": "ppgnpp",
+        "backend": "dense",
+        "batch_graphs": 32,
+        "checkpoint_layers": true,
+        "depth": 3,
+        "device": "cpu",
+        "diagnostic_ridge": 1e-07,
+        "dtype": "float64",
+        "early_stop_loss": 0.2,
+        "epochs": 20,
+        "fourier_product_channel_chunk": 4,
+        "fourier_transform_chunk_entries": 65536,
+        "hidden_dim": 4,
+        "joint_pair_chunk_size": 256,
+        "joint_replacement_chunk_size": 512,
+        "layers": 6,
+        "learning_rate": 0.0001,
+        "loss_dtype": "float32",
+        "normalization": "layernorm",
+        "orbital_preparation": "root_lifted",
+        "output_dim": 16,
+        "pair_gradient_replay": false,
+        "relabelings": 32,
+        "seed": 100,
+        "weight_decay": 0.0001
+      },
+      "trace": [
+        {
+          "largest_absolute_pair_state": 1.697238398404158,
+          "neural_layer": 1,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.1098874633522182e-16
+        },
+        {
+          "largest_absolute_pair_state": 1.6279586856960018,
+          "neural_layer": 2,
+          "relative_diagonal_off_diagonal_pooled_gap": 6.721890713882565e-21
+        },
+        {
+          "largest_absolute_pair_state": 1.414046235657364,
+          "neural_layer": 3,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.135209504800784e-16
+        },
+        {
+          "largest_absolute_pair_state": 1.5279065936132397,
+          "neural_layer": 4,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.135214975410048e-16
+        },
+        {
+          "largest_absolute_pair_state": 1.4808433150830735,
+          "neural_layer": 5,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.1013134723945869e-16
+        },
+        {
+          "largest_absolute_pair_state": 1.5087183505238604,
+          "neural_layer": 6,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.2024465442310501e-19
+        }
+      ]
+    },
+    {
+      "config": {
+        "adapter": "general",
+        "backbone": "ppgnpp",
+        "backend": "dense",
+        "batch_graphs": 32,
+        "checkpoint_layers": true,
+        "depth": 3,
+        "device": "cpu",
+        "diagnostic_ridge": 1e-07,
+        "dtype": "float64",
+        "early_stop_loss": 0.2,
+        "epochs": 20,
+        "fourier_product_channel_chunk": 4,
+        "fourier_transform_chunk_entries": 65536,
+        "hidden_dim": 4,
+        "joint_pair_chunk_size": 256,
+        "joint_replacement_chunk_size": 512,
+        "layers": 6,
+        "learning_rate": 0.0001,
+        "loss_dtype": "float32",
+        "normalization": "none",
+        "orbital_preparation": "root_lifted",
+        "output_dim": 16,
+        "pair_gradient_replay": false,
+        "relabelings": 32,
+        "seed": 100,
+        "weight_decay": 0.0001
+      },
+      "trace": [
+        {
+          "largest_absolute_pair_state": 3.2087429219199524,
+          "neural_layer": 1,
+          "relative_diagonal_off_diagonal_pooled_gap": 8.181146580601045e-17
+        },
+        {
+          "largest_absolute_pair_state": 5.44048593578673,
+          "neural_layer": 2,
+          "relative_diagonal_off_diagonal_pooled_gap": 0.0
+        },
+        {
+          "largest_absolute_pair_state": 205.16138207735912,
+          "neural_layer": 3,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.2606587531338747e-16
+        },
+        {
+          "largest_absolute_pair_state": 62317.4112200318,
+          "neural_layer": 4,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.1438682052514796e-16
+        },
+        {
+          "largest_absolute_pair_state": 225764550.746404,
+          "neural_layer": 5,
+          "relative_diagonal_off_diagonal_pooled_gap": 3.794905319068698e-17
+        },
+        {
+          "largest_absolute_pair_state": 53040684327895.375,
+          "neural_layer": 6,
+          "relative_diagonal_off_diagonal_pooled_gap": 2.1227925518636573e-16
+        }
+      ]
+    },
+    {
+      "config": {
+        "adapter": "general",
+        "backbone": "ppgnpp",
+        "backend": "dense",
+        "batch_graphs": 32,
+        "checkpoint_layers": true,
+        "depth": 3,
+        "device": "cpu",
+        "diagnostic_ridge": 1e-07,
+        "dtype": "float64",
+        "early_stop_loss": 0.2,
+        "epochs": 20,
+        "fourier_product_channel_chunk": 4,
+        "fourier_transform_chunk_entries": 65536,
+        "hidden_dim": 32,
+        "joint_pair_chunk_size": 256,
+        "joint_replacement_chunk_size": 512,
+        "layers": 6,
+        "learning_rate": 0.0001,
+        "loss_dtype": "float32",
+        "normalization": "layernorm",
+        "orbital_preparation": "root_lifted",
+        "output_dim": 16,
+        "pair_gradient_replay": false,
+        "relabelings": 32,
+        "seed": 100,
+        "weight_decay": 0.0001
+      },
+      "trace": [
+        {
+          "largest_absolute_pair_state": 2.213816033525827,
+          "neural_layer": 1,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.2134926454065053e-16
+        },
+        {
+          "largest_absolute_pair_state": 2.3456925561709214,
+          "neural_layer": 2,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.3775290928797978e-16
+        },
+        {
+          "largest_absolute_pair_state": 2.327950753845707,
+          "neural_layer": 3,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.6862022430062767e-16
+        },
+        {
+          "exploratory_sin_pooled_relative_gap": 1.4922884208774296e-16,
+          "exploratory_square_pooled_relative_gap": 1.3405089124636278e-16,
+          "largest_absolute_pair_state": 2.482534240641934,
+          "neural_layer": 4,
+          "relative_diagonal_off_diagonal_pooled_gap": 2.121354436409148e-16,
+          "sorted_coordinate_distribution_max_absolute_gap": 2.220446049250313e-15
+        },
+        {
+          "largest_absolute_pair_state": 2.292285702720521,
+          "neural_layer": 5,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.4722851547835618e-16
+        },
+        {
+          "exploratory_sin_pooled_relative_gap": 1.1041728874149461e-16,
+          "exploratory_square_pooled_relative_gap": 1.6789120399631258e-16,
+          "largest_absolute_pair_state": 2.488794992019742,
+          "neural_layer": 6,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.4540677502793072e-16,
+          "sorted_coordinate_distribution_max_absolute_gap": 1.3322676295501878e-15
+        }
+      ]
+    },
+    {
+      "config": {
+        "adapter": "general",
+        "backbone": "ppgnpp",
+        "backend": "dense",
+        "batch_graphs": 32,
+        "checkpoint_layers": true,
+        "depth": 3,
+        "device": "cpu",
+        "diagnostic_ridge": 1e-07,
+        "dtype": "float64",
+        "early_stop_loss": 0.2,
+        "epochs": 20,
+        "fourier_product_channel_chunk": 4,
+        "fourier_transform_chunk_entries": 65536,
+        "hidden_dim": 32,
+        "joint_pair_chunk_size": 256,
+        "joint_replacement_chunk_size": 512,
+        "layers": 6,
+        "learning_rate": 0.0001,
+        "loss_dtype": "float32",
+        "normalization": "none",
+        "orbital_preparation": "root_lifted",
+        "output_dim": 16,
+        "pair_gradient_replay": false,
+        "relabelings": 32,
+        "seed": 100,
+        "weight_decay": 0.0001
+      },
+      "trace": [
+        {
+          "largest_absolute_pair_state": 2.269256498412834,
+          "neural_layer": 1,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.6116510362647349e-16
+        },
+        {
+          "largest_absolute_pair_state": 8.723910563022008,
+          "neural_layer": 2,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.8040918107534965e-16
+        },
+        {
+          "largest_absolute_pair_state": 26.582138255403233,
+          "neural_layer": 3,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.1364931243631712e-16
+        },
+        {
+          "largest_absolute_pair_state": 205.40173135765625,
+          "neural_layer": 4,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.3875572568062787e-16
+        },
+        {
+          "largest_absolute_pair_state": 47007.262733049334,
+          "neural_layer": 5,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.6175635724326236e-16
+        },
+        {
+          "largest_absolute_pair_state": 3711927761.4278445,
+          "neural_layer": 6,
+          "relative_diagonal_off_diagonal_pooled_gap": 1.9495161795591927e-16
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "hostname": "Lukes-MacBook-Air.local",
+    "implementation": "CPython",
+    "machine": "arm64",
+    "pid": 74031,
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.12.4"
+  },
+  "schema": "ilg-ppgn-exploratory-forward-depth-diagnostic-v1",
+  "scope": "exploratory single-initialization top-carrier forward diagnostic; no trained score, exact-equality proof, general LayerNorm verdict, or model-family impossibility claim",
+  "source_manifest": {
+    "files": {
+      "experiments/brec/common.py": "f3d39fe796c5d2b6eaddf5748868052c0c0d320a0aa31eec34bd4fd2b84a99e5",
+      "experiments/neural/train_brec.py": "96f135e1e495a214559bb9d400add627b3ea1b761a157c51273a226eb7a2139c",
+      "results/pro96-local/ppgn_forward_depth_diagnostic.py": "e6220c31c78f0bb9d3e92cdd171de739e2f4f5d4e69723c73acd13e378e653c4",
+      "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be",
+      "src/ilg_tower/neural/backbones.py": "180cd7ea104a5b553d387e0810910666ee561ec96d1041fdda93cdb7ed3294c0",
+      "src/ilg_tower/neural/matrix_backend.py": "a1cd63546213f66ddc448d1ae795a1b578f743ee240fd3ff0fe2827d9c3e50c1",
+      "src/ilg_tower/neural/universal_adapter.py": "cf14b33a7cafb2ef4b11499ed91169d7dd453725d0e1b78373904dda335a20c3"
+    },
+    "sha256": "80d04302acba0a9b70c36fe2298090dbe36f88ee40f04682d5bb9e6e9353d554"
+  },
+  "status": "completed",
+  "torch_threads": 1,
+  "torch_version": "2.12.1",
+  "training_steps": 0
+}

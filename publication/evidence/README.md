@@ -10,6 +10,10 @@ repository does not treat unretained development timings as evidence.
 
 Current retained records:
 
+- `sine_transfer_v1/`: local, untrained FP64 diagnostics motivated by the
+  previous sine-5 setup. Includes modified-PPGN++ activation comparisons,
+  numerical near-collision analysis and a native-joint forward check with an
+  incomplete permutation audit. These are candidate signals, not BREC scores.
 - `pro6000_96gb_resume_v1/`: completed follow-up on a replacement instance:
   two width-eight OOMs, one larger joint-tile timeout and three successful
   negative controls. Includes the separate backup and shutdown receipt.

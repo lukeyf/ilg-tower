@@ -1,0 +1,73 @@
+{
+  "adapter": "general",
+  "adapter_output_dim": 16,
+  "content_sha256": "c001364f549cd2568db17970eddfd4306d3d5fc86826bfd0edb847f6f5e6ee43",
+  "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
+  "device": "cpu",
+  "dtype": "float64",
+  "elapsed_seconds": 0.26462241700210143,
+  "encoder_options": {
+    "activation_frequency": 5.0,
+    "activation_name": "sine",
+    "checkpoint_chunks": false,
+    "checkpoint_layers": false,
+    "hidden_dim": 32,
+    "layers": 5,
+    "normalization": "none",
+    "output_dim": 8,
+    "pair_chunk_size": 256,
+    "readout_layers": "all",
+    "replacement_chunk_size": 512
+  },
+  "error": "joint ILG3 estimated tensors exceed the hard device budget",
+  "error_type": "GraphResourceError",
+  "forward_seconds": [],
+  "initial_outputs": [],
+  "line_depth": 3,
+  "maximum_seconds": 180,
+  "model_seed": 6858397240312907291,
+  "pair_index": 333,
+  "permutation_audit": null,
+  "previous_work_sources": {
+    "files": {
+      "experiments/neural_expressivity/brec_profiles.py": "8371c295ff9147bd34c6e6e00d50a16257db7ff9787f24782aeabe0f4391e855",
+      "ilg_wl/models/classifiers.py": "fec7ab48db9fb31fa2cc8f49b1404afe06992ecc9586fbd2014d1b3a2b81c835",
+      "ilg_wl/models/layers.py": "c2c18f8278ea403ed7e3780bbab7c391f2b259afaf8c352596a65efa907c808e"
+    },
+    "sha256": "c42802d3ba9ffc84e2784c8764763914e6e8b3fabd7dde53908242cd33f50a76"
+  },
+  "root_digests": [
+    "e8fb670deb2214f5673529099d3af0a2b356da1acb9bc7bfad08d096b7e8c743",
+    "905badee0844f2c21110c1b4840099b8ea0f08475bc1e25038acaace2873a8ef"
+  ],
+  "runtime": {
+    "hostname": "Mac.mynet",
+    "implementation": "CPython",
+    "machine": "arm64",
+    "pid": 75755,
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.12.4"
+  },
+  "schema": "ilg-joint-sine5-exploratory-forward-diagnostic-v1",
+  "scope": "one-seed initialization diagnostic of the tower's native factored joint model; not a previous-work reproduction, trained result, or BREC RPC score",
+  "source_manifest": {
+    "files": {
+      "experiments/brec/common.py": "f3d39fe796c5d2b6eaddf5748868052c0c0d320a0aa31eec34bd4fd2b84a99e5",
+      "experiments/neural/audit_trained_pair.py": "dfa2117574b5f2edcf01a4dd592b7593ed4f1ae0293d3e3e29f11c425204f451",
+      "experiments/neural/train_brec.py": "96f135e1e495a214559bb9d400add627b3ea1b761a157c51273a226eb7a2139c",
+      "results/pro96-local/joint_sine5_forward_diagnostic.py": "e8a8987b4268cea01e7e328d6ae205a2a13ce86f5d10f1abf64d0ab533891710",
+      "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be",
+      "src/ilg_tower/neural/backbones.py": "180cd7ea104a5b553d387e0810910666ee561ec96d1041fdda93cdb7ed3294c0",
+      "src/ilg_tower/neural/joint_ilg3.py": "7aa8711bb9f6fd22e315b79c8ecd264213aba8c188c1d18720baec63181bae12",
+      "src/ilg_tower/neural/layers.py": "c0870c2c365186a9ffab41e2e1d1e632b6b45bb0190ae235f8af8edaed23ea77",
+      "src/ilg_tower/neural/matrix_backend.py": "a1cd63546213f66ddc448d1ae795a1b578f743ee240fd3ff0fe2827d9c3e50c1",
+      "src/ilg_tower/neural/universal_adapter.py": "cf14b33a7cafb2ef4b11499ed91169d7dd453725d0e1b78373904dda335a20c3"
+    },
+    "sha256": "a4509f6dfe6d7c0616881bb1a556c6ba87854ea0477bbb271ffc78228f2c0bf9"
+  },
+  "state_dict_sha256": "0874ae21ec594afb47b6e86d713dc03155b94a123640e41697a7763cfb03dc3f",
+  "status": "failed",
+  "torch_threads": 4,
+  "torch_version": "2.12.1",
+  "training_steps": 0
+}
