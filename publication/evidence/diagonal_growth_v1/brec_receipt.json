@@ -1,0 +1,360 @@
+{
+  "mode": "brec_diagonal_lower_bound_screen",
+  "source_sha256": {
+    "publication/evidence/diagonal_growth_v1/probe_diagonal_growth.py": "6091eda489955535ef1c0f0ca80f0b384f8f8caed22182125c304be6614a5fd8",
+    "publication/evidence/incidence_color_matvec_v1/incidence_color_matvec.py": "cb23820a36fa873984c74d9226bb9da6affbda46ebbed501eb87bb1515da4d5c"
+  },
+  "python": "3.12.4",
+  "numpy": "2.5.0",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "prime": 65521,
+  "seed": 91403,
+  "elapsed_seconds": 61.4866634580103,
+  "process_peak_rss_bytes": 847118336,
+  "results": [
+    {
+      "pair": 146,
+      "side": 0,
+      "root_order": 35,
+      "root_degree": [
+        18
+      ],
+      "first_line_order": 315,
+      "top_order": 176715,
+      "preparation_seconds": 0.01295912500063423,
+      "rounds": [
+        {
+          "joint_round": 1,
+          "diagonal_classes_lower_bound": 1
+        },
+        {
+          "joint_round": 2,
+          "diagonal_classes_lower_bound": 12,
+          "diagonal_count_exact": true,
+          "pair_classes_lower_bound_from_endpoints": 144,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 18432,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 36864,
+          "screen_descriptor_payload_bytes": 6361740,
+          "seconds": 0.29569695799727924
+        },
+        {
+          "joint_round": 3,
+          "diagonal_classes_lower_bound": 2713,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 7360369,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 942127232,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 1884254464,
+          "screen_descriptor_payload_bytes": 12016620,
+          "seconds": 0.39112820800801273
+        },
+        {
+          "joint_round": 4,
+          "diagonal_classes_lower_bound": 89845,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 8072124025,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 1033231875200,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 2066463750400,
+          "screen_descriptor_payload_bytes": 12016620,
+          "seconds": 0.19734675000654534
+        },
+        {
+          "joint_round": 5,
+          "diagonal_classes_lower_bound": 90183,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 8132973489,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 1041020606592,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 2082041213184,
+          "screen_descriptor_payload_bytes": 12016620,
+          "seconds": 0.16755229199770838
+        }
+      ]
+    },
+    {
+      "pair": 146,
+      "side": 1,
+      "root_order": 35,
+      "root_degree": [
+        18
+      ],
+      "first_line_order": 315,
+      "top_order": 176715,
+      "preparation_seconds": 0.00909816699277144,
+      "rounds": [
+        {
+          "joint_round": 1,
+          "diagonal_classes_lower_bound": 1
+        },
+        {
+          "joint_round": 2,
+          "diagonal_classes_lower_bound": 12,
+          "diagonal_count_exact": true,
+          "pair_classes_lower_bound_from_endpoints": 144,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 18432,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 36864,
+          "screen_descriptor_payload_bytes": 6361740,
+          "seconds": 0.29438599999411963
+        },
+        {
+          "joint_round": 3,
+          "diagonal_classes_lower_bound": 4537,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 20584369,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 2634799232,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 5269598464,
+          "screen_descriptor_payload_bytes": 12016620,
+          "seconds": 0.36183516700111795
+        },
+        {
+          "joint_round": 4,
+          "diagonal_classes_lower_bound": 176715,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 31228191225,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 3997208476800,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 7994416953600,
+          "screen_descriptor_payload_bytes": 12016620,
+          "seconds": 0.18614479100506287
+        },
+        {
+          "joint_round": 5,
+          "diagonal_classes_lower_bound": 176715,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 31228191225,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 3997208476800,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 7994416953600,
+          "screen_descriptor_payload_bytes": 12016620,
+          "seconds": 0.1436470409971662
+        }
+      ]
+    },
+    {
+      "pair": 360,
+      "side": 0,
+      "root_order": 63,
+      "root_degree": [
+        30
+      ],
+      "first_line_order": 945,
+      "top_order": 1562085,
+      "preparation_seconds": 0.08979199999885168,
+      "rounds": [
+        {
+          "joint_round": 1,
+          "diagonal_classes_lower_bound": 1
+        },
+        {
+          "joint_round": 2,
+          "diagonal_classes_lower_bound": 12,
+          "diagonal_count_exact": true,
+          "pair_classes_lower_bound_from_endpoints": 144,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 18432,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 36864,
+          "screen_descriptor_payload_bytes": 56235060,
+          "seconds": 3.33539724998991
+        },
+        {
+          "joint_round": 3,
+          "diagonal_classes_lower_bound": 183,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 33489,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 4286592,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 8573184,
+          "screen_descriptor_payload_bytes": 106221780,
+          "seconds": 5.689580582999042
+        },
+        {
+          "joint_round": 4,
+          "diagonal_classes_lower_bound": 50471,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 2547321841,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 326057195648,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 652114391296,
+          "screen_descriptor_payload_bytes": 106221780,
+          "seconds": 3.1624305419973098
+        },
+        {
+          "joint_round": 5,
+          "diagonal_classes_lower_bound": 55958,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 3131297764,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 400806113792,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 801612227584,
+          "screen_descriptor_payload_bytes": 106221780,
+          "seconds": 2.611710666998988
+        }
+      ]
+    },
+    {
+      "pair": 360,
+      "side": 1,
+      "root_order": 63,
+      "root_degree": [
+        30
+      ],
+      "first_line_order": 945,
+      "top_order": 1562085,
+      "preparation_seconds": 0.08045612499699928,
+      "rounds": [
+        {
+          "joint_round": 1,
+          "diagonal_classes_lower_bound": 1
+        },
+        {
+          "joint_round": 2,
+          "diagonal_classes_lower_bound": 12,
+          "diagonal_count_exact": true,
+          "pair_classes_lower_bound_from_endpoints": 144,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 18432,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 36864,
+          "screen_descriptor_payload_bytes": 56235060,
+          "seconds": 3.378738125000382
+        },
+        {
+          "joint_round": 3,
+          "diagonal_classes_lower_bound": 379,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 143641,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 18386048,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 36772096,
+          "screen_descriptor_payload_bytes": 106221780,
+          "seconds": 5.452132874997915
+        },
+        {
+          "joint_round": 4,
+          "diagonal_classes_lower_bound": 52456,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 2751631936,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 352208887808,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 704417775616,
+          "screen_descriptor_payload_bytes": 106221780,
+          "seconds": 3.194354833001853
+        },
+        {
+          "joint_round": 5,
+          "diagonal_classes_lower_bound": 62094,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 3855664836,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 493525099008,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 987050198016,
+          "screen_descriptor_payload_bytes": 106221780,
+          "seconds": 2.5970725840015803
+        }
+      ]
+    },
+    {
+      "pair": 363,
+      "side": 0,
+      "root_order": 63,
+      "root_degree": [
+        30
+      ],
+      "first_line_order": 945,
+      "top_order": 1562085,
+      "preparation_seconds": 0.08449833399208728,
+      "rounds": [
+        {
+          "joint_round": 1,
+          "diagonal_classes_lower_bound": 1
+        },
+        {
+          "joint_round": 2,
+          "diagonal_classes_lower_bound": 12,
+          "diagonal_count_exact": true,
+          "pair_classes_lower_bound_from_endpoints": 144,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 18432,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 36864,
+          "screen_descriptor_payload_bytes": 56235060,
+          "seconds": 3.332184208004037
+        },
+        {
+          "joint_round": 3,
+          "diagonal_classes_lower_bound": 607,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 368449,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 47161472,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 94322944,
+          "screen_descriptor_payload_bytes": 106221780,
+          "seconds": 5.476604583003791
+        },
+        {
+          "joint_round": 4,
+          "diagonal_classes_lower_bound": 187938,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 35320691844,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 4521048556032,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 9042097112064,
+          "screen_descriptor_payload_bytes": 106221780,
+          "seconds": 2.880463833993417
+        },
+        {
+          "joint_round": 5,
+          "diagonal_classes_lower_bound": 208586,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 43508119396,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 5569039282688,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 11138078565376,
+          "screen_descriptor_payload_bytes": 106221780,
+          "seconds": 2.229290083007072
+        }
+      ]
+    },
+    {
+      "pair": 363,
+      "side": 1,
+      "root_order": 63,
+      "root_degree": [
+        30
+      ],
+      "first_line_order": 945,
+      "top_order": 1562085,
+      "preparation_seconds": 0.080482707999181,
+      "rounds": [
+        {
+          "joint_round": 1,
+          "diagonal_classes_lower_bound": 1
+        },
+        {
+          "joint_round": 2,
+          "diagonal_classes_lower_bound": 12,
+          "diagonal_count_exact": true,
+          "pair_classes_lower_bound_from_endpoints": 144,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 18432,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 36864,
+          "screen_descriptor_payload_bytes": 56235060,
+          "seconds": 3.4447679999866523
+        },
+        {
+          "joint_round": 3,
+          "diagonal_classes_lower_bound": 162,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 26244,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 3359232,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 6718464,
+          "screen_descriptor_payload_bytes": 106221780,
+          "seconds": 5.750195834014448
+        },
+        {
+          "joint_round": 4,
+          "diagonal_classes_lower_bound": 25928,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 672261184,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 86049431552,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 172098863104,
+          "screen_descriptor_payload_bytes": 106221780,
+          "seconds": 3.3701753329951316
+        },
+        {
+          "joint_round": 5,
+          "diagonal_classes_lower_bound": 31906,
+          "diagonal_count_exact": false,
+          "pair_classes_lower_bound_from_endpoints": 1017992836,
+          "one_explicit_class_feature_state_width32_fp32_bytes_lower_bound": 130303083008,
+          "one_explicit_class_feature_state_width32_fp64_bytes_lower_bound": 260606166016,
+          "screen_descriptor_payload_bytes": 106221780,
+          "seconds": 2.8697382910031592
+        }
+      ]
+    }
+  ],
+  "claims": "CPU class-count lower bounds only; no full model, GPU fit or BREC score",
+  "brec_artifact_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208"
+}

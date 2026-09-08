@@ -1,12 +1,13 @@
 # Exact execution of line-graph GNNs under a memory budget
 
-The recommended design combines **finite-round state compression, algebraic
+The candidate design combines **early-round state compression, algebraic
 rewriting of the native sine message, and a streamed reverse-mode schedule**.
 These address different sources of memory growth and can be used together.
 Changing the hidden width or dropping replacement messages is unnecessary for
 these transformations. No current evidence establishes that the full fixed-r=3
-BREC experiment fits in 96 GB; the unresolved issue is constructing and storing
-the later-round execution data on the largest carriers.
+BREC experiment fits in 96 GB. A new lower-bound diagnostic rules out retaining
+the complete later-round pair-class states on the hard cases; later layers
+need an on-demand representation whose recomputation cost remains unresolved.
 
 The most useful new algebraic result is that the native joint ILG-3-GNN with
 its configured single hidden sine layer can execute its message sum as **two
@@ -33,6 +34,19 @@ derives degree-conditioned counts for the remaining BREC roots. The
 replacement-carrier enumeration for a fixed target pair, with a retained
 literal audit. Counting every second-round target class efficiently remains
 open; a cheap individual query does not establish a cheap complete plan.
+
+The [compact second-round formula](SECOND_ROUND_SIMPLIFICATION.md) reduces
+disjoint targets to two endpoint keys and ten cross fields, with both
+directions of the equivalence checked. However, later class growth cannot
+be addressed solely by making the compiler more efficient. The
+[diagonal-growth diagnostic](../publication/evidence/diagonal_growth_v1/README.md)
+certifies that pair 146 side 1 has a completely discrete pair partition after
+four updates: one width-32 FP32 state would occupy 3.997 TB. All six sampled
+hard graphs require more than 96 GB for one complete fifth-round class state.
+These are lower bounds for that representation, not for every exact algorithm
+or every parameter setting. The next decision is whether recomputing later
+tiles from the compact prefix has tolerable arithmetic cost, before building
+more global class machinery or renting another GPU.
 
 ## 1. What is being optimized
 
@@ -351,54 +365,64 @@ KeOps, FlashAttention and activation checkpointing.[^3][^4][^5] Those works
 motivate the execution strategy; their memory bounds do not transfer directly
 to an iterative pair GNN, whose pair state is itself input to the next layer.
 
-## 6. The compiler is the critical research problem
+## 6. The remaining question is the cost of on-demand execution
 
 The line carrier should be an incidence-based object, with endpoints and
 indexed edge generation, rather than a dense adjacency tensor. This keeps
 atomic relation queries small. But it does not make the evolving learned
 pair state sparse: nonadjacent pairs also participate in the model.
 
-For each later round, an acceptable compiler must construct exact transition
-counts and readout weights without first materializing the prohibited N^2 or
-q domain. Candidate representations are factored integer contraction
-programs, shared decision diagrams and boundary-conditioned incidence types.
-Their size and contraction width must be measured, not inferred from the
-small root graph. Explicit sparse transition tables remain useful when K_l
-is manageable; they are not mandatory if an exact smaller contraction circuit
-is available.
+The new growth certificates make a larger general-purpose class compiler the
+wrong immediate investment. Keep the next formulation small:
 
-There is a concrete symbolic construction to investigate. Set K=L(G); its
-order is at most 945 across the retained 800 BREC graph sides. A vertex of
-L^3(G)=L^2(K) is a K-vertex a together with an unordered pair of distinct
-neighbors b,c: the two K-edges {a,b} and {a,c}. Equality and line adjacency
-can be evaluated directly on these histories. Keeping both orders of b,c
-avoids an arbitrary ordering test, but replacement counts must then be
-divided by two and pair multiplicities by four, with exact divisibility checks.
+1. Retain the analytic first-layer states. On regular roots there are at most
+   eight; all-root first-layer preparation is already implemented.
+2. For regular roots, generate requested second-layer pair features directly
+   from the exact second-round histogram and at most 64 shared message-bank
+   entries. No complete second-round pair table is needed for a query. The
+   compact disjoint formula and existing overlap query supply those counts.
+3. Retain a later layer only if its actual state *and* lookup/transition data
+   fit. Otherwise request bounded tiles from the preceding layer.
+4. Feed completed final-layer tiles through their original nonlinear readout
+   and accumulate the pooled result immediately. Replay these tiles with the
+   pooled cotangent in backward. Nonlinearity stays before pooling.
 
-Starting from the atomic relation function, form the complete integer
-replacement histogram as a function of target histories and old class IDs.
-A reduced decision diagram can sum out the replacement history and share
-identical residual histogram functions. Interning the predecessor class
-together with the whole residual gives the next exact class; this construction
-does not assume that a final WL quotient was supplied in advance. Its
-composition and elimination intermediates may nevertheless grow beyond the
-budget. That growth is a measurable research outcome, not a condition to hide.
+This distinguishes two problems that a class-count bound alone can obscure.
+A huge **final** partition need never be stored; final readout can consume it
+incrementally. A huge **interior** layer must supply values to the next layer,
+so avoiding storage creates repeated work. For the five-update configuration,
+the certified discrete fourth-round partition is an interior-layer problem.
+For a four-update configuration, it would instead be the final layer. Neither
+interpretation supplies an upper bound or a compiler for the third round.
 
-On regular carriers, a simpler second-round signature query also follows:
-classify earlier-level vertices by their adjacency to the target edges'
-at most four endpoints. There are at most 16 external adjacency masks;
-handle the endpoints separately. Incidence counts between these types recover
-the complete signature without visiting every top-level replacement. The
-remaining challenge is grouping this query's values over all target pairs
-without enumerating those pairs. Both constructions are detailed and qualified
-in the [implicit-plan analysis](IMPLICIT_LINE_PLAN_ANALYSIS.md).
+A simple recursive tile schedule exposes the cost. Let B be the tile width,
+Q=ceil(N/B), and T_t(B) the work to generate one B-by-B tile at layer t from
+scratch. With no reuse of child tiles, a conventional matrix-product update
+has the schematic recurrence
 
-The first unresolved target is **round two at r=3**, followed by every round
-needed by the chosen encoder. Audit the class count, transition count, peak
-host memory, on-disk bytes and compilation work at each round. Do not fully
-compile all layers before discovering that the second round has already
-crossed a resource limit. A plan containing only a distinguishing round is
-insufficient for a five-layer encoder.
+    T_t(B) = 2 Q T_(t-1)(B) + O(Q B³ w + B² w²),
+
+where w stands for comparable channel widths; additional node/diagonal routes
+and the sine model's two products contribute further terms. This describes
+that deliberately simple schedule, not a lower bound on every algorithm.
+At N=1,562,085 and B=256, Q=6,102. Recursing through several layers without
+reuse would repeat child computations on a prohibitive scale. Bounded row or
+column reuse is worth analyzing; an elaborate cache is not yet justified.
+
+Even if every input tile were already available, a conventional complete
+width-32 channelwise product uses approximately 2 N³ * 32 scalar operations:
+3.532e17 at N=176,715 and 2.439e20 at N=1,562,085. These are arithmetic counts
+for the conventional product, not measured times or universal complexity
+lower bounds. Tiling changes memory traffic and live storage; it does not
+remove those contractions. The next CPU analysis must identify actual reused
+or aggregated work before this becomes a plausible complete training plan.
+
+The [incidence operator](../publication/evidence/incidence_color_matvec_v1/README.md)
+shows one useful exact aggregation: all eight first-color matrix actions on
+an arbitrary vector need only 19 scatter/gather routes on the wedge carrier,
+using O(N+|K|²) work and storage. Its audited integer implementation enabled
+the later diagonal-growth certificates. It is not an implementation of
+arbitrary later learned pair products.
 
 Several attractive shortcuts have clear limitations:
 
@@ -480,10 +504,11 @@ before treating a changed BREC decision as learning progress. GPU verification
 must establish both memory and numerical behavior; neither is inferred from
 the other.
 
-The analysis supports proceeding with the combined design. The mathematical
-rewrites are ready for implementation; the later-round implicit compiler and
-measured memory/runtime remain open. No new rental is needed for the next
-CPU formulation and correctness stage.
+The early algebra and CPU execution are verified. The next step is to quantify
+reuse in the on-demand later-layer calculation and its reverse pass; merely
+shrinking tile sizes would conceal a potentially prohibitive runtime. Complete
+memory/runtime feasibility remains open. No new rental is needed for this
+analysis.
 
 ## Sources
 

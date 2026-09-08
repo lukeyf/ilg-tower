@@ -208,10 +208,14 @@ skips**. A separate review caught an in-place activation edge case in the
 recomputed reverse pass; the contraction now rejects in-place activations,
 with focused ReLU and SiLU regression coverage.
 
-The next essential step is efficient complete class counting beyond the first
-round. The bounded two-round query still visits all targets, and the first-layer
-census does not bound later classes. Until every requested round can be prepared
-within the resource budget, this does not establish full fixed-r3 feasibility.
+The bounded two-round query still visits all targets, and the first-layer
+census does not bound later classes. Subsequent
+[CPU growth checks](../publication/evidence/diagonal_growth_v1/README.md) now
+rule out retaining complete fourth/fifth-round class states on the hard cases:
+for pair 146 side 1, the fourth-round partition is already discrete. This
+changes the next step from building a larger complete class compiler to
+analyzing the cost of generating later tiles on demand from a compact prefix.
+Full fixed-r3 feasibility remains unestablished.
 
 ## Reproduce
 
