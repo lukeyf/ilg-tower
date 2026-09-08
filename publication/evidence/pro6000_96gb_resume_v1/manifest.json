@@ -1,0 +1,44 @@
+{
+  "content_sha256": "09f4c27831e9208a1cc73ddf9d2a49e1ba6f7867183cee52fc73053d2f5e20f5",
+  "downloaded_archive_sha256": "440cb82ef958ea5db3807fe9332a143ecee487ece85454b40f0ff8769ac7c3a0",
+  "files": {
+    "control-p333-r2-g2n2-loss64.json": "9458fc02067ad72047807c760b0d6d7f54dfe20735505f1d123dfb4f3195852e",
+    "control-p333-r2-g2n2-loss64.log": "9f0c9390bf8437c75438304c34626088c457ae31bbf5aac4f69a2666f79e90f4",
+    "control-p333-r2-jointilg3-loss64.json": "e0e26c5646329c7533b712d191ae1dab35752be2acc0f3b697f050f4ff264d66",
+    "control-p333-r2-jointilg3-loss64.log": "270c05499819a48c28c088ad1878a6464daab258ebff7393ba289a1e953b7824",
+    "control-p333-r2-ppgnpp-loss64.json": "be10074a8bb0f1b28d7ba840ffcb0f8f4922519e0c51900fd62c0feed1b63995",
+    "control-p333-r2-ppgnpp-loss64.log": "6d6c54a61c84156fa2808a32a1a7a02dd4bdde3d9456138f1d016ed2e2afc2aa",
+    "environment.json": "04d713f883b2056ad9f409b5520899368af3ba8e0704e6998556e6c512bd9411",
+    "jobs-allocator.json": "3e6ad220b339ba9ffcb7127f1ff5c119206e37beaecf6f3dd7fa7f7a4fb3ee92",
+    "jobs.json": "088d35b39173a8c35ac6e71fde2cd07b27ee946dea113cbfeeb5cc248dcd7687",
+    "p343-joint-h8-tile98304-loss64.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "p345-ppgnpp-h8-L4-capacity.json": "a9a4bd1b407587ab3a8f1d11dbfc48fb41cc81a6455f2929125f92da95fd9096",
+    "p345-ppgnpp-h8-L4-capacity.log": "9ce4f3f7d819c996fd43b27b5b0fbd001caec98adb077e0573b0a4ce732ee7d3",
+    "p345-ppgnpp-h8-L4-expandable.json": "e06b1d498104c5a321af6f16abf46da21e9e7479c5068093e40e3c9008e369ed",
+    "p345-ppgnpp-h8-L4-expandable.log": "fe12a5b8f72e4be031677aaef4ac1bc05c81aa20793c486e1c09b05fba4c7732",
+    "plan-allocator.json": "a010785d1d81c89b611a15c348484c730da164c993360e297577150e475e16fa",
+    "plan.json": "034679832eae500eae1d3018279f0cca6875f369dadc7d5863bcc666480ed817",
+    "queue-allocator.log": "f3640abe75978f4ed936a0b76af5e593c10e54ca3dc695977ab86d8e36c44e7c",
+    "queue.log": "77f4741db4bc6333b5e13ec0ee662663f40f8a67dc5d1bd6d5f0a4457123421b",
+    "shutdown.json": "04574742d752baaa3c70ad23004d9941401103bc71e49d20fdf309904a93fa54"
+  },
+  "locally_retained_checkpoints": [
+    {
+      "bytes": 30792,
+      "file": "results/pro96-resume1-final/ilg-tower-probe-v4/results/pro96-resume1/control-p333-r2-jointilg3-loss64.pt",
+      "sha256": "4363e933fcd22da51a57b4209426eef26d5699a6b65e68b3f3bda2e1d29fc9b9"
+    },
+    {
+      "bytes": 31435,
+      "file": "results/pro96-resume1-final/ilg-tower-probe-v4/results/pro96-resume1/control-p333-r2-g2n2-loss64.pt",
+      "sha256": "6eead4d9d052b995e74507ca7771b81868c3665f55b683790d045cb9b3078ae3"
+    },
+    {
+      "bytes": 40815,
+      "file": "results/pro96-resume1-final/ilg-tower-probe-v4/results/pro96-resume1/control-p333-r2-ppgnpp-loss64.pt",
+      "sha256": "c14a7645dcb9ef79fae78b004999b93f88cbd7c7ab385d0c27241de02f406ca1"
+    }
+  ],
+  "schema": "ilg-pro96-resumed-evidence-v1",
+  "scope": "Six bounded follow-up cells; no complete BREC result."
+}

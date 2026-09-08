@@ -1,0 +1,10 @@
+Starting p345-ppgnpp-h8-L4-capacity
+Finished p345-ppgnpp-h8-L4-capacity: exited / resource_limited
+Starting p343-joint-h8-tile98304-loss64
+Finished p343-joint-h8-tile98304-loss64: time_guard / None
+Starting control-p333-r2-ppgnpp-loss64
+Finished control-p333-r2-ppgnpp-loss64: exited / completed
+Starting control-p333-r2-g2n2-loss64
+Finished control-p333-r2-g2n2-loss64: exited / completed
+Starting control-p333-r2-jointilg3-loss64
+Finished control-p333-r2-jointilg3-loss64: exited / completed

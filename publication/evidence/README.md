@@ -10,6 +10,9 @@ repository does not treat unretained development timings as evidence.
 
 Current retained records:
 
+- `pro6000_96gb_resume_v1/`: completed follow-up on a replacement instance:
+  two width-eight OOMs, one larger joint-tile timeout and three successful
+  negative controls. Includes the separate backup and shutdown receipt.
 - `pro6000_96gb_v1/`: the first RTX PRO 6000 run, paused and shut down on
   8 September 2026. Contains guarded large-carrier cost probes, seven failed
   pair-333 training/separation controls, source resolution, checkpoint hashes,
