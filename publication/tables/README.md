@@ -6,8 +6,10 @@ ten-seed study scope. Every learned headline cell is a dash because that
 scope is incomplete. The exact reference is independently drawn from the
 minimum-depth ledger.
 
-The main fragment expands the regular and CFI groups. The appendix fragment
-shows all twelve subcategories. Each observed source/configuration group has
+The compact main fragment reports Basic, Regular, Extension, CFI and Total,
+with four depth rows per observed model group. The detailed renderer remains
+available without `--compact-main`; the appendix fragment shows all twelve
+subcategories. Each observed source/configuration group has
 its own block; these pilot exports therefore contain PPGN++ and G²N² only.
 The manuscript additionally reserves pending rows for CoSp-PPGN++ and the
 joint-message model in the planned four-model experiment.

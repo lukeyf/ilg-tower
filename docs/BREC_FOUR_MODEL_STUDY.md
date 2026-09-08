@@ -61,9 +61,9 @@ For the declared complete grid omit the pair/seed restrictions and use
 their exact compressed executor in separately identified runs, with
 executor parity and identical model parameters checked on feasible cases.
 
-The main results table uses Basic; Regular's Simple/SR/4VC/DR subgroups;
-Extension; CFI's 1-WL/3-WL/4-WL subgroups; Total; and adjacent-depth
-gained/lost pairs. The appendix expands all twelve subcategories. See
+The compact main results table uses Basic, Regular, Extension, CFI and
+Total, with four depth rows per model. The appendix retains the finer
+subgroups and adjacent-depth gained/lost pairs. See
 [category reporting](BREC_CATEGORY_REPORTING.md) for source-checked table
 generation, complete-cohort score requirements, and explicit handling of
 resource limits and reliability failures.

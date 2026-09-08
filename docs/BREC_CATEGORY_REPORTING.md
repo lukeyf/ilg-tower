@@ -27,6 +27,7 @@ PYTHONPATH=src:. python -m experiments.neural.report_brec_categories \
   publication/evidence/autodl_neural_pilot_v1/training \
   --ledger results/brec_min_depth_ledger.json \
   --output results/neural/category-report-v1.json \
+  --compact-main \
   --main-latex publication/tables/brec_category_main.tex \
   --appendix-latex publication/tables/brec_category_appendix.tex
 ```
@@ -39,14 +40,22 @@ Declaring a subset never shrinks a category's benchmark denominator. Use
 version; otherwise each distinct configuration, source manifest, resource
 budget and recorded Torch/CUDA runtime remains a separate group.
 
-The main LaTeX table has depth rows and separate model blocks. Its columns are
-Basic; Regular's Simple/SR/4VC/DR subgroups; Extension; CFI's 1-WL/3-WL/4-WL
-subgroups; Total; and paired gains/losses. Subgroup cells show mean counts;
-Total includes sample standard deviation. The appendix gives all twelve
-subcategories against depth, with mean and sample SD for each model group.
-Group IDs, configurations and declared seeds appear in LaTeX comments and in
-the JSON. PPGN++, G2N2, CoSp-PPGN++ and ILG^r-3-GNN labels are recognized; supplying a CoSp
-receipt does not merge it with the primary PPGN++ model.
+The manuscript's compact main table has one row per model and depth, with the
+model name shown only on its first row. The columns are Basic, Regular,
+Extension, CFI and Total: four depth rows per observed model group. Category
+cells show mean counts; Total includes sample standard deviation. Exact
+reference rows and paired transitions are omitted from this compact display,
+while their evidence remains in the JSON. The appendix gives all twelve
+subcategories against depth, with mean and sample SD for each model group,
+and the exact profile through depth six. Group IDs, full configuration/source/
+runtime/budget identities and declared seeds appear in compact-table comments
+and in the JSON. PPGN++, G2N2, CoSp-PPGN++ and ILG^r-3-GNN labels are recognized;
+supplying a CoSp receipt does not merge it with the primary PPGN++ model.
+
+Omit `--compact-main` to retain the detailed main table, which expands Regular
+and CFI into subgroups and includes the exact reference and paired gains/losses.
+Both layouts use identical score eligibility checks; choosing a compact layout
+does not convert partial observations into results or change the appendix.
 
 A learned category score requires every pair in that category to have a
 completed cell for the same seed and protocol, both canonical protocol flags

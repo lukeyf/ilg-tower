@@ -459,6 +459,68 @@ def render_main_latex(report):
     return "\n".join(lines).rstrip() + "\n"
 
 
+def render_compact_main_latex(report):
+    """Learned depth rows with four paper families, without extra section rows.
+
+    This changes presentation only: every cell uses the same complete-category
+    statistics as the detailed table. Exact profiles and paired transitions
+    remain available in the JSON and detailed renderers.
+    """
+    names = (*PAPER_CATEGORIES, "Total")
+    lines = [
+        "% Generated from checked receipts. Means; Total includes sample SD across declared seeds.",
+        "% A dash is incomplete/ineligible, never a measured zero. Exact profiles are separate.",
+        r"\begin{tabular}{@{}lrrrrrr@{}}",
+        r"\hline",
+        r"Model & $r$ & Basic & Regular & Extension & CFI & Total \\",
+        r" & & (60) & (140) & (100) & (100) & (400) \\",
+        r"\hline",
+    ]
+    labels = {
+        "ppgnpp": "PPGN++",
+        "g2n2": r"G$^2$N$^2$",
+        "cospppgnpp": "CoSp-PPGN++",
+        "jointilg3": r"ILG$^r$-$3$-GNN",
+    }
+    for group in report["groups"]:
+        identity = {
+            key: group[key]
+            for key in (
+                "config",
+                "limits",
+                "source_manifest",
+                "torch_version",
+                "cuda_runtime_version",
+            )
+        }
+        lines.extend(
+            [
+                f"% Group {group['group_id']}; identity {json.dumps(identity, sort_keys=True)}",
+                f"% Declared seeds: {report['declared_seeds']}",
+            ]
+        )
+        stats = {
+            (row["category"], row["depth"]): row
+            for row in group["paper_categories"]["seed_statistics"]
+        }
+        backbone = group["config"].get("backbone", "unspecified")
+        label = labels.get(backbone, _tex(backbone))
+        for index, depth in enumerate(report["declared_depths"]):
+            values = [
+                _estimate(
+                    stats[name, depth]["raw_mean_count"],
+                    stats[name, depth]["raw_sample_std_count"] if name == "Total" else None,
+                )
+                for name in names
+            ]
+            lines.append(
+                f"{label if index == 0 else ''} & {depth} & " + " & ".join(values) + r" \\"
+            )
+        lines.append(r"\hline")
+    lines.append(r"\end{tabular}")
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def render_appendix_latex(report):
     """Twelve-subcategory by depth grids for exact access and each model group."""
     lines = [
@@ -521,6 +583,11 @@ def main(argv=None):
     parser.add_argument("--ledger", type=Path, default=Path("results/brec_min_depth_ledger.json"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--main-latex", type=Path)
+    parser.add_argument(
+        "--compact-main",
+        action="store_true",
+        help="use four paper categories and learned-only rows in the main LaTeX table",
+    )
     parser.add_argument("--appendix-latex", type=Path)
     parser.add_argument("--pair-indices", type=int, nargs="+", default=list(range(400)))
     parser.add_argument("--seeds", type=int, nargs="+", default=list(DEFAULT_SEEDS))
@@ -553,7 +620,10 @@ def main(argv=None):
         raise ValueError("report outputs must be distinct and cannot overwrite an input")
     atomic_write_json(args.output, report)
     for path, rendered in (
-        (main_latex, render_main_latex(report)),
+        (
+            main_latex,
+            render_compact_main_latex(report) if args.compact_main else render_main_latex(report),
+        ),
         (appendix_latex, render_appendix_latex(report)),
     ):
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -12,6 +12,7 @@ from experiments.neural.report_brec_categories import (
     main,
     paper_category_for_index,
     render_appendix_latex,
+    render_compact_main_latex,
     render_main_latex,
     summarize_categories,
 )
@@ -195,6 +196,8 @@ def test_complete_category_can_score_without_claiming_complete_400(inputs):
     assert stats(value, depth=1)["paired_gained_mean_count"] == 1
     assert stats(value, "Total")["raw_mean_count"] is None
     assert not row(value, "Total")["complete"]
+    compact = render_compact_main_latex(value)
+    assert "PPGN++ & 0 & 59 & " + " & ".join([r"\textemdash"] * 4) in compact
 
 
 @pytest.mark.parametrize("problem", ["reliability", "protocol"])
@@ -213,6 +216,7 @@ def test_complete_but_unreliable_or_noncanonical_category_is_diagnostic_only(inp
     )
     assert row(value)["raw_score_count"] is None
     assert stats(value)["raw_mean_count"] is None
+    assert "PPGN++ & 0 & " + " & ".join([r"\textemdash"] * 5) in render_compact_main_latex(value)
 
 
 def test_full_score_and_seed_statistics_require_every_pair_of_every_seed(inputs):
@@ -225,11 +229,15 @@ def test_full_score_and_seed_statistics_require_every_pair_of_every_seed(inputs)
     total = stats(value, "Total")
     assert total["completed_seeds"] == total["eligible_seeds"] == 1
     assert total["raw_mean_count"] is None
+    compact = render_compact_main_latex(value)
+    learned = next(line for line in compact.splitlines() if line.startswith("PPGN++ & 0 & "))
+    assert learned.endswith(r" & \textemdash \\")
     cell(inputs, 399, seed=200, passed=False)
     value = summarize_categories(directory, ledger_path=ledger, seeds=[100, 200], depths=[0])
     total = stats(value, "Total")
     assert total["raw_mean_count"] == 250
     assert total["raw_sample_std_count"] == pytest.approx(50 * 2**0.5)
+    assert r"$250\,\pm\,70.71$" in render_compact_main_latex(value)
 
 
 def test_unscheduled_previous_depth_does_not_jump_back_to_last_requested_depth(inputs):
@@ -326,7 +334,34 @@ def test_main_layout_has_exact_depth_six_but_only_pending_learned_cells(inputs):
     assert all(line.count(r"\textemdash") == 11 for line in measured_rows)
 
 
-def test_cli_outputs_reingest_safely_and_cannot_overwrite_inputs(inputs, tmp_path):
+def test_compact_main_has_four_depth_rows_per_model_and_no_exact_or_section_rows(inputs):
+    directory, ledger = inputs
+    for backbone in ("ppgnpp", "g2n2", "cospppgnpp", "jointilg3"):
+        cell(inputs, 0, backbone=backbone)
+    value = summarize_categories(directory, ledger_path=ledger)
+    compact = render_compact_main_latex(value)
+    data_rows = [
+        line for line in compact.splitlines()
+        if " & " in line and not line.startswith(("Model &", " & &"))
+    ]
+    assert len(data_rows) == 16
+    assert all(line.count(" & ") == 6 for line in data_rows)
+    assert all(line.count(r"\textemdash") == 5 for line in data_rows)
+    assert sum(line.startswith(" & ") for line in data_rows) == 12
+    for label in ("PPGN++", r"G$^2$N$^2$", "CoSp-PPGN++", r"ILG$^r$-$3$-GNN"):
+        assert sum(line.startswith(label + " & 0 & ") for line in data_rows) == 1
+    assert "multicolumn" not in compact and "Gained/Lost" not in compact
+    assert not any(line.split(" & ")[1] == "6" for line in data_rows)
+    for group in value["groups"]:
+        assert group["group_id"] in compact
+        assert group["source_manifest"]["sha256"] in compact
+        assert json.dumps(group["config"], sort_keys=True) in compact
+    assert '"hard_device_bytes": 80000000000' in compact
+    assert '"torch_version": "synthetic-test"' in compact
+
+
+@pytest.mark.parametrize("compact", [False, True])
+def test_cli_outputs_reingest_safely_and_cannot_overwrite_inputs(inputs, tmp_path, compact):
     directory, ledger = inputs
     receipt = cell(inputs, 0)
     output = directory / "categories.json"
@@ -342,6 +377,8 @@ def test_cli_outputs_reingest_safely_and_cannot_overwrite_inputs(inputs, tmp_pat
         "0",
         "1",
     ]
+    if compact:
+        args.append("--compact-main")
     assert main(args) == 0
     assert main(args) == 0
     value = json.loads(output.read_text())
@@ -350,6 +387,7 @@ def test_cli_outputs_reingest_safely_and_cannot_overwrite_inputs(inputs, tmp_pat
     appendix = output.with_name("categories_appendix.tex").read_text()
     assert "$r=6$" in appendix and "Strongly\\_Regular" in appendix
     assert "Ridge" not in output.with_suffix(".tex").read_text()
+    assert ("Model & $r$" in output.with_suffix(".tex").read_text()) == compact
     args[args.index("--output") + 1] = str(receipt)
     with pytest.raises(ValueError, match="overwrite"):
         main(args)
