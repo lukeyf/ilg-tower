@@ -10,6 +10,10 @@ repository does not treat unretained development timings as evidence.
 
 Current retained records:
 
+- `executor_formulation_v1/`: CPU algebra and combinatorial checks for the
+  proposed exact executor. Includes the 24-case sine message/gradient audit,
+  regular-line first-round and graphlet-lift checks, and future verification
+  gates. No production executor, GPU fit or BREC score is claimed.
 - `sine_transfer_v1/`: local, untrained FP64 diagnostics motivated by the
   previous sine-5 setup. Includes modified-PPGN++ activation comparisons,
   numerical near-collision analysis and a native-joint forward check with an

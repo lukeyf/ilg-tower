@@ -1,0 +1,1960 @@
+{
+  "content_sha256": "2694de505856dfb5ed37d65738e4c3d90616b4d9d9761cde6fd92f2859ab52a8",
+  "graphlet_lift_checks": [
+    {
+      "atlas_index": 0,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 0,
+      "root_order": 0
+    },
+    {
+      "atlas_index": 1,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 0,
+      "root_order": 1
+    },
+    {
+      "atlas_index": 2,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 0,
+      "root_order": 2
+    },
+    {
+      "atlas_index": 3,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 1,
+      "root_order": 2
+    },
+    {
+      "atlas_index": 4,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 0,
+      "root_order": 3
+    },
+    {
+      "atlas_index": 5,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 1,
+      "root_order": 3
+    },
+    {
+      "atlas_index": 6,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 2,
+      "root_order": 3
+    },
+    {
+      "atlas_index": 7,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 3,
+      "root_order": 3
+    },
+    {
+      "atlas_index": 8,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 0,
+      "root_order": 4
+    },
+    {
+      "atlas_index": 9,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 1,
+      "root_order": 4
+    },
+    {
+      "atlas_index": 10,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 2,
+      "root_order": 4
+    },
+    {
+      "atlas_index": 11,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 2,
+      "root_order": 4
+    },
+    {
+      "atlas_index": 12,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 3,
+      "root_order": 4
+    },
+    {
+      "atlas_index": 13,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 3,
+      "root_order": 4
+    },
+    {
+      "atlas_index": 14,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 3,
+      "root_order": 4
+    },
+    {
+      "atlas_index": 15,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 1,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 1,
+        "paw": 0
+      },
+      "root_edges": 4,
+      "root_order": 4
+    },
+    {
+      "atlas_index": 16,
+      "chosen_root_edge_counts": {
+        "C4": 1,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 1,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 4,
+      "root_order": 4
+    },
+    {
+      "atlas_index": 17,
+      "chosen_root_edge_counts": {
+        "C4": 1,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 4,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 1,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 4,
+        "paw": 0
+      },
+      "root_edges": 5,
+      "root_order": 4
+    },
+    {
+      "atlas_index": 18,
+      "chosen_root_edge_counts": {
+        "C4": 3,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 12,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 3,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 12,
+        "paw": 0
+      },
+      "root_edges": 6,
+      "root_order": 4
+    },
+    {
+      "atlas_index": 19,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 0,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 20,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 1,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 21,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 2,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 22,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 2,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 23,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 3,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 24,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 3,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 25,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 3,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 26,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 3,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 27,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 1,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 1,
+        "paw": 0
+      },
+      "root_edges": 4,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 28,
+      "chosen_root_edge_counts": {
+        "C4": 1,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 1,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 4,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 29,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 1,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 1,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 4,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 30,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 1
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 1
+      },
+      "root_edges": 4,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 31,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 1,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 1,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 4,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 32,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 4,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 33,
+      "chosen_root_edge_counts": {
+        "C4": 1,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 4,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 1,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 4,
+        "paw": 0
+      },
+      "root_edges": 5,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 34,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 1,
+        "P4": 0,
+        "diamond": 2,
+        "paw": 2
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 1,
+        "P4": 0,
+        "diamond": 2,
+        "paw": 2
+      },
+      "root_edges": 5,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 35,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 1,
+        "diamond": 2,
+        "paw": 2
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 1,
+        "diamond": 2,
+        "paw": 2
+      },
+      "root_edges": 5,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 36,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 2,
+        "diamond": 1,
+        "paw": 1
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 2,
+        "diamond": 1,
+        "paw": 1
+      },
+      "root_edges": 5,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 37,
+      "chosen_root_edge_counts": {
+        "C4": 1,
+        "K4": 0,
+        "P4": 2,
+        "diamond": 0,
+        "paw": 2
+      },
+      "induced_line_counts": {
+        "C4": 1,
+        "K4": 0,
+        "P4": 2,
+        "diamond": 0,
+        "paw": 2
+      },
+      "root_edges": 5,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 38,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 5,
+        "diamond": 0,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 0,
+        "P4": 5,
+        "diamond": 0,
+        "paw": 0
+      },
+      "root_edges": 5,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 39,
+      "chosen_root_edge_counts": {
+        "C4": 3,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 12,
+        "paw": 0
+      },
+      "induced_line_counts": {
+        "C4": 3,
+        "K4": 0,
+        "P4": 0,
+        "diamond": 12,
+        "paw": 0
+      },
+      "root_edges": 6,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 40,
+      "chosen_root_edge_counts": {
+        "C4": 1,
+        "K4": 1,
+        "P4": 2,
+        "diamond": 6,
+        "paw": 5
+      },
+      "induced_line_counts": {
+        "C4": 1,
+        "K4": 1,
+        "P4": 2,
+        "diamond": 6,
+        "paw": 5
+      },
+      "root_edges": 6,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 41,
+      "chosen_root_edge_counts": {
+        "C4": 1,
+        "K4": 0,
+        "P4": 4,
+        "diamond": 5,
+        "paw": 4
+      },
+      "induced_line_counts": {
+        "C4": 1,
+        "K4": 0,
+        "P4": 4,
+        "diamond": 5,
+        "paw": 4
+      },
+      "root_edges": 6,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 42,
+      "chosen_root_edge_counts": {
+        "C4": 0,
+        "K4": 1,
+        "P4": 4,
+        "diamond": 4,
+        "paw": 4
+      },
+      "induced_line_counts": {
+        "C4": 0,
+        "K4": 1,
+        "P4": 4,
+        "diamond": 4,
+        "paw": 4
+      },
+      "root_edges": 6,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 43,
+      "chosen_root_edge_counts": {
+        "C4": 1,
+        "K4": 0,
+        "P4": 7,
+        "diamond": 2,
+        "paw": 4
+      },
+      "induced_line_counts": {
+        "C4": 1,
+        "K4": 0,
+        "P4": 7,
+        "diamond": 2,
+        "paw": 4
+      },
+      "root_edges": 6,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 44,
+      "chosen_root_edge_counts": {
+        "C4": 3,
+        "K4": 0,
+        "P4": 6,
+        "diamond": 0,
+        "paw": 6
+      },
+      "induced_line_counts": {
+        "C4": 3,
+        "K4": 0,
+        "P4": 6,
+        "diamond": 0,
+        "paw": 6
+      },
+      "root_edges": 6,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 45,
+      "chosen_root_edge_counts": {
+        "C4": 3,
+        "K4": 1,
+        "P4": 6,
+        "diamond": 15,
+        "paw": 9
+      },
+      "induced_line_counts": {
+        "C4": 3,
+        "K4": 1,
+        "P4": 6,
+        "diamond": 15,
+        "paw": 9
+      },
+      "root_edges": 7,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 46,
+      "chosen_root_edge_counts": {
+        "C4": 3,
+        "K4": 2,
+        "P4": 6,
+        "diamond": 12,
+        "paw": 12
+      },
+      "induced_line_counts": {
+        "C4": 3,
+        "K4": 2,
+        "P4": 6,
+        "diamond": 12,
+        "paw": 12
+      },
+      "root_edges": 7,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 47,
+      "chosen_root_edge_counts": {
+        "C4": 2,
+        "K4": 1,
+        "P4": 10,
+        "diamond": 10,
+        "paw": 10
+      },
+      "induced_line_counts": {
+        "C4": 2,
+        "K4": 1,
+        "P4": 10,
+        "diamond": 10,
+        "paw": 10
+      },
+      "root_edges": 7,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 48,
+      "chosen_root_edge_counts": {
+        "C4": 3,
+        "K4": 0,
+        "P4": 14,
+        "diamond": 6,
+        "paw": 10
+      },
+      "induced_line_counts": {
+        "C4": 3,
+        "K4": 0,
+        "P4": 14,
+        "diamond": 6,
+        "paw": 10
+      },
+      "root_edges": 7,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 49,
+      "chosen_root_edge_counts": {
+        "C4": 5,
+        "K4": 2,
+        "P4": 18,
+        "diamond": 22,
+        "paw": 20
+      },
+      "induced_line_counts": {
+        "C4": 5,
+        "K4": 2,
+        "P4": 18,
+        "diamond": 22,
+        "paw": 20
+      },
+      "root_edges": 8,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 50,
+      "chosen_root_edge_counts": {
+        "C4": 5,
+        "K4": 1,
+        "P4": 24,
+        "diamond": 16,
+        "paw": 20
+      },
+      "induced_line_counts": {
+        "C4": 5,
+        "K4": 1,
+        "P4": 24,
+        "diamond": 16,
+        "paw": 20
+      },
+      "root_edges": 8,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 51,
+      "chosen_root_edge_counts": {
+        "C4": 9,
+        "K4": 3,
+        "P4": 36,
+        "diamond": 36,
+        "paw": 36
+      },
+      "induced_line_counts": {
+        "C4": 9,
+        "K4": 3,
+        "P4": 36,
+        "diamond": 36,
+        "paw": 36
+      },
+      "root_edges": 9,
+      "root_order": 5
+    },
+    {
+      "atlas_index": 52,
+      "chosen_root_edge_counts": {
+        "C4": 15,
+        "K4": 5,
+        "P4": 60,
+        "diamond": 60,
+        "paw": 60
+      },
+      "induced_line_counts": {
+        "C4": 15,
+        "K4": 5,
+        "P4": 60,
+        "diamond": 60,
+        "paw": 60
+      },
+      "root_edges": 10,
+      "root_order": 5
+    }
+  ],
+  "networkx_version": "3.6.1",
+  "regular_first_class_checks": [
+    {
+      "atlas_index": 1,
+      "first_class_count": 0,
+      "first_classes_atomic_and_common_neighbors": [],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "line_order": 0,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 0,
+      "root_edges": 0,
+      "root_order": 1,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 2,
+      "first_class_count": 0,
+      "first_classes_atomic_and_common_neighbors": [],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "line_order": 0,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 0,
+      "root_edges": 0,
+      "root_order": 2,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 3,
+      "first_class_count": 1,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          0
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "line_order": 1,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 1,
+      "root_edges": 1,
+      "root_order": 2,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 4,
+      "first_class_count": 0,
+      "first_classes_atomic_and_common_neighbors": [],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "line_order": 0,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 0,
+      "root_edges": 0,
+      "root_order": 3,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 7,
+      "first_class_count": 2,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "line_order": 3,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 6,
+      "root_degree": 2,
+      "root_edges": 3,
+      "root_order": 3,
+      "six_times_root_triangles": 6
+    },
+    {
+      "atlas_index": 8,
+      "first_class_count": 0,
+      "first_classes_atomic_and_common_neighbors": [],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "line_order": 0,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 0,
+      "root_edges": 0,
+      "root_order": 4,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 11,
+      "first_class_count": 2,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "line_order": 2,
+      "ordered_disjoint_class_counts": [
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 1,
+      "root_edges": 2,
+      "root_order": 4,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 16,
+      "first_class_count": 3,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "line_order": 4,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 2,
+      "root_edges": 4,
+      "root_order": 4,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 18,
+      "first_class_count": 3,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        0,
+        0,
+        6
+      ],
+      "line_order": 6,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        0,
+        0,
+        6
+      ],
+      "ordered_triangle_adjacent_count": 24,
+      "root_degree": 3,
+      "root_edges": 6,
+      "root_order": 4,
+      "six_times_root_triangles": 24
+    },
+    {
+      "atlas_index": 19,
+      "first_class_count": 0,
+      "first_classes_atomic_and_common_neighbors": [],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "line_order": 0,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 0,
+      "root_edges": 0,
+      "root_order": 5,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 38,
+      "first_class_count": 3,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        10,
+        0,
+        0,
+        0
+      ],
+      "line_order": 5,
+      "ordered_disjoint_class_counts": [
+        0,
+        10,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 2,
+      "root_edges": 5,
+      "root_order": 5,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 52,
+      "first_class_count": 3,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        0,
+        0,
+        30
+      ],
+      "line_order": 10,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        0,
+        0,
+        30
+      ],
+      "ordered_triangle_adjacent_count": 60,
+      "root_degree": 4,
+      "root_edges": 10,
+      "root_order": 5,
+      "six_times_root_triangles": 60
+    },
+    {
+      "atlas_index": 53,
+      "first_class_count": 0,
+      "first_classes_atomic_and_common_neighbors": [],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "line_order": 0,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 0,
+      "root_edges": 0,
+      "root_order": 6,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 61,
+      "first_class_count": 2,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      "line_order": 3,
+      "ordered_disjoint_class_counts": [
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 1,
+      "root_edges": 3,
+      "root_order": 6,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 105,
+      "first_class_count": 4,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        6,
+        12,
+        0,
+        0,
+        0
+      ],
+      "line_order": 6,
+      "ordered_disjoint_class_counts": [
+        6,
+        12,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 2,
+      "root_edges": 6,
+      "root_order": 6,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 106,
+      "first_class_count": 3,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        18,
+        0,
+        0,
+        0,
+        0
+      ],
+      "line_order": 6,
+      "ordered_disjoint_class_counts": [
+        18,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 12,
+      "root_degree": 2,
+      "root_edges": 6,
+      "root_order": 6,
+      "six_times_root_triangles": 12
+    },
+    {
+      "atlas_index": 174,
+      "first_class_count": 5,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        12,
+        24,
+        0,
+        0
+      ],
+      "line_order": 9,
+      "ordered_disjoint_class_counts": [
+        0,
+        12,
+        24,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 12,
+      "root_degree": 3,
+      "root_edges": 9,
+      "root_order": 6,
+      "six_times_root_triangles": 12
+    },
+    {
+      "atlas_index": 175,
+      "first_class_count": 3,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        36,
+        0,
+        0
+      ],
+      "line_order": 9,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        36,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 3,
+      "root_edges": 9,
+      "root_order": 6,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 204,
+      "first_class_count": 5,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        12,
+        48,
+        0
+      ],
+      "line_order": 12,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        12,
+        48,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 48,
+      "root_degree": 4,
+      "root_edges": 12,
+      "root_order": 6,
+      "six_times_root_triangles": 48
+    },
+    {
+      "atlas_index": 208,
+      "first_class_count": 3,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        0,
+        0,
+        90
+      ],
+      "line_order": 15,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        0,
+        0,
+        90
+      ],
+      "ordered_triangle_adjacent_count": 120,
+      "root_degree": 5,
+      "root_edges": 15,
+      "root_order": 6,
+      "six_times_root_triangles": 120
+    },
+    {
+      "atlas_index": 209,
+      "first_class_count": 0,
+      "first_classes_atomic_and_common_neighbors": [],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "line_order": 0,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 0,
+      "root_edges": 0,
+      "root_order": 7,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 353,
+      "first_class_count": 4,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        14,
+        14,
+        0,
+        0,
+        0
+      ],
+      "line_order": 7,
+      "ordered_disjoint_class_counts": [
+        14,
+        14,
+        0,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 0,
+      "root_degree": 2,
+      "root_edges": 7,
+      "root_order": 7,
+      "six_times_root_triangles": 0
+    },
+    {
+      "atlas_index": 354,
+      "first_class_count": 5,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        24,
+        0,
+        4,
+        0,
+        0
+      ],
+      "line_order": 7,
+      "ordered_disjoint_class_counts": [
+        24,
+        0,
+        4,
+        0,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 6,
+      "root_degree": 2,
+      "root_edges": 7,
+      "root_order": 7,
+      "six_times_root_triangles": 6
+    },
+    {
+      "atlas_index": 1170,
+      "first_class_count": 6,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        14,
+        56,
+        28,
+        0
+      ],
+      "line_order": 14,
+      "ordered_disjoint_class_counts": [
+        0,
+        14,
+        56,
+        28,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 42,
+      "root_degree": 4,
+      "root_edges": 14,
+      "root_order": 7,
+      "six_times_root_triangles": 42
+    },
+    {
+      "atlas_index": 1171,
+      "first_class_count": 6,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        2,
+        0,
+        72,
+        24,
+        0
+      ],
+      "line_order": 14,
+      "ordered_disjoint_class_counts": [
+        2,
+        0,
+        72,
+        24,
+        0
+      ],
+      "ordered_triangle_adjacent_count": 36,
+      "root_degree": 4,
+      "root_edges": 14,
+      "root_order": 7,
+      "six_times_root_triangles": 36
+    },
+    {
+      "atlas_index": 1252,
+      "first_class_count": 3,
+      "first_classes_atomic_and_common_neighbors": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "graphlet_predicted_disjoint_counts": [
+        0,
+        0,
+        0,
+        0,
+        210
+      ],
+      "line_order": 21,
+      "ordered_disjoint_class_counts": [
+        0,
+        0,
+        0,
+        0,
+        210
+      ],
+      "ordered_triangle_adjacent_count": 210,
+      "root_degree": 6,
+      "root_edges": 21,
+      "root_order": 7,
+      "six_times_root_triangles": 210
+    }
+  ],
+  "schema": "ilg-implicit-line-prefix-bounded-audit-v1",
+  "scope": "literal finite combinatorial checks; no compiler, neural or GPU execution",
+  "source_sha256": "1200712f9e253df7085094805a5667ea69a901a94a88b265ea28a3da8114517b",
+  "summary": {
+    "all_checks_passed": true,
+    "atlas_roots_through_five_vertices": 53,
+    "full_replacement_histograms_checked": 1734,
+    "graphlet_lift_equalities_checked": 265,
+    "nonempty_regular_atlas_roots_through_seven_vertices": 26,
+    "regular_line_ordered_pairs_checked": 1734,
+    "regular_roots_with_nonempty_line_carriers": 19
+  }
+}

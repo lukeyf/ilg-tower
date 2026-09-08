@@ -31,8 +31,15 @@ statements, not guarantees about every trained finite network.
 The exact cumulative BREC profile through depths 0–6 is
 **270, 359, 360, 399, 399, 399, 400**. The last pair's depth-six minimum uses
 lower and upper certificates; its billion-vertex sixth line graph was not
-directly refined. Neural scores and measured GPU costs remain **unmeasured**.
-No exact score is substituted for a trained model's result.
+directly refined. Full BREC neural scores remain **unmeasured**. Selected
+training and GPU cost probes are retained in the
+[evidence index](publication/evidence/README.md); no exact score is substituted
+for a trained model's result.
+
+The [exact executor design](docs/SPACE_EFFICIENT_EXECUTOR_DESIGN.md) formulates
+finite-round compression, sine-message matrix products and streamed reverse
+execution for the three selected models. It includes small CPU algebra checks;
+large-carrier implementation and full fixed-r3 feasibility remain open.
 
 ```bash
 python -m pip install -e '.[dev,orbital]'
