@@ -11,8 +11,11 @@ with four depth rows per observed model group. The detailed renderer remains
 available without `--compact-main`; the appendix fragment shows all twelve
 subcategories. Each observed source/configuration group has
 its own block; these pilot exports therefore contain PPGN++ and G²N² only.
-The manuscript additionally reserves pending rows for CoSp-PPGN++ and the
-joint-message model in the planned four-model experiment.
+The manuscript additionally reserves pending rows for the joint-message
+ILG^r-3-GNN model, completing the three-backbone main study. CoSp-PPGN++
+remains available as an optional efficiency ablation of PPGN++, reported
+separately rather than counted as a fourth independent backbone. See the
+[backbone study protocol](../../docs/BREC_BACKBONE_STUDY.md).
 
 Regenerate the complete JSON (including partial observations) and both
 fragments with the command in

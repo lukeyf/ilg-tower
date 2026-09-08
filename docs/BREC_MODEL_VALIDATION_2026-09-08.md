@@ -41,6 +41,6 @@ profiles, and adjacent-depth paired gains **and** losses.
 
 The paper's main table now reserves fixed-depth rows for PPGN++, G²N²,
 CoSp-PPGN++ and ILG^r-3-GNN, with stable exact reference rows kept separate.
-The [study protocol](BREC_FOUR_MODEL_STUDY.md) describes the representative
+The [study protocol](BREC_BACKBONE_STUDY.md) describes the representative
 set and the current 80-GB coverage limitation. The new variants use dense
 storage and explicitly reject unsupported compressed executors.
