@@ -1,0 +1,19 @@
+{
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "total_device_bytes": 101974081536,
+  "driver": "580.95.05",
+  "torch": "2.12.1+cu130",
+  "cuda": "13.0",
+  "python": "3.12.3",
+  "packages": {
+    "numpy": "2.4.6",
+    "networkx": "3.6.1",
+    "pynauty": "2.8.8.1",
+    "pytest": "9.1.1"
+  },
+  "cpu_quota": "2200000 100000",
+  "host_memory_limit_bytes": 118111600640,
+  "experiment_allocator_cap_bytes": 96000000000,
+  "source_commit_for_queue": "20040fd",
+  "note": "Initial baseline used the retained replay-only source snapshot; later queue adds scheduling flags. No concurrent GPU training jobs."
+}

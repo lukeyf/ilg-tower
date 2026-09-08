@@ -1,0 +1,14 @@
+{
+  "backup_sha256": "1a5f646159b4f51edcd81879e5d3710530e27600d6304dd7cfe3f60028210864",
+  "billing_dashboard_observed": false,
+  "content_sha256": "d72b3dbb3758876c08fe3d438569f507c1223a17e900bc2c85371fc98af7cc34",
+  "date_utc": "2026-09-08",
+  "gpu_processes_after_pause": [],
+  "remaining_probes": "cancelled on user pause; resume explicitly later",
+  "requested_by_user": true,
+  "schema": "ilg-autodl-shutdown-receipt-v1",
+  "shutdown_command": "/usr/bin/shutdown",
+  "shutdown_ssh_exit_code": 0,
+  "subsequent_ssh_exit_code": 255,
+  "subsequent_ssh_observation": "Connection refused"
+}

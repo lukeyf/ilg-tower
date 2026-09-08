@@ -1,0 +1,1 @@
+{'pair_index': 333, 'status': 'failed', 'error': 'Fourier execution requires float32 or float64', 'probe_precision': 'amp-bf16', 'cuda_peak_allocated_bytes': 35026944, 'cuda_peak_reserved_bytes': 35651584, 'elapsed_seconds': 1.5425087213516235, 'median_seconds': None, 'raw_rpc': None, 'fp64_weight_audit': None}

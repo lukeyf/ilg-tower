@@ -1,0 +1,7 @@
+{
+  "schema": "ilg-bounded-probe-queue-v1",
+  "jobs": [],
+  "planned": 18,
+  "status": "superseded_before_launch",
+  "reason": "Use larger equation-preserving Fourier tiles and shorter initial cost probes"
+}

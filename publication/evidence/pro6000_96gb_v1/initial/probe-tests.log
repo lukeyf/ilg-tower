@@ -1,0 +1,74 @@
+..................F..                                                    [100%]
+=================================== FAILURES ===================================
+______ test_probe_restores_factories_and_records_precision_policy[False] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_probe_restores_factories_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9e9c0466c0>
+fails = False
+
+    @pytest.mark.parametrize("fails", [False, True])
+    def test_probe_restores_factories_and_records_precision_policy(tmp_path, monkeypatch, fails):
+        graph = IndexedGraph(2, np.array([[0, 1]]))
+        monkeypatch.setattr(probe, "load_brec_artifact", lambda: {333: (graph, graph)})
+        monkeypatch.setattr(probe, "to_indexed_graph", lambda graph: graph)
+    
+        def original_factory(cfg):
+            return torch.nn.Linear(3, 4)
+    
+        def original_cost_factory(cfg):
+            return torch.nn.Linear(2, 2)
+    
+        monkeypatch.setattr(probe.training, "make_model", original_factory)
+        monkeypatch.setattr(probe.cost, "make_model", original_cost_factory)
+        models = []
+    
+        def cost_cell(*args, config, **kwargs):
+            assert config.dtype == "float32"
+            assert config.pair_gradient_replay
+            model = probe.cost.make_model(config)
+            models.append(model.model)
+            model(torch.ones(3))
+            if fails:
+                raise RuntimeError("intentional cost failure")
+            return {"status": "completed", "config": {"dtype": "float32"}}
+    
+        monkeypatch.setattr(probe.cost, "benchmark_cell", cost_cell)
+        args = _args(tmp_path, "--precision", "amp-bf16", "--replay")
+        if fails:
+            with pytest.raises(RuntimeError, match="intentional cost failure"):
+                probe.main(args)
+        else:
+>           assert probe.main(args) == 0
+                   ^^^^^^^^^^^^^^^^
+
+tests/test_probe_training_choices.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/neural/probe_training_choices.py:239: in main
+    record["probe_source_manifest"] = source_manifest(
+experiments/_provenance.py:56: in source_manifest
+    files[relative] = file_sha256(absolute)
+                      ^^^^^^^^^^^^^^^^^^^^^
+experiments/_provenance.py:41: in file_sha256
+    with Path(path).open("rb") as handle:
+         ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/root/autodl-tmp/ilg-tower-probe/results/brec_min_depth_ledger.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/root/autodl-tmp/ilg-tower-probe/results/brec_min_depth_ledger.json'
+
+/root/miniconda3/lib/python3.12/pathlib.py:1013: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_probe_training_choices.py::test_probe_restores_factories_and_records_precision_policy[False]
+1 failed, 20 passed in 1.81s

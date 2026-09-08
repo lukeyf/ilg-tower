@@ -1,0 +1,120 @@
+--- a/experiments/neural/train_brec.py
++++ b/experiments/neural/train_brec.py
+@@ -46,12 +46,7 @@
+     prepare_cosparsify_backend,
+ )
+ from ilg_tower.neural.gradient_replay import PairGradientReplay
+-from ilg_tower.neural.joint_ilg3 import (
+-    PAIR_CHUNK_SIZE,
+-    REPLACEMENT_CHUNK_SIZE,
+-    JointILG3Encoder,
+-    prepare_joint_backend,
+-)
++from ilg_tower.neural.joint_ilg3 import JointILG3Encoder, prepare_joint_backend
+ from ilg_tower.neural.matrix_backend import (
+     MatrixBackendLimits,
+     backend_cache_path,
+@@ -86,8 +81,6 @@
+     diagnostic_ridge: float = 1e-7
+     fourier_transform_chunk_entries: int = 65536
+     fourier_product_channel_chunk: int = 4
+-    joint_pair_chunk_size: int = PAIR_CHUNK_SIZE
+-    joint_replacement_chunk_size: int = REPLACEMENT_CHUNK_SIZE
+ 
+     def __post_init__(self):
+         for name in (
+@@ -99,8 +92,6 @@
+             "batch_graphs",
+             "fourier_transform_chunk_entries",
+             "fourier_product_channel_chunk",
+-            "joint_pair_chunk_size",
+-            "joint_replacement_chunk_size",
+         ):
+             if type(getattr(self, name)) is not int or getattr(self, name) <= 0:
+                 raise ValueError(f"{name} must be a positive integer")
+@@ -234,14 +225,6 @@
+         layers=config.layers,
+         normalization=config.normalization,
+         checkpoint_layers=config.checkpoint_layers,
+-        **(
+-            {
+-                "pair_chunk_size": config.joint_pair_chunk_size,
+-                "replacement_chunk_size": config.joint_replacement_chunk_size,
+-            }
+-            if config.backbone == "jointilg3"
+-            else {}
+-        ),
+     )
+     return UniversalLineAdapter(encoder, config.depth, config.adapter).to(
+         device=config.device, dtype=getattr(torch, config.dtype)
+@@ -322,11 +305,7 @@
+             if self.config.backbone == "cospppgnpp":
+                 backend = prepare_cosparsify_backend(backend)
+             elif self.config.backbone == "jointilg3":
+-                backend = prepare_joint_backend(
+-                    backend,
+-                    pair_chunk_size=self.config.joint_pair_chunk_size,
+-                    replacement_chunk_size=self.config.joint_replacement_chunk_size,
+-                )
++                backend = prepare_joint_backend(backend)
+             self.disk_hits += int(getattr(backend, "cache_hit", False))
+             self.estimates[key] = backend.memory_estimate(
+                 self.config.hidden_dim,
+@@ -790,18 +769,6 @@
+     parser.add_argument("--replacement-chunk-size", type=int, default=2048)
+     parser.add_argument("--fourier-transform-chunk-entries", type=int, default=65536)
+     parser.add_argument("--fourier-product-channel-chunk", type=int, default=4)
+-    parser.add_argument(
+-        "--joint-pair-chunk-size",
+-        type=int,
+-        default=PAIR_CHUNK_SIZE,
+-        help="jointilg3 only: target pairs per message tile; larger tiles use more memory",
+-    )
+-    parser.add_argument(
+-        "--joint-replacement-chunk-size",
+-        type=int,
+-        default=REPLACEMENT_CHUNK_SIZE,
+-        help="jointilg3 only: replacement vertices per message tile; all replacements are retained",
+-    )
+     args = parser.parse_args(argv)
+     if any(index not in range(400) for index in args.pair_indices):
+         parser.error("pair indices must be main BREC rows 0..399")
+@@ -876,8 +843,6 @@
+                     pair_gradient_replay=args.pair_gradient_replay,
+                     fourier_transform_chunk_entries=args.fourier_transform_chunk_entries,
+                     fourier_product_channel_chunk=args.fourier_product_channel_chunk,
+-                    joint_pair_chunk_size=args.joint_pair_chunk_size,
+-                    joint_replacement_chunk_size=args.joint_replacement_chunk_size,
+                 )
+                 for index in args.pair_indices:
+                     destination = (
+--- a/experiments/neural/benchmark_backbones.py
++++ b/experiments/neural/benchmark_backbones.py
+@@ -304,18 +304,6 @@
+     parser.add_argument("--max-orbitals", type=int, default=2_000_000)
+     parser.add_argument("--fourier-transform-chunk-entries", type=int, default=65536)
+     parser.add_argument("--fourier-product-channel-chunk", type=int, default=4)
+-    parser.add_argument(
+-        "--joint-pair-chunk-size",
+-        type=int,
+-        default=BrecTrainingConfig.joint_pair_chunk_size,
+-        help="jointilg3 only: target pairs per message tile; larger tiles use more memory",
+-    )
+-    parser.add_argument(
+-        "--joint-replacement-chunk-size",
+-        type=int,
+-        default=BrecTrainingConfig.joint_replacement_chunk_size,
+-        help="jointilg3 only: replacement vertices per message tile; all replacements are retained",
+-    )
+     parser.add_argument("--warmup", type=int, default=1)
+     parser.add_argument("--repeats", type=int, default=3)
+     parser.add_argument("--seed", type=int, default=100)
+@@ -357,8 +345,6 @@
+         pair_gradient_replay=args.pair_gradient_replay,
+         fourier_transform_chunk_entries=args.fourier_transform_chunk_entries,
+         fourier_product_channel_chunk=args.fourier_product_channel_chunk,
+-        joint_pair_chunk_size=args.joint_pair_chunk_size,
+-        joint_replacement_chunk_size=args.joint_replacement_chunk_size,
+     )
+     root = Path(__file__).resolve().parents[2]
+     manifest = source_manifest(

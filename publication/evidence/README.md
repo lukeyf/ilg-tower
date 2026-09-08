@@ -10,6 +10,11 @@ repository does not treat unretained development timings as evidence.
 
 Current retained records:
 
+- `pro6000_96gb_v1/`: the first RTX PRO 6000 run, paused and shut down on
+  8 September 2026. Contains guarded large-carrier cost probes, seven failed
+  pair-333 training/separation controls, source resolution, checkpoint hashes,
+  and explicit interrupted/unstarted queue accounting. Subsequent resumed
+  measurements are separate; this is not a full BREC result.
 - `autodl_neural_pilot_v1/`: eleven one-seed CUDA training cells and independent
   float64 replays of their retained weights. Both backbones pass pair 110 after
   one line transformation; the partial pilot is not a full BREC score.

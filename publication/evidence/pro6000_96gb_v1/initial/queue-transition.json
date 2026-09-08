@@ -1,0 +1,7 @@
+{
+  "paused_queue_pid": 4528,
+  "active_child": 5061,
+  "active_name": "p352-ppgnpp-h4-L4-replay",
+  "time": 1788885873.6530519,
+  "reason": "Let current cell finish under unchanged source, then continue in separate checkout with FP64 small-vector loss option"
+}
