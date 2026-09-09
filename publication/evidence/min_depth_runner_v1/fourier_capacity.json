@@ -1,0 +1,1764 @@
+{
+  "content_sha256": "cd47252b7e653d20dfc2f34dadb33602559d953085a6ccff68b382a19b6efdfe",
+  "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
+  "elapsed_seconds": 15.607580957992468,
+  "five_layer_80gb_projection": {
+    "branch_projections": [
+      {
+        "activation_estimate_bytes": 58992807424,
+        "channel_chunk_size": 1,
+        "checkpoint_input_estimate_bytes": 3584,
+        "checkpoint_layers": false,
+        "cpu_plan_bytes": 11402135160,
+        "estimated_device_bytes": 77785038360,
+        "execution": "streaming",
+        "hard_device_bytes": 80000000000,
+        "live_layer_reserve_bytes": 58992803840,
+        "node_states": 4180,
+        "one_pair_state_bytes": 19298621440,
+        "order": 109156,
+        "pair_states": 150770480,
+        "plan": "fourier-18184c136192ca266466e4a965856c9609d54a220c255696a839df4854512a02-r3",
+        "preferred_device_bytes": 80000000000,
+        "product_workspace_estimate_bytes": 17445410560,
+        "readout_mask_estimate_bytes": 0,
+        "resident_metadata_bytes": 1346820376,
+        "retained_backend_workspace_bytes": 5383772160,
+        "row_chunk_size": 131072,
+        "scope": "one graph; uniform-width streaming array proxy, not a measured CUDA peak; excludes parameters/optimizer, allocator and unexamined library overhead",
+        "within_hard_budget": true,
+        "within_preferred_budget": true
+      },
+      {
+        "activation_estimate_bytes": 58992807424,
+        "channel_chunk_size": 1,
+        "checkpoint_input_estimate_bytes": 3584,
+        "checkpoint_layers": false,
+        "cpu_plan_bytes": 11402135160,
+        "estimated_device_bytes": 77785038360,
+        "execution": "streaming",
+        "hard_device_bytes": 80000000000,
+        "live_layer_reserve_bytes": 58992803840,
+        "node_states": 4180,
+        "one_pair_state_bytes": 19298621440,
+        "order": 109156,
+        "pair_states": 150770480,
+        "plan": "fourier-24cd366ad60f4e01afc66e36b5d288a950d7a6b8bd75f21e9ffdb9defabc1554-r3",
+        "preferred_device_bytes": 80000000000,
+        "product_workspace_estimate_bytes": 17445410560,
+        "readout_mask_estimate_bytes": 0,
+        "resident_metadata_bytes": 1346820376,
+        "retained_backend_workspace_bytes": 5383772160,
+        "row_chunk_size": 131072,
+        "scope": "one graph; uniform-width streaming array proxy, not a measured CUDA peak; excludes parameters/optimizer, allocator and unexamined library overhead",
+        "within_hard_budget": true,
+        "within_preferred_budget": true
+      },
+      {
+        "activation_estimate_bytes": 341539328,
+        "channel_chunk_size": 1,
+        "checkpoint_input_estimate_bytes": 3584,
+        "checkpoint_layers": false,
+        "cpu_plan_bytes": 313632,
+        "estimated_device_bytes": 346243808,
+        "execution": "streaming",
+        "hard_device_bytes": 80000000000,
+        "live_layer_reserve_bytes": 341535744,
+        "node_states": 198,
+        "one_pair_state_bytes": 5018112,
+        "order": 198,
+        "pair_states": 39204,
+        "plan": "v1-18184c136192ca266466e4a965856c9609d54a220c255696a839df4854512a02-r0-dense.npz",
+        "preferred_device_bytes": 80000000000,
+        "product_workspace_estimate_bytes": 4704480,
+        "readout_mask_estimate_bytes": 0,
+        "resident_metadata_bytes": 0,
+        "retained_backend_workspace_bytes": 1568160,
+        "row_chunk_size": 131072,
+        "scope": "one graph; uniform-width streaming array proxy, not a measured CUDA peak; excludes parameters/optimizer, allocator and unexamined library overhead",
+        "within_hard_budget": true,
+        "within_preferred_budget": true
+      },
+      {
+        "activation_estimate_bytes": 341539328,
+        "channel_chunk_size": 1,
+        "checkpoint_input_estimate_bytes": 3584,
+        "checkpoint_layers": false,
+        "cpu_plan_bytes": 313632,
+        "estimated_device_bytes": 346243808,
+        "execution": "streaming",
+        "hard_device_bytes": 80000000000,
+        "live_layer_reserve_bytes": 341535744,
+        "node_states": 198,
+        "one_pair_state_bytes": 5018112,
+        "order": 198,
+        "pair_states": 39204,
+        "plan": "v1-24cd366ad60f4e01afc66e36b5d288a950d7a6b8bd75f21e9ffdb9defabc1554-r0-dense.npz",
+        "preferred_device_bytes": 80000000000,
+        "product_workspace_estimate_bytes": 4704480,
+        "readout_mask_estimate_bytes": 0,
+        "resident_metadata_bytes": 0,
+        "retained_backend_workspace_bytes": 1568160,
+        "row_chunk_size": 131072,
+        "scope": "one graph; uniform-width streaming array proxy, not a measured CUDA peak; excludes parameters/optimizer, allocator and unexamined library overhead",
+        "within_hard_budget": true,
+        "within_preferred_budget": true
+      }
+    ],
+    "checkpoint_active_peak_bytes": 76438214400,
+    "checkpoint_persistent_bytes": 14336,
+    "config": {
+      "adapter": "general",
+      "channel_chunk_size": 1,
+      "depth": 3,
+      "dtype": "float64",
+      "fourier_product_channel_chunk": 1,
+      "fourier_transform_chunk_entries": 4194304,
+      "hard_device_bytes": 80000000000,
+      "hidden_dim": 16,
+      "layers": 5,
+      "pair_gradient_replay": false,
+      "row_chunk_size": 131072
+    },
+    "models": [
+      {
+        "backbone": "ppgnpp",
+        "estimated_device_bytes": 79132597296,
+        "estimated_device_decimal_gb": 79.132597296,
+        "margin_below_80gb_bytes": 867402704,
+        "parameter_bytes": 181952,
+        "parameter_count": 22744,
+        "parameter_optimizer_reserve_bytes": 727808,
+        "within_hard_budget": true
+      },
+      {
+        "backbone": "g2n2",
+        "estimated_device_bytes": 79132568624,
+        "estimated_device_decimal_gb": 79.132568624,
+        "margin_below_80gb_bytes": 867431376,
+        "parameter_bytes": 174784,
+        "parameter_count": 21848,
+        "parameter_optimizer_reserve_bytes": 699136,
+        "within_hard_budget": true
+      },
+      {
+        "backbone": "jointilg3",
+        "estimated_device_bytes": 79132369456,
+        "estimated_device_decimal_gb": 79.132369456,
+        "margin_below_80gb_bytes": 867630544,
+        "parameter_bytes": 124992,
+        "parameter_count": 15624,
+        "parameter_optimizer_reserve_bytes": 499968,
+        "within_hard_budget": true
+      }
+    ],
+    "pair_index": 345,
+    "previous_recorded_preflight_bytes": 86766048304,
+    "reconstructed_previous_preflight_bytes": 86766048304,
+    "resident_metadata_bytes": 2693640752,
+    "retained_cpu_plan_bytes": 22804897584,
+    "retained_gpu_receipt": "publication/evidence/streaming_gpu_pro96_v1/cached/p345-g2n2-cached-v1.json",
+    "retained_gpu_receipt_content_sha256": "73dc7dd4d77166da7f65c5cca6b20068ae0c04b2122c488175f1fee179d82524",
+    "retained_gpu_receipt_sha256": "d240b9e7f56ae8c262beed91d90310aaefa9e2ab969aefaeedfe09860c69f40c",
+    "scope": "Algebraic projection, not a new GPU measurement. Exact retained backend q/order/workspace/metadata; current five-layer model parameters and array proxy. No line graph arrays or Fourier plans constructed. CUDA/library overhead and allocator fragmentation are not proved bounded by the proxy.",
+    "source_manifest": {
+      "files": {
+        "experiments/neural/train_brec.py": "ea592fde07e11bbac18874d9aefd395a44c3513cd864d5a98a45be9fbf1daeb6",
+        "src/ilg_tower/neural/backbones.py": "e525324de054dc66b7082a479d3658e84def013d066aa495a6466662200f4dc5",
+        "src/ilg_tower/neural/fourier_backend.py": "f750b2e4dbeb8169cead4ef568b3376f8384318f305e5313572828e33893c9fb",
+        "src/ilg_tower/neural/joint_ilg3.py": "a139f81cdd1670d24c633d1d06d14622e8b9b1e01fa7cf92bb8bf936898da2b5",
+        "src/ilg_tower/neural/layers.py": "c0870c2c365186a9ffab41e2e1d1e632b6b45bb0190ae235f8af8edaed23ea77",
+        "src/ilg_tower/neural/streaming_executor.py": "e27f3d80f5f6517ce59e4b030a916e1d759ee895f4e7a340b7d421dcf4d054d9",
+        "src/ilg_tower/neural/universal_adapter.py": "cf14b33a7cafb2ef4b11499ed91169d7dd453725d0e1b78373904dda335a20c3"
+      },
+      "sha256": "b48c302ff257e30496beb1159c70b3347069ddc9aa55cc96d374c51d9332f6fe"
+    }
+  },
+  "ledger_content_sha256": "15aa0773b6b885f0708978e5907ad09d960d02e582def4a398e1beb71a00e851",
+  "max_character_block": 4180,
+  "max_cpu_construction_proxy_bytes": 18800042464,
+  "max_fourier_cubic_work": 276402613012,
+  "max_pair_states": 150770480,
+  "max_pair_states_pairs": [
+    345
+  ],
+  "procedure": "cfi_root_generators -> _history(depth=3) -> lift_generators -> orbit_stabilizers -> fourier_work; CPU construction proxy matches build_fourier_backend",
+  "rows": [
+    {
+      "minimum_depth": 3,
+      "pair_index": 320,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 50415296,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 77746920,
+          "line_orders": [
+            150,
+            456,
+            2508
+          ],
+          "max_character_block": 345,
+          "pair_states": 385660,
+          "point_orbits": 345,
+          "root_action_sha256": "3373207ba467077ba48f816b58d327cb838da5a392d91cfadc03372cc2230657",
+          "root_digest": "b184a077610e83007eceb6d4900b369b177a8fc053d02570c3f6c46fa8bee998",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 50415296,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 77746920,
+          "line_orders": [
+            150,
+            456,
+            2508
+          ],
+          "max_character_block": 345,
+          "pair_states": 385660,
+          "point_orbits": 345,
+          "root_action_sha256": "3373207ba467077ba48f816b58d327cb838da5a392d91cfadc03372cc2230657",
+          "root_digest": "604a9a0115c53823228c048865fdc5f95fadc41af8752636aedf140b2cce607d",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 321,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 76157856,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 138609040,
+          "line_orders": [
+            162,
+            530,
+            3100
+          ],
+          "max_character_block": 402,
+          "pair_states": 588296,
+          "point_orbits": 402,
+          "root_action_sha256": "5beaebb18e5d8fd8dc43b75c14e546bc8b47ad2bfe3a392d079937238e02f28f",
+          "root_digest": "932557f48ac5d1e72233a0a1aa6dfce7bbae2925c8e8580be75a63a7c5bd4e16",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 76157856,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 138609040,
+          "line_orders": [
+            162,
+            530,
+            3100
+          ],
+          "max_character_block": 402,
+          "pair_states": 588296,
+          "point_orbits": 402,
+          "root_action_sha256": "5beaebb18e5d8fd8dc43b75c14e546bc8b47ad2bfe3a392d079937238e02f28f",
+          "root_digest": "9a29efba0455e89146e427e8ce6aaa7b6f7517bf7820a9b2f993c5b5f95fba42",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 322,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 77171040,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 146785680,
+          "line_orders": [
+            180,
+            578,
+            3288
+          ],
+          "max_character_block": 441,
+          "pair_states": 585604,
+          "point_orbits": 441,
+          "root_action_sha256": "fd5f9fbcb537e2022e2459c65785768a0abbc86fdb5d6152d3ebe198d11b53a8",
+          "root_digest": "cb670417353e002e1b970ce2d9155511bd24892055917a8bb838c6d196f0733d",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 77171040,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 146785680,
+          "line_orders": [
+            180,
+            578,
+            3288
+          ],
+          "max_character_block": 441,
+          "pair_states": 585604,
+          "point_orbits": 441,
+          "root_action_sha256": "fd5f9fbcb537e2022e2459c65785768a0abbc86fdb5d6152d3ebe198d11b53a8",
+          "root_digest": "f9a2c540a83d9e74ff7932910218740fcd98ea9b8b5238ce7ada3706baaf8cf9",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 323,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 54055312,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 87188558,
+          "line_orders": [
+            150,
+            456,
+            2510
+          ],
+          "max_character_block": 346,
+          "pair_states": 415804,
+          "point_orbits": 346,
+          "root_action_sha256": "d6bd18137aed3e700c3746979d81a54c203398a4d35cdb83619894d4455f8ca4",
+          "root_digest": "27f849f74b492851613397ff1ec08b1543fc34a129a11bc4662623d60ac6b826",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 54055312,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 87188558,
+          "line_orders": [
+            150,
+            456,
+            2510
+          ],
+          "max_character_block": 346,
+          "pair_states": 415804,
+          "point_orbits": 346,
+          "root_action_sha256": "d6bd18137aed3e700c3746979d81a54c203398a4d35cdb83619894d4455f8ca4",
+          "root_digest": "18408d619acd090a6a1f6a41221b02ea08f8bcac7b56c9f15b9c348e18e23825",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 324,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 7026943152,
+          "cycle_dimension": 7,
+          "fourier_cubic_work": 77567595390,
+          "line_orders": [
+            342,
+            2562,
+            44760
+          ],
+          "max_character_block": 1696,
+          "pair_states": 57734610,
+          "point_orbits": 1696,
+          "root_action_sha256": "90fc15d8f04396600ab3248b8e45c8cbe679bab9de0750e1cf96ae2fbf163f75",
+          "root_digest": "3d6bd1703401f312ee6c11680c4bbc40c60a5d810a2513d0f89c7b2e59dae721",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 7026943152,
+          "cycle_dimension": 7,
+          "fourier_cubic_work": 77567595390,
+          "line_orders": [
+            342,
+            2562,
+            44760
+          ],
+          "max_character_block": 1696,
+          "pair_states": 57734610,
+          "point_orbits": 1696,
+          "root_action_sha256": "90fc15d8f04396600ab3248b8e45c8cbe679bab9de0750e1cf96ae2fbf163f75",
+          "root_digest": "55802add36ef96c1935e4fd0cf6b11fb20943aa9ffc0c0a07db826a07e5cfeef",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 325,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 340798320,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 1173176238,
+          "line_orders": [
+            178,
+            750,
+            6738
+          ],
+          "max_character_block": 542,
+          "pair_states": 2756064,
+          "point_orbits": 542,
+          "root_action_sha256": "9c3f5e240202eaf33e4376b419664bdcea13c5908e765b57d3ea6f3137e75f51",
+          "root_digest": "b70bca4312e726df4b068795ad75e3575cb81995743e01d8113496b0529e0387",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 340798320,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 1173176238,
+          "line_orders": [
+            178,
+            750,
+            6738
+          ],
+          "max_character_block": 542,
+          "pair_states": 2756064,
+          "point_orbits": 542,
+          "root_action_sha256": "9c3f5e240202eaf33e4376b419664bdcea13c5908e765b57d3ea6f3137e75f51",
+          "root_digest": "b1ba54be7cbd580adacba488cc0f5fc2e846b8ed3d834c13834979c55b1aa67e",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 326,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 312503856,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 1007108638,
+          "line_orders": [
+            178,
+            750,
+            6742
+          ],
+          "max_character_block": 541,
+          "pair_states": 2520568,
+          "point_orbits": 541,
+          "root_action_sha256": "2926356562b4930e7e5e8d8bc368ed40248bced459cdb3d916c6744d4b155c1d",
+          "root_digest": "d7b831c6aa61e0a6129cd11c09337e3f226b43af78bede22d279917891d6c2d8",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 312503856,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 1007108638,
+          "line_orders": [
+            178,
+            750,
+            6742
+          ],
+          "max_character_block": 541,
+          "pair_states": 2520568,
+          "point_orbits": 541,
+          "root_action_sha256": "2926356562b4930e7e5e8d8bc368ed40248bced459cdb3d916c6744d4b155c1d",
+          "root_digest": "ff73d37085bd81d787056eb2c6bfe5cfd6ba650295b06ac9d081a52e54856d7b",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 327,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 348132912,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 1170239024,
+          "line_orders": [
+            184,
+            818,
+            7358
+          ],
+          "max_character_block": 594,
+          "pair_states": 2800912,
+          "point_orbits": 594,
+          "root_action_sha256": "2013b37ac1e95142e9ab10fc9754dba82a74b6b2b1cd39f5eb9de4516d0010d7",
+          "root_digest": "6be1bbffb93567506316b3dbd4d73595c56bfcb3fc44dc9e3be280b059172a79",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 348132912,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 1170239024,
+          "line_orders": [
+            184,
+            818,
+            7358
+          ],
+          "max_character_block": 594,
+          "pair_states": 2800912,
+          "point_orbits": 594,
+          "root_action_sha256": "2013b37ac1e95142e9ab10fc9754dba82a74b6b2b1cd39f5eb9de4516d0010d7",
+          "root_digest": "54c2acd2e55d39d83b9bd679df856f4aca55ec54e6432967ecf73c2496922f2e",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 328,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 853125088,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 4237622544,
+          "line_orders": [
+            260,
+            1314,
+            13068
+          ],
+          "max_character_block": 944,
+          "pair_states": 6856496,
+          "point_orbits": 944,
+          "root_action_sha256": "e8d9a7c0d627add8b5a290e49efd45a600d1097b6f8298a8d7c191f7e5ef62f6",
+          "root_digest": "e7011a457b3062be5d79ce2589dbe9f55dfa3259c5cbed6e99e400bcfe792cc0",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 853125088,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 4237622544,
+          "line_orders": [
+            260,
+            1314,
+            13068
+          ],
+          "max_character_block": 944,
+          "pair_states": 6856496,
+          "point_orbits": 944,
+          "root_action_sha256": "e8d9a7c0d627add8b5a290e49efd45a600d1097b6f8298a8d7c191f7e5ef62f6",
+          "root_digest": "73ab3a96fdd20ceb705a4ce5ed3fcd542a00af2193d125a7300dbf56b2d0a4fe",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 329,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 349003872,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 1175273426,
+          "line_orders": [
+            190,
+            824,
+            7364
+          ],
+          "max_character_block": 597,
+          "pair_states": 2807200,
+          "point_orbits": 597,
+          "root_action_sha256": "fe5297903eeaa9ea938bf7ca22bc4d21538c9228f37e54640c4fb567e7e7ef4e",
+          "root_digest": "aa6f326dbfeb3b1d5897de55fe4781a6da5d640ccad36fd4588138ec36a24000",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 349003872,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 1175273426,
+          "line_orders": [
+            190,
+            824,
+            7364
+          ],
+          "max_character_block": 597,
+          "pair_states": 2807200,
+          "point_orbits": 597,
+          "root_action_sha256": "fe5297903eeaa9ea938bf7ca22bc4d21538c9228f37e54640c4fb567e7e7ef4e",
+          "root_digest": "29965c86923f245777779c9289d9dd02f3817532b616898c61902fde311b91ac",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 330,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 752015472,
+          "cycle_dimension": 7,
+          "fourier_cubic_work": 3176426392,
+          "line_orders": [
+            290,
+            1436,
+            13912
+          ],
+          "max_character_block": 1037,
+          "pair_states": 5953738,
+          "point_orbits": 1037,
+          "root_action_sha256": "6a590266a5a8a3505304d72fd20e6d385810263ee01a77674715d2a8ad257ffa",
+          "root_digest": "043a3e0972e1f6959fb15233888138c1b34180cae52214e789cb68ae9b4101f1",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 752015472,
+          "cycle_dimension": 7,
+          "fourier_cubic_work": 3176426392,
+          "line_orders": [
+            290,
+            1436,
+            13912
+          ],
+          "max_character_block": 1037,
+          "pair_states": 5953738,
+          "point_orbits": 1037,
+          "root_action_sha256": "6a590266a5a8a3505304d72fd20e6d385810263ee01a77674715d2a8ad257ffa",
+          "root_digest": "0e080d4f60907e3e366c9941ddbd9636475c1b79334ee6a9ca869e9b21985ecd",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 331,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 356675200,
+          "cycle_dimension": 7,
+          "fourier_cubic_work": 1185780550,
+          "line_orders": [
+            238,
+            994,
+            8338
+          ],
+          "max_character_block": 729,
+          "pair_states": 2812950,
+          "point_orbits": 729,
+          "root_action_sha256": "395e18d698bfda0fb6a2f70bd05aa5839e575a3874e4e1208692cbaf6eaf1207",
+          "root_digest": "f4311d023a33225437cfc17fda688deb4a59f00dec3c68fb48b589d12cccb392",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 356675200,
+          "cycle_dimension": 7,
+          "fourier_cubic_work": 1185780550,
+          "line_orders": [
+            238,
+            994,
+            8338
+          ],
+          "max_character_block": 729,
+          "pair_states": 2812950,
+          "point_orbits": 729,
+          "root_action_sha256": "395e18d698bfda0fb6a2f70bd05aa5839e575a3874e4e1208692cbaf6eaf1207",
+          "root_digest": "5b0aa6432c5b749cee5c5a4019cdffdd864d991cebe3510f49b83640fe235e7d",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 332,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 7446832720,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 81984680724,
+          "line_orders": [
+            400,
+            2978,
+            49962
+          ],
+          "max_character_block": 1984,
+          "pair_states": 60905758,
+          "point_orbits": 1984,
+          "root_action_sha256": "eea704d541b35e7bdcb3fbd2b5e4fac6f32532573ddca70f7ef18307ef853c9e",
+          "root_digest": "499458e0c035e594cc20fbb76797172ec97d9ab79874a4395e40657ab4b6d1ca",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 7446832720,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 81984680724,
+          "line_orders": [
+            400,
+            2978,
+            49962
+          ],
+          "max_character_block": 1984,
+          "pair_states": 60905758,
+          "point_orbits": 1984,
+          "root_action_sha256": "eea704d541b35e7bdcb3fbd2b5e4fac6f32532573ddca70f7ef18307ef853c9e",
+          "root_digest": "550131122ee635348212ea9be82a8384ee59d8e7ea27e3340cc2ecbbbe84ce7b",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 333,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 2763552,
+          "cycle_dimension": 3,
+          "fourier_cubic_work": 1328548,
+          "line_orders": [
+            66,
+            126,
+            364
+          ],
+          "max_character_block": 93,
+          "pair_states": 20476,
+          "point_orbits": 93,
+          "root_action_sha256": "a8efa02d4a243591a8a740d0a1536fb7fac10d384451a56b2ba084129bd3c27b",
+          "root_digest": "e8fb670deb2214f5673529099d3af0a2b356da1acb9bc7bfad08d096b7e8c743",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 2763552,
+          "cycle_dimension": 3,
+          "fourier_cubic_work": 1328548,
+          "line_orders": [
+            66,
+            126,
+            364
+          ],
+          "max_character_block": 93,
+          "pair_states": 20476,
+          "point_orbits": 93,
+          "root_action_sha256": "a8efa02d4a243591a8a740d0a1536fb7fac10d384451a56b2ba084129bd3c27b",
+          "root_digest": "905badee0844f2c21110c1b4840099b8ea0f08475bc1e25038acaace2873a8ef",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 334,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 659101440,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 2740371526,
+          "line_orders": [
+            236,
+            1166,
+            11824
+          ],
+          "max_character_block": 829,
+          "pair_states": 5295672,
+          "point_orbits": 829,
+          "root_action_sha256": "02b599f08eeee5a151e2e4701673bc21c68e416a1df5fb7af62f46024a68f67f",
+          "root_digest": "616e9ea9830531a0b0f580506beda59f14f7f79a443d3211533cffe52dd30348",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 659101440,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 2740371526,
+          "line_orders": [
+            236,
+            1166,
+            11824
+          ],
+          "max_character_block": 829,
+          "pair_states": 5295672,
+          "point_orbits": 829,
+          "root_action_sha256": "02b599f08eeee5a151e2e4701673bc21c68e416a1df5fb7af62f46024a68f67f",
+          "root_digest": "95e9af42a8cf2ad20a7f9be6792a70dfde2c7275f39409ac6ffb4dd05d0f08ba",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 335,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 369521280,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 1253770830,
+          "line_orders": [
+            220,
+            946,
+            8166
+          ],
+          "max_character_block": 691,
+          "pair_states": 2941600,
+          "point_orbits": 691,
+          "root_action_sha256": "8d29f73f14ce78e4b359f926bc33b3bfdf98d963f9133f16394e6e3cce5b3881",
+          "root_digest": "ebdf991d875b2ddbcb43ad49285113349a9dd405c43e9083ac7f611e074bc165",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 369521280,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 1253770830,
+          "line_orders": [
+            220,
+            946,
+            8166
+          ],
+          "max_character_block": 691,
+          "pair_states": 2941600,
+          "point_orbits": 691,
+          "root_action_sha256": "8d29f73f14ce78e4b359f926bc33b3bfdf98d963f9133f16394e6e3cce5b3881",
+          "root_digest": "37d35daef7b4a98f4c453dfecd2b87819cdf2e3d5952970e0c2036f8b16da00c",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 336,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 2871712,
+          "cycle_dimension": 3,
+          "fourier_cubic_work": 1421828,
+          "line_orders": [
+            72,
+            132,
+            368
+          ],
+          "max_character_block": 96,
+          "pair_states": 21220,
+          "point_orbits": 96,
+          "root_action_sha256": "c5847a64c8e7bf1d1fb8728c2cca459b90549b6f2027306ab18e6173a7d49df8",
+          "root_digest": "836e50ece4927f699f4da350de3d1e8ba9a3c15f5f1d94af69ca212aba855fe5",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 2871712,
+          "cycle_dimension": 3,
+          "fourier_cubic_work": 1421828,
+          "line_orders": [
+            72,
+            132,
+            368
+          ],
+          "max_character_block": 96,
+          "pair_states": 21220,
+          "point_orbits": 96,
+          "root_action_sha256": "c5847a64c8e7bf1d1fb8728c2cca459b90549b6f2027306ab18e6173a7d49df8",
+          "root_digest": "4406c3befa34d8685244140dfa6c429f4daf7b986fb71c7eb18f6797febe34f0",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 337,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 6903260272,
+          "cycle_dimension": 7,
+          "fourier_cubic_work": 75577262640,
+          "line_orders": [
+            330,
+            2488,
+            44136
+          ],
+          "max_character_block": 1639,
+          "pair_states": 56755970,
+          "point_orbits": 1639,
+          "root_action_sha256": "2d7c7d4662e77c71fd0df3ee0047b0d4e22afaeba0f76a42dd51a8a17c11b451",
+          "root_digest": "d5899c04431a652f4cd4be037ec3d934b26f4e3358bc30a17eb3466656bb1045",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 6903260272,
+          "cycle_dimension": 7,
+          "fourier_cubic_work": 75577262640,
+          "line_orders": [
+            330,
+            2488,
+            44136
+          ],
+          "max_character_block": 1639,
+          "pair_states": 56755970,
+          "point_orbits": 1639,
+          "root_action_sha256": "2d7c7d4662e77c71fd0df3ee0047b0d4e22afaeba0f76a42dd51a8a17c11b451",
+          "root_digest": "4fe2fed6362be67189cb694ffe311649f65c8e1f96c7b0f8025e38296ef37134",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 338,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 662306512,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 2774380126,
+          "line_orders": [
+            236,
+            1166,
+            11824
+          ],
+          "max_character_block": 830,
+          "pair_states": 5321930,
+          "point_orbits": 830,
+          "root_action_sha256": "b2e022cc31a9e2f8041a49590c526b7864b1aaacc79dd1fc688f6fb2461e519e",
+          "root_digest": "fec4956dcec4f911c9eb6e0423b76979146a596df934067fcf2fc50dd1fe5a09",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 662306512,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 2774380126,
+          "line_orders": [
+            236,
+            1166,
+            11824
+          ],
+          "max_character_block": 830,
+          "pair_states": 5321930,
+          "point_orbits": 830,
+          "root_action_sha256": "b2e022cc31a9e2f8041a49590c526b7864b1aaacc79dd1fc688f6fb2461e519e",
+          "root_digest": "3879b4aa0573d7c42a385e9265fa59ebc7f5c1611713e16ddf4129dfdd539e0a",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 339,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 312910160,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 1010341490,
+          "line_orders": [
+            178,
+            750,
+            6746
+          ],
+          "max_character_block": 541,
+          "pair_states": 2523952,
+          "point_orbits": 541,
+          "root_action_sha256": "b6304396935792ed3ebf16f04afe48c91bdbc14a808e991be2cf249305ecaf7c",
+          "root_digest": "5f4da5ae8f24b608442ce2341ddf852416b4b95af4fdc3dc8c45385a53bcbb5e",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 312910160,
+          "cycle_dimension": 5,
+          "fourier_cubic_work": 1010341490,
+          "line_orders": [
+            178,
+            750,
+            6746
+          ],
+          "max_character_block": 541,
+          "pair_states": 2523952,
+          "point_orbits": 541,
+          "root_action_sha256": "b6304396935792ed3ebf16f04afe48c91bdbc14a808e991be2cf249305ecaf7c",
+          "root_digest": "0ec5bab5c415be8033ff105d131d56aa61535478c9447381e270a9a2f8110d1b",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 340,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 729244144,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 3084434698,
+          "line_orders": [
+            308,
+            1484,
+            14092
+          ],
+          "max_character_block": 1074,
+          "pair_states": 5723114,
+          "point_orbits": 1074,
+          "root_action_sha256": "e88b1ab41ef5a335c4a0f63204596d2c89cc4ee1c91f770bd028804d277f0ba1",
+          "root_digest": "8feb479cc168042332f3f274994660aa7488f4c34f60e5cfa014024e0b89c6f1",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 729244144,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 3084434698,
+          "line_orders": [
+            308,
+            1484,
+            14092
+          ],
+          "max_character_block": 1074,
+          "pair_states": 5723114,
+          "point_orbits": 1074,
+          "root_action_sha256": "e88b1ab41ef5a335c4a0f63204596d2c89cc4ee1c91f770bd028804d277f0ba1",
+          "root_digest": "c7c5af2ad9e73bc8736b2ac1c098642394d1aedf2a9aaaac9014f41ab83e53b9",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 341,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 8821561248,
+          "cycle_dimension": 9,
+          "fourier_cubic_work": 102200621294,
+          "line_orders": [
+            510,
+            3836,
+            60890
+          ],
+          "max_character_block": 2580,
+          "pair_states": 71516542,
+          "point_orbits": 2580,
+          "root_action_sha256": "37337de568168db9988f207c84d48a0cda88e9929970e878b80c1f0e1038c085",
+          "root_digest": "2edec8860144ff234de84328bebb38e8083613363b889ecf1e77245e45076fe6",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 8821561248,
+          "cycle_dimension": 9,
+          "fourier_cubic_work": 102200621294,
+          "line_orders": [
+            510,
+            3836,
+            60890
+          ],
+          "max_character_block": 2580,
+          "pair_states": 71516542,
+          "point_orbits": 2580,
+          "root_action_sha256": "37337de568168db9988f207c84d48a0cda88e9929970e878b80c1f0e1038c085",
+          "root_digest": "24ee4bc26e3061754b9e501a0b5acee311e408e1290f71ffae96363cc96a4465",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 342,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 7051140432,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 77732929102,
+          "line_orders": [
+            372,
+            2684,
+            45628
+          ],
+          "max_character_block": 1790,
+          "pair_states": 57813118,
+          "point_orbits": 1790,
+          "root_action_sha256": "8d7e39257a7ac4aa8ee6b6a91362e07a866bfa8092c97c779793284d271af2ee",
+          "root_digest": "8010a8739b2003bdbbabd315eb62b504d6748b977408557fba6eea7a99456e23",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 7051140432,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 77732929102,
+          "line_orders": [
+            372,
+            2684,
+            45628
+          ],
+          "max_character_block": 1790,
+          "pair_states": 57813118,
+          "point_orbits": 1790,
+          "root_action_sha256": "8d7e39257a7ac4aa8ee6b6a91362e07a866bfa8092c97c779793284d271af2ee",
+          "root_digest": "83a5212f55c79e7440079e26709709ac6582e9cf697b89ae348e9fe7085d1393",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 343,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 95205184,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 195502520,
+          "line_orders": [
+            180,
+            640,
+            3920
+          ],
+          "max_character_block": 490,
+          "pair_states": 722960,
+          "point_orbits": 490,
+          "root_action_sha256": "14617db4ef687b92496796c396983bb315d8ae437efdf2f61c685dd632ecbf09",
+          "root_digest": "39a1d033e0e2b9f0fa6e43d2294f99cc4571553f6d2cc71914730d624e2d62f4",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 95205184,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 195502520,
+          "line_orders": [
+            180,
+            640,
+            3920
+          ],
+          "max_character_block": 490,
+          "pair_states": 722960,
+          "point_orbits": 490,
+          "root_action_sha256": "14617db4ef687b92496796c396983bb315d8ae437efdf2f61c685dd632ecbf09",
+          "root_digest": "5c4c2147b656c23ed5874bc31d3cfd9cca61d5d3a391ee0a24074ae0da9b522e",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 344,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 1102806912,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 5387486408,
+          "line_orders": [
+            348,
+            1852,
+            19058
+          ],
+          "max_character_block": 1324,
+          "pair_states": 8664372,
+          "point_orbits": 1324,
+          "root_action_sha256": "a0076565759b166640a7b11f349d6b0ca3817481a19194eec67e6d1f3b07ce41",
+          "root_digest": "85347606ce2ec9b882c7bf285a367810e435ab92895da1168c1fbaf984c31f8f",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 1102806912,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 5387486408,
+          "line_orders": [
+            348,
+            1852,
+            19058
+          ],
+          "max_character_block": 1324,
+          "pair_states": 8664372,
+          "point_orbits": 1324,
+          "root_action_sha256": "a0076565759b166640a7b11f349d6b0ca3817481a19194eec67e6d1f3b07ce41",
+          "root_digest": "1d25debd74ecd0a49356a67f9e4c9108ca9fb63568a885dfffbbf553d1f790b9",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 345,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 18800042464,
+          "cycle_dimension": 11,
+          "fourier_cubic_work": 276402613012,
+          "line_orders": [
+            742,
+            6310,
+            109156
+          ],
+          "max_character_block": 4180,
+          "pair_states": 150770480,
+          "point_orbits": 4180,
+          "root_action_sha256": "51a63c3885788d0587caaa3fa2b7dc870c4f974882ecd8c110081f6869455b82",
+          "root_digest": "24cd366ad60f4e01afc66e36b5d288a950d7a6b8bd75f21e9ffdb9defabc1554",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 18800042464,
+          "cycle_dimension": 11,
+          "fourier_cubic_work": 276402613012,
+          "line_orders": [
+            742,
+            6310,
+            109156
+          ],
+          "max_character_block": 4180,
+          "pair_states": 150770480,
+          "point_orbits": 4180,
+          "root_action_sha256": "51a63c3885788d0587caaa3fa2b7dc870c4f974882ecd8c110081f6869455b82",
+          "root_digest": "18184c136192ca266466e4a965856c9609d54a220c255696a839df4854512a02",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 346,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 780681088,
+          "cycle_dimension": 7,
+          "fourier_cubic_work": 3521251324,
+          "line_orders": [
+            290,
+            1436,
+            13912
+          ],
+          "max_character_block": 1036,
+          "pair_states": 6193188,
+          "point_orbits": 1036,
+          "root_action_sha256": "0e02a7ab26c6a504398cebd5286076bd26611d2ed00ed97c664862faa0c229ba",
+          "root_digest": "5eb3afd6050bb996157c0b41c086f66370f19f176c13eca75e00b2df50d51504",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 780681088,
+          "cycle_dimension": 7,
+          "fourier_cubic_work": 3521251324,
+          "line_orders": [
+            290,
+            1436,
+            13912
+          ],
+          "max_character_block": 1036,
+          "pair_states": 6193188,
+          "point_orbits": 1036,
+          "root_action_sha256": "0e02a7ab26c6a504398cebd5286076bd26611d2ed00ed97c664862faa0c229ba",
+          "root_digest": "74d3b9d5a55eaf8ca75a3d5e4d234b973d479ff9fadd5f9f537fb097917ff1a1",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 347,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 7180039888,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 79821288212,
+          "line_orders": [
+            384,
+            2758,
+            46268
+          ],
+          "max_character_block": 1847,
+          "pair_states": 58829614,
+          "point_orbits": 1847,
+          "root_action_sha256": "4831f381f3688fc0a57b61774e6e57dcf9031bd795d48fc75bbe1797df3a7e67",
+          "root_digest": "b499184e66d2761c8f1660c09ad55742056d6a18b05ab5869060dec871eda34b",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 7180039888,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 79821288212,
+          "line_orders": [
+            384,
+            2758,
+            46268
+          ],
+          "max_character_block": 1847,
+          "pair_states": 58829614,
+          "point_orbits": 1847,
+          "root_action_sha256": "4831f381f3688fc0a57b61774e6e57dcf9031bd795d48fc75bbe1797df3a7e67",
+          "root_digest": "5270868ff79bb1d828b10d291cf9629c03d9794975c5a6fd0cb7f9f1348ab6ab",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 348,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 55111216,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 92804916,
+          "line_orders": [
+            168,
+            504,
+            2688
+          ],
+          "max_character_block": 384,
+          "pair_states": 415130,
+          "point_orbits": 384,
+          "root_action_sha256": "4a778c9548a0b6242549421d88b89501d002452f6ecd890d226291c47e24f424",
+          "root_digest": "9669496908423fd88e5ff22dfff9ecd0bccc4c6f200758f3ba17bac02ab1bf5b",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 55111216,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 92804916,
+          "line_orders": [
+            168,
+            504,
+            2688
+          ],
+          "max_character_block": 384,
+          "pair_states": 415130,
+          "point_orbits": 384,
+          "root_action_sha256": "4a778c9548a0b6242549421d88b89501d002452f6ecd890d226291c47e24f424",
+          "root_digest": "2833d176d44c16b3bb11c4c4c5e0163313c139535f7d1edee4cc1ec255dec8bf",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 349,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 734859904,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 3119064142,
+          "line_orders": [
+            308,
+            1484,
+            14116
+          ],
+          "max_character_block": 1074,
+          "pair_states": 5769896,
+          "point_orbits": 1074,
+          "root_action_sha256": "a3f2f61188da4c2ce8ddce34cbc80b201ffcb7a6084df968163996224b500482",
+          "root_digest": "564ba814c88bbfbe8a642272e760380c81273ac33614fe3458f5b614fea7b159",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 734859904,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 3119064142,
+          "line_orders": [
+            308,
+            1484,
+            14116
+          ],
+          "max_character_block": 1074,
+          "pair_states": 5769896,
+          "point_orbits": 1074,
+          "root_action_sha256": "a3f2f61188da4c2ce8ddce34cbc80b201ffcb7a6084df968163996224b500482",
+          "root_digest": "dd5702809bff5d18c10225fb6f4571a40475f05d918ffab021ba51a47cf5a8cc",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 350,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 430825136,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 1583883236,
+          "line_orders": [
+            280,
+            1190,
+            9782
+          ],
+          "max_character_block": 880,
+          "pair_states": 3346914,
+          "point_orbits": 880,
+          "root_action_sha256": "614f5da50fb172527076aeeffc425c139c86bbc78419679b40492d25d47d0172",
+          "root_digest": "19d37ac0423c1559bc22d096c9e37b5429018c8dc429bf5c5b87ed1d056f8b8b",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 430825136,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 1583883236,
+          "line_orders": [
+            280,
+            1190,
+            9782
+          ],
+          "max_character_block": 880,
+          "pair_states": 3346914,
+          "point_orbits": 880,
+          "root_action_sha256": "614f5da50fb172527076aeeffc425c139c86bbc78419679b40492d25d47d0172",
+          "root_digest": "27290ae9c9f5a982ac8ca19d4bbf5571f9edfd044b03d2aa8b489696cd1dbeaf",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 351,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 734801344,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 3119005474,
+          "line_orders": [
+            308,
+            1484,
+            14116
+          ],
+          "max_character_block": 1074,
+          "pair_states": 5769408,
+          "point_orbits": 1074,
+          "root_action_sha256": "5fe57809f08601b61e1e39bf044f865ec9d385230f026ff5c1ece073de3d2282",
+          "root_digest": "fc7725c62d39cc2cffcf33fc91b988fc2f46336afb40db4539df3150e5ebbed5",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 734801344,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 3119005474,
+          "line_orders": [
+            308,
+            1484,
+            14116
+          ],
+          "max_character_block": 1074,
+          "pair_states": 5769408,
+          "point_orbits": 1074,
+          "root_action_sha256": "5fe57809f08601b61e1e39bf044f865ec9d385230f026ff5c1ece073de3d2282",
+          "root_digest": "83bd5e4e28f68a9bd66b9797b789764460423731a8994c77df3c4e086d2391be",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 352,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 15681383184,
+          "cycle_dimension": 10,
+          "fourier_cubic_work": 200825097916,
+          "line_orders": [
+            604,
+            5158,
+            93478
+          ],
+          "max_character_block": 3390,
+          "pair_states": 127075098,
+          "point_orbits": 3390,
+          "root_action_sha256": "42f482e82e1465b9495314cc4acd009862ca1b71c3322cfe038a5d32329d380a",
+          "root_digest": "79f29991e3e006debdf7749fb09e4ae6d7aa21928c0c105c6f9ff73fd64f48b9",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 15681383184,
+          "cycle_dimension": 10,
+          "fourier_cubic_work": 200825097916,
+          "line_orders": [
+            604,
+            5158,
+            93478
+          ],
+          "max_character_block": 3390,
+          "pair_states": 127075098,
+          "point_orbits": 3390,
+          "root_action_sha256": "42f482e82e1465b9495314cc4acd009862ca1b71c3322cfe038a5d32329d380a",
+          "root_digest": "05c2c834759a45d4d3606ad3112cf5c9df3e2228a0a3f77d6c18dea8fa7abe34",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 353,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 7052485072,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 77736600810,
+          "line_orders": [
+            372,
+            2684,
+            45636
+          ],
+          "max_character_block": 1790,
+          "pair_states": 57824318,
+          "point_orbits": 1790,
+          "root_action_sha256": "fbddc9feb66a81b1e3c3bde3f818a4612c829d12cc29212eea3c93212ac71519",
+          "root_digest": "4649e9b7e7509edb0daad3dfffb1b7cd4d8e144a7eab97119bf166d9f77d6bd7",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 7052485072,
+          "cycle_dimension": 8,
+          "fourier_cubic_work": 77736600810,
+          "line_orders": [
+            372,
+            2684,
+            45636
+          ],
+          "max_character_block": 1790,
+          "pair_states": 57824318,
+          "point_orbits": 1790,
+          "root_action_sha256": "fbddc9feb66a81b1e3c3bde3f818a4612c829d12cc29212eea3c93212ac71519",
+          "root_digest": "2192b96db2ff9362a07a89fe5deed32067e2a38131a9dab473c1fa33c41963a3",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 355,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 74493728,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 140371840,
+          "line_orders": [
+            180,
+            578,
+            3304
+          ],
+          "max_character_block": 440,
+          "pair_states": 563528,
+          "point_orbits": 440,
+          "root_action_sha256": "a2df114975e7b73fab647f37092ec3dfd852bcb5f5dad9db68fdba19b8fa720b",
+          "root_digest": "bc39e0fd894274365011ae5c91342fc8a73b07a57ccd38c17f3733abd6683238",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 74493728,
+          "cycle_dimension": 6,
+          "fourier_cubic_work": 140371840,
+          "line_orders": [
+            180,
+            578,
+            3304
+          ],
+          "max_character_block": 440,
+          "pair_states": 563528,
+          "point_orbits": 440,
+          "root_action_sha256": "a2df114975e7b73fab647f37092ec3dfd852bcb5f5dad9db68fdba19b8fa720b",
+          "root_digest": "3af8863fd8e79b7f363fa876582bc663d918d37097f758d7abc160714b22b103",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 356,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 2565823264,
+          "cycle_dimension": 10,
+          "fourier_cubic_work": 18616287180,
+          "line_orders": [
+            510,
+            3120,
+            35280
+          ],
+          "max_character_block": 2205,
+          "pair_states": 19755420,
+          "point_orbits": 2205,
+          "root_action_sha256": "fa60cd81d99a740cd15e05236b0ac57338043ff956d8e151891cd45a88de30b4",
+          "root_digest": "a1bc55a81800436d440e9ec9d8f89977e85354b46361984a79ff0bef0c19b45b",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 2565823264,
+          "cycle_dimension": 10,
+          "fourier_cubic_work": 18616287180,
+          "line_orders": [
+            510,
+            3120,
+            35280
+          ],
+          "max_character_block": 2205,
+          "pair_states": 19755420,
+          "point_orbits": 2205,
+          "root_action_sha256": "fa60cd81d99a740cd15e05236b0ac57338043ff956d8e151891cd45a88de30b4",
+          "root_digest": "0a7746ebea06e612eff7bd8dfd8829f91a14b31f3a2a3e5082e958bbfc3dd25d",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 357,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 393494160,
+          "cycle_dimension": 7,
+          "fourier_cubic_work": 1372476004,
+          "line_orders": [
+            250,
+            1068,
+            8962
+          ],
+          "max_character_block": 785,
+          "pair_states": 3095824,
+          "point_orbits": 785,
+          "root_action_sha256": "bb15fa8f40cba6016ac0edb32eff594f2590f3dde828a9f651401746ca6e9f97",
+          "root_digest": "deb8d1ae1f184087350ed49271bab08462803c144a65b8383e6e98dfc17f69c5",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 393494160,
+          "cycle_dimension": 7,
+          "fourier_cubic_work": 1372476004,
+          "line_orders": [
+            250,
+            1068,
+            8962
+          ],
+          "max_character_block": 785,
+          "pair_states": 3095824,
+          "point_orbits": 785,
+          "root_action_sha256": "bb15fa8f40cba6016ac0edb32eff594f2590f3dde828a9f651401746ca6e9f97",
+          "root_digest": "4e85e66a3badd912aa7654aa10a9154475a13963dbc3b40eb96df017a543bb4c",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 358,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 100713856,
+          "cycle_dimension": 7,
+          "fourier_cubic_work": 223714300,
+          "line_orders": [
+            210,
+            700,
+            4084
+          ],
+          "max_character_block": 535,
+          "pair_states": 751236,
+          "point_orbits": 535,
+          "root_action_sha256": "32c07ed7e2efd31451374462fd74c1583390c99c5d2e92a156b508b556263b75",
+          "root_digest": "3ae7b930abec7aff560715222dfe27aff1acb4e4ebb613cdbbb6d4241b6a78cf",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 100713856,
+          "cycle_dimension": 7,
+          "fourier_cubic_work": 223714300,
+          "line_orders": [
+            210,
+            700,
+            4084
+          ],
+          "max_character_block": 535,
+          "pair_states": 751236,
+          "point_orbits": 535,
+          "root_action_sha256": "32c07ed7e2efd31451374462fd74c1583390c99c5d2e92a156b508b556263b75",
+          "root_digest": "d9894ccd33e7ccb4cec9af302afed0a9476a965a1cd7fef8c5ef8ee756f603ba",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "minimum_depth": 3,
+      "pair_index": 359,
+      "sides": [
+        {
+          "cpu_construction_proxy_bytes": 1587172224,
+          "cycle_dimension": 9,
+          "fourier_cubic_work": 9192211692,
+          "line_orders": [
+            412,
+            2336,
+            24960
+          ],
+          "max_character_block": 1666,
+          "pair_states": 12353816,
+          "point_orbits": 1666,
+          "root_action_sha256": "c5efa0abd3c44e247562a2a70870467413586410a62cf39c216835aaaa591709",
+          "root_digest": "f4bf4b3481391415b951c87afeef5ba445146fc5cd561556e77b09acddf68680",
+          "root_generators_verified": true,
+          "side": "left"
+        },
+        {
+          "cpu_construction_proxy_bytes": 1587172224,
+          "cycle_dimension": 9,
+          "fourier_cubic_work": 9192211692,
+          "line_orders": [
+            412,
+            2336,
+            24960
+          ],
+          "max_character_block": 1666,
+          "pair_states": 12353816,
+          "point_orbits": 1666,
+          "root_action_sha256": "c5efa0abd3c44e247562a2a70870467413586410a62cf39c216835aaaa591709",
+          "root_digest": "0e947bb89b915b722059f55456dd63457578331cbb6b364b92bc0f8bf42a66b8",
+          "root_generators_verified": true,
+          "side": "right"
+        }
+      ]
+    }
+  ],
+  "schema": "ilg-tower-minimum-depth-all-fourier-capacity-v1",
+  "scope": "Fresh current-source root generator verification and bounded line-history/stabilizer preflight for all39 r_min=3 pairs. No O(q) orbital/transform plans, training, or GPU measurement.",
+  "source_manifest": {
+    "files": {
+      "experiments/brec/audit_cfi_backbones.py": "240ef22053e5e8c014918f03e6af6bf0e970fd8daef18341227e476b8828f0c5",
+      "experiments/brec/audit_cfi_cycle_wht.py": "78142e8a92eba080d0ee9a24b614843f79e6b56bc48abe70df268af0e65c9b92",
+      "experiments/brec/common.py": "f3d39fe796c5d2b6eaddf5748868052c0c0d320a0aa31eec34bd4fd2b84a99e5",
+      "publication/evidence/brec_cfi_backbone_manifest_v2.json": "7fff6c123f8cf52cfc234ac5687d335380870f0fb8fefabe476810a93f4bcee3",
+      "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be",
+      "src/ilg_tower/neural/fourier_backend.py": "f750b2e4dbeb8169cead4ef568b3376f8384318f305e5313572828e33893c9fb",
+      "src/ilg_tower/neural/matrix_backend.py": "a1cd63546213f66ddc448d1ae795a1b578f743ee240fd3ff0fe2827d9c3e50c1"
+    },
+    "sha256": "cbec96fb92d86a6d8ab7b9ac06a4c74738d697161073213ff8a0535e63ff17a6"
+  },
+  "verified_pairs": 39,
+  "verified_sides": 78
+}

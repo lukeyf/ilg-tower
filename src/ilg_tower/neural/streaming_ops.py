@@ -69,6 +69,10 @@ class PairStructure:
         self._bounds(start, stop)
         if self.is_dense:
             return self.backend.relations.reshape(-1)[start:stop].to(device=device)
+        if hasattr(self.backend, "relation_codes_at"):
+            return self._index(
+                self.backend.relation_codes_at(np.arange(start, stop, dtype=np.int64)), device
+            )
         return self._index(self.backend.atomic[start:stop], device)
 
     atomic_codes = relation_codes
@@ -82,6 +86,8 @@ class PairStructure:
             raise ValueError("relation index is outside the pair representation")
         if self.is_dense:
             return self.backend.relations.reshape(-1)[selected].to(device=device)
+        if hasattr(self.backend, "relation_codes_at"):
+            return self._index(self.backend.relation_codes_at(selected.numpy()), device)
         return self._index(self.backend.atomic[selected.numpy()], device)
 
     def diagonal(self, start: int, stop: int, prototype: Tensor) -> Tensor:

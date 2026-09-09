@@ -540,5 +540,5 @@ def test_cuda_allocator_apis_receive_resolved_integer(
     assert result["status"] == "failed"
     assert result["error"] == "allocator setup succeeded"
     assert result["config"]["device"] == device
-    initial_fraction = 0.8 if runner_name == "train" else 0.75
-    assert allocator_calls == [(initial_fraction, expected_index), (0.75, expected_index)]
+    # Neither runner may loosen a stricter allocator cap already in force.
+    assert allocator_calls == [(0.75, expected_index), (0.75, expected_index)]

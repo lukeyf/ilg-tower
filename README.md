@@ -182,6 +182,13 @@ score obtained by the frozen exact-MLP model without rerunning the benchmark.
 
 ## BREC
 
+For the current three-model learned experiment, use the
+[minimum-depth training runner](docs/BREC_MINIMUM_DEPTH_EXPERIMENT.md).
+It assigns each pair exactly once per model and seed at its certified line
+depth (270/89/1/39 pairs at r=0/1/2/3), with resumable training, independent
+reliability checks and measured results only. The commands below also include
+older exact and exploratory workflows.
+
 Download `Non-GNNs/brec_nonGNN.npy` from the official
 [BREC repository](https://github.com/GraphPKU/BREC) to
 `.cache/brec/brec_nonGNN.npy`. The loader requires SHA-256

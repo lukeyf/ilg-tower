@@ -1,5 +1,10 @@
 # Streaming executor: GPU validation
 
+For the subsequent five-layer, minimum-depth training protocol and shared
+relabeling plans, see the [current experiment runbook](BREC_MINIMUM_DEPTH_EXPERIMENT.md).
+The measurements and limitations below describe the earlier four-layer code;
+they are not measurements of the new runner.
+
 **Bounded capacity study, 9 September 2026: G²N² completed the hard-case step; PPGN++ was interrupted; the native joint probe was stopped at the user's request before its backward measurement.**
 
 On BREC pair 345 at line depth 3, the optimized G²N² executor completed a two-graph loss, backward pass, and Adam step in **876.924 seconds (14.62 minutes)**, using **72.258 GB peak allocated / 73.608 GB peak reserved**. This establishes one complete step on the rented RTX PRO 6000 under a 96 GB allocator cap, with FP64, width 16, four layers, sin(5x), and LayerNorm. At the user's request, the remaining joint-model check is a short memory probe, not a full training step. This study does not establish full BREC training feasibility or a separation score.

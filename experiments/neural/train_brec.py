@@ -94,8 +94,17 @@ class BrecTrainingConfig:
     activation_frequency: float = 1.0
     streaming_row_chunk_size: int = 4096
     streaming_channel_chunk_size: int = 1
+    reuse_relabel_plans: bool = False
+    allow_estimate_over_budget: bool = False
 
     def __post_init__(self):
+        for name in ("reuse_relabel_plans", "allow_estimate_over_budget"):
+            if type(getattr(self, name)) is not bool:
+                raise ValueError(f"{name} must be Boolean")
+        if self.allow_estimate_over_budget and torch.device(self.device).type != "cuda":
+            raise ValueError("allocator-only device budgeting requires CUDA")
+        if self.reuse_relabel_plans and self.execution != "streaming":
+            raise ValueError("relabel plan reuse requires streaming execution")
         for name in (
             "hidden_dim",
             "layers",
@@ -338,7 +347,7 @@ def training_loss(
 
 
 class _PlanStore:
-    """Checksummed disk plans; no unbounded resident cache of all relabelings."""
+    """Checksummed plans with optional bounded, per-cell permutation reuse."""
 
     def __init__(self, config, limits, cache_dir):
         self.config, self.limits, self.cache_dir = config, limits, Path(cache_dir)
@@ -347,11 +356,67 @@ class _PlanStore:
         self.disk_hits = 0
         self.estimates = {}
         self.root_generators = {}
+        self._resident = {}
+        self._relabels = {}
+        self._families = {}
+        self.resident_cpu_bytes = 0
+        self.resident_hits = 0
+
+    def register_relabeling(self, graph, source, permutation):
+        # Repeated identical labelled graphs share the first verified view.
+        self._relabels.setdefault(root_graph_digest(graph), (source, permutation))
+
+    def _reserve(self, amount):
+        if self.resident_cpu_bytes + amount > self.limits.max_cpu_plan_bytes:
+            raise GraphResourceError("resident cell plans exceed the CPU plan budget")
+        self.resident_cpu_bytes += amount
+
+    def clear(self):
+        """Release owned plans before collecting cyclic relabel views.
+
+        Numeric access statistics and estimates remain available for receipts.
+        Backends independently retained by callers remain their responsibility.
+        """
+        self._resident.clear()
+        self._families.clear()
+        self._relabels.clear()
+        self.root_generators.clear()
+        self.resident_cpu_bytes = 0
 
     def register_generators(self, graph, generators):
         self.root_generators[root_graph_digest(graph)] = tuple(generators)
 
     def load(self, graph, depth):
+        if not self.config.reuse_relabel_plans:
+            return self._load_fresh(graph, depth)
+        key = root_graph_digest(graph), depth
+        if key in self._resident:
+            self.calls += 1
+            self.resident_hits += 1
+            return self._resident[key]
+        if self.config.backend == "fourier" and depth:
+            from ilg_tower.neural.relabel_fourier import FourierRelabelFamily
+
+            source, permutation = self._relabels[key[0]]
+            family_key = root_graph_digest(source), depth
+            if family_key not in self._families:
+                backend = self._load_fresh(source, depth)
+                family = FourierRelabelFamily(backend, source)
+                self._reserve(backend.cpu_plan_bytes + family.family_cpu_bytes)
+                self._families[family_key] = family
+            before = perf_counter()
+            family = self._families[family_key]
+            backend = family.relabel(graph, permutation)
+            self._reserve(backend.relabel_cpu_bytes)
+            self.access_seconds += perf_counter() - before
+            self.calls += 1
+        else:
+            backend = self._load_fresh(graph, depth)
+            self._reserve(backend.cpu_plan_bytes)
+        self._resident[key] = backend
+        return backend
+
+    def _load_fresh(self, graph, depth):
         start = perf_counter()
         kind = "dense" if self.config.backend == "fourier" and depth == 0 else self.config.backend
         key = f"fourier-{root_graph_digest(graph)}-r{depth}"
@@ -446,7 +511,7 @@ def _memory_estimate(config, backend):
     )
 
 
-def _preflight_pair(store, first, second, parameter_bytes):
+def _preflight_pair(store, first, second, parameter_bytes, *, enforce_device_estimate=True):
     device_estimate = 0
     metadata_estimate = 0
     cpu_estimate = 0
@@ -500,7 +565,7 @@ def _preflight_pair(store, first, second, parameter_bytes):
     # Fixed backend caches may coexist even when pair gradients are replayed.
     # Reserve every root/top plan independently of the active feature schedule.
     device_estimate += metadata_estimate + 4 * parameter_bytes
-    if device_estimate > store.limits.hard_device_bytes:
+    if enforce_device_estimate and device_estimate > store.limits.hard_device_bytes:
         raise GraphResourceError("two-graph training estimate exceeds the hard device budget")
     if cpu_estimate > store.limits.max_cpu_plan_bytes:
         raise GraphResourceError("simultaneously retained pair plans exceed the CPU plan budget")
@@ -529,6 +594,10 @@ def train_cell(
     limits: MatrixBackendLimits | None = None,
     checkpoint_path: str | Path | None = None,
     root_generators: tuple | None = None,
+    progress_path: str | Path | None = None,
+    resume_progress: bool = False,
+    progress_binding: dict | None = None,
+    progress_callback=None,
 ) -> dict:
     """Fresh model, main-cohort fitting, independent same-graph reliability.
 
@@ -583,10 +652,15 @@ def train_cell(
             if getter is not None:
                 old_memory_fraction = getter(cuda_allocator_device)
             total_memory = torch.cuda.get_device_properties(config.device).total_memory
-            memory_fraction = min(1.0, limits.hard_device_bytes / total_memory)
+            memory_fraction = min(
+                1.0,
+                old_memory_fraction if old_memory_fraction is not None else 1.0,
+                limits.hard_device_bytes / total_memory,
+            )
             torch.cuda.set_per_process_memory_fraction(memory_fraction, cuda_allocator_device)
             cuda_cap_set = True
             record["cuda_allocator_memory_fraction"] = memory_fraction
+            record["cuda_allocator_cap_bytes"] = int(memory_fraction * total_memory)
             record["cuda_total_device_bytes"] = total_memory
             torch.cuda.empty_cache()
             torch.cuda.reset_peak_memory_stats(config.device)
@@ -607,6 +681,17 @@ def train_cell(
         record["cohorts"] = cohorts["receipt"]
         record["reliability_source_side"] = cohorts["reliability_source_side"]
         graphs = cohorts["graphs"]
+        if config.reuse_relabel_plans:
+            for name, collection in graphs.items():
+                side = (
+                    cohorts["reliability_source_side"]
+                    if name.startswith("reliability")
+                    else int(name == "main_right")
+                )
+                for graph, permutation in zip(
+                    collection, cohorts["permutations"][name], strict=True
+                ):
+                    store.register_relabeling(graph, (left, right)[side], permutation)
         if config.backend == "fourier":
             if root_generators is None:
                 from ilg_tower.neural.fourier_backend import cfi_root_generators
@@ -621,6 +706,9 @@ def train_cell(
                 sha256(np.asarray(generators, dtype="<i8").tobytes()).hexdigest()
                 for generators in root_generators
             ]
+            if config.reuse_relabel_plans:
+                for graph, generators in zip((left, right), root_generators, strict=True):
+                    store.register_generators(graph, generators)
             for name, collection in graphs.items():
                 side = (
                     cohorts["reliability_source_side"]
@@ -630,20 +718,36 @@ def train_cell(
                 for graph, permutation in zip(
                     collection, cohorts["permutations"][name], strict=True
                 ):
-                    store.register_generators(
-                        graph, conjugate_generators(root_generators[side], permutation)
-                    )
+                    if not config.reuse_relabel_plans:
+                        store.register_generators(
+                            graph, conjugate_generators(root_generators[side], permutation)
+                        )
             record["fourier_generator_source"] = (
                 "verified CFI cycle-flip manifest or explicit graph-verified generators"
             )
             record["fourier_root_branch_backend"] = "dense"
+            record["fourier_relabeling_mode"] = (
+                "transported_permutation_gauges"
+                if config.reuse_relabel_plans
+                else "independent_labelled_plans"
+            )
         preflight_start = perf_counter()
         estimates = []
         for cohort in ("main", "reliability"):
             for first, second in zip(
                 graphs[f"{cohort}_left"], graphs[f"{cohort}_right"], strict=True
             ):
-                estimates.append(_preflight_pair(store, first, second, parameter_bytes))
+                estimates.append(
+                    _preflight_pair(
+                        store,
+                        first,
+                        second,
+                        parameter_bytes,
+                        enforce_device_estimate=not (
+                            config.allow_estimate_over_budget and cuda_cap_set
+                        ),
+                    )
+                )
         record["preprocessing_seconds"] = perf_counter() - preflight_start
         record["preflight_max_device_bytes"] = max(
             item["estimated_device_bytes"] for item in estimates
@@ -653,6 +757,9 @@ def train_cell(
         )
         record["within_preferred_device_budget"] = (
             record["preflight_max_device_bytes"] <= limits.preferred_device_bytes
+        )
+        record["gpu_estimate_override_applied"] = (
+            record["preflight_max_device_bytes"] > limits.hard_device_bytes
         )
         optimizer = torch.optim.Adam(
             model.parameters(),
@@ -678,12 +785,67 @@ def train_cell(
         record["cosine_omits_equal_protected_order"] = omit_order
         epoch_losses = []
         step_count = 0
+        epoch, next_offset, partial_epoch_loss = 0, 0, 0.0
+        training_complete = False
+        binding = {
+            "config": asdict(config),
+            "limits": asdict(limits),
+            "pair_index": pair_index,
+            "root_digests": record["root_digests"],
+            "torch_version": str(torch.__version__),
+            "context": progress_binding or {},
+        }
+        if resume_progress:
+            if progress_path is None:
+                raise ValueError("resuming training requires a progress checkpoint path")
+            from experiments.neural.training_checkpoint import load_training_progress
+
+            saved = load_training_progress(
+                progress_path,
+                binding=binding,
+                model=model,
+                optimizer=optimizer,
+                scheduler=scheduler,
+            )
+            epoch, next_offset = saved["epoch"], saved["next_offset"]
+            partial_epoch_loss = saved["epoch_loss"]
+            epoch_losses, step_count = saved["epoch_losses"], saved["step_count"]
+            training_complete = saved["training_complete"]
+            record["resumed_optimizer_steps"] = step_count
+
+        def save_progress():
+            if progress_path is not None:
+                from experiments.neural.training_checkpoint import save_training_progress
+
+                save_training_progress(
+                    progress_path,
+                    binding=binding,
+                    model=model,
+                    optimizer=optimizer,
+                    scheduler=scheduler,
+                    epoch=epoch,
+                    next_offset=next_offset,
+                    epoch_loss=partial_epoch_loss,
+                    epoch_losses=epoch_losses,
+                    step_count=step_count,
+                    training_complete=training_complete,
+                )
+            if progress_callback is not None:
+                progress_callback(
+                    {
+                        "epoch": epoch,
+                        "next_offset": next_offset,
+                        "optimizer_steps": step_count,
+                        "training_complete": training_complete,
+                    }
+                )
+
         model.train()
         _sync(config.device)
         training_start = perf_counter()
-        for _ in range(config.epochs):
-            epoch_loss = 0.0
-            for offset in range(0, config.relabelings, config.batch_graphs // 2):
+        while epoch < config.epochs and not training_complete:
+            epoch_loss = partial_epoch_loss
+            for offset in range(next_offset, config.relabelings, config.batch_graphs // 2):
                 count = min(config.batch_graphs // 2, config.relabelings - offset)
                 optimizer.zero_grad(set_to_none=False)
                 for index in range(offset, offset + count):
@@ -726,12 +888,20 @@ def train_cell(
                     and torch.cuda.memory_allocated(config.device) > limits.hard_device_bytes
                 ):
                     raise GraphResourceError("observed CUDA allocation exceeds the hard budget")
+                next_offset = offset + count
+                partial_epoch_loss = epoch_loss
+                save_progress()
             epoch_losses.append(epoch_loss / config.relabelings)
-            if epoch_losses[-1] < config.early_stop_loss:
-                break
-            scheduler.step(epoch_losses[-1])
+            early_stop = epoch_losses[-1] < config.early_stop_loss
+            if not early_stop:
+                scheduler.step(epoch_losses[-1])
+            epoch += 1
+            next_offset, partial_epoch_loss = 0, 0.0
+            training_complete = early_stop or epoch == config.epochs
+            save_progress()
         _sync(config.device)
         record["training_seconds"] = perf_counter() - training_start
+        record["training_time_scope"] = "current invocation; excludes work before resume"
         record["epoch_losses"] = epoch_losses
         record["epochs_completed"] = len(epoch_losses)
         record["optimizer_steps"] = step_count
@@ -796,6 +966,8 @@ def train_cell(
                     root=Path(__file__).resolve().parents[2],
                 ),
             }
+            if progress_binding is not None and "source_manifest" in progress_binding:
+                checkpoint["source_manifest"] = progress_binding["source_manifest"]
             with NamedTemporaryFile(dir=destination.parent, suffix=".pt", delete=False) as handle:
                 temporary = Path(handle.name)
             try:
@@ -832,6 +1004,8 @@ def train_cell(
         record["backend_access_seconds"] = store.access_seconds
         record["backend_accesses"] = store.calls
         record["backend_disk_hits"] = store.disk_hits
+        record["backend_resident_hits"] = store.resident_hits
+        record["resident_cpu_plan_bytes"] = store.resident_cpu_bytes
         record["backend_plans"] = store.estimates
         record["elapsed_seconds"] = perf_counter() - start
         record["torch_version"] = torch.__version__
@@ -839,6 +1013,10 @@ def train_cell(
         record["floating_point_note"] = (
             "TF32 disabled; orbital scatter may change rounding with labels"
         )
+        # A view's provider points back to that view. Dropping the store's
+        # strong references first lets collection release its shared CPU/GPU
+        # plans before the next cell begins.
+        store.clear()
         gc.collect()
     return record
 
