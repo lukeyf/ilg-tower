@@ -20,9 +20,19 @@ from experiments.neural.min_depth_protocol import (
 )
 
 
-def make_plan(indices=(0, 110, 263, 333, 354, 380), backbones=("ppgnpp",), seeds=(100,)):
+def make_plan(
+    indices=(0, 110, 263, 333, 354, 380),
+    backbones=("ppgnpp",),
+    seeds=(100,),
+    *,
+    experiment="assigned-depth",
+):
     schedule = load_minimum_schedule()
-    eligible, excluded = assignments(schedule, indices, 3)
+    baseline = experiment == "baseline"
+    if baseline:
+        eligible, excluded = [schedule["pairs"][index] for index in indices], []
+    else:
+        eligible, excluded = assignments(schedule, indices, 3)
     cells = []
     for model in backbones:
         for seed in seeds:
@@ -30,7 +40,7 @@ def make_plan(indices=(0, 110, 263, 333, 354, 380), backbones=("ppgnpp",), seeds
                 config = {
                     "backbone": model,
                     "seed": seed,
-                    "depth": row["minimum_depth"],
+                    "depth": 0 if baseline else row["minimum_depth"],
                     "layers": 5,
                     "hidden_dim": 16,
                     "dtype": "float64",
@@ -44,7 +54,8 @@ def make_plan(indices=(0, 110, 263, 333, 354, 380), backbones=("ppgnpp",), seeds
                     "early_stop_loss": 0.2,
                     "activation_name": "sine",
                     "activation_frequency": 5.0,
-                    "adapter": "general",
+                    "adapter": "root" if baseline else "general",
+                    "backend": "dense" if baseline else "fourier",
                     "normalization": "layernorm",
                     "execution": "streaming",
                 }
@@ -53,7 +64,7 @@ def make_plan(indices=(0, 110, 263, 333, 354, 380), backbones=("ppgnpp",), seeds
                         "pair_index": row["index"],
                         "backbone": model,
                         "seed": seed,
-                        "depth": row["minimum_depth"],
+                        "depth": config["depth"],
                         "config": config,
                     }
                 )
@@ -63,7 +74,8 @@ def make_plan(indices=(0, 110, 263, 333, 354, 380), backbones=("ppgnpp",), seeds
         "pair_indices": list(indices),
         "backbones": list(backbones),
         "seeds": list(seeds),
-        "max_depth": 3,
+        "max_depth": 0 if baseline else 3,
+        "experiment": experiment,
         "excluded_pairs": excluded,
         "cells": cells,
     }
@@ -229,8 +241,9 @@ def test_failures_unreliable_missing_and_ridge_successes_are_not_raw_successes()
     assert not totals["all_assigned_cells_completed"]
 
 
-def test_duplicate_and_wrong_depth_records_rejected():
-    plan = make_plan()
+@pytest.mark.parametrize("experiment", ["assigned-depth", "baseline"])
+def test_duplicate_and_wrong_depth_records_rejected(experiment):
+    plan = make_plan(experiment=experiment)
     record = measurement(plan["cells"][0])
     with pytest.raises(ValueError, match="duplicate measured"):
         summarize_assigned(plan, [record, deepcopy(record)])
@@ -270,8 +283,9 @@ def test_invalid_plans_rejected(change):
 
 
 @pytest.mark.parametrize("change", ["dataset", "decision", "content", "source"])
-def test_inconsistent_or_unbound_records_rejected(change):
-    plan = make_plan()
+@pytest.mark.parametrize("experiment", ["assigned-depth", "baseline"])
+def test_inconsistent_or_unbound_records_rejected(change, experiment):
+    plan = make_plan(experiment=experiment)
     record = measurement(plan["cells"][0])
     if change == "dataset":
         record["dataset_sha256"] = "0" * 64
@@ -413,3 +427,112 @@ def test_mixed_or_missing_configuration_is_disclosed_without_invented_defaults()
     text = render_assigned_markdown(summary)
     assert "width 16/32" in text
     assert "20/unspecified epochs" in text
+
+
+def test_baseline_full_400_all_models_has_only_root_cells_and_no_oracle_credit():
+    plan = make_plan(range(400), ("ppgnpp", "g2n2", "jointilg3"), (100, 200), experiment="baseline")
+    summary = summarize_assigned(plan, [])
+    assert summary["experiment"] == "baseline"
+    assert summary["mode"] == "root_baseline"
+    assert summary["assigned_pair_count"] == summary["requested_pair_count"] == 400
+    assert summary["excluded_pairs"] == []
+    assert summary["total"]["required_cells"] == summary["total"]["missing_cells"] == 2400
+    assert summary["total"]["raw_passed_count"] == 0
+    assert all(row["depth"] == 0 and row["required_cells"] == 400 for row in summary["by_depth"])
+    assert "neither excludes pairs nor supplies learned outcomes" in summary["reporting_note"]
+    rendered = render_assigned_markdown(summary)
+    assert "| Model | r=0 baseline /400 |" in rendered
+    assert "Assigned r=" not in rendered
+    assert "assigned depth" not in rendered
+    assert "pending: 0 passes; 0/800 complete" in rendered
+
+
+def test_baseline_report_complete_seed_scores_and_categories_include_pair354():
+    plan = make_plan(range(400), seeds=(100, 200), experiment="baseline")
+    records = [
+        measurement(cell, separated=cell["pair_index"] != 354 or cell["seed"] == 100)
+        for cell in plan["cells"]
+    ]
+    summary = summarize_assigned(plan, records)
+    rendered = render_assigned_markdown(summary)
+    assert summary["total"]["raw_passed_count"] == 799
+    assert "| PPGN++ | 399.50 ± 0.71 |" in rendered
+    assert "| CFI | 99.50 ± 0.71 |" in rendered
+    assert "excluded: 0" in rendered
+    assert "By BREC paper section, all at r=0:" in rendered
+
+
+def test_baseline_missing_failed_unreliable_measurements_do_not_receive_credit():
+    plan = make_plan((0, 110, 333, 354, 380), experiment="baseline")
+    records = [
+        measurement(plan["cells"][0]),
+        measurement(plan["cells"][1], status="failed"),
+        measurement(plan["cells"][2], reliable=False),
+        measurement(plan["cells"][3], status="resource_limited"),
+    ]
+    summary = summarize_assigned(plan, records)
+    totals = summary["total"]
+    assert totals["raw_passed_count"] == 1
+    assert totals["completed_cells"] == 2
+    assert (
+        totals["missing_cells"] == totals["failed_cells"] == totals["resource_limited_cells"] == 1
+    )
+    assert totals["score_status"] == "incomplete_observations_only"
+    rendered = render_assigned_markdown(summary)
+    assert "subset only: pending: 1 passes; 2/5 complete" in rendered
+    assert "This subset does not establish a /400 score." in rendered
+
+
+def test_baseline_ignores_minimum_depth_and_oracle_layer_bound_for_eligibility():
+    plan = make_plan((263, 354), experiment="baseline")
+    for cell in plan["cells"]:
+        cell["config"]["layers"] = 1
+    summary = summarize_assigned(plan, [])
+    assert summary["assigned_pair_count"] == 2
+    assert summary["excluded_pairs"] == []
+    assert summary["by_depth"][0]["depth"] == 0
+    assert summary["total"]["raw_passed_count"] == 0
+
+
+@pytest.mark.parametrize("change", ["depth", "adapter", "backend", "missing", "excluded", "mode"])
+def test_invalid_baseline_plan_rejected(change):
+    plan = make_plan(experiment="baseline")
+    if change == "depth":
+        plan["cells"][1]["config"]["depth"] = plan["cells"][1]["depth"] = 1
+    elif change == "adapter":
+        plan["cells"][0]["config"]["adapter"] = "general"
+    elif change == "backend":
+        plan["cells"][0]["config"]["backend"] = "fourier"
+    elif change == "missing":
+        plan["cells"].pop()
+    elif change == "excluded":
+        plan["excluded_pairs"] = [{"index": 354, "minimum_depth": 6}]
+    else:
+        plan["experiment"] = "unknown"
+    with pytest.raises(ValueError):
+        summarize_assigned(plan, [])
+
+
+def test_baseline_and_assigned_observations_cannot_be_mixed_even_at_r0():
+    baseline = make_plan((0,), experiment="baseline")
+    assigned = make_plan((0,))
+    with pytest.raises(ValueError, match="configuration mismatch"):
+        summarize_assigned(baseline, [measurement(assigned["cells"][0])])
+    with pytest.raises(ValueError, match="configuration mismatch"):
+        summarize_assigned(assigned, [measurement(baseline["cells"][0])])
+    record = measurement(baseline["cells"][0])
+    record["experiment"] = "assigned-depth"
+    with pytest.raises(ValueError, match="experiment mismatch"):
+        summarize_assigned(baseline, [record])
+    assigned["cells"][0]["config"]["adapter"] = "root"
+    with pytest.raises(ValueError, match="cannot be mixed"):
+        summarize_assigned(assigned, [])
+
+
+def test_missing_experiment_field_preserves_original_assigned_depth_behavior():
+    plan = make_plan()
+    del plan["experiment"]
+    summary = summarize_assigned(plan, [])
+    assert summary["mode"] == "oracle_assigned_minimum_depth"
+    assert summary["assigned_pair_count"] == 5
+    assert summary["excluded_pairs"][0]["index"] == 354

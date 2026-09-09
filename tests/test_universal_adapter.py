@@ -117,6 +117,42 @@ def test_general_handles_disconnected_and_empty_roots():
         torch.testing.assert_close(actual, torch.cat((encoder(root_backend), encoder(top))))
 
 
+@pytest.mark.parametrize("graph", [nx.empty_graph(0), nx.empty_graph(3), nx.path_graph(4)])
+def test_root_mode_returns_one_native_embedding_with_unchanged_gradients(graph):
+    root = indexed(graph)
+    backend = prepared(root, 0)
+    encoder = ContractEncoder(width=16)
+    direct = deepcopy(encoder)
+    model = UniversalLineAdapter(encoder, 0, "root")
+    actual = model(root, backend)
+    expected = direct(backend)
+    assert actual.shape == (16,)
+    assert encoder.calls == 1
+    torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+    weights = torch.arange(16, dtype=torch.float64)
+    (actual * weights).sum().backward()
+    (expected * weights).sum().backward()
+    for parameter, reference in zip(model.parameters(), direct.parameters(), strict=True):
+        torch.testing.assert_close(parameter.grad, reference.grad, rtol=0, atol=0)
+
+
+def test_root_mode_requires_depth_zero_and_validates_provenance_before_encoding():
+    encoder = ContractEncoder()
+    root = indexed(nx.path_graph(4))
+    with pytest.raises(ValueError, match="root mode requires depth zero"):
+        UniversalLineAdapter(encoder, 1, "root")
+    model = UniversalLineAdapter(encoder, 0, "root")
+    backend = prepared(root, 0)
+    for bad, message in (
+        (replace(backend, depth=1), "line depth"),
+        (replace(backend, root_digest="wrong"), "provenance"),
+        (replace(backend, order=5), "order disagrees"),
+    ):
+        with pytest.raises(ValueError, match=message):
+            model(root, bad)
+    assert encoder.calls == 0
+
+
 def test_separate_root_encoder_is_registered_and_receives_gradients():
     graph = indexed(nx.path_graph(4))
     root, top = prepared(graph, 0), prepared(graph, 1)

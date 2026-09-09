@@ -178,13 +178,25 @@ def _checked_manifest(manifest):
     return manifest["sha256"]
 
 
+def _experiment(plan):
+    experiment = plan.get("experiment", "assigned-depth")
+    _require(experiment in ("assigned-depth", "baseline"), "unsupported experiment mode")
+    return experiment
+
+
 def _plan_cells(plan, schedule):
     _require(plan.get("dataset_sha256") == BREC_ARTIFACT_SHA256, "plan dataset mismatch")
     binding = plan.get("schedule_content_sha256")
     if binding is None:
         binding = plan.get("schedule", {}).get("content_sha256")
     _require(binding == schedule["content_sha256"], "plan schedule binding mismatch")
-    eligible, excluded = assignments(schedule, plan["pair_indices"], plan["max_depth"])
+    baseline = _experiment(plan) == "baseline"
+    if baseline:
+        indices = _indices(plan["pair_indices"], "pair indices", maximum=400)
+        eligible = [deepcopy(schedule["pairs"][index]) for index in indices]
+        excluded = []
+    else:
+        eligible, excluded = assignments(schedule, plan["pair_indices"], plan["max_depth"])
     seeds = _indices(plan["seeds"], "seeds")
     backbones = list(plan["backbones"])
     _require(
@@ -209,7 +221,7 @@ def _plan_cells(plan, schedule):
             "plan exclusion reason or depth mismatch",
         )
     expected = {
-        (model, seed, row["index"]): row["minimum_depth"]
+        (model, seed, row["index"]): 0 if baseline else row["minimum_depth"]
         for model in backbones
         for seed in seeds
         for row in eligible
@@ -220,6 +232,14 @@ def _plan_cells(plan, schedule):
         _require(key not in cells, "duplicate planned cell")
         _require(key in expected, "unassigned planned cell")
         _require(cell["config"]["depth"] == expected[key], "wrong assigned depth in plan")
+        if baseline:
+            _require(cell["config"].get("adapter") == "root", "baseline requires root adapter")
+            _require(cell["config"].get("backend") == "dense", "baseline requires dense backend")
+        else:
+            _require(
+                cell["config"].get("adapter") != "root",
+                "root baseline cannot be mixed with assigned-depth measurements",
+            )
         cells[key] = cell
     _require(set(cells) == set(expected), "plan must contain every assigned model/seed/pair cell")
     return cells, eligible, excluded, backbones, seeds
@@ -294,7 +314,7 @@ def _protocol_settings(cells, seeds):
 
 
 def summarize_assigned(plan, records):
-    """Summarize only declared oracle-assigned cells, never missing other depths.
+    """Summarize declared cells from one assigned-depth or root-baseline plan.
 
     Records are ordinary training receipts, with a full config and dataset hash.
     Optional receipt/source hashes are checked; the caller may additionally bind
@@ -307,6 +327,8 @@ def summarize_assigned(plan, records):
         _require(plan["content_sha256"] == content_sha256(plan), "plan content hash mismatch")
     schedule = load_minimum_schedule()
     cells, eligible, excluded, backbones, seeds = _plan_cells(plan, schedule)
+    experiment = _experiment(plan)
+    baseline = experiment == "baseline"
     expected_source = (
         _checked_manifest(plan["source_manifest"]) if "source_manifest" in plan else None
     )
@@ -319,6 +341,8 @@ def summarize_assigned(plan, records):
                 "training record content hash mismatch",
             )
         _require(record.get("dataset_sha256") == BREC_ARTIFACT_SHA256, "record dataset mismatch")
+        if "experiment" in record:
+            _require(record["experiment"] == experiment, "measurement experiment mismatch")
         key = _identity(record)
         _require(key not in observations, "duplicate measured cell")
         _require(key in cells, "measurement is not an assigned cell")
@@ -353,7 +377,7 @@ def summarize_assigned(plan, records):
             keys = [key for key in model_keys if key[1] == seed]
             identity = {"backbone": model, "seed": seed}
             by_model_seed.append({**identity, **_counts(keys, observations)})
-            for depth in sorted({row["minimum_depth"] for row in eligible}):
+            for depth in sorted({cell["config"]["depth"] for cell in cells.values()}):
                 selected = [key for key in keys if cells[key]["config"]["depth"] == depth]
                 by_depth.append({**identity, "depth": depth, **_counts(selected, observations)})
             for family in dict.fromkeys(row["subcategory"] for row in eligible):
@@ -368,7 +392,8 @@ def summarize_assigned(plan, records):
                 )
     result = {
         "schema": SUMMARY_SCHEMA,
-        "mode": "oracle_assigned_minimum_depth",
+        "experiment": experiment,
+        "mode": "root_baseline" if baseline else "oracle_assigned_minimum_depth",
         "dataset_sha256": BREC_ARTIFACT_SHA256,
         "schedule_content_sha256": schedule["content_sha256"],
         "ledger_content_sha256": schedule["ledger_content_sha256"],
@@ -383,7 +408,13 @@ def summarize_assigned(plan, records):
         "by_depth": by_depth,
         "by_family": by_family,
         "reporting_note": (
-            "Measured raw RPC successes at each pair's declared minimum line depth only. "
+            "Measured raw RPC successes at r=0 with a native root-only model on every "
+            "requested pair. The minimum-depth ledger supplies dataset/category metadata "
+            "only; it neither excludes pairs nor supplies learned outcomes. No credit for "
+            "missing, failed, unreliable, or resource-limited measurements. Aggregate counts "
+            "across models/seeds count cells, not distinct BREC pairs."
+            if baseline
+            else "Measured raw RPC successes at each pair's declared minimum line depth only. "
             "No fixed-depth or cumulative score, carry-forward, or credit for excluded, "
             "missing, failed, unreliable, or resource-limited measurements. Aggregate counts "
             "across models/seeds count cells, not distinct BREC pairs. Oracle round bounds "
@@ -404,6 +435,7 @@ def render_assigned_markdown(summary):
 
     import statistics
 
+    baseline = summary.get("mode") == "root_baseline"
     labels = {"ppgnpp": "PPGN++", "g2n2": "G²N²", "jointilg3": "Joint ILG³-3-GNN"}
     models = [row["backbone"] for row in summary["by_model"]]
     seeds = {
@@ -435,7 +467,9 @@ def render_assigned_markdown(summary):
             return f"{values[0]} (one seed)"
         return f"{statistics.mean(values):.2f} ± {statistics.stdev(values):.2f}"
 
-    depths = sorted({0, 1, 2, 3} | {row["depth"] for row in summary["by_depth"]})
+    depths = (
+        [] if baseline else sorted({0, 1, 2, 3} | {row["depth"] for row in summary["by_depth"]})
+    )
     sizes = {
         depth: max(
             (row["required_cells"] for row in summary["by_depth"] if row["depth"] == depth),
@@ -446,7 +480,11 @@ def render_assigned_markdown(summary):
     columns = [f"Assigned r={depth} (n={sizes[depth]})" for depth in depths]
     subset = summary["requested_pair_count"] != 400
     lines = [
-        "Minimum-depth assigned measurements (not a fixed-depth or cumulative BREC score).",
+        (
+            "Native r=0 baseline measurements on every requested pair."
+            if baseline
+            else "Minimum-depth assigned measurements (not a fixed-depth or cumulative BREC score)."
+        ),
         "",
     ]
     protocol = summary["protocol_settings"]
@@ -492,10 +530,11 @@ def render_assigned_markdown(summary):
                 "",
             ]
         )
+    total_label = "r=0 baseline /400" if baseline else "Assigned-depth total /400"
     lines.extend(
         [
-            "| Model | " + " | ".join(columns) + " | Assigned-depth total /400 |",
-            "| --- | " + " | ".join("---:" for _ in columns) + " | ---: |",
+            "| Model | " + " | ".join([*columns, total_label]) + " |",
+            "| --- | " + " | ".join("---:" for _ in range(len(columns) + 1)) + " |",
         ]
     )
     for model in models:
@@ -512,12 +551,17 @@ def render_assigned_markdown(summary):
             "",
             "Completed cohorts show mean raw passes ± sample SD across all declared seeds; "
             "a single seed has no SD. Pending passes and completion counts sum across seeds. "
-            "An em dash denotes no assigned cells.",
+            "An em dash denotes no planned cells.",
             "",
             f"Requested pairs: {summary['requested_pair_count']}; "
             f"assigned: {summary['assigned_pair_count']}; "
             f"excluded: {len(summary['excluded_pairs'])}. "
-            "Excluded pairs receive no measured credit and are not measured failures.",
+            + (
+                "The minimum-depth ledger does not exclude any requested baseline pair "
+                "or supply learned outcomes."
+                if baseline
+                else "Excluded pairs receive no measured credit and are not measured failures."
+            ),
         ]
     )
     if subset:
@@ -532,7 +576,11 @@ def render_assigned_markdown(summary):
     lines.extend(
         [
             "",
-            "By BREC paper section, at each pair's assigned depth:",
+            (
+                "By BREC paper section, all at r=0:"
+                if baseline
+                else "By BREC paper section, at each pair's assigned depth:"
+            ),
             "",
             "| Section | " + " | ".join(labels.get(model, model) for model in models) + " |",
             "| --- | " + " | ".join("---:" for _ in models) + " |",

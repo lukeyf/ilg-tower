@@ -1,10 +1,12 @@
-"""Two general ILG augmentations of an unchanged graph encoder.
+"""ILG augmentations and the unaugmented root graph encoder.
 
 ``connected`` returns ``[encoder(L^r(G)), |V(G)|]`` on nonempty connected
 simple graphs. Root order distinguishes both the Whitney pair and short paths
 that disappear under iteration. ``general`` returns
 ``[encoder_root(G), encoder_top(L^r(G))]`` on arbitrary finite simple graphs.
 Neither mode needs the component ledger used by ``LineGraphAdapter``.
+``root`` evaluates the unchanged encoder on ``G`` at depth zero, returning
+its native embedding without concatenation or an extra order coordinate.
 
 Stable expressivity statements concern a sufficiently expressive encoder
 family, not every trained parameter setting, width, or layer count. Backends
@@ -95,6 +97,8 @@ class UniversalLineAdapter(nn.Module):
     ``root_encoder`` may be supplied at positive depth. At depth zero the
     common encoder runs once and its vector is concatenated with itself;
     a distinct root encoder is therefore rejected at that depth.
+    ``root`` is the unaugmented baseline: it requires depth zero and returns
+    the encoder's single native graph vector.
 
     All backends must carry factory provenance for this exact labelled root
     and depth. Move them and the encoders to the same device before calling.
@@ -106,7 +110,7 @@ class UniversalLineAdapter(nn.Module):
         self,
         encoder: nn.Module,
         depth: int,
-        mode: Literal["connected", "general"] = "connected",
+        mode: Literal["connected", "general", "root"] = "connected",
         *,
         root_encoder: nn.Module | None = None,
     ) -> None:
@@ -115,8 +119,10 @@ class UniversalLineAdapter(nn.Module):
             raise TypeError("encoder must be a torch.nn.Module")
         if type(depth) is not int or depth < 0:
             raise ValueError("depth must be a nonnegative integer")
-        if mode not in ("connected", "general"):
-            raise ValueError("mode must be 'connected' or 'general'")
+        if mode not in ("connected", "general", "root"):
+            raise ValueError("mode must be 'connected', 'general' or 'root'")
+        if mode == "root" and depth != 0:
+            raise ValueError("root mode requires depth zero")
         if root_encoder is not None and not isinstance(root_encoder, nn.Module):
             raise TypeError("root_encoder must be a torch.nn.Module")
         if root_encoder is not None and mode != "general":
@@ -164,6 +170,8 @@ class UniversalLineAdapter(nn.Module):
             raise ValueError("general mode at positive depth needs a root backend")
 
         top_value = _embedding(self.encoder(top_backend))
+        if self.mode == "root":
+            return top_value
         if self.mode == "connected":
             return append_exact_root_order(top_value, root_graph.order)
         if self.depth == 0:

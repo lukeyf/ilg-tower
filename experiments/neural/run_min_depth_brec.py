@@ -1,8 +1,9 @@
-"""Fit each BREC pair only at its certified minimum line depth.
+"""Fit BREC at certified minimum line depths or run a complete root baseline.
 
 This is an oracle-assigned experiment, not an adaptive learned depth search or
 a collection of complete fixed-depth benchmarks. Only measured RPC passes at
-the assigned depth count. Run --plan-only before starting a GPU rental.
+the assigned depth count. The separate --experiment baseline mode evaluates
+every selected pair at r=0 with a native output head. Run --plan-only before a rental.
 """
 
 from __future__ import annotations
@@ -70,11 +71,15 @@ def runner_sources():
 
 
 def build_plan(args, schedule, dataset):
-    eligible, excluded = assignments(schedule, args.pair_indices, args.max_depth)
+    baseline = args.experiment == "baseline"
+    selection_cap = (
+        max(row["minimum_depth"] for row in schedule["pairs"]) if baseline else args.max_depth
+    )
+    eligible, excluded = assignments(schedule, args.pair_indices, selection_cap)
     if not eligible:
         raise ValueError("no selected pair is within the requested line-depth cap")
-    required_layers = max(row["round_upper_bound"] for row in eligible)
-    if args.layers < required_layers:
+    required_layers = 0 if baseline else max(row["round_upper_bound"] for row in eligible)
+    if not baseline and args.layers < required_layers:
         raise ValueError(
             f"selected certificate round bounds require {required_layers} layers; "
             "line depth is not a substitute for neural layers"
@@ -86,14 +91,16 @@ def build_plan(args, schedule, dataset):
         max_orbitals=160_000_000,
     )
     cells = []
-    for row in sorted(eligible, key=lambda item: (item["minimum_depth"], item["index"])):
-        index, depth = row["index"], row["minimum_depth"]
+    for row in sorted(
+        eligible, key=lambda item: (0 if baseline else item["minimum_depth"], item["index"])
+    ):
+        index, depth = row["index"], 0 if baseline else row["minimum_depth"]
         digests = [root_graph_digest(to_indexed_graph(graph)) for graph in dataset[index]]
         for seed in args.seeds:
             for backbone in args.backbones:
                 config = BrecTrainingConfig(
                     backbone=backbone,
-                    adapter="general",
+                    adapter="root" if baseline else "general",
                     depth=depth,
                     seed=seed,
                     hidden_dim=args.hidden_dim,
@@ -131,11 +138,16 @@ def build_plan(args, schedule, dataset):
                 )
     result = {
         "schema": "ilg-brec-minimum-depth-plan-v1",
-        "protocol": "oracle-assigned minimum line depth; no depth escalation or imputed success",
+        "experiment": args.experiment,
+        "protocol": (
+            "root-only baseline; every selected pair measured at r=0 with a native output head"
+            if baseline
+            else "oracle-assigned minimum line depth; no depth escalation or imputed success"
+        ),
         "dataset_sha256": BREC_ARTIFACT_SHA256,
         "schedule_content_sha256": schedule["content_sha256"],
         "ledger_content_sha256": schedule["ledger_content_sha256"],
-        "max_depth": args.max_depth,
+        "max_depth": 0 if baseline else args.max_depth,
         "pair_indices": sorted(args.pair_indices),
         "seeds": args.seeds,
         "backbones": args.backbones,
@@ -144,8 +156,12 @@ def build_plan(args, schedule, dataset):
         "limits": asdict(limits),
         "source_manifest": runner_sources(),
         "torch_version": str(torch.__version__),
-        "layer_policy": "uniform; at least the selected certificate round bounds",
-        "backend_policy": "dense at r<=2; exact Fourier algebra at r=3",
+        "layer_policy": (
+            "uniform baseline layers; no oracle separation prerequisite"
+            if baseline
+            else "uniform; at least the selected certificate round bounds"
+        ),
+        "backend_policy": "dense at r=0" if baseline else "dense at r<=2; exact Fourier at r=3",
     }
     result["content_sha256"] = content_sha256(result)
     return result
@@ -274,10 +290,13 @@ def execute_plan(
                 dataset_sha256=plan["dataset_sha256"],
                 source_manifest=plan["source_manifest"],
                 schedule_content_sha256=plan["schedule_content_sha256"],
-                assigned_minimum_depth=cell["depth"],
+                experiment=plan.get("experiment", "assigned-depth"),
+                evaluation_line_depth=cell["depth"],
                 runtime=runtime_metadata(),
                 attempt=folder.name,
             )
+            if plan.get("experiment", "assigned-depth") == "assigned-depth":
+                result["assigned_minimum_depth"] = cell["depth"]
             atomic_write_json(folder / "result.json", result)
             retained = _checked_json(folder / "result.json")
             _check_result(retained, plan, cell, folder)
@@ -307,6 +326,12 @@ def execute_plan(
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--experiment",
+        choices=("assigned-depth", "baseline"),
+        default="assigned-depth",
+        help="baseline evaluates all selected pairs at r=0 with a native output head",
+    )
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--artifact", type=Path, default=BREC_DEFAULT_PATH)
     parser.add_argument("--schedule", type=Path, default=DEFAULT_SCHEDULE)
@@ -314,7 +339,13 @@ def main(argv=None):
     parser.add_argument("--pair-indices", type=int, nargs="+", default=list(range(400)))
     parser.add_argument("--backbones", choices=MODELS, nargs="+", default=list(MODELS))
     parser.add_argument("--seeds", type=int, nargs="+", default=list(BREC_SEEDS))
-    parser.add_argument("--max-depth", type=int, choices=range(4), default=3)
+    parser.add_argument(
+        "--max-depth",
+        type=int,
+        choices=range(4),
+        default=3,
+        help="line-depth cap for assigned-depth mode; baseline always evaluates r=0",
+    )
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--hidden-dim", type=int, default=16)
     parser.add_argument("--layers", type=int, default=5)

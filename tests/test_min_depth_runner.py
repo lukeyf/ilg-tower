@@ -65,8 +65,9 @@ def test_reused_fourier_plans_train_like_independent_relabels(backbone, tmp_path
 
 
 @pytest.mark.parametrize("backbone", runner.MODELS)
-def test_real_training_resumes_after_an_optimizer_batch(backbone, tmp_path):
-    selected = config(backbone, backend="dense", depth=1)
+@pytest.mark.parametrize("adapter,depth", [("general", 1), ("root", 0)])
+def test_real_training_resumes_after_an_optimizer_batch(backbone, adapter, depth, tmp_path):
+    selected = config(backbone, backend="dense", depth=depth, adapter=adapter)
     common = dict(pair_index=0, config=selected, cache_dir=tmp_path / "plans")
     full = train_cell(*roots(), checkpoint_path=tmp_path / "full.pt", **common)
     assert full["status"] == "completed", full
@@ -289,3 +290,72 @@ def test_empty_attempt_creation_can_resume(fake_dataset, tmp_path):
     assert runner.main([*args, "--resume"]) == 0
     assert (folder / "binding.json").is_file()
     assert json.loads((folder / "result.json").read_text())["status"] == "completed"
+
+
+def test_baseline_plan_covers_all_pairs_without_oracle_filtering(fake_dataset, tmp_path):
+    assert (
+        runner.main(
+            [
+                "--output-dir",
+                str(tmp_path),
+                "--experiment",
+                "baseline",
+                "--plan-only",
+                "--device",
+                "cpu",
+                "--seeds",
+                "100",
+                "--layers",
+                "4",
+            ]
+        )
+        == 0
+    )
+    plan = json.loads((tmp_path / "plan.json").read_text())
+    assert plan["experiment"] == "baseline"
+    assert plan["max_depth"] == 0
+    assert plan["excluded_pairs"] == []
+    assert len(plan["cells"]) == 1200
+    for model in runner.MODELS:
+        cells = [cell for cell in plan["cells"] if cell["backbone"] == model]
+        assert {cell["pair_index"] for cell in cells} == set(range(400))
+        assert all(cell["depth"] == 0 for cell in cells)
+        assert all(cell["config"]["adapter"] == "root" for cell in cells)
+        assert all(cell["config"]["output_dim"] == 16 for cell in cells)
+        assert all(cell["config"]["backend"] == "dense" for cell in cells)
+    summary = json.loads((tmp_path / "summary.json").read_text())
+    assert summary["total"]["missing_cells"] == 1200
+    assert summary["total"]["raw_passed_count"] == 0
+
+
+@pytest.mark.parametrize("backbone", runner.MODELS)
+def test_baseline_cli_trains_and_resumes_an_oracle_excluded_pair(
+    fake_dataset,
+    tmp_path,
+    backbone,
+):
+    args = [
+        *small_cli(tmp_path),
+        "--experiment",
+        "baseline",
+        "--backbones",
+        backbone,
+        "--pair-indices",
+        "354",
+    ]
+    assert runner.main(args) == 0
+    assert runner.main([*args, "--resume"]) == 0
+    receipt = next((tmp_path / "out/cells").glob("*/attempt-0001/result.json"))
+    record = json.loads(receipt.read_text())
+    assert record["experiment"] == "baseline"
+    assert record["evaluation_line_depth"] == record["config"]["depth"] == 0
+    assert "assigned_minimum_depth" not in record
+    assert record["config"]["adapter"] == "root"
+    assert torch.tensor(record["embeddings"]["main_left"]).shape == (2, 16)
+
+
+def test_resume_cannot_mix_baseline_and_assigned_experiments(fake_dataset, tmp_path):
+    args = [*small_cli(tmp_path), "--plan-only"]
+    assert runner.main(args) == 0
+    with pytest.raises(ValueError, match="resume plan differs"):
+        runner.main([*args, "--resume", "--experiment", "baseline"])

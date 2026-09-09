@@ -1,10 +1,17 @@
 # BREC training at the required line depth
 
 The production entry point is `experiments.neural.run_min_depth_brec`. Each
-model trains a fresh network for each pair and seed, **only at that pair's
+model trains a fresh network for each pair and seed. In the default
+`--experiment assigned-depth` mode, training occurs **only at that pair's
 certified minimum line depth**. It never reruns an already assigned pair at a
 higher depth, escalates after a learned failure, or counts a theoretical
 certificate as a learned success.
+
+The separate `--experiment baseline` mode runs **all 400 pairs at r=0** for
+each backbone, including pair 354. It supplies the unaugmented controls and
+has the same optimizer-batch checkpoints, resume checks and measured-only
+reporting as the assigned-depth experiment. `--max-depth` applies only to the
+assigned-depth mode; it does not filter baseline pairs.
 
 | Assigned line depth | Pairs | Cohort |
 | --- | ---: | --- |
@@ -33,7 +40,7 @@ remain explicit. Small-sample smoke runs are labelled noncanonical.
 | Choice | Default |
 | --- | --- |
 | Backbones | PPGN++, G²N², native joint ILG^r-3-GNN |
-| Adapter | General root-and-top adapter, with shared encoder parameters |
+| Adapter | Shared root-and-top in assigned-depth mode; native root in baseline mode |
 | Width / layers | 16 / 5 |
 | Activation / normalization | sin(5x) / LayerNorm |
 | Precision | FP64 model states, parameters and loss; TF32 disabled |
@@ -47,7 +54,7 @@ remain explicit. Small-sample smoke runs are labelled noncanonical.
 
 Five neural layers remove a known finite-round obstruction: root-level pairs
 263, 275, 280, 282, 290 and 298 need five certified refinement rounds. Moving
-them to a higher line depth would change this experiment. The runner rejects
+them to a higher line depth would change this experiment. Assigned-depth mode rejects
 a layer count below the selected certificates' round bounds. This check does
 not guarantee that finite-width training learns every exact distinction.
 
@@ -73,6 +80,28 @@ PyTorch version when resuming. Obtain the pinned BREC file using the
 [existing download instructions](BREC_NEURAL_RUNBOOK.md#run-commands).
 The default location is `.cache/brec/brec_nonGNN.npy`; `--artifact PATH` accepts
 another location and still verifies the file hash.
+
+For a full r=0 baseline on all three backbones, run:
+
+```sh
+python -u -m experiments.neural.run_min_depth_brec \
+  --experiment baseline --output-dir results/brec-root-baseline-v1
+```
+
+This schedules **12,000 cells**: 400 pairs × 3 models × 10 seeds. Add
+`--backbones ppgnpp` for PPGN++ only, or `--plan-only` to inspect the plan without
+training. Resume by repeating the same command with `--resume`. Keep baseline
+and assigned-depth outputs in different directories; their configurations and
+results cannot be mixed.
+
+The baseline uses a native 16-dimensional root embedding. It retains width
+16, five layers, sin(5x), LayerNorm, FP64 and the same BREC training/RPC schedule
+as the augmented experiment. It is a baseline of these configured backbones,
+not a reproduction of each paper's published hyperparameters. The general
+adapter instead has a shared eight-output encoder on the root and top branch;
+at r=0 it duplicates that vector. Thus the native baseline and adapter control
+have different readout parameter counts, which the receipts record. The
+baseline report provides one r=0 score column and the BREC section breakdown.
 
 Create and inspect the full plan before renting a GPU; this needs no CUDA:
 
@@ -184,8 +213,17 @@ five-layer A800 training and learned BREC scores remain to be measured.
 
 ## Local verification
 
+The [root-baseline validation](../publication/evidence/root_baseline_runner_v1/validation.json)
+adds 240 passing regression tests, the complete 12,000-cell plan, and nine
+successful real-data CPU cells: all three models on pairs 0, 345 and 354 at
+r=0. These baseline smoke cells retain width 16 and five layers but use one
+epoch and two relabelings; they are not benchmark scores. Repeating the run
+with `--resume` preserved all nine completed receipts. Native root outputs and
+parameter gradients were checked against the independent canonical encoders.
+
 The [final regression receipt](../publication/evidence/min_depth_runner_v1/local_validation.json)
-records **454 passing tests and 12 CUDA skips**, plus a checked full production
+for the preceding assigned-depth version records **454 passing tests and 12 CUDA skips**,
+plus a checked full production
 plan. Three independent reviews covered depth assignment/reporting, exact
 relabel transport and plan lifetimes, and interrupted optimizer-state recovery.
 Resume checks matched uninterrupted CPU weights and predictions exactly for

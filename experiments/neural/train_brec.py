@@ -134,8 +134,11 @@ class BrecTrainingConfig:
         ) or self.adapter not in (
             "general",
             "connected",
+            "root",
         ):
             raise ValueError("unsupported backbone or adapter")
+        if self.adapter == "root" and self.depth != 0:
+            raise ValueError("root adapter requires depth zero")
         if self.backend not in ("dense", "orbital", "fourier") or self.dtype not in (
             "float32",
             "float64",
@@ -264,7 +267,11 @@ def backbone_label(name: str) -> str:
 
 
 def make_model(config: BrecTrainingConfig) -> UniversalLineAdapter:
-    dimension = config.output_dim // 2 if config.adapter == "general" else config.output_dim - 1
+    dimension = {
+        "general": config.output_dim // 2,
+        "connected": config.output_dim - 1,
+        "root": config.output_dim,
+    }[config.adapter]
     encoder_type = {
         "ppgnpp": PPGNPlusPlusEncoder,
         "g2n2": G2N2Encoder,
@@ -1057,7 +1064,7 @@ def main(argv=None) -> int:
         choices=["ppgnpp", "g2n2", "cospppgnpp", "jointilg3"],
         default=["ppgnpp", "g2n2"],
     )
-    parser.add_argument("--adapter", choices=["general", "connected"], default="general")
+    parser.add_argument("--adapter", choices=["general", "connected", "root"], default="general")
     parser.add_argument("--backend", choices=["orbital", "dense", "fourier"], default="orbital")
     parser.add_argument(
         "--orbital-preparation", choices=["root_lifted", "predecessor"], default="root_lifted"

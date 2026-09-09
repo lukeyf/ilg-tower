@@ -22,7 +22,7 @@ from experiments.neural.train_brec import (  # noqa: E402
     training_loss,
 )
 from ilg_tower.graphs import IndexedGraph  # noqa: E402
-from ilg_tower.neural.matrix_backend import MatrixBackendLimits  # noqa: E402
+from ilg_tower.neural.matrix_backend import MatrixBackendLimits, build_line_backend  # noqa: E402
 
 
 def _graph(order=4, triangle=False):
@@ -236,13 +236,74 @@ def test_connected_output_keeps_order_but_loss_can_omit_it(tmp_path):
 def test_default_model_dimension_contract_and_fresh_parameters():
     general = make_model(_config())
     connected = make_model(_config(adapter="connected"))
+    root = make_model(_config(adapter="root"))
     assert general.encoder.output_dim == 8
     assert connected.encoder.output_dim == 15
+    assert root.encoder.output_dim == 16
     fresh = make_model(_config())
     assert all(
         first is not second
         for first, second in zip(general.parameters(), fresh.parameters(), strict=True)
     )
+
+
+@pytest.mark.parametrize("backbone", ["ppgnpp", "g2n2", "jointilg3"])
+@pytest.mark.parametrize("execution", ["canonical", "streaming"])
+def test_native_root_baseline_matches_independent_encoder_output_and_gradients(backbone, execution):
+    config = _config(
+        backbone=backbone,
+        adapter="root",
+        output_dim=16,
+        execution=execution,
+        activation_name="sine",
+        activation_frequency=5,
+        streaming_row_chunk_size=5,
+    )
+    torch.manual_seed(301)
+    model = make_model(config)
+    native = model.encoder.encoder if execution == "streaming" else model.encoder
+    reference = deepcopy(native)
+    assert native.output_dim == 16
+    root = _graph()
+    backend = build_line_backend(root, depth=0, kind="dense")
+    actual, expected = model(root, backend), reference(backend)
+    assert actual.shape == expected.shape == (16,)
+    torch.testing.assert_close(actual, expected, rtol=1e-10, atol=1e-10)
+    weights = torch.linspace(-1, 1, 16, dtype=torch.float64)
+    (actual * weights).sum().backward()
+    (expected * weights).sum().backward()
+    for parameter, direct in zip(model.parameters(), reference.parameters(), strict=True):
+        assert (parameter.grad is None) == (direct.grad is None)
+        if parameter.grad is not None:
+            torch.testing.assert_close(parameter.grad, direct.grad, rtol=1e-8, atol=1e-9)
+
+
+def test_native_root_baseline_rejects_positive_line_depth():
+    with pytest.raises(ValueError, match="root adapter requires depth zero"):
+        _config(adapter="root", depth=1)
+
+
+@pytest.mark.parametrize("backbone", ["ppgnpp", "g2n2", "jointilg3"])
+def test_native_root_baseline_completes_real_training_and_reliability(backbone, tmp_path):
+    result = train_cell(
+        _graph(),
+        _graph(triangle=True),
+        pair_index=0,
+        config=_config(
+            backbone=backbone,
+            adapter="root",
+            execution="streaming",
+            reuse_relabel_plans=True,
+            activation_name="sine",
+            activation_frequency=5,
+        ),
+        cache_dir=tmp_path,
+    )
+    assert result["status"] == "completed", result.get("error")
+    assert result["optimizer_steps"] == 1
+    assert result["raw_rpc"]["main"]["dimension"] == 16
+    assert result["raw_rpc"]["reliability"]["dimension"] == 16
+    assert not result["cosine_omits_equal_protected_order"]
 
 
 def test_corrupt_cache_is_a_failed_cell_not_silently_rebuilt(tmp_path):
