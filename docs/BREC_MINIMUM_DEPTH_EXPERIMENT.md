@@ -1,5 +1,8 @@
 # BREC training at the required line depth
 
+For the ordered rental checks, production commands, monitoring, recovery and
+final reporting procedure, follow the [experiment execution plan](EXPERIMENT_EXECUTION_PLAN.md).
+
 The production entry point is `experiments.neural.run_min_depth_brec`. Each
 model trains a fresh network for each pair and seed. In the default
 `--experiment assigned-depth` mode, training occurs **only at that pair's
