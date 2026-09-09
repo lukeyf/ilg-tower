@@ -1,0 +1,4 @@
+..........{"g2_cuda_repeated_forward": {"backend": "dense", "repeat_max_absolute_difference": 0.0, "repeat_max_relative_l2_difference": 0.0, "repeats_bitwise_equal": true}}
+...{"g2_cuda_repeated_forward": {"backend": "fourier", "repeat_max_absolute_difference": 0.0, "repeat_max_relative_l2_difference": 0.0, "repeats_bitwise_equal": true}}
+..
+15 passed in 4.06s

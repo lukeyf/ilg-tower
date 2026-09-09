@@ -1,0 +1,578 @@
+Timeout (0:01:00)!
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/matrix_backend.py", line 518 in __init__
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/fourier_backend.py", line 262 in __init__
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/fourier_backend.py", line 647 in _load
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/fourier_backend.py", line 696 in build_fourier_backend
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/train_brec.py", line 375 in load
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/train_brec.py", line 409 in branches
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 175 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 59 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 86 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 111 in ppgn_layer_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 272 in _layer_forward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 303 in _forward_summaries
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 360 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 596 in apply
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 523 in execute_streaming
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 536 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789 in _call_impl
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778 in _wrapped_call_impl
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/universal_adapter.py", line 166 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789 in _call_impl
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778 in _wrapped_call_impl
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 199 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 59 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 71 in _producer
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 96 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 111 in ppgn_layer_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 272 in _layer_forward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 303 in _forward_summaries
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 360 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 596 in apply
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 523 in execute_streaming
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 536 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789 in _call_impl
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778 in _wrapped_call_impl
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/universal_adapter.py", line 166 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789 in _call_impl
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778 in _wrapped_call_impl
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 199 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/fourier_backend.py", line 402 in _block_product
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/fourier_backend.py", line 207 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 596 in apply
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/fourier_backend.py", line 431 in matmul
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 201 in product_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 97 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 111 in ppgn_layer_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 272 in _layer_forward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 303 in _forward_summaries
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 360 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 596 in apply
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 523 in execute_streaming
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 536 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789 in _call_impl
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778 in _wrapped_call_impl
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/universal_adapter.py", line 166 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789 in _call_impl
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778 in _wrapped_call_impl
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 199 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 65 in _index
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 110 in transpose_indices
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 69 in _producer
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 95 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 111 in ppgn_layer_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 272 in _layer_forward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 303 in _forward_summaries
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 360 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 596 in apply
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 523 in execute_streaming
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 536 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789 in _call_impl
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778 in _wrapped_call_impl
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/universal_adapter.py", line 166 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789 in _call_impl
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778 in _wrapped_call_impl
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 200 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 59 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 71 in _producer
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 96 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 111 in ppgn_layer_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 272 in _layer_forward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 303 in _forward_summaries
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 360 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 596 in apply
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 523 in execute_streaming
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 536 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789 in _call_impl
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778 in _wrapped_call_impl
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/universal_adapter.py", line 166 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789 in _call_impl
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778 in _wrapped_call_impl
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 200 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 58 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 100 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 111 in ppgn_layer_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 272 in _layer_forward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 303 in _forward_summaries
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 360 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 596 in apply
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 523 in execute_streaming
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 536 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789 in _call_impl
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778 in _wrapped_call_impl
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/universal_adapter.py", line 166 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789 in _call_impl
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778 in _wrapped_call_impl
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 200 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 65 in _index
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 110 in transpose_indices
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 69 in _producer
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 95 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 111 in ppgn_layer_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 272 in _layer_forward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 317 in _prefix
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 401 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/fourier_backend.py", line 401 in _block_product
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/fourier_backend.py", line 207 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 596 in apply
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/fourier_backend.py", line 431 in matmul
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 201 in product_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 97 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 111 in ppgn_layer_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 272 in _layer_forward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 317 in _prefix
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 401 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 58 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 71 in _producer
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 194 in ppgn_layer_vjp
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 419 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 65 in _index
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 110 in transpose_indices
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 130 in _producer_vjp
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 212 in ppgn_layer_vjp
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 419 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 58 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 71 in _producer
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 194 in ppgn_layer_vjp
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 419 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 58 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 100 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 111 in ppgn_layer_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 272 in _layer_forward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 317 in _prefix
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 401 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 58 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 71 in _producer
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 96 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 162 in ppgn_layer_vjp
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 419 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/fourier_backend.py", line 411 in _block_gradients
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/fourier_backend.py", line 216 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 530 in grad
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 222 in product_vjp
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 210 in ppgn_layer_vjp
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 419 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 58 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 71 in _producer
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 194 in ppgn_layer_vjp
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 419 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 59 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 71 in _producer
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 96 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 111 in ppgn_layer_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 272 in _layer_forward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 317 in _prefix
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 401 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 59 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 71 in _producer
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 195 in ppgn_layer_vjp
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 419 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 65 in _index
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 110 in transpose_indices
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 130 in _producer_vjp
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 212 in ppgn_layer_vjp
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 419 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 58 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 71 in _producer
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 95 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 162 in ppgn_layer_vjp
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 419 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 65 in _index
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 110 in transpose_indices
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 130 in _producer_vjp
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 212 in ppgn_layer_vjp
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 419 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 58 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 131 in _producer_vjp
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 224 in ppgn_layer_vjp
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 419 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 58 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 100 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 111 in ppgn_layer_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 272 in _layer_forward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 317 in _prefix
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 401 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 65 in _index
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 110 in transpose_indices
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 69 in _producer
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 95 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 111 in ppgn_layer_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 272 in _layer_forward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 317 in _prefix
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 401 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/fourier_backend.py", line 401 in _block_product
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/fourier_backend.py", line 207 in forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 596 in apply
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/fourier_backend.py", line 431 in matmul
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_ops.py", line 201 in product_forward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 97 in _ppgn_accumulator
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 162 in ppgn_layer_vjp
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 419 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>
+Timeout (0:01:00)!
+Thread 0x00007fb73d05d640 (most recent call first):
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 58 in _selected
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 131 in _producer_vjp
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 224 in ppgn_layer_vjp
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124 in decorate_context
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/src/ilg_tower/neural/streaming_executor.py", line 419 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 623 in wrapper
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/function.py", line 317 in apply
+
+Thread 0x00007fbf7c171740 (most recent call first):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/graph.py", line 882 in _engine_run_backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/autograd/__init__.py", line 379 in backward
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/_tensor.py", line 631 in backward
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 221 in benchmark_cell
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 464 in main
+  File "/root/autodl-tmp/ilg-streaming-cached-v1/experiments/neural/benchmark_backbones.py", line 496 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 229 in run_module
+  File "<string>", line 1 in <module>

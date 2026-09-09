@@ -1,0 +1,11 @@
+{
+  "observed_utc": "2026-09-09T13:50:54.201192+00:00",
+  "python": "3.12.3",
+  "torch": "2.12.1+cu130",
+  "cuda_runtime": "13.0",
+  "torch_total_memory_bytes": 89173131264,
+  "torch_total_memory_provenance": "queried before launching this probe",
+  "nvidia_smi": "NVIDIA RTX 6000D, 595.71.05, 85651 MiB",
+  "driver_sha256": "5d279d44322071442702be13e1b4241260d7b4a74bc47fcabee70850eadafc53",
+  "scope": "new RTX6000D machine; prior completed cells were on RTX PRO6000"
+}

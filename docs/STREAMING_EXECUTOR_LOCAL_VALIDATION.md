@@ -1,7 +1,8 @@
 # Local streaming executor and precision verification
 
-9 September 2026. Local CPU implementation and verification; no GPU rental or
-CUDA measurement is part of this work.
+9 September 2026. This report records the local CPU implementation and
+verification. Subsequent CUDA measurements and the updated execution settings
+are recorded in [GPU validation](STREAMING_EXECUTOR_GPU_VALIDATION.md).
 
 The channel-streaming executor now supports PPGN++, G²N² and the native sine
 ILG^r-3-GNN, with the existing root/top adapter. It keeps the chosen graph,
@@ -72,7 +73,7 @@ more stripe scratch than the earlier four-stripe design. Its planning proxy
 reserves three full states, ten product stripes, and the backend workspace
 (including four additional packed stripes for Fourier), plus node/tile buffers
 and small summaries. For pair 345, q=150,770,480, stripe width one and row tile
-4,096, the [current projection](../publication/evidence/streaming_executor_cpu_v1/p345_memory_projection.json)
+4,096, the [original CPU projection](../publication/evidence/streaming_executor_cpu_v1/p345_memory_projection.json)
 is:
 
 | Model/state setting | One-graph array proxy |
@@ -84,10 +85,10 @@ is:
 
 GB means 10^9 bytes. The proxy applies to the runner's uniform-width models;
 custom branch or hidden widths need separate accounting. Parameters and Adam
-storage are added by the runner's pair preflight. Actual CUDA overhead and
-kernel speed remain to be measured. A 96 GB target for width 16 FP64 is now
-supported by an implementation and local buffer-lifetime evidence, while a
-successful hard-case GPU step remains outstanding.
+storage are added by the runner's pair preflight. This historical projection
+predates the resident CUDA metadata cache and the larger GPU row tile. See
+[GPU validation](STREAMING_EXECUTOR_GPU_VALIDATION.md) for the subsequent
+complete-step measurements; this CPU proxy is not a measured allocator bound.
 
 ## Numerical interpretation
 
@@ -164,8 +165,7 @@ ReLU execution remains the default. Streaming owns its layer-recomputation
 schedule, so `checkpoint_layers` does not add resident layer checkpoints.
 Saved configurations and source manifests identify the selected executor.
 
-The first future GPU probe should be a bounded pair-345 cost run, after a
-machine is available:
+The bounded pair-345 GPU cost run uses these settings:
 
 ```sh
 PYTHONPATH=src python -m experiments.neural.benchmark_backbones \
@@ -173,13 +173,17 @@ PYTHONPATH=src python -m experiments.neural.benchmark_backbones \
   --backends fourier --device cuda --dtype float64 --loss-dtype float64 \
   --hidden-dim 16 --layers 4 --normalization layernorm \
   --execution streaming --activation-name sine --activation-frequency 5 \
-  --streaming-row-chunk-size 65536 --streaming-channel-chunk-size 1 \
-  --pair-gradient-replay --max-orbitals 160000000 --cpu-plan-gb 64 \
+  --streaming-row-chunk-size 1048576 --streaming-channel-chunk-size 1 \
+  --fourier-transform-chunk-entries 4194304 --fourier-product-channel-chunk 1 \
+  --max-orbitals 160000000 --cpu-plan-gb 64 \
   --preferred-device-gb 80 --hard-device-gb 96 --warmup 0 --repeats 1 \
   --output results/p345-streaming-fp64-cost.json
 ```
 
-The same flags are available for G²N² and joint ILG-GNN. This command is a
+The same flags are available for G²N² and joint ILG-GNN. Outer pair-gradient
+replay is omitted: the streaming encoder already releases its large forward
+states, and an extra replay adds work and an unnecessarily strict repeated
+forward equality check. This command is a
 complete-step capacity probe, not the full relabeling/training schedule. The
 existing CUDA allocator cap remains enforced. Long-run structural-plan cache
 reuse/I/O is still a separate practical issue; the executor does not remove
