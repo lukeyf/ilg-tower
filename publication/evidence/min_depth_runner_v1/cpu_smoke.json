@@ -3025,9 +3025,8 @@
       "training_seconds": 3.3511139579932205
     }
   ],
-  "command": "python -m experiments.neural.run_min_depth_brec --output-dir results/min-depth-runner-cpu-smoke-final-v1 --device cpu --pair-indices 0 110 380 333 --seeds 100 --hidden-dim 3 --epochs 1 --relabelings 2 --batch-graphs 2",
   "completed_cells": 12,
-  "content_sha256": "db4f365d5a47040dcb74ea26ca8b328862390775dea8ffe13a0a40342d3bb421",
+  "content_sha256": "344b3bfd99acffae4d6f67b9a350a0332b82234955cd487bf8fb0a6392aaf746",
   "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
   "limitations": [
     "Noncanonical smoke: width 3, one epoch, two relabelings; RPC flags are diagnostics, not benchmark results.",
@@ -3036,6 +3035,49 @@
     "Original model weights and resumable checkpoints remain in the ignored local results directory; these compact receipts cannot resume training."
   ],
   "original_plan_content_sha256": "b96fc816cb9f42e705f0c70ad7bfcb4445da518d801f0ee4d6053a7985965ddb",
+  "process": {
+    "command": [
+      "/opt/miniconda3/bin/python",
+      "-u",
+      "-m",
+      "experiments.neural.run_min_depth_brec",
+      "--output-dir",
+      "results/min-depth-runner-cpu-smoke-final-v1",
+      "--cache-dir",
+      ".cache/min-depth-runner-cpu-smoke-final-v1",
+      "--device",
+      "cpu",
+      "--pair-indices",
+      "0",
+      "110",
+      "380",
+      "333",
+      "--seeds",
+      "100",
+      "--backbones",
+      "ppgnpp",
+      "g2n2",
+      "jointilg3",
+      "--hidden-dim",
+      "3",
+      "--layers",
+      "5",
+      "--epochs",
+      "1",
+      "--relabelings",
+      "2",
+      "--batch-graphs",
+      "2"
+    ],
+    "content_sha256": "abc6125c3f5ed4c77cebf38460ff98bf8656ee547c27a8dec817bd572e39a3f6",
+    "elapsed_seconds": 268.5661914170196,
+    "environment": {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    },
+    "exit_code": 0,
+    "reason": "finished"
+  },
   "schedule_content_sha256": "e448d87f043828d531ee56bc910e345d66171649c03f02feba9deaed00b6bf4e",
   "schema": "ilg-tower-minimum-depth-runner-cpu-smoke-v1",
   "source_manifest": {
