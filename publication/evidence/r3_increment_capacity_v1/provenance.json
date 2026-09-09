@@ -1,0 +1,103 @@
+{
+  "schema": "ilg-r3-increment-capacity-review-v1",
+  "review_date": "2026-09-09",
+  "git_head": "ff27b715956fc5de3edf30881ab430c00de188d5",
+  "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
+  "cohort_count": 39,
+  "scope": "Read-only join of retained minimum-depth certificates, exact carrier-size census, full-root orbital CPU preparation and cycle-Fourier preflights. No fresh WL calculation, plan construction, training, or GPU measurement.",
+  "index_convention": "Zero-based BREC pair indices.",
+  "representation_policy": "Use prepared full-root orbital plans for the 20 pairs where both sides were prepared; use the smallest retained cycle Fourier preflight by maximum side Q_A for the other 19. This is a planning selection, not a runtime or globally optimal compression claim.",
+  "memory_units": "Decimal GB = 10^9 bytes. CSV memory columns are one feature state on one graph only, excluding all other allocations; they are not training peaks.",
+  "historical_provenance": "The minimum-depth evidence binds recorded historical source/backbone manifests. Current sources differ. Reviewed certificate content/dataset bindings remain consistent under their historical identities; this report does not claim a fresh rebuild against the current backbone manifest.",
+  "sources": [
+    {
+      "path": "experiments/neural/line_depth_size_census.json",
+      "sha256": "411054b9b1dba9fded2037e303906da13f56e627f9f45b16900fc146fea5edc8"
+    },
+    {
+      "path": "experiments/neural/orbital_gnn_r3_preflight.json",
+      "sha256": "fa0d931c53b778c6e88dd5dbbc9d0316a8054a9cea231b8f0bb81bc68117fc7e"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_bitset_tiled/pair341/pairs/pair_000341.json",
+      "sha256": "6e33e868bb0f86e1dc4ed9ad241d40a365c2ba65ef4dd7f9d02039c695c11963"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_bitset_tiled/pair352/pairs/pair_000352.json",
+      "sha256": "967bc186cb3d39816dd7750839337b87354a99ea941b8959f61bf41e30c99d2f"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_packed_vector_v2/pair345_run2/pairs/pair_000345.json",
+      "sha256": "642b1c34604d26e6904e55a5e3fc272b15e37bcb4354d5c62ab7fe15656147cd"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_76a44e45/pair326/pairs/pair_000326.json",
+      "sha256": "edf426a0c4bc33d128999b25b9186d98908bc570d3dcd8a74867489983c6ef4f"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_76a44e45/pair339/pairs/pair_000339.json",
+      "sha256": "e16a24cf82dfcd7768c169185864428e72b9e5f52bca5d2f887a944670ad6e0c"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_current/pair334/pairs/pair_000334.json",
+      "sha256": "746d0503562a525bb9953d8c0d0126f261cd68083a2dcd59c8517f179d13bfc8"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_current/pair335/pairs/pair_000335.json",
+      "sha256": "e9b62c48a0e32a1384304a4a61ca66249327a301baee60e725d624fe1b7bf3df"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_current/pair337_large_affine/pairs/pair_000337.json",
+      "sha256": "b8ca6cd11675c3cf8931f95364c9d4421428fd0eaa9774927f28f5893abada55"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_current/pair344_post_pipeline/pairs/pair_000344.json",
+      "sha256": "7f4190e05baafa24a166a6d714d6026920044778ed40ba36c1f3aeb3f1e14034"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_current/pairs329_331/pairs/pair_000329.json",
+      "sha256": "3eadffbfadc35f4f135de88d4849b52334c43426d7a8b9767affd0d7684a3ad8"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_current/pairs330_346/pairs/pair_000330.json",
+      "sha256": "23a551514b67fe0832cb6f118734ec696e58e7a62275833657c0a1ca47633d6c"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_current/pairs338_340/pairs/pair_000338.json",
+      "sha256": "95709a976382ed31e6fbe0cdb6ec61937d88c0eb151e8f394e8b73fe3f708b9f"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_current/pairs338_340/pairs/pair_000340.json",
+      "sha256": "1409266a31b3c6eea3864e8bcd0be51f382a7bcb3b8bd8321996b81243dbccbf"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_current/pairs349_351/pairs/pair_000349.json",
+      "sha256": "bc7d142404deb4bb437c4f5cffd1d1d5ddd98581297cc4318b9bd5efb3d80f91"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_parallel_init/pair342/pairs/pair_000342.json",
+      "sha256": "b9c0b0aefff8111f5af3f8bf6b8ab84738ba41fa767409ad14a632f15632e52f"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_parallel_kernels/pair324/pairs/pair_000324.json",
+      "sha256": "7ff6724d2c3fae0580f3acc8d0f16d0dc24c581fb7800613e6b8430798d692f3"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_parallel_kernels/pair332/pairs/pair_000332.json",
+      "sha256": "e7ab11c40bc5a7d08f1495710d492961c8498604b7609109f02c412dde4df676"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_parallel_kernels/pair347/pairs/pair_000347.json",
+      "sha256": "40f299934d8503472d99a725541d0b00aad334342c65fa22d2147b82968d4952"
+    },
+    {
+      "path": "results/brec_cfi_cycle_wht_staged_prime1_parallel_kernels/pair353/pairs/pair_000353.json",
+      "sha256": "09f6ede1a395c99b64ebad129ad1330aa8c318813898c4332e6c0903308246bd"
+    },
+    {
+      "path": "results/brec_min_depth_ledger.json",
+      "sha256": "45a4979c21dacc2f8fa4a256c89da0a9cb055ed017aa20ce49c2fce6a105324a"
+    }
+  ],
+  "output_sha256": "67a1eeca79a4a23e869ef5151b0409f471c87418eaba71f96c97437002ba266a"
+}
