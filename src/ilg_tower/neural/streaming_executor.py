@@ -565,13 +565,15 @@ def streaming_memory_estimate(
     product_reserve = 10 * q * channels * d + backend._workspace_estimate(channels, d)
     summaries = (layers + 2) * 4 * width * d
     active = 3 * state + node_reserve + tile_reserve
-    estimate = active + product_reserve + summaries
+    metadata = backend.cuda_metadata_bytes(dtype) if hasattr(backend, "cuda_metadata_bytes") else 0
+    estimate = active + product_reserve + summaries + metadata
     return dict(
         order=backend.order,
         pair_states=q,
         node_states=p,
         one_pair_state_bytes=q * hidden_dim * d,
         cpu_plan_bytes=backend.cpu_plan_bytes,
+        resident_metadata_bytes=metadata,
         activation_estimate_bytes=active + summaries,
         checkpoint_layers=False,
         checkpoint_input_estimate_bytes=summaries,

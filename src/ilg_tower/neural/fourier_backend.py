@@ -243,6 +243,10 @@ class FourierPairBackend(OrbitalPairBackend):
         self.orbitals, self.layout, self.transform_plan = orbitals, layout, transform_plan
         self.transform_chunk_entries = transform_chunk_entries
         self.product_channel_chunk = product_channel_chunk
+        # A backend retains structural CUDA tensors for one device/dtype only.
+        # No learned values or transformed pair states enter this cache.
+        self._cuda_metadata_key = None
+        self._cuda_metadata = None
         self.group_order = 1 << orbitals.beta
         self.stabilizer_orders = np.asarray(
             [1 << len(h) for h in orbitals.point_orbits.stabilizers], dtype=np.int64
@@ -284,22 +288,69 @@ class FourierPairBackend(OrbitalPairBackend):
                 "transform_chunk_entries is smaller than one quotient transform"
             )
 
+    def cuda_metadata_bytes(self, dtype=torch.float32):
+        """Resident structural cache for one CUDA device and state dtype."""
+        self._floating(torch.empty((), dtype=dtype))
+        indices = sum(
+            b.spatial_starts.size + b.packed_indices.size + b.quotient_order
+            for b in self.transform_plan.buckets
+        )
+        weights = sum(len(support) for support in self.layout.supports)
+        return 8 * indices + torch.empty((), dtype=dtype).element_size() * weights
+
+    def _cuda_metadata_for(self, value):
+        key = value.device, value.dtype
+        if key != self._cuda_metadata_key:
+            self._cuda_metadata = None
+            self._cuda_metadata_key = None
+            if self.cuda_metadata_bytes(value.dtype) > self.limits.hard_device_bytes:
+                raise GraphResourceError("Fourier CUDA metadata exceeds the hard device budget")
+            buckets = tuple(
+                (
+                    torch.as_tensor(b.spatial_starts.astype(np.int64), device=value.device),
+                    torch.as_tensor(b.packed_indices.astype(np.int64), device=value.device),
+                    torch.arange(b.quotient_order, device=value.device),
+                )
+                for b in self.transform_plan.buckets
+            )
+            inverse_stabilizers = tuple(
+                torch.from_numpy(1.0 / self.stabilizer_orders[support]).to(
+                    device=value.device, dtype=value.dtype
+                )
+                for support in self.layout.supports
+            )
+            self._cuda_metadata = buckets, inverse_stabilizers
+            self._cuda_metadata_key = key
+        return self._cuda_metadata
+
     def _transform(self, value, *, inverse=False, adjoint=False):
         result = torch.empty_like(value)
+        cached = self._cuda_metadata_for(value)[0] if value.device.type == "cuda" else None
         # Forward and inverse-adjoint map spatial -> packed; the other two
         # operations map packed -> spatial. WHT is symmetric, not orthonormal.
         to_packed = inverse == adjoint
-        for bucket in self.transform_plan.buckets:
+        for bucket_index, bucket in enumerate(self.transform_plan.buckets):
             m = bucket.quotient_order
             rows = max(1, self.transform_chunk_entries // m)
             scale = 1 / self.group_order if inverse else self.group_order / m
             for start in range(0, bucket.segment_count, rows):
                 stop = min(start + rows, bucket.segment_count)
-                spatial = bucket.spatial_starts[start:stop, None].astype(np.int64) + np.arange(m)
-                packed = bucket.packed_indices[start:stop].astype(np.int64)
-                source, target = (spatial, packed) if to_packed else (packed, spatial)
-                si = torch.from_numpy(source).to(value.device)
-                ti = torch.from_numpy(target).to(value.device)
+                if cached is None:
+                    spatial = bucket.spatial_starts[start:stop, None].astype(np.int64) + np.arange(
+                        m
+                    )
+                    packed = bucket.packed_indices[start:stop].astype(np.int64)
+                    source, target = (spatial, packed) if to_packed else (packed, spatial)
+                    si = torch.from_numpy(source).to(value.device)
+                    ti = torch.from_numpy(target).to(value.device)
+                else:
+                    starts, packed, offsets = cached[bucket_index]
+                    spatial = starts[start:stop, None] + offsets
+                    si, ti = (
+                        (spatial, packed[start:stop])
+                        if to_packed
+                        else (packed[start:stop], spatial)
+                    )
                 result[ti] = _walsh(value[si]) * scale
         return result
 
@@ -320,13 +371,18 @@ class FourierPairBackend(OrbitalPairBackend):
 
     def _blocks(self, value):
         channels = value.shape[-1]
+        cached = self._cuda_metadata_for(value)[1] if value.device.type == "cuda" else None
         for chi, support in enumerate(self.layout.supports):
             n = len(support)
             if not n:
                 continue
             start, stop = int(self.layout.offsets[chi]), int(self.layout.offsets[chi + 1])
-            invh = torch.from_numpy(1.0 / self.stabilizer_orders[support]).to(
-                device=value.device, dtype=value.dtype
+            invh = (
+                torch.from_numpy(1.0 / self.stabilizer_orders[support]).to(
+                    device=value.device, dtype=value.dtype
+                )
+                if cached is None
+                else cached[chi]
             )
             for channel in range(0, channels, self.product_channel_chunk):
                 yield (
@@ -368,6 +424,7 @@ class FourierPairBackend(OrbitalPairBackend):
         if (
             10 * left.numel() * left.element_size()
             + self._workspace_estimate(left.shape[-1], left.element_size())
+            + (self.cuda_metadata_bytes(left.dtype) if left.device.type == "cuda" else 0)
             > self.limits.hard_device_bytes
         ):
             raise GraphResourceError("Fourier product exceeds the hard device budget")
@@ -386,6 +443,15 @@ class FourierPairBackend(OrbitalPairBackend):
     def memory_estimate(self, hidden_dim, layers, *, dtype=torch.float32, checkpoint_layers=False):
         result = super().memory_estimate(
             hidden_dim, layers, dtype=dtype, checkpoint_layers=checkpoint_layers
+        )
+        metadata = self.cuda_metadata_bytes(dtype)
+        result["resident_metadata_bytes"] = metadata
+        result["estimated_device_bytes"] += metadata
+        result["within_preferred_budget"] = (
+            result["estimated_device_bytes"] <= self.limits.preferred_device_bytes
+        )
+        result["within_hard_budget"] = (
+            result["estimated_device_bytes"] <= self.limits.hard_device_bytes
         )
         result.update(
             fourier_group_order=self.group_order,

@@ -448,6 +448,7 @@ def _memory_estimate(config, backend):
 
 def _preflight_pair(store, first, second, parameter_bytes):
     device_estimate = 0
+    metadata_estimate = 0
     cpu_estimate = 0
     persistent_estimate = 0
     active_estimate = 0
@@ -463,6 +464,8 @@ def _preflight_pair(store, first, second, parameter_bytes):
         for depth in depths:
             backend = store.load(graph, depth)
             estimate = _memory_estimate(store.config, backend)
+            metadata = estimate.get("resident_metadata_bytes", 0)
+            metadata_estimate += metadata
             if store.config.execution == "streaming":
                 graph_persistent += estimate["checkpoint_input_estimate_bytes"]
                 graph_active = max(
@@ -481,7 +484,7 @@ def _preflight_pair(store, first, second, parameter_bytes):
                     + estimate["product_workspace_estimate_bytes"],
                 )
             else:
-                graph_device += estimate["estimated_device_bytes"]
+                graph_device += estimate["estimated_device_bytes"] - metadata
             cpu_estimate += backend.cpu_plan_bytes
             del backend
         graph_device_estimates.append(graph_device + graph_persistent + graph_active)
@@ -494,7 +497,9 @@ def _preflight_pair(store, first, second, parameter_bytes):
         persistent_estimate = max(graph_persistent_estimates)
     else:
         device_estimate += persistent_estimate + active_estimate
-    device_estimate += 4 * parameter_bytes
+    # Fixed backend caches may coexist even when pair gradients are replayed.
+    # Reserve every root/top plan independently of the active feature schedule.
+    device_estimate += metadata_estimate + 4 * parameter_bytes
     if device_estimate > store.limits.hard_device_bytes:
         raise GraphResourceError("two-graph training estimate exceeds the hard device budget")
     if cpu_estimate > store.limits.max_cpu_plan_bytes:
@@ -502,6 +507,7 @@ def _preflight_pair(store, first, second, parameter_bytes):
     return {
         "estimated_device_bytes": device_estimate,
         "retained_cpu_plan_bytes": cpu_estimate,
+        "resident_metadata_bytes": metadata_estimate,
         "checkpoint_persistent_bytes": persistent_estimate,
         "checkpoint_active_peak_bytes": active_estimate,
         "pair_gradient_replay": store.config.pair_gradient_replay,
