@@ -299,6 +299,31 @@ provenance. Avoid undertaking another open-ended executor redesign.
 
 ## 7. Scores, recovered pairs and cost analysis
 
+Every **(backbone, pair, depth, seed)** must pass its own BREC reliability
+control before receiving separation credit, in both studies. Evaluate two
+independent sets of 32 relabelings of the same graph selected from that pair
+by the pinned BREC rule. Use the cell's own trained checkpoint in evaluation
+mode, with the same adapter, depth, executor and precision as its main test;
+do not train a separate model for the control. Permutation cohorts may be
+shared reproducibly across configurations, but predictions, reliability
+statistics and pass flags must be evaluated separately for each cell. Never
+reuse a baseline's control outcome for an augmented model or another seed.
+
+The pinned raw rule requires the main statistic to exceed 72.34, the
+same-graph reliability statistic to be below 72.34, and the two statistics
+not to be close under the existing comparison tolerances. An apparent
+separation with a failed, missing or nonfinite reliability result receives
+**no credit**. Preserve both statistics and the cohort provenance in each
+receipt, and report reliability failures, including rejected apparent
+separations, by backbone and depth. Apply this per-cell gate before computing
+baseline scores, recoveries or losses; subtracting an aggregate failure count
+is not a substitute.
+
+These sampled controls detect spurious separation of isomorphic inputs;
+they do not prove a zero false-positive rate. Keep that distinction explicit
+when presenting measured neural results alongside exact WL certificates.
+Do not change the primary control rule or add noise to obtain a pass.
+
 Use the final **latest valid attempt per planned cell**. A pass requires
 `status="completed"` and all three raw flags: `passed`, `separated`, `reliable`.
 Never count a certificate, missing job, resource failure or ridge diagnostic.
@@ -374,6 +399,7 @@ blocked with no useful work remaining, preserve state and follow the user's
 shutdown preference rather than leaving an expensive idle rental running.
 
 Final delivery: measured coverage and scores with uncertainty, recovered/lost
-tables, actual memory and runtime/cost results, unresolved failures, source and
+tables, per-cell main/control statistics and reliability failures, actual
+memory and runtime/cost results, unresolved failures, source and
 environment identifiers, artifact locations, and shutdown status. Make clear
 which findings are measurements and which remain theoretical expectations.
