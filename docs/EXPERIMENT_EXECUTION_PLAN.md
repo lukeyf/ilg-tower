@@ -1,5 +1,9 @@
 # BREC experiment execution plan
 
+For the user's reduced run with one seed, four relabelings and reused native
+root controls, apply the [9 September run amendment](BREC_FOUR_RELABEL_RUN.md).
+The full protocol below remains the reference for the original experiment.
+
 This is the operational handoff for the experiment agent. Execute the existing
 implementation and preserve its protocol. Read this file and
 [the runner reference](BREC_MINIMUM_DEPTH_EXPERIMENT.md) first. Revisit model
