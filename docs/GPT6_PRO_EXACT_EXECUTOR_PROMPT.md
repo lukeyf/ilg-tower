@@ -180,6 +180,8 @@ Structural completeness, real-arithmetic equivalence and numerical reliability a
 
 ## 6. Independent algorithm discovery
 
+Make the special structure of line graphs and their repeated construction a central source of algorithmic savings. Seek the most memory-efficient practical exact executor by exploiting these properties, and explain which properties enable each saving and how the benefit extends through the complete forward and backward computation.
+
 Develop your own approach from the problem above. Do not restrict the search to optimizing a presumed dense implementation, and do not assume that reducing memory is useful if runtime or preprocessing becomes prohibitive.
 
 For the strongest candidate, specify:
