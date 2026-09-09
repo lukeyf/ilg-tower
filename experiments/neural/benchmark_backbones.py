@@ -95,6 +95,7 @@ def benchmark_cell(
         if "float64" in (config.dtype, config.loss_dtype)
         else "float32",
         "config": asdict(config),
+        "execution": config.execution,
         "backbone_label": backbone_label(config.backbone),
         "limits": asdict(limits),
         "root_digests": [root_graph_digest(g) for g in (left, right)],
@@ -272,6 +273,11 @@ def benchmark_cell(
             "warmup=0 includes first-step Adam initialization; zero_grad is outside phase timings"
             "; pair gradient replay, when enabled, charges recomputed forwards to backward time"
         )
+        if config.execution == "streaming":
+            result["measurement_note"] += (
+                "; streamed encoder backward includes layer-prefix and pointwise recomputation; "
+                "plan estimates use the streaming array proxy, not a measured allocator bound"
+            )
         gc.collect()
     return result
 
@@ -305,6 +311,28 @@ def main(argv=None):
     )
     parser.add_argument("--hidden-dim", type=int, default=32)
     parser.add_argument("--layers", type=int, default=4)
+    parser.add_argument(
+        "--execution",
+        choices=["canonical", "streaming"],
+        default=BrecTrainingConfig.execution,
+        help="streaming retains the selected model equations and recomputes bounded execution",
+    )
+    parser.add_argument(
+        "--activation-name",
+        choices=["relu", "sine"],
+        default=BrecTrainingConfig.activation_name,
+    )
+    parser.add_argument(
+        "--activation-frequency", type=float, default=BrecTrainingConfig.activation_frequency
+    )
+    parser.add_argument(
+        "--streaming-row-chunk-size", type=int, default=BrecTrainingConfig.streaming_row_chunk_size
+    )
+    parser.add_argument(
+        "--streaming-channel-chunk-size",
+        type=int,
+        default=BrecTrainingConfig.streaming_channel_chunk_size,
+    )
     parser.add_argument("--normalization", choices=["none", "layernorm"], default="layernorm")
     parser.add_argument(
         "--pair-gradient-replay",
@@ -370,6 +398,11 @@ def main(argv=None):
         fourier_product_channel_chunk=args.fourier_product_channel_chunk,
         joint_pair_chunk_size=args.joint_pair_chunk_size,
         joint_replacement_chunk_size=args.joint_replacement_chunk_size,
+        execution=args.execution,
+        activation_name=args.activation_name,
+        activation_frequency=args.activation_frequency,
+        streaming_row_chunk_size=args.streaming_row_chunk_size,
+        streaming_channel_chunk_size=args.streaming_channel_chunk_size,
     )
     root = Path(__file__).resolve().parents[2]
     manifest = source_manifest(
@@ -378,6 +411,7 @@ def main(argv=None):
             "experiments/neural/train_brec.py",
             "experiments/neural/brec_rpc.py",
             "src/ilg_tower/neural/backbones.py",
+            "src/ilg_tower/neural/layers.py",
             "src/ilg_tower/neural/matrix_backend.py",
             "src/ilg_tower/neural/fourier_backend.py",
             "experiments/brec/audit_cfi_cycle_wht.py",
@@ -393,8 +427,17 @@ def main(argv=None):
         ]
         + (["src/ilg_tower/neural/cosparsify.py"] if "cospppgnpp" in args.backbones else [])
         + (
-            ["src/ilg_tower/neural/joint_ilg3.py", "src/ilg_tower/neural/layers.py"]
-            if "jointilg3" in args.backbones
+            ["src/ilg_tower/neural/joint_ilg3.py"]
+            if "jointilg3" in args.backbones or args.execution == "streaming"
+            else []
+        )
+        + (
+            [
+                "src/ilg_tower/neural/streaming_executor.py",
+                "src/ilg_tower/neural/streaming_ops.py",
+                "src/ilg_tower/neural/streaming_extra_layers.py",
+            ]
+            if args.execution == "streaming"
             else []
         ),
         root=root,

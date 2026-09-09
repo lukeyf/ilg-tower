@@ -1,0 +1,35 @@
+{
+  "all_canonical_schedule_and_rpc_shape": true,
+  "all_cells_completed": true,
+  "all_epochs": 20,
+  "all_optimizer_steps": 40,
+  "archived_source_files_verified": 10,
+  "checkpoint_sha256": {
+    "p333-r2-ppgnpp-h16-float32-sin5.pt": "939068a38ac41c78ada6cca65a253446b29d97091eabfad35ecea1faeb20dece",
+    "p333-r2-ppgnpp-h16-float64-sin5.pt": "18b22276963a09e4baac7f71e9dd0e9d71caf29748c54e22a1834bd70ce81456",
+    "p333-r2-ppgnpp-h32-float32-sin5.pt": "2205bde842b99c89bfb95b1b28c677f848c7cbb3e7c4c2655e0238c7d8673e0b",
+    "p333-r2-ppgnpp-h32-float64-sin5.pt": "0f8f84e168e5217e027da4e7d1882c98ace3bb368877356fe5fb8244df063be7",
+    "p333-r3-ppgnpp-h16-float32-sin5.pt": "c7e9c3ba0c37c1beb5314f20b6f1dd73d8f3bf3a70161c5a0eea44162bffdda2",
+    "p333-r3-ppgnpp-h16-float64-sin5.pt": "0fe9624a96872ecdc3995986edb95b0e71647fbb521bfaf3e3003426af486939",
+    "p333-r3-ppgnpp-h32-float32-sin5.pt": "c531fb82ebbb3c832605095c0ab8889bd55031fe2c6339e9c7b90f48af69fca3",
+    "p333-r3-ppgnpp-h32-float64-sin5.pt": "b48b42929d0cb623eee5cbc26884b9e447c7ab747e5cd95f5b3cd854dcbdc4d9"
+  },
+  "checkpoint_tensor_dtypes_match_configs": true,
+  "common_fp64_statistics_preserve_all_verdicts": true,
+  "content_sha256": "78a33e1c64787be961e8ba1274899f6721688856311c19acfcfa99be881e2747",
+  "loaded_source_archive_sha256": "251a318f050d6309981fe119050dba533640215c2843dfd33bdebe91e9978d43",
+  "matched_initial_value_hashes_per_width": true,
+  "matched_relabeling_cohorts_per_width": true,
+  "receipt_content_sha256": {
+    "p333-r2-ppgnpp-h16-float32-sin5.json": "72c846f015add131add4ac8c5714e9aba013668169dff3d4a4781c8b9cf33852",
+    "p333-r2-ppgnpp-h16-float64-sin5.json": "4c64a3a7dd335f3bdc82db0182b2f5e08fd1c50c110b05b824f0ef460fa6e3a7",
+    "p333-r2-ppgnpp-h32-float32-sin5.json": "b86ae0c7070af93782d27db1362342950fcc20a31589b9b182051985b2768f7f",
+    "p333-r2-ppgnpp-h32-float64-sin5.json": "d2f16f91864fe4f45af30da0e8ebd7804601c5bd767889583bf09e520c8edc22",
+    "p333-r3-ppgnpp-h16-float32-sin5.json": "cbe5077b117bd35c4e4288e9f89f1715fe8f0e2cb7b3dbca29326924853cd413",
+    "p333-r3-ppgnpp-h16-float64-sin5.json": "96f622614cd0668f987e47ce05cfac0832d06673fe1b684af5626d072ff03c04",
+    "p333-r3-ppgnpp-h32-float32-sin5.json": "ad75b651a21f604495eee3b553ef5fd51edf53c4eca6250e072c86f7ea04b097",
+    "p333-r3-ppgnpp-h32-float64-sin5.json": "3119ff555324a524b53a2fc1b18a1dcd14ea4dfa49595c34a56f1c8ca1f7b857"
+  },
+  "schema": "ilg-tower-local-grid-integrity-v1",
+  "verified_cells": 8
+}

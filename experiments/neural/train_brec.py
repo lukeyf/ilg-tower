@@ -89,6 +89,11 @@ class BrecTrainingConfig:
     fourier_product_channel_chunk: int = 4
     joint_pair_chunk_size: int = PAIR_CHUNK_SIZE
     joint_replacement_chunk_size: int = REPLACEMENT_CHUNK_SIZE
+    execution: str = "canonical"
+    activation_name: str = "relu"
+    activation_frequency: float = 1.0
+    streaming_row_chunk_size: int = 4096
+    streaming_channel_chunk_size: int = 1
 
     def __post_init__(self):
         for name in (
@@ -102,6 +107,8 @@ class BrecTrainingConfig:
             "fourier_product_channel_chunk",
             "joint_pair_chunk_size",
             "joint_replacement_chunk_size",
+            "streaming_row_chunk_size",
+            "streaming_channel_chunk_size",
         ):
             if type(getattr(self, name)) is not int or getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be a positive integer")
@@ -129,8 +136,32 @@ class BrecTrainingConfig:
             raise ValueError("loss_dtype must be float32 or float64")
         if self.backbone == "cospppgnpp" and self.backend != "dense":
             raise ValueError("CoSp-PPGN++ (paper neighborhoods) currently requires backend='dense'")
-        if self.backbone == "jointilg3" and self.backend != "dense":
+        if self.execution not in ("canonical", "streaming"):
+            raise ValueError("execution must be canonical or streaming")
+        if self.activation_name not in ("relu", "sine"):
+            raise ValueError("activation_name must be relu or sine")
+        if (
+            isinstance(self.activation_frequency, bool)
+            or not math.isfinite(self.activation_frequency)
+            or self.activation_frequency <= 0
+        ):
+            raise ValueError("activation_frequency must be finite and positive")
+        if self.backbone == "cospppgnpp" and (
+            self.execution != "canonical" or self.activation_name != "relu"
+        ):
+            raise ValueError("CoSp retains its canonical ReLU execution")
+        if (
+            self.backbone == "jointilg3"
+            and self.execution == "canonical"
+            and self.backend != "dense"
+        ):
             raise ValueError("ILG^r-3-GNN (joint messages) currently requires backend='dense'")
+        if (
+            self.backbone == "jointilg3"
+            and self.execution == "streaming"
+            and self.activation_name != "sine"
+        ):
+            raise ValueError("streaming joint ILG3 requires the exact sine product identity")
         if self.normalization not in ("none", "layernorm"):
             raise ValueError("unsupported normalization")
         if type(self.pair_gradient_replay) is not bool:
@@ -241,11 +272,32 @@ def make_model(config: BrecTrainingConfig) -> UniversalLineAdapter:
             {
                 "pair_chunk_size": config.joint_pair_chunk_size,
                 "replacement_chunk_size": config.joint_replacement_chunk_size,
+                "activation_name": config.activation_name,
+                "activation_frequency": config.activation_frequency,
             }
             if config.backbone == "jointilg3"
             else {}
         ),
     )
+    if config.activation_name == "sine" and config.backbone in ("ppgnpp", "g2n2"):
+        from ilg_tower.neural.layers import Sine
+
+        def replace_activation(module):
+            for name, child in module.named_children():
+                if isinstance(child, torch.nn.ReLU):
+                    setattr(module, name, Sine(config.activation_frequency))
+                else:
+                    replace_activation(child)
+
+        replace_activation(encoder)
+    if config.execution == "streaming":
+        from ilg_tower.neural.streaming_executor import StreamingEncoder
+
+        encoder = StreamingEncoder(
+            encoder,
+            row_chunk_size=config.streaming_row_chunk_size,
+            channel_chunk_size=config.streaming_channel_chunk_size,
+        )
     return UniversalLineAdapter(encoder, config.depth, config.adapter).to(
         device=config.device, dtype=getattr(torch, config.dtype)
     )
@@ -340,19 +392,14 @@ class _PlanStore:
                 )
             if self.config.backbone == "cospppgnpp":
                 backend = prepare_cosparsify_backend(backend)
-            elif self.config.backbone == "jointilg3":
+            elif self.config.backbone == "jointilg3" and self.config.execution == "canonical":
                 backend = prepare_joint_backend(
                     backend,
                     pair_chunk_size=self.config.joint_pair_chunk_size,
                     replacement_chunk_size=self.config.joint_replacement_chunk_size,
                 )
             self.disk_hits += int(getattr(backend, "cache_hit", False))
-            self.estimates[key] = backend.memory_estimate(
-                self.config.hidden_dim,
-                self.config.layers,
-                dtype=getattr(torch, self.config.dtype),
-                checkpoint_layers=self.config.checkpoint_layers,
-            )
+            self.estimates[key] = _memory_estimate(self.config, backend)
             return backend
         finally:
             self.access_seconds += perf_counter() - start
@@ -379,6 +426,26 @@ def _sync(device):
         torch.cuda.synchronize(device)
 
 
+def _memory_estimate(config, backend):
+    if config.execution == "streaming":
+        from ilg_tower.neural.streaming_executor import streaming_memory_estimate
+
+        return streaming_memory_estimate(
+            backend,
+            config.hidden_dim,
+            config.layers,
+            dtype=getattr(torch, config.dtype),
+            row_chunk_size=config.streaming_row_chunk_size,
+            channel_chunk_size=config.streaming_channel_chunk_size,
+        )
+    return backend.memory_estimate(
+        config.hidden_dim,
+        config.layers,
+        dtype=getattr(torch, config.dtype),
+        checkpoint_layers=config.checkpoint_layers,
+    )
+
+
 def _preflight_pair(store, first, second, parameter_bytes):
     device_estimate = 0
     cpu_estimate = 0
@@ -395,13 +462,15 @@ def _preflight_pair(store, first, second, parameter_bytes):
             depths.append(0)
         for depth in depths:
             backend = store.load(graph, depth)
-            estimate = backend.memory_estimate(
-                store.config.hidden_dim,
-                store.config.layers,
-                dtype=getattr(torch, store.config.dtype),
-                checkpoint_layers=store.config.checkpoint_layers,
-            )
-            if store.config.checkpoint_layers:
+            estimate = _memory_estimate(store.config, backend)
+            if store.config.execution == "streaming":
+                graph_persistent += estimate["checkpoint_input_estimate_bytes"]
+                graph_active = max(
+                    graph_active,
+                    estimate["live_layer_reserve_bytes"]
+                    + estimate["product_workspace_estimate_bytes"],
+                )
+            elif store.config.checkpoint_layers:
                 graph_persistent += (
                     estimate["checkpoint_input_estimate_bytes"]
                     + estimate["readout_mask_estimate_bytes"]
@@ -703,6 +772,20 @@ def train_cell(
                         ["src/ilg_tower/neural/joint_ilg3.py", "src/ilg_tower/neural/layers.py"]
                         if config.backbone == "jointilg3"
                         else []
+                    )
+                    + (
+                        ["src/ilg_tower/neural/layers.py"]
+                        if config.activation_name == "sine" and config.backbone != "jointilg3"
+                        else []
+                    )
+                    + (
+                        [
+                            "src/ilg_tower/neural/streaming_executor.py",
+                            "src/ilg_tower/neural/streaming_extra_layers.py",
+                            "src/ilg_tower/neural/streaming_ops.py",
+                        ]
+                        if config.execution == "streaming"
+                        else []
                     ),
                     root=Path(__file__).resolve().parents[2],
                 ),
@@ -797,6 +880,11 @@ def main(argv=None) -> int:
     )
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--dtype", choices=["float32", "float64"], default="float32")
+    parser.add_argument("--execution", choices=["canonical", "streaming"], default="canonical")
+    parser.add_argument("--activation-name", choices=["relu", "sine"], default="relu")
+    parser.add_argument("--activation-frequency", type=float, default=1.0)
+    parser.add_argument("--streaming-row-chunk-size", type=int, default=4096)
+    parser.add_argument("--streaming-channel-chunk-size", type=int, default=1)
     parser.add_argument(
         "--loss-dtype",
         choices=["float32", "float64"],
@@ -875,6 +963,20 @@ def main(argv=None) -> int:
             else []
         )
         + (
+            ["src/ilg_tower/neural/layers.py"]
+            if args.activation_name == "sine" and "jointilg3" not in args.backbones
+            else []
+        )
+        + (
+            [
+                "src/ilg_tower/neural/streaming_executor.py",
+                "src/ilg_tower/neural/streaming_extra_layers.py",
+                "src/ilg_tower/neural/streaming_ops.py",
+            ]
+            if args.execution == "streaming"
+            else []
+        )
+        + (
             [
                 "src/ilg_tower/neural/fourier_backend.py",
                 "experiments/brec/audit_cfi_cycle_wht.py",
@@ -900,6 +1002,11 @@ def main(argv=None) -> int:
                     layers=args.layers,
                     device=args.device,
                     dtype=args.dtype,
+                    execution=args.execution,
+                    activation_name=args.activation_name,
+                    activation_frequency=args.activation_frequency,
+                    streaming_row_chunk_size=args.streaming_row_chunk_size,
+                    streaming_channel_chunk_size=args.streaming_channel_chunk_size,
                     loss_dtype=args.loss_dtype,
                     backend=args.backend,
                     orbital_preparation=args.orbital_preparation,

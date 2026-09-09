@@ -1,6 +1,6 @@
 # Exact executor scheduling for the line-adapted neural models
 
-**Design memo, 8 September 2026. No implementation or GPU experiment accompanies this memo.**
+**Historical design memo, 8 September 2026.** The subsequent [local implementation and verification](STREAMING_EXECUTOR_LOCAL_VALIDATION.md) implements the three-state replay schedule with a more conservative stripe workspace. The four-stripe figures below remain design counts, not the implemented memory proxy. No GPU fit is established by this memo.
 
 The strongest practical opportunity is to stream a feature-channel stripe through the entire product computation and its consumers, then recompute the corresponding derivatives. The existing channel setting only tiles block GEMMs: it does not prevent full-width spatial features, transforms, products, gradients, and update inputs from coexisting. A whole-layer executor can avoid most of those copies without changing weights, width, depth, activation, normalization, loss, or readout.
 
@@ -254,7 +254,7 @@ The proposed target is a whole-layer custom VJP with explicit buffer ownership, 
 
 The mathematical obligations are: preserve the transform adjoints and stabilizer factors; account for every branch/parameter contribution; keep updates based on old memories; preserve affine biases and residuals; preserve nonlinear readouts and loss scaling. The engineering obligations are: a phase-by-phase allocation/alias ledger, bounded tile/layout workspaces, checkpoint ownership, deterministic replay contexts, and separate CPU/device budget accounting.
 
-Later validation must compare outputs and parameter/input gradients against the original recurrence on small graphs, including unequal orbit sizes, nontrivial stabilizers, diagonal branches, optional LayerNorm, and the selected sine profile. Sine makes reduction-order errors relevant to permutation stability: real-arithmetic equality does not guarantee matching finite-precision separation scores. The current pair-replay guard requires exact repeated embeddings, so a deterministic executor schedule must be used in both no-gradient and replay passes. No such numerical or training validation has been performed for the proposed schedules in this memo.
+Later validation must compare outputs and parameter/input gradients against the original recurrence on small graphs, including unequal orbit sizes, nontrivial stabilizers, diagonal branches, optional LayerNorm, and the selected sine profile. Sine makes reduction-order errors relevant to permutation stability: real-arithmetic equality does not guarantee matching finite-precision separation scores. The current pair-replay guard requires exact repeated embeddings, so a deterministic executor schedule must be used in both no-gradient and replay passes. The retained single-layer sine identity audit is relevant supporting evidence; it does not validate the proposed fused schedules or their training behavior.
 
 ### Source snapshot
 

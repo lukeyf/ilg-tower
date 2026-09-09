@@ -33,6 +33,7 @@ try:
     from .regular_second_plan import compile_regular_r3_two_rounds
     from .regular_second_tiles import prepare_regular_second_tiles
     from .relations import relation_codes_from_adjacency, relation_codes_from_endpoints
+    from .streaming_executor import StreamingEncoder, StreamingOptions, execute_streaming
     from .universal_adapter import UniversalLineAdapter
 except ModuleNotFoundError as exc:  # pragma: no cover - optional dependency guard
     if exc.name == "torch" or (exc.name is not None and exc.name.startswith("torch.")):
@@ -42,6 +43,9 @@ except ModuleNotFoundError as exc:  # pragma: no cover - optional dependency gua
     raise
 
 __all__ = [
+    "StreamingEncoder",
+    "StreamingOptions",
+    "execute_streaming",
     "PreparedFiniteRoundBackend",
     "build_finite_line_backend",
     "FiniteRoundPlan",

@@ -1,0 +1,20 @@
+{
+  "content_sha256": "9c574396898d7a4731a09e33c05f5469b1883a6d97420e1bf94cb790f35235fd",
+  "schema": "ilg-tower-loaded-local-grid-sources-v1",
+  "scope": "Files frozen while active worker uses their imported pre-edit versions; before train_brec integration edits.",
+  "source_manifest": {
+    "files": {
+      "experiments/brec/common.py": "f3d39fe796c5d2b6eaddf5748868052c0c0d320a0aa31eec34bd4fd2b84a99e5",
+      "experiments/neural/audit_trained_pair.py": "dfa2117574b5f2edcf01a4dd592b7593ed4f1ae0293d3e3e29f11c425204f451",
+      "experiments/neural/brec_rpc.py": "e23360db26fc9634ac0bf420f513cf95be6c39748ee63bf3001837183926c888",
+      "experiments/neural/local_precision_grid.py": "73299960b305cfec8b7db22e3ec0e27e23563b765e5bec6ac624f13bf6c81d59",
+      "experiments/neural/train_brec.py": "96f135e1e495a214559bb9d400add627b3ea1b761a157c51273a226eb7a2139c",
+      "src/ilg_tower/neural/backbones.py": "e525324de054dc66b7082a479d3658e84def013d066aa495a6466662200f4dc5",
+      "src/ilg_tower/neural/fourier_backend.py": "2b085a755e20829b38e3edfa0665752ca8ad5d652869fae8c37ef167045036b0",
+      "src/ilg_tower/neural/layers.py": "c0870c2c365186a9ffab41e2e1d1e632b6b45bb0190ae235f8af8edaed23ea77",
+      "src/ilg_tower/neural/matrix_backend.py": "a1cd63546213f66ddc448d1ae795a1b578f743ee240fd3ff0fe2827d9c3e50c1",
+      "src/ilg_tower/neural/universal_adapter.py": "cf14b33a7cafb2ef4b11499ed91169d7dd453725d0e1b78373904dda335a20c3"
+    },
+    "sha256": "2f911f5c44cdf00e44c97e80130774d42019721af7af031a9b8cec44a0eff50c"
+  }
+}

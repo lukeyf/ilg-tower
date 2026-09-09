@@ -1,0 +1,1194 @@
+{
+  "content_sha256": "9c9fd36d97e105d3076fa830c7e6117d3dd9a99e7558b7b55ad0cbf0568c846d",
+  "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
+  "finished_cells": 8,
+  "planned_cells": 8,
+  "rows": [
+    {
+      "common_fp64_statistic": {
+        "raw_rpc": {
+          "main": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 1.2349818884044308,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 0.35446986933879954,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 2.0131412575483996
+          },
+          "passed": false,
+          "reliability": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 1.3634341464871922,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 0.19349014118193114,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 0.5042179184659561
+          },
+          "reliable": true,
+          "separated": false,
+          "threshold": 72.34
+        },
+        "scope": "same saved embeddings cast to FP64; no new inference or training"
+      },
+      "content_sha256": "cbe5077b117bd35c4e4288e9f89f1715fe8f0e2cb7b3dbca29326924853cd413",
+      "dense_fp64_audit": {
+        "all_outputs_zero": false,
+        "backend": "dense",
+        "below_exact_minimum": false,
+        "configuration": {
+          "max_dense_order": 4096,
+          "max_memory_bytes": 2000000000,
+          "permutations": 4,
+          "relabeling_tolerance": 1e-10,
+          "relative_gap_threshold": 1e-08,
+          "seed": 20260908
+        },
+        "dtype": "float64",
+        "elapsed_seconds": 3.526359290990513,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": false,
+        "output_max_absolute_coordinate": 0.985091499957689,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 0.6546224279543316,
+        "relative_max_permutation_variation": 1.3145792668168939e-05,
+        "relative_within_graph_max_variation": [
+          4.770199051051627e-06,
+          1.3145792668168939e-05
+        ],
+        "scope": "fresh same-weight dense diagnostic; no refitting and not a BREC score",
+        "status": "completed",
+        "trained_weights_dtype": "float32"
+      },
+      "depth": 3,
+      "dtype": "float32",
+      "elapsed_seconds": 222.06328220898286,
+      "initial_model": {
+        "activation": "sin(5*x)",
+        "activation_scope": "all 6*layers+1 pointwise and graph-head MLP activations",
+        "initialization": "standard runner FP32 initialization; promoted unchanged for FP64",
+        "parameter_dtype_counts": {
+          "torch.float32": 17912
+        },
+        "parameter_value_sha256": "a3f38f66184bbb676db272df10b1c02c3b087c93f9d186eb67dc0f289810c3c1"
+      },
+      "raw_rpc": {
+        "main": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 1.234981917783396,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float32",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 0.3544698716829366,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float32",
+          "value": 2.013136386871338
+        },
+        "passed": false,
+        "reliability": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 1.3634341467305675,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float32",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 0.19349013671081133,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float32",
+          "value": 0.5042293667793274
+        },
+        "reliable": true,
+        "separated": false,
+        "threshold": 72.34
+      },
+      "receipt": "p333-r3-ppgnpp-h16-float32-sin5.json",
+      "status": "completed",
+      "training_backend_numerical_diagnostic": {
+        "all_outputs_zero": false,
+        "below_exact_minimum": false,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": false,
+        "output_max_absolute_coordinate": 1.3365812301635742,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 0.13906494020898133,
+        "relative_max_permutation_variation": 0.754058131100858,
+        "relative_within_graph_max_variation": [
+          0.6063527819637962,
+          0.754058131100858
+        ]
+      },
+      "training_seconds": 196.4891332499974,
+      "width": 16
+    },
+    {
+      "common_fp64_statistic": {
+        "raw_rpc": {
+          "main": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 6.094520446990046e-10,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 1.8568140964388804,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 477802718991.314
+          },
+          "passed": true,
+          "reliability": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 6.805224763564335e-10,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 7.1381654480363484e-06,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 0.8215260048744244
+          },
+          "reliable": true,
+          "separated": true,
+          "threshold": 72.34
+        },
+        "scope": "same saved embeddings cast to FP64; no new inference or training"
+      },
+      "content_sha256": "96f622614cd0668f987e47ce05cfac0832d06673fe1b684af5626d072ff03c04",
+      "dense_fp64_audit": {
+        "all_outputs_zero": false,
+        "backend": "dense",
+        "below_exact_minimum": false,
+        "configuration": {
+          "max_dense_order": 4096,
+          "max_memory_bytes": 2000000000,
+          "permutations": 4,
+          "relabeling_tolerance": 1e-10,
+          "relative_gap_threshold": 1e-08,
+          "seed": 20260908
+        },
+        "dtype": "float64",
+        "elapsed_seconds": 3.8011675410089083,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": false,
+        "output_max_absolute_coordinate": 1.0705126897476005,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 0.9303888895730725,
+        "relative_max_permutation_variation": 6.922908798225376e-06,
+        "relative_within_graph_max_variation": [
+          6.922908798225376e-06,
+          6.438720148979953e-06
+        ],
+        "scope": "fresh same-weight dense diagnostic; no refitting and not a BREC score",
+        "status": "completed",
+        "trained_weights_dtype": "float64"
+      },
+      "depth": 3,
+      "dtype": "float64",
+      "elapsed_seconds": 353.5714150829881,
+      "initial_model": {
+        "activation": "sin(5*x)",
+        "activation_scope": "all 6*layers+1 pointwise and graph-head MLP activations",
+        "initialization": "standard runner FP32 initialization; promoted unchanged for FP64",
+        "parameter_dtype_counts": {
+          "torch.float64": 17912
+        },
+        "parameter_value_sha256": "a3f38f66184bbb676db272df10b1c02c3b087c93f9d186eb67dc0f289810c3c1"
+      },
+      "raw_rpc": {
+        "main": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 6.094520446990046e-10,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float64",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 1.8568140964388804,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float64",
+          "value": 477802718991.314
+        },
+        "passed": true,
+        "reliability": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 6.805224763564335e-10,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float64",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 7.1381654480363484e-06,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float64",
+          "value": 0.8215260048744244
+        },
+        "reliable": true,
+        "separated": true,
+        "threshold": 72.34
+      },
+      "receipt": "p333-r3-ppgnpp-h16-float64-sin5.json",
+      "status": "completed",
+      "training_backend_numerical_diagnostic": {
+        "all_outputs_zero": false,
+        "below_exact_minimum": false,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": false,
+        "output_max_absolute_coordinate": 1.0705745916383327,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 0.9303633869552923,
+        "relative_max_permutation_variation": 2.222038906034608e-05,
+        "relative_within_graph_max_variation": [
+          1.702353272673969e-05,
+          2.222038906034608e-05
+        ]
+      },
+      "training_seconds": 326.7342850829882,
+      "width": 16
+    },
+    {
+      "common_fp64_statistic": {
+        "raw_rpc": {
+          "main": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 1.3912334227359826,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 0.27976717325032757,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 0.6118060852051063
+          },
+          "passed": false,
+          "reliability": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 1.2798226943783233,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 0.3075809975325489,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 1.0313267598353457
+          },
+          "reliable": true,
+          "separated": false,
+          "threshold": 72.34
+        },
+        "scope": "same saved embeddings cast to FP64; no new inference or training"
+      },
+      "content_sha256": "72c846f015add131add4ac8c5714e9aba013668169dff3d4a4781c8b9cf33852",
+      "dense_fp64_audit": {
+        "all_outputs_zero": false,
+        "backend": "dense",
+        "below_exact_minimum": true,
+        "configuration": {
+          "max_dense_order": 4096,
+          "max_memory_bytes": 2000000000,
+          "permutations": 4,
+          "relabeling_tolerance": 1e-10,
+          "relative_gap_threshold": 1e-08,
+          "seed": 20260908
+        },
+        "dtype": "float64",
+        "elapsed_seconds": 0.679513458017027,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": true,
+        "output_max_absolute_coordinate": 1.3492443655465518,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 1.4702500583916661e-08,
+        "relative_max_permutation_variation": 3.3519976735498796e-08,
+        "relative_within_graph_max_variation": [
+          3.3519976735498796e-08,
+          3.148918789931107e-08
+        ],
+        "scope": "fresh same-weight dense diagnostic; no refitting and not a BREC score",
+        "status": "completed",
+        "trained_weights_dtype": "float32"
+      },
+      "depth": 2,
+      "dtype": "float32",
+      "elapsed_seconds": 90.62358370798756,
+      "initial_model": {
+        "activation": "sin(5*x)",
+        "activation_scope": "all 6*layers+1 pointwise and graph-head MLP activations",
+        "initialization": "standard runner FP32 initialization; promoted unchanged for FP64",
+        "parameter_dtype_counts": {
+          "torch.float32": 17912
+        },
+        "parameter_value_sha256": "a3f38f66184bbb676db272df10b1c02c3b087c93f9d186eb67dc0f289810c3c1"
+      },
+      "raw_rpc": {
+        "main": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 1.3912334481649158,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float32",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 0.27976715492388976,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float32",
+          "value": 0.6118045449256897
+        },
+        "passed": false,
+        "reliability": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 1.2798226907664403,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float32",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 0.3075809896737411,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float32",
+          "value": 1.0313276052474976
+        },
+        "reliable": true,
+        "separated": false,
+        "threshold": 72.34
+      },
+      "receipt": "p333-r2-ppgnpp-h16-float32-sin5.json",
+      "status": "completed",
+      "training_backend_numerical_diagnostic": {
+        "all_outputs_zero": false,
+        "below_exact_minimum": true,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": true,
+        "output_max_absolute_coordinate": 1.4029252529144287,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 0.11756024901021733,
+        "relative_max_permutation_variation": 0.8357459841180025,
+        "relative_within_graph_max_variation": [
+          0.7706591146816061,
+          0.8357459841180025
+        ]
+      },
+      "training_seconds": 82.6272718750115,
+      "width": 16
+    },
+    {
+      "common_fp64_statistic": {
+        "raw_rpc": {
+          "main": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 2.5659772116173132e-15,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 3.726725129722102e-09,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 0.7441008991305844
+          },
+          "passed": false,
+          "reliability": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 1.853975019906373e-15,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 5.535373728430171e-09,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 0.6585894150788465
+          },
+          "reliable": true,
+          "separated": false,
+          "threshold": 72.34
+        },
+        "scope": "same saved embeddings cast to FP64; no new inference or training"
+      },
+      "content_sha256": "4c64a3a7dd335f3bdc82db0182b2f5e08fd1c50c110b05b824f0ef460fa6e3a7",
+      "dense_fp64_audit": {
+        "all_outputs_zero": false,
+        "backend": "dense",
+        "below_exact_minimum": true,
+        "configuration": {
+          "max_dense_order": 4096,
+          "max_memory_bytes": 2000000000,
+          "permutations": 4,
+          "relabeling_tolerance": 1e-10,
+          "relative_gap_threshold": 1e-08,
+          "seed": 20260908
+        },
+        "dtype": "float64",
+        "elapsed_seconds": 0.5215187089925166,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": true,
+        "output_max_absolute_coordinate": 0.7317005515192279,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 1.863427604832966e-08,
+        "relative_max_permutation_variation": 5.314903986898676e-08,
+        "relative_within_graph_max_variation": [
+          4.720139160104336e-08,
+          5.314903986898676e-08
+        ],
+        "scope": "fresh same-weight dense diagnostic; no refitting and not a BREC score",
+        "status": "completed",
+        "trained_weights_dtype": "float64"
+      },
+      "depth": 2,
+      "dtype": "float64",
+      "elapsed_seconds": 116.30799950001528,
+      "initial_model": {
+        "activation": "sin(5*x)",
+        "activation_scope": "all 6*layers+1 pointwise and graph-head MLP activations",
+        "initialization": "standard runner FP32 initialization; promoted unchanged for FP64",
+        "parameter_dtype_counts": {
+          "torch.float64": 17912
+        },
+        "parameter_value_sha256": "a3f38f66184bbb676db272df10b1c02c3b087c93f9d186eb67dc0f289810c3c1"
+      },
+      "raw_rpc": {
+        "main": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 2.5659772116173132e-15,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float64",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 3.726725129722102e-09,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float64",
+          "value": 0.7441008991305844
+        },
+        "passed": false,
+        "reliability": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 1.853975019906373e-15,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float64",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 5.535373728430171e-09,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float64",
+          "value": 0.6585894150788465
+        },
+        "reliable": true,
+        "separated": false,
+        "threshold": 72.34
+      },
+      "receipt": "p333-r2-ppgnpp-h16-float64-sin5.json",
+      "status": "completed",
+      "training_backend_numerical_diagnostic": {
+        "all_outputs_zero": false,
+        "below_exact_minimum": true,
+        "large_cross_graph_gap": false,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": false,
+        "output_max_absolute_coordinate": 0.7317004810049026,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 2.8275750352470794e-09,
+        "relative_max_permutation_variation": 6.437287820693344e-08,
+        "relative_within_graph_max_variation": [
+          6.323205182843268e-08,
+          6.437287820693344e-08
+        ]
+      },
+      "training_seconds": 110.7367876660137,
+      "width": 16
+    },
+    {
+      "common_fp64_statistic": {
+        "raw_rpc": {
+          "main": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 1.4695610000932513,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 0.3154715340656843,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 1.363990019412538
+          },
+          "passed": false,
+          "reliability": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 1.2603492082305143,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 0.3631670128200526,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 0.7161875239468543
+          },
+          "reliable": true,
+          "separated": false,
+          "threshold": 72.34
+        },
+        "scope": "same saved embeddings cast to FP64; no new inference or training"
+      },
+      "content_sha256": "ad75b651a21f604495eee3b553ef5fd51edf53c4eca6250e072c86f7ea04b097",
+      "dense_fp64_audit": {
+        "all_outputs_zero": false,
+        "backend": "dense",
+        "below_exact_minimum": false,
+        "configuration": {
+          "max_dense_order": 4096,
+          "max_memory_bytes": 2000000000,
+          "permutations": 4,
+          "relabeling_tolerance": 1e-10,
+          "relative_gap_threshold": 1e-08,
+          "seed": 20260908
+        },
+        "dtype": "float64",
+        "elapsed_seconds": 7.7363427500240505,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": false,
+        "output_max_absolute_coordinate": 1.023769366952528,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 1.3330245910107483,
+        "relative_max_permutation_variation": 2.1914918710357414e-05,
+        "relative_within_graph_max_variation": [
+          8.62477183688468e-06,
+          2.1914918710357414e-05
+        ],
+        "scope": "fresh same-weight dense diagnostic; no refitting and not a BREC score",
+        "status": "completed",
+        "trained_weights_dtype": "float32"
+      },
+      "depth": 3,
+      "dtype": "float32",
+      "elapsed_seconds": 369.86542358400766,
+      "initial_model": {
+        "activation": "sin(5*x)",
+        "activation_scope": "all 6*layers+1 pointwise and graph-head MLP activations",
+        "initialization": "standard runner FP32 initialization; promoted unchanged for FP64",
+        "parameter_dtype_counts": {
+          "torch.float32": 68584
+        },
+        "parameter_value_sha256": "eff8e2f54ecca21f24b2afe5db58abee5b3c697c997a1bbb80a87584661d6c4e"
+      },
+      "raw_rpc": {
+        "main": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 1.4695609563426575,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float32",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 0.3154715206789295,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float32",
+          "value": 1.3639904260635376
+        },
+        "passed": false,
+        "reliability": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 1.2603492581724374,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float32",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 0.363166999353787,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float32",
+          "value": 0.7161871194839478
+        },
+        "reliable": true,
+        "separated": false,
+        "threshold": 72.34
+      },
+      "receipt": "p333-r3-ppgnpp-h32-float32-sin5.json",
+      "status": "completed",
+      "training_backend_numerical_diagnostic": {
+        "all_outputs_zero": false,
+        "below_exact_minimum": false,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": false,
+        "output_max_absolute_coordinate": 1.1399484872817993,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 0.18083137114004663,
+        "relative_max_permutation_variation": 0.9479790511257834,
+        "relative_within_graph_max_variation": [
+          0.8726608355381447,
+          0.9479790511257834
+        ]
+      },
+      "training_seconds": 336.0601751670183,
+      "width": 32
+    },
+    {
+      "common_fp64_statistic": {
+        "raw_rpc": {
+          "main": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 2.479065229781007e-09,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 1.1356770134044183,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 24307287390.131943
+          },
+          "passed": true,
+          "reliability": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 2.222417856735886e-09,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 8.880050573308309e-06,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 1.2498829436553025
+          },
+          "reliable": true,
+          "separated": true,
+          "threshold": 72.34
+        },
+        "scope": "same saved embeddings cast to FP64; no new inference or training"
+      },
+      "content_sha256": "3119ff555324a524b53a2fc1b18a1dcd14ea4dfa49595c34a56f1c8ca1f7b857",
+      "dense_fp64_audit": {
+        "all_outputs_zero": false,
+        "backend": "dense",
+        "below_exact_minimum": false,
+        "configuration": {
+          "max_dense_order": 4096,
+          "max_memory_bytes": 2000000000,
+          "permutations": 4,
+          "relabeling_tolerance": 1e-10,
+          "relative_gap_threshold": 1e-08,
+          "seed": 20260908
+        },
+        "dtype": "float64",
+        "elapsed_seconds": 7.345436791016255,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": false,
+        "output_max_absolute_coordinate": 0.7038699186200835,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 0.8433593176370557,
+        "relative_max_permutation_variation": 2.7172918593717026e-05,
+        "relative_within_graph_max_variation": [
+          1.0999214510968385e-05,
+          2.7172918593717026e-05
+        ],
+        "scope": "fresh same-weight dense diagnostic; no refitting and not a BREC score",
+        "status": "completed",
+        "trained_weights_dtype": "float64"
+      },
+      "depth": 3,
+      "dtype": "float64",
+      "elapsed_seconds": 740.2712041250197,
+      "initial_model": {
+        "activation": "sin(5*x)",
+        "activation_scope": "all 6*layers+1 pointwise and graph-head MLP activations",
+        "initialization": "standard runner FP32 initialization; promoted unchanged for FP64",
+        "parameter_dtype_counts": {
+          "torch.float64": 68584
+        },
+        "parameter_value_sha256": "eff8e2f54ecca21f24b2afe5db58abee5b3c697c997a1bbb80a87584661d6c4e"
+      },
+      "raw_rpc": {
+        "main": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 2.479065229781007e-09,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float64",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 1.1356770134044183,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float64",
+          "value": 24307287390.131943
+        },
+        "passed": true,
+        "reliability": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 2.222417856735886e-09,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float64",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 8.880050573308309e-06,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float64",
+          "value": 1.2498829436553025
+        },
+        "reliable": true,
+        "separated": true,
+        "threshold": 72.34
+      },
+      "receipt": "p333-r3-ppgnpp-h32-float64-sin5.json",
+      "status": "completed",
+      "training_backend_numerical_diagnostic": {
+        "all_outputs_zero": false,
+        "below_exact_minimum": false,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": false,
+        "output_max_absolute_coordinate": 0.7038699189481602,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 0.8432062850626918,
+        "relative_max_permutation_variation": 6.295081540311483e-05,
+        "relative_within_graph_max_variation": [
+          6.295081540311483e-05,
+          5.8275591065212935e-05
+        ]
+      },
+      "training_seconds": 696.7046764999977,
+      "width": 32
+    },
+    {
+      "common_fp64_statistic": {
+        "raw_rpc": {
+          "main": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 1.0575260955182926,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 0.24605992237853888,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 1.7586703813972862
+          },
+          "passed": false,
+          "reliability": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 1.4072167380818044,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 0.4576271128502897,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 0.719063117650192
+          },
+          "reliable": true,
+          "separated": false,
+          "threshold": 72.34
+        },
+        "scope": "same saved embeddings cast to FP64; no new inference or training"
+      },
+      "content_sha256": "b86ae0c7070af93782d27db1362342950fcc20a31589b9b182051985b2768f7f",
+      "dense_fp64_audit": {
+        "all_outputs_zero": false,
+        "backend": "dense",
+        "below_exact_minimum": true,
+        "configuration": {
+          "max_dense_order": 4096,
+          "max_memory_bytes": 2000000000,
+          "permutations": 4,
+          "relabeling_tolerance": 1e-10,
+          "relative_gap_threshold": 1e-08,
+          "seed": 20260908
+        },
+        "dtype": "float64",
+        "elapsed_seconds": 1.0094200839812402,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": true,
+        "output_max_absolute_coordinate": 0.6536716387276416,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 3.882170045684207e-08,
+        "relative_max_permutation_variation": 9.569384836277496e-08,
+        "relative_within_graph_max_variation": [
+          5.116435564673539e-08,
+          9.569384836277496e-08
+        ],
+        "scope": "fresh same-weight dense diagnostic; no refitting and not a BREC score",
+        "status": "completed",
+        "trained_weights_dtype": "float32"
+      },
+      "depth": 2,
+      "dtype": "float32",
+      "elapsed_seconds": 117.42072983298567,
+      "initial_model": {
+        "activation": "sin(5*x)",
+        "activation_scope": "all 6*layers+1 pointwise and graph-head MLP activations",
+        "initialization": "standard runner FP32 initialization; promoted unchanged for FP64",
+        "parameter_dtype_counts": {
+          "torch.float32": 68584
+        },
+        "parameter_value_sha256": "eff8e2f54ecca21f24b2afe5db58abee5b3c697c997a1bbb80a87584661d6c4e"
+      },
+      "raw_rpc": {
+        "main": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 1.0575260785511953,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float32",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 0.2460599279975576,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float32",
+          "value": 1.7586705684661865
+        },
+        "passed": false,
+        "reliability": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 1.407216720701464,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float32",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 0.4576271295014561,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float32",
+          "value": 0.7190630435943604
+        },
+        "reliable": true,
+        "separated": false,
+        "threshold": 72.34
+      },
+      "receipt": "p333-r2-ppgnpp-h32-float32-sin5.json",
+      "status": "completed",
+      "training_backend_numerical_diagnostic": {
+        "all_outputs_zero": false,
+        "below_exact_minimum": true,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": true,
+        "output_max_absolute_coordinate": 1.322496771812439,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 0.1172101274410527,
+        "relative_max_permutation_variation": 0.891581128671262,
+        "relative_within_graph_max_variation": [
+          0.7168795406328949,
+          0.891581128671262
+        ]
+      },
+      "training_seconds": 111.15015870900243,
+      "width": 32
+    },
+    {
+      "common_fp64_statistic": {
+        "raw_rpc": {
+          "main": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 4.221295239377289e-14,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 3.628805694236192e-08,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 1.1275415280340169
+          },
+          "passed": false,
+          "reliability": {
+            "covariance_correction": 1,
+            "covariance_frobenius": 2.5919954034132642e-14,
+            "covariance_rank": 16,
+            "covariance_ridge": 0.0,
+            "degeneracy": "full_rank",
+            "dimension": 16,
+            "embedding_dtype": "torch.float64",
+            "embedding_normalization": "none",
+            "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+            "mean_l2": 2.6054320724261102e-08,
+            "relabelings": 32,
+            "sample_count_multiplier": false,
+            "statistic_device": "cpu",
+            "statistic_dtype": "torch.float64",
+            "value": 0.6283859516632008
+          },
+          "reliable": true,
+          "separated": false,
+          "threshold": 72.34
+        },
+        "scope": "same saved embeddings cast to FP64; no new inference or training"
+      },
+      "content_sha256": "d2f16f91864fe4f45af30da0e8ebd7804601c5bd767889583bf09e520c8edc22",
+      "dense_fp64_audit": {
+        "all_outputs_zero": false,
+        "backend": "dense",
+        "below_exact_minimum": true,
+        "configuration": {
+          "max_dense_order": 4096,
+          "max_memory_bytes": 2000000000,
+          "permutations": 4,
+          "relabeling_tolerance": 1e-10,
+          "relative_gap_threshold": 1e-08,
+          "seed": 20260908
+        },
+        "dtype": "float64",
+        "elapsed_seconds": 1.2513375830021687,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": true,
+        "output_max_absolute_coordinate": 1.0171424009779022,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 3.0969705058007e-08,
+        "relative_max_permutation_variation": 6.77649629931684e-08,
+        "relative_within_graph_max_variation": [
+          3.545606068839273e-08,
+          6.77649629931684e-08
+        ],
+        "scope": "fresh same-weight dense diagnostic; no refitting and not a BREC score",
+        "status": "completed",
+        "trained_weights_dtype": "float64"
+      },
+      "depth": 2,
+      "dtype": "float64",
+      "elapsed_seconds": 161.44043204199988,
+      "initial_model": {
+        "activation": "sin(5*x)",
+        "activation_scope": "all 6*layers+1 pointwise and graph-head MLP activations",
+        "initialization": "standard runner FP32 initialization; promoted unchanged for FP64",
+        "parameter_dtype_counts": {
+          "torch.float64": 68584
+        },
+        "parameter_value_sha256": "eff8e2f54ecca21f24b2afe5db58abee5b3c697c997a1bbb80a87584661d6c4e"
+      },
+      "raw_rpc": {
+        "main": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 4.221295239377289e-14,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float64",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 3.628805694236192e-08,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float64",
+          "value": 1.1275415280340169
+        },
+        "passed": false,
+        "reliability": {
+          "covariance_correction": 1,
+          "covariance_frobenius": 2.5919954034132642e-14,
+          "covariance_rank": 16,
+          "covariance_ridge": 0.0,
+          "degeneracy": "full_rank",
+          "dimension": 16,
+          "embedding_dtype": "torch.float64",
+          "embedding_normalization": "none",
+          "linear_solver": "torch.linalg.pinv defaults; hermitian=False",
+          "mean_l2": 2.6054320724261102e-08,
+          "relabelings": 32,
+          "sample_count_multiplier": false,
+          "statistic_device": "cpu",
+          "statistic_dtype": "torch.float64",
+          "value": 0.6283859516632008
+        },
+        "reliable": true,
+        "separated": false,
+        "threshold": 72.34
+      },
+      "receipt": "p333-r2-ppgnpp-h32-float64-sin5.json",
+      "status": "completed",
+      "training_backend_numerical_diagnostic": {
+        "all_outputs_zero": false,
+        "below_exact_minimum": true,
+        "large_cross_graph_gap": true,
+        "normalization": "maximum L2 norm over all full adapter-output samples",
+        "numerical_false_positive_alarm": true,
+        "output_max_absolute_coordinate": 1.0171424009130154,
+        "permutation_stable_at_declared_tolerance": false,
+        "relative_cross_graph_mean_gap": 1.8974908603143995e-08,
+        "relative_max_permutation_variation": 1.6310033992921413e-07,
+        "relative_within_graph_max_variation": [
+          1.6310033992921413e-07,
+          1.5204528761305642e-07
+        ]
+      },
+      "training_seconds": 151.04187620800803,
+      "width": 32
+    }
+  ],
+  "schema": "ilg-tower-local-precision-grid-v1",
+  "scope": "selected pair333 CPU comparison; full runner schedule; one seed",
+  "source_manifest": {
+    "files": {
+      "experiments/brec/common.py": "f3d39fe796c5d2b6eaddf5748868052c0c0d320a0aa31eec34bd4fd2b84a99e5",
+      "experiments/neural/audit_trained_pair.py": "dfa2117574b5f2edcf01a4dd592b7593ed4f1ae0293d3e3e29f11c425204f451",
+      "experiments/neural/brec_rpc.py": "e23360db26fc9634ac0bf420f513cf95be6c39748ee63bf3001837183926c888",
+      "experiments/neural/local_precision_grid.py": "73299960b305cfec8b7db22e3ec0e27e23563b765e5bec6ac624f13bf6c81d59",
+      "experiments/neural/train_brec.py": "96f135e1e495a214559bb9d400add627b3ea1b761a157c51273a226eb7a2139c",
+      "src/ilg_tower/neural/backbones.py": "e525324de054dc66b7082a479d3658e84def013d066aa495a6466662200f4dc5",
+      "src/ilg_tower/neural/fourier_backend.py": "2b085a755e20829b38e3edfa0665752ca8ad5d652869fae8c37ef167045036b0",
+      "src/ilg_tower/neural/layers.py": "c0870c2c365186a9ffab41e2e1d1e632b6b45bb0190ae235f8af8edaed23ea77",
+      "src/ilg_tower/neural/matrix_backend.py": "a1cd63546213f66ddc448d1ae795a1b578f743ee240fd3ff0fe2827d9c3e50c1",
+      "src/ilg_tower/neural/universal_adapter.py": "cf14b33a7cafb2ef4b11499ed91169d7dd453725d0e1b78373904dda335a20c3"
+    },
+    "sha256": "2f911f5c44cdf00e44c97e80130774d42019721af7af031a9b8cec44a0eff50c"
+  },
+  "status": "completed"
+}

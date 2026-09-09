@@ -1,5 +1,6 @@
 # ruff: noqa: E402 -- optional torch is checked before neural imports.
 
+import json
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -289,3 +290,158 @@ def test_generator_factory_time_is_charged_and_failures_are_recorded(tmp_path, m
     if fails:
         assert result["error"] == "unsupported generator binding"
         assert "samples" not in result
+
+
+@pytest.mark.parametrize("backbone", ["ppgnpp", "g2n2", "jointilg3"])
+@pytest.mark.parametrize("backend", ["dense", "fourier"])
+def test_streamed_cost_runs_complete_optimizer_steps_and_uses_new_proxy(
+    backbone, backend, tmp_path
+):
+    config = BrecTrainingConfig(
+        backbone=backbone,
+        backend=backend,
+        execution="streaming",
+        activation_name="sine",
+        activation_frequency=5,
+        streaming_row_chunk_size=2,
+        streaming_channel_chunk_size=1,
+        hidden_dim=3,
+        layers=2,
+        depth=1,
+        device="cpu",
+        dtype="float64",
+        normalization="none",
+        pair_gradient_replay=True,
+    )
+    result = benchmark_cell(
+        *graphs(),
+        config=config,
+        cache_dir=tmp_path,
+        warmup=0,
+        repeats=2,
+        root_generators=([np.arange(4)], [np.arange(4)]) if backend == "fourier" else None,
+    )
+    assert result["status"] == "completed", result
+    assert len(result["samples"]) == 2
+    assert result["execution"] == "streaming"
+    assert result["cuda_peak_allocated_bytes"] is None
+    assert result["config"]["activation_name"] == "sine"
+    assert result["config"]["activation_frequency"] == 5
+    assert "layer-prefix" in result["measurement_note"]
+    assert result["plans"]
+    for plan in result["plans"].values():
+        assert plan["execution"] == "streaming"
+        assert plan["row_chunk_size"] == 2
+        assert plan["channel_chunk_size"] == 1
+        assert plan["checkpoint_layers"] is False
+        assert "proxy" in plan["scope"]
+
+
+@pytest.mark.parametrize("backbone", ["ppgnpp", "g2n2", "jointilg3"])
+def test_streamed_cost_keeps_canonical_sine_initial_weights(backbone, tmp_path):
+    config = BrecTrainingConfig(
+        backbone=backbone,
+        backend="dense",
+        device="cpu",
+        dtype="float64",
+        activation_name="sine",
+        activation_frequency=5,
+        normalization="none",
+        hidden_dim=3,
+        layers=2,
+        streaming_row_chunk_size=2,
+    )
+    results = [
+        benchmark_cell(
+            *graphs(),
+            config=replace(config, execution=execution),
+            cache_dir=tmp_path,
+            warmup=0,
+            repeats=1,
+        )
+        for execution in ("canonical", "streaming")
+    ]
+    assert all(result["status"] == "completed" for result in results), results
+    assert results[0]["model_seed"] == results[1]["model_seed"]
+    assert results[0]["parameter_count"] == results[1]["parameter_count"]
+    torch.testing.assert_close(
+        torch.tensor(results[0]["initial_outputs"], dtype=torch.float64),
+        torch.tensor(results[1]["initial_outputs"], dtype=torch.float64),
+        atol=2e-8,
+        rtol=2e-8,
+    )
+
+
+def test_cost_cli_records_streaming_flags_and_source_provenance(tmp_path, monkeypatch):
+    from experiments.neural import benchmark_backbones
+
+    monkeypatch.setattr(benchmark_backbones, "load_brec_artifact", lambda path: [graphs()])
+    monkeypatch.setattr(benchmark_backbones, "to_indexed_graph", lambda graph: graph)
+    output = tmp_path / "cost.json"
+    status = benchmark_backbones.main(
+        [
+            "--output",
+            str(output),
+            "--cache-dir",
+            str(tmp_path / "cache"),
+            "--pair-indices",
+            "0",
+            "--depths",
+            "1",
+            "--backbones",
+            "jointilg3",
+            "--backends",
+            "dense",
+            "--device",
+            "cpu",
+            "--dtype",
+            "float64",
+            "--execution",
+            "streaming",
+            "--activation-name",
+            "sine",
+            "--activation-frequency",
+            "5",
+            "--streaming-row-chunk-size",
+            "2",
+            "--streaming-channel-chunk-size",
+            "1",
+            "--hidden-dim",
+            "3",
+            "--layers",
+            "1",
+            "--warmup",
+            "0",
+            "--repeats",
+            "1",
+        ]
+    )
+    assert status == 0
+    record = json.loads(output.read_text())
+    config = record["records"][0]["config"]
+    assert config["execution"] == "streaming"
+    assert config["activation_name"] == "sine"
+    assert config["activation_frequency"] == 5
+    assert config["streaming_row_chunk_size"] == 2
+    assert config["streaming_channel_chunk_size"] == 1
+    for module in ("streaming_ops", "streaming_executor", "streaming_extra_layers", "layers"):
+        assert f"src/ilg_tower/neural/{module}.py" in record["source_manifest"]["files"]
+
+
+def test_joint_cost_uses_plain_backend_only_for_streaming(tmp_path):
+    from experiments.neural.train_brec import _PlanStore
+    from ilg_tower.neural.joint_ilg3 import JointDenseBackend
+    from ilg_tower.neural.matrix_backend import DensePairBackend
+
+    config = BrecTrainingConfig(
+        backbone="jointilg3",
+        backend="dense",
+        device="cpu",
+        activation_name="sine",
+        activation_frequency=5,
+    )
+    for execution in ("canonical", "streaming"):
+        store = _PlanStore(replace(config, execution=execution), MatrixBackendLimits(), tmp_path)
+        backend = store.load(graphs()[0], 1)
+        expected_type = JointDenseBackend if execution == "canonical" else DensePairBackend
+        assert type(backend) is expected_type
