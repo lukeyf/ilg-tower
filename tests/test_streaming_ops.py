@@ -181,8 +181,10 @@ def test_diagonal_selection_matches_atomic_codes_without_reading_them(kind, monk
 
         root = index_graph([(0, 1), (0, 2), (1, 2), (2, 3)], nodes=range(5))
         permutation = np.array([4, 2, 0, 1, 3])
-        relabelled = index_graph([(int(permutation[i]), int(permutation[j]))
-                                 for i, j in root.iter_edges()], nodes=range(5))
+        relabelled = index_graph(
+            [(int(permutation[i]), int(permutation[j])) for i, j in root.iter_edges()],
+            nodes=range(5),
+        )
         backend = FourierRelabelFamily(backend, root).relabel(relabelled, permutation)
     ops = PairStructure(backend, row_chunk_size=3)
     expected = []
@@ -198,6 +200,10 @@ def test_diagonal_selection_matches_atomic_codes_without_reading_them(kind, monk
         actual = ops.diagonal_selection(start, stop, "cpu")
         torch.testing.assert_close(actual[0], diagonal, rtol=0, atol=0)
         torch.testing.assert_close(actual[1], off_diagonal, rtol=0, atol=0)
+        for dtype in (torch.float32, torch.float64):
+            mask = torch.zeros(stop - start, 1, dtype=dtype)
+            mask[diagonal] = 1
+            torch.testing.assert_close(ops.diagonal(start, stop, mask), mask, rtol=0, atol=0)
 
 
 def test_all_offdiagonal_selection_reuses_only_a_bounded_tile_index():
@@ -216,7 +222,64 @@ def test_all_offdiagonal_selection_reuses_only_a_bounded_tile_index():
 
 @pytest.mark.parametrize("order", [0, 1])
 def test_diagonal_selection_empty_and_singleton(order):
-    ops = PairStructure(build_line_backend(index_graph([], nodes=range(order)), depth=0), row_chunk_size=1)
+    ops = PairStructure(
+        build_line_backend(index_graph([], nodes=range(order)), depth=0), row_chunk_size=1
+    )
     diagonal, off_diagonal = ops.diagonal_selection(0, order, "cpu")
     torch.testing.assert_close(diagonal, torch.arange(order), rtol=0, atol=0)
     assert off_diagonal.numel() == 0
+
+
+@pytest.mark.parametrize("kind", ["dense", "orbital", "fourier", "relabelled-fourier"])
+def test_atomic_cache_preserves_codes_and_constructs_each_tile_once(kind, monkeypatch):
+    import gc
+    import weakref
+
+    backend, _, _, _, _ = _case("fourier" if kind == "relabelled-fourier" else kind)
+    if kind == "relabelled-fourier":
+        from ilg_tower.neural.relabel_fourier import FourierRelabelFamily
+
+        root = index_graph([(0, 1), (0, 2), (1, 2), (2, 3)], nodes=range(5))
+        p = np.array([4, 2, 0, 1, 3])
+        mapped = index_graph(np.sort(p[root.endpoints], axis=1).tolist(), nodes=range(5))
+        backend = FourierRelabelFamily(backend, root).relabel(mapped, p)
+    reference = PairStructure(backend, row_chunk_size=3)
+    expected = torch.cat([reference.relation_codes(a, b, "cpu") for a, b in reference.rows()])
+    ops = PairStructure(backend, row_chunk_size=3, cache_relation_codes=True)
+    calls, original = [], ops._uncached_relation_codes
+
+    def counted(start, stop, device, original=original):
+        calls.append((start, stop))
+        return original(start, stop, device)
+
+    monkeypatch.setattr(ops, "_uncached_relation_codes", counted)
+    for _ in range(3):
+        actual = torch.cat([ops.relation_codes(a, b, "cpu") for a, b in ops.rows()])
+        torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+    transpose = torch.cat([ops.transpose_indices(a, b, "cpu") for a, b in ops.rows()])
+    torch.testing.assert_close(
+        ops.relation_codes_at(transpose, "cpu"), expected[transpose], rtol=0, atol=0
+    )
+    # Equality and adjacency are symmetric even when the orbital index changes.
+    torch.testing.assert_close(expected[transpose], expected, rtol=0, atol=0)
+    assert calls == list(ops.rows())
+    assert ops._relation_code_cache.dtype == torch.uint8
+    assert ops._relation_code_cache.untyped_storage().nbytes() == backend.pair_state_count
+    assert reference._relation_code_cache is None
+    cached = weakref.ref(ops._relation_code_cache)
+    # The cache belongs to the execution, never to its backend or cohort view.
+    monkeypatch.undo()
+    del counted, original, ops
+    gc.collect()
+    assert cached() is None
+
+
+def test_atomic_cache_hard_bound_falls_back_without_allocation(monkeypatch):
+    from ilg_tower.neural import streaming_ops
+
+    backend, _, _, _, _ = _case("fourier")
+    monkeypatch.setattr(streaming_ops, "MAX_ATOMIC_CACHE_BYTES", backend.pair_state_count - 1)
+    ops = PairStructure(backend, row_chunk_size=3, cache_relation_codes=True)
+    expected = PairStructure(backend).relation_codes(0, 3, "cpu")
+    torch.testing.assert_close(ops.relation_codes(0, 3, "cpu"), expected, rtol=0, atol=0)
+    assert ops._relation_code_cache is None

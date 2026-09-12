@@ -3,7 +3,8 @@
 All pair states in this module are flat ``[q, channels]`` tensors. Dense
 backends are reshaped only at the matrix-product boundary; orbital and Fourier
 backends keep their compressed representation. Structural indices are copied
-to the device one row tile at a time, never as a new dense N-by-N lookup.
+one row tile at a time. Native ILG can retain one byte per pair state for its
+repeated atomic lookups, bounded to 160 MB and owned by one encoder execution.
 
 ``product_forward`` and ``product_vjp`` are first-order execution primitives,
 not differentiable building blocks for higher-order autograd. The VJP replays
@@ -22,11 +23,13 @@ from torch import Tensor
 
 from .matrix_backend import DensePairBackend, OrbitalPairBackend, _integer, _matched
 
+MAX_ATOMIC_CACHE_BYTES = 160_000_000
+
 
 class PairStructure:
     """Row-tiled access to the three supported backends' fixed structure."""
 
-    def __init__(self, backend, row_chunk_size: int = 65536) -> None:
+    def __init__(self, backend, row_chunk_size: int = 65536, *, cache_relation_codes=False) -> None:
         if not isinstance(backend, (DensePairBackend, OrbitalPairBackend)):
             raise TypeError("streaming requires a dense, orbital, or Fourier pair backend")
         _integer("row_chunk_size", row_chunk_size, positive=True)
@@ -42,6 +45,10 @@ class PairStructure:
             None if self.is_dense else np.sort(np.asarray(backend.diagonal_indices, dtype=np.int64))
         )
         self._row_index_cache: dict[torch.device, Tensor] = {}
+        self._cache_relation_codes = (
+            cache_relation_codes and self.pair_state_count <= MAX_ATOMIC_CACHE_BYTES
+        )
+        self._relation_code_cache: Tensor | None = None
 
     def rows(self) -> Iterator[tuple[int, int]]:
         for start in range(0, self.pair_state_count, self.row_chunk_size):
@@ -73,6 +80,12 @@ class PairStructure:
     def relation_codes(self, start: int, stop: int, device) -> Tensor:
         """Atomic types: equality=0, adjacency=1, nonadjacency=2."""
         self._bounds(start, stop)
+        cache = self._relation_cache(device)
+        if cache is not None:
+            return cache[start:stop].to(dtype=torch.long)
+        return self._uncached_relation_codes(start, stop, device)
+
+    def _uncached_relation_codes(self, start, stop, device):
         if self.is_dense:
             return self.backend.relations.reshape(-1)[start:stop].to(device=device)
         if hasattr(self.backend, "relation_codes_at"):
@@ -80,6 +93,22 @@ class PairStructure:
                 self.backend.relation_codes_at(np.arange(start, stop, dtype=np.int64)), device
             )
         return self._index(self.backend.atomic[start:stop], device)
+
+    def _relation_cache(self, device):
+        if not self._cache_relation_codes:
+            return None
+        device = torch.device(device)
+        if device.type == "cuda" and device.index is None:
+            device = torch.device("cuda", torch.cuda.current_device())
+        if self._relation_code_cache is None or self._relation_code_cache.device != device:
+            # No cache lives on a backend/cohort view. A device change replaces
+            # the sole cache; construction never materializes a full long table.
+            self._relation_code_cache = None
+            cache = torch.empty(self.pair_state_count, dtype=torch.uint8, device=device)
+            for start, stop in self.rows():
+                cache[start:stop].copy_(self._uncached_relation_codes(start, stop, device))
+            self._relation_code_cache = cache
+        return self._relation_code_cache
 
     atomic_codes = relation_codes
 
@@ -90,6 +119,9 @@ class PairStructure:
             selected.min().item() < 0 or selected.max().item() >= self.pair_state_count
         ):
             raise ValueError("relation index is outside the pair representation")
+        cache = self._relation_cache(device)
+        if cache is not None:
+            return cache[selected.to(device=cache.device)].to(dtype=torch.long)
         if self.is_dense:
             return self.backend.relations.reshape(-1)[selected].to(device=device)
         if hasattr(self.backend, "relation_codes_at"):
@@ -97,9 +129,22 @@ class PairStructure:
         return self._index(self.backend.atomic[selected.numpy()], device)
 
     def diagonal(self, start: int, stop: int, prototype: Tensor) -> Tensor:
-        return (self.relation_codes(start, stop, prototype.device) == 0).to(dtype=prototype.dtype)[
-            :, None
-        ]
+        self._bounds(start, stop)
+        result = prototype.new_zeros((stop - start, 1))
+        indices = self._diagonal_offsets(start, stop)
+        if len(indices):
+            result[self._index(indices, prototype.device)] = 1
+        return result
+
+    def _diagonal_offsets(self, start, stop):
+        if self.is_dense:
+            stride = self.order + 1
+            first = (start + stride - 1) // stride
+            last = (stop + stride - 1) // stride
+            return np.arange(first, last, dtype=np.int64) * stride - start
+        indices = self._sorted_diagonal_indices
+        first, last = np.searchsorted(indices, (start, stop))
+        return indices[first:last] - start
 
     def diagonal_selection(self, start: int, stop: int, device) -> tuple[Tensor, Tensor]:
         """Ordered local diagonal/off-diagonal indices without adjacency lookup.
@@ -115,15 +160,7 @@ class PairStructure:
         if length > self.row_chunk_size:
             raise ValueError("diagonal selection exceeds the configured row tile")
         device = torch.device(device)
-        if self.is_dense:
-            stride = self.order + 1
-            first = (start + stride - 1) // stride
-            last = (stop + stride - 1) // stride
-            diagonal = np.arange(first, last, dtype=np.int64) * stride - start
-        else:
-            indices = self._sorted_diagonal_indices
-            first, last = np.searchsorted(indices, (start, stop))
-            diagonal = indices[first:last] - start
+        diagonal = self._diagonal_offsets(start, stop)
         if not len(diagonal) or len(diagonal) == length:
             rows = self._row_index_cache.get(device)
             if rows is None or rows.numel() < length:

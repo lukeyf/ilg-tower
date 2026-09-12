@@ -86,3 +86,27 @@ deliberate CUDA measurement past that estimate while retaining the actual
 allocator cap. A complete hard-case GPU measurement is still required; local
 correctness and the earlier four-layer receipts do not establish a five-layer
 fit.
+
+## Structural execution optimizations
+
+Diagonal masks use the fixed equality indices directly. Native ILG retains
+one execution-local `uint8` atomic-code array, built a tile at a time, to avoid
+reconstructing and transferring the same relation labels in every sine
+channel. The cache is capped at 160 million bytes per graph; larger states
+use the original tiled lookup. Two simultaneously active graph contexts
+reserve two caches. No learned states, predictions, or caches are shared
+between cohort executions. Supported compressed undirected graphs have
+identical atomic labels on a pair and its reverse; the generic dense path
+still supports asymmetric user-supplied labels.
+
+Products executed without gradients release their two transformed operands
+before the inverse transform. The gradient-enabled product retains the
+original adjoint. These changes preserve floating-point arithmetic order;
+tests compare cached/uncached relabelled outputs and parameter gradients
+bitwise and check inference product equality and temporary-buffer lifetimes.
+Their speed and largest-case capacity still require measurement on CUDA.
+
+Structural cache files include compiler source hashes. A new frozen source
+needs its own cache directory; do not rewrite a previous cache's provenance
+to bypass validation. Full-cohort runs must also bound regenerable cache disk
+use while retaining all learned results and evidence.

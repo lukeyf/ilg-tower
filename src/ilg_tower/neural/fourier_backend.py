@@ -428,6 +428,15 @@ class FourierPairBackend(OrbitalPairBackend):
             > self.limits.hard_device_bytes
         ):
             raise GraphResourceError("Fourier product exceeds the hard device budget")
+        if not torch.is_grad_enabled():
+            # Streaming forwards need no product adjoint. Release both input
+            # transforms before allocating the inverse-transform output; the
+            # floating-point operations and their order are unchanged.
+            lf = self._transform(left)
+            rf = self._transform(right)
+            product = self._block_product(lf, rf)
+            del lf, rf
+            return self._transform(product, inverse=True)
         return _FourierProduct.apply(left, right, self)
 
     def _workspace_estimate(self, channels, itemsize):

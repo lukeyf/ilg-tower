@@ -17,7 +17,7 @@ from torch.nn import functional as F
 
 from .backbones import G2N2Encoder, PPGNPlusPlusEncoder, _positive
 from .joint_ilg3 import JointILG3Encoder
-from .streaming_ops import PairStructure, product_forward, product_vjp
+from .streaming_ops import MAX_ATOMIC_CACHE_BYTES, PairStructure, product_forward, product_vjp
 
 
 @dataclass(frozen=True)
@@ -343,7 +343,11 @@ class _EncoderReplay(torch.autograd.Function):
     def forward(ctx, encoder, backend, options, *parameters):
         ctx.encoder, ctx.ops, ctx.options = (
             encoder,
-            PairStructure(backend, row_chunk_size=options.row_chunk_size),
+            PairStructure(
+                backend,
+                row_chunk_size=options.row_chunk_size,
+                cache_relation_codes=_kind(encoder) == "jointilg3",
+            ),
             options,
         )
         ctx.save_for_backward(*parameters)
@@ -563,14 +567,20 @@ def streaming_memory_estimate(
     summaries = (layers + 2) * 4 * width * d
     active = 3 * state + node_reserve + tile_reserve
     metadata = backend.cuda_metadata_bytes(dtype) if hasattr(backend, "cuda_metadata_bytes") else 0
-    estimate = active + product_reserve + summaries + metadata
+    # This shared estimator reserves the optional native-ILG atomic cache even
+    # for other backbones. The cache has one byte per state, per active graph.
+    atomic_cache = q if q <= MAX_ATOMIC_CACHE_BYTES else 0
+    estimate = active + product_reserve + summaries + metadata + atomic_cache
     return dict(
         order=backend.order,
         pair_states=q,
         node_states=p,
         one_pair_state_bytes=q * hidden_dim * d,
         cpu_plan_bytes=backend.cpu_plan_bytes,
-        resident_metadata_bytes=metadata,
+        # The pair runner sums both roots' resident reserves, since two graph
+        # contexts can coexist while their feature states are streamed serially.
+        resident_metadata_bytes=metadata + atomic_cache,
+        atomic_code_cache_reserve_bytes=atomic_cache,
         activation_estimate_bytes=active + summaries,
         checkpoint_layers=False,
         checkpoint_input_estimate_bytes=summaries,

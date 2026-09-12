@@ -139,6 +139,28 @@ def test_wrapper_replay_determinism_and_frozen_parameters():
     assert_gradients(original, reference, atol=1e-9, rtol=1e-9)
 
 
+def test_joint_relabel_cache_matches_uncached_forward_and_all_gradients(monkeypatch):
+    from ilg_tower.neural.relabel_fourier import FourierRelabelFamily
+
+    root = index_graph([(0, 1), (0, 2), (1, 2), (2, 3)], nodes=range(5))
+    p = np.array([4, 2, 0, 1, 3])
+    mapped = index_graph(np.sort(p[root.endpoints], axis=1).tolist(), nodes=range(5))
+    view = FourierRelabelFamily(backend("fourier"), root).relabel(mapped, p)
+    torch.manual_seed(931)
+    cached = JointILG3Encoder(
+        3, 4, layers=2, normalization="none", activation_name="sine", activation_frequency=5
+    ).double()
+    uncached = deepcopy(cached)
+    cotangent = torch.tensor([0.2, -0.3, 0.4, -0.5], dtype=torch.float64)
+    actual = execute_streaming(cached, view, row_chunk_size=3)
+    actual.backward(cotangent)
+    monkeypatch.setattr(PairStructure, "_relation_cache", lambda self, device: None)
+    expected = execute_streaming(uncached, view, row_chunk_size=3)
+    expected.backward(cotangent)
+    torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+    assert_gradients(cached, uncached, atol=0, rtol=0)
+
+
 @pytest.mark.parametrize("kind", ["dense", "orbital", "fourier"])
 def test_ppgn_structural_selection_avoids_scalar_sync_and_boolean_indexing(kind):
     class NoDynamicBooleanSelection(TorchDispatchMode):

@@ -256,15 +256,16 @@ def _joint_route(layer, pairs, ops, start, stop, channels, side):
     weight = layer.message_first.weight[channels]
     e0, r0 = layer.object_dim, layer.object_dim + layer.relation_dim
     r1, s0 = r0 + layer.relation_dim, r0 + layer.relation_dim + layer.state_dim
-    if side == "right":
-        # These fixed labels live on the CPU; avoid sending their indices to
-        # CUDA only to copy them straight back for the metadata lookup.
+    # Compressed graph backends have symmetric atomic labels, including in
+    # relabelled gauges. Preserve the dense API's custom asymmetric code tests.
+    if side == "right" and ops.is_dense:
         transposed = ops.transpose_indices(start, stop, "cpu")
-        reverse_codes = ops.relation_codes_at(transposed, pairs.device)
-        relations = layer.relation_embedding(reverse_codes)
-        return F.linear(relations, weight[:, e0:r0]) + F.linear(pairs, weight[:, s0:])
-    codes = ops.relation_codes(start, stop, pairs.device)
+        codes = ops.relation_codes_at(transposed, pairs.device)
+    else:
+        codes = ops.relation_codes(start, stop, pairs.device)
     relations = layer.relation_embedding(codes)
+    if side == "right":
+        return F.linear(relations, weight[:, e0:r0]) + F.linear(pairs, weight[:, s0:])
     # The native encoder's object features are fixed ones, never learned IDs.
     ones = pairs.new_ones((1, layer.object_dim))
     replacement = F.linear(ones, weight[:, :e0], layer.message_first.bias[channels])
