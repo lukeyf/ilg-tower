@@ -229,6 +229,7 @@ def training_comparisons(relabelings, training_relabelings=None):
 def canonical_protocol(config, cuda):
     return bool(
         cuda
+        and config.get("training_mode", "trained") == "trained"
         and config["relabelings"] == config["training_relabelings"] == 32
         and config["epochs"] == 20
         and config.get("scale_reference_order") is None
@@ -246,7 +247,12 @@ def profile(
     evaluation_channel_chunk_size=1,
     scale_reference_order=None,
     evaluation_cache_ppgn_producers=False,
+    untrained=False,
 ):
+    if type(untrained) is not bool:
+        raise ValueError("untrained must be Boolean")
+    if untrained and (relabelings != 32 or training_relabelings is not None):
+        raise ValueError("untrained evaluation requires all 32 relabelings and no training subset")
     if scale_reference_order is not None and (
         type(scale_reference_order) is not int or scale_reference_order < 1
     ):
@@ -255,7 +261,7 @@ def profile(
         model != "ppgnpp" or evaluation_channel_chunk_size != 1
     ):
         raise ValueError("producer caching requires PPGN++ evaluation with channel tile1")
-    selected = training_comparisons(relabelings, training_relabelings)
+    selected = () if untrained else training_comparisons(relabelings, training_relabelings)
     evaluation_rows = (
         row_chunk_size if evaluation_row_chunk_size is None else evaluation_row_chunk_size
     )
@@ -263,6 +269,7 @@ def profile(
         raise ValueError("evaluation requires positive row tiles and channel tiles of 1, 2 or 4")
     return dict(
         model=model,
+        training_mode="untrained" if untrained else "trained",
         hidden_dim=16,
         scale_reference_order=scale_reference_order,
         evaluation_cache_ppgn_producers=evaluation_cache_ppgn_producers,
@@ -287,21 +294,21 @@ def profile(
         relabelings=relabelings,
         training_relabelings=len(selected),
         training_comparison_indices=list(selected),
-        batch_graphs=32,
-        epochs=epochs,
-        learning_rate=1e-4,
-        weight_decay=1e-4,
-        early_stop_loss=0.2,
-        scheduler="ReduceLROnPlateau-default",
+        batch_graphs=None if untrained else 32,
+        epochs=0 if untrained else epochs,
+        learning_rate=None if untrained else 1e-4,
+        weight_decay=None if untrained else 1e-4,
+        early_stop_loss=None if untrained else 0.2,
+        scheduler=None if untrained else "ReduceLROnPlateau-default",
         threshold=72.34,
         seed_policy="preceding-model-construction",
-        physical_micro_batch=2,
+        physical_micro_batch=1 if untrained else 2,
     )
 
 
 @torch.no_grad()
 def evaluate_cohorts(model, views, config, progress=None):
-    """Independently execute every stored graph using the same trained parameters."""
+    """Independently execute every stored graph using the same fixed parameters."""
     model.eval()
     evaluator = StreamingEncoder(
         model.encoder,
@@ -332,8 +339,25 @@ def evaluate_cohorts(model, views, config, progress=None):
 def train_with_checkpoint(
     model, forward, *, binding, directory, stop_after_steps=None, cell_scale=None
 ):
-    """One pair at a time; save only after complete logical optimizer batches."""
+    """Train at optimizer boundaries, or bypass all training in untrained mode."""
     config = binding["config"]
+    if config.get("training_mode", "trained") == "untrained":
+        if stop_after_steps is not None:
+            raise ValueError("untrained mode has no optimizer steps to checkpoint")
+        if (Path(directory) / "progress.pt").exists():
+            raise ValueError("untrained output contains an incompatible training checkpoint")
+        return (
+            dict(
+                epoch=0,
+                next_offset=0,
+                epoch_loss=0.0,
+                epoch_losses=[],
+                step_count=0,
+                training_complete=True,
+            ),
+            0.0,
+            0,
+        )
     selected = training_comparisons(config["relabelings"], config.get("training_relabelings"))
     optimizer = torch.optim.Adam(
         adam_parameters(model.encoder, cell_scale, learning_rate=1e-4)
@@ -475,6 +499,11 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--epochs", type=int, default=20)
+    parser.add_argument(
+        "--untrained",
+        action="store_true",
+        help="Evaluate initialized weights on all 128 stored views; no training or optimizer",
+    )
     parser.add_argument("--relabelings", type=int, default=32)
     parser.add_argument(
         "--training-relabelings",
@@ -513,6 +542,13 @@ def main(argv=None):
         help="Checkpointed interruption diagnostic; not a final result",
     )
     args = parser.parse_args(argv)
+    if args.untrained and (
+        args.relabelings != 32
+        or args.training_relabelings is not None
+        or args.stop_after_steps is not None
+        or args.epochs != 20
+    ):
+        parser.error("--untrained requires all 32 relabelings and no training schedule options")
     if (
         not args.pairs
         or len(set(args.pairs)) != len(args.pairs)
@@ -560,6 +596,7 @@ def main(argv=None):
         evaluation_channel_chunk_size=args.evaluation_channel_chunk_size,
         scale_reference_order=args.scale_reference_order,
         evaluation_cache_ppgn_producers=args.evaluation_cache_ppgn_producers,
+        untrained=args.untrained,
     )
     limits = MatrixBackendLimits(
         preferred_device_bytes=int(args.hard_device_gb * 1e9),
@@ -734,6 +771,7 @@ def main(argv=None):
             depth=3,
             seed=args.seed,
             model=args.model,
+            training_mode=config["training_mode"],
             arm=config["reduction"],
             part="CFI",
             finite=True,
@@ -744,7 +782,7 @@ def main(argv=None):
             optimizer_steps=cursor["step_count"],
             resumed_optimizer_steps=resumed,
             loss_history=cursor["epoch_losses"],
-            last_loss=cursor["epoch_losses"][-1],
+            last_loss=cursor["epoch_losses"][-1] if cursor["epoch_losses"] else None,
             t2_main=float(first),
             t2_reliability=float(control),
             diagnostics=diagnostics,

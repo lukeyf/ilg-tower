@@ -57,6 +57,36 @@ embeddings, model weights and verified cohort permutations are hash-bound.
 No ridge, alternative covariance rule, best-epoch selection or imputed oracle
 success changes the raw benchmark result.
 
+## Untrained evaluation
+
+Add `--untrained` to evaluate the initialized FP64 sin(5x) encoder without
+training. The same seed and preceding-model construction sequence select the
+initial parameters. Optional fixed-cell scaling and evaluation execution options
+remain available. All 64 stored main graphs and all 64 own-reliability graphs
+execute independently, followed by the unchanged raw RPC statistic and control.
+This measures untrained separation; it is not the canonical trained BREC protocol.
+
+Use a separate output directory, for example:
+
+```sh
+PYTHONPATH=src:. python -m experiments.neural.run_canonical_fourier \
+  --model jointilg3 --pairs 333 --seed 100 --untrained \
+  --data /path/to/brec_v3.npy --artifact /path/to/brec_nonGNN.npy \
+  --cache .cache/canonical-fourier --out results/untrained-r3-joint-s100
+```
+
+Untrained mode requires the full 32 comparisons per cohort. Omit training
+schedule options (`--epochs`, `--training-relabelings`, `--stop-after-steps`).
+No optimizer, backward pass, scheduler or training checkpoint is created.
+The profile and result record `training_mode: untrained`, zero epochs and
+optimizer steps, zero training time, an empty loss history and a null last loss.
+The saved weights are the evaluated initialized weights.
+
+An interrupted untrained cell restarts its evaluation from the same initialized
+parameters. Valid completed cells are skipped after checking their binding and
+artifact hashes. Trained and untrained output bindings cannot be mixed, and an
+unexpected training checkpoint is rejected. No embeddings are imputed on resume.
+
 ## Prespecified training-relabeling ablation
 
 `--training-relabelings 2` reduces training to comparisons 0 and 16, one from

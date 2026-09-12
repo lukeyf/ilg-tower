@@ -1,6 +1,8 @@
 """The official-cohort compressed profile: real equations, controls and resume."""
 
+import json
 from copy import deepcopy
+from types import SimpleNamespace
 
 import networkx as nx
 import numpy as np
@@ -366,3 +368,120 @@ def test_cached_producer_profile_requires_narrow_ppgn_inference():
         profile("g2n2", evaluation_cache_ppgn_producers=True)
     with pytest.raises(ValueError, match="producer caching"):
         profile("ppgnpp", evaluation_cache_ppgn_producers=True, evaluation_channel_chunk_size=4)
+
+
+def test_untrained_profile_disables_training_and_requires_full_controls():
+    trained = profile("g2n2")
+    cfg = profile("g2n2", untrained=True, scale_reference_order=128)
+    assert trained["training_mode"] == "trained" and trained["epochs"] == 20
+    assert cfg["training_mode"] == "untrained" and cfg["epochs"] == 0
+    assert cfg["training_relabelings"] == 0 and cfg["training_comparison_indices"] == []
+    assert cfg["relabelings"] == 32
+    assert cfg["learning_rate"] is cfg["weight_decay"] is cfg["scheduler"] is None
+    assert not canonical_protocol(cfg, True)
+    for kwargs in (dict(relabelings=2), dict(training_relabelings=2)):
+        with pytest.raises(ValueError, match="all 32 relabelings"):
+            profile("g2n2", untrained=True, **kwargs)
+
+
+@pytest.mark.parametrize("kind", ["ppgnpp", "g2n2", "jointilg3"])
+def test_untrained_main_executes_128_views_without_optimizer_and_resumes_only_same_binding(
+    tmp_path,
+    monkeypatch,
+    kind,
+):
+    from experiments.neural import run_canonical_fourier as worker
+
+    data, artifact = tmp_path / "data.npy", tmp_path / "roots.npy"
+    np.save(data, np.zeros(1))
+    artifact.write_bytes(b"test roots")
+    monkeypatch.setattr(worker, "OFFICIAL_SHA256", worker.file_sha256(data))
+    monkeypatch.setattr(worker, "load_brec_artifact", lambda _: {333: None})
+    monkeypatch.setattr(worker, "worker_sources", lambda: {"fixture": "fixed-source"})
+    graph = index_graph([(0, 1), (1, 2)], nodes=range(3))
+    views = {
+        name: [build_line_backend(graph, depth=0) for _ in range(64)]
+        for name in ("main", "reliability")
+    }
+    receipt = dict(base_carrier_orders=[3, 3], base_pair_states=[9, 9])
+    families = [SimpleNamespace(shared_backend=views["main"][i]) for i in (0, 1)]
+    monkeypatch.setattr(worker, "prepare_views", lambda *a, **kw: (views, families, receipt))
+
+    def small_encoder(model):
+        return construct_encoder(model, hidden_dim=3, layers=1)
+
+    monkeypatch.setattr(worker, "construct_encoder", small_encoder)
+    torch.manual_seed(100)
+    # Existing policy constructs one preceding model, then visits indices 0..333.
+    for _ in range(335):
+        expected = small_encoder(kind)
+    expected = expected.double()
+    expected_rng = torch.get_rng_state().clone()
+    expected_state = {"encoder." + key: value for key, value in expected.state_dict().items()}
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("untrained evaluation entered training")
+
+    for owner, name in (
+        (torch.optim, "Adam"),
+        (torch.optim.lr_scheduler, "ReduceLROnPlateau"),
+        (torch.Tensor, "backward"),
+        (worker, "load_training_progress"),
+        (worker, "save_training_progress"),
+    ):
+        monkeypatch.setattr(owner, name, forbidden)
+    called = []
+    actual_predict = worker.predict
+
+    def tracked(model, backend, backbone):
+        assert not torch.is_grad_enabled() and not model.training
+        called.append(backend)
+        return actual_predict(model, backend, backbone)
+
+    monkeypatch.setattr(worker, "predict", tracked)
+    argv = [
+        "--model",
+        kind,
+        "--pairs",
+        "333",
+        "--seed",
+        "100",
+        "--device",
+        "cpu",
+        "--data",
+        str(data),
+        "--artifact",
+        str(artifact),
+        "--out",
+        str(tmp_path / "out"),
+    ]
+    assert worker.main(argv + ["--untrained"]) == 0
+    assert called == views["main"] + views["reliability"]
+    assert torch.equal(torch.get_rng_state(), expected_rng)
+    directory = tmp_path / "out" / "pair333"
+    record = json.loads((directory / "result.json").read_text())
+    assert record["training_mode"] == "untrained"
+    assert record["epochs"] == record["optimizer_steps"] == record["resumed_optimizer_steps"] == 0
+    assert record["training_seconds"] == 0 and record["loss_history"] == []
+    assert record["last_loss"] is None and not (directory / "progress.pt").exists()
+    saved = torch.load(directory / "weights.pt", weights_only=True)
+    assert all(torch.equal(value, saved[key]) for key, value in expected_state.items())
+    embeddings = np.load(directory / "embeddings.npz")
+    assert embeddings["main"].shape == embeddings["reliability"].shape == (64, 16)
+    assert worker.main(argv + ["--untrained"]) == 0
+    assert len(called) == 128  # Valid completed artifacts are reused without re-evaluation.
+    with pytest.raises(ValueError, match="incompatible worker output binding"):
+        worker.main(argv)  # The same directory cannot become a trained run.
+    embeddings.close()
+    (directory / "weights.pt").write_bytes(b"corrupted")
+    with pytest.raises(ValueError, match="artifact hash mismatch"):
+        worker.main(argv + ["--untrained"])
+
+
+def test_untrained_rejects_existing_training_checkpoint_before_optimizer(tmp_path, monkeypatch):
+    model, _ = _toy_model_and_inputs()
+    binding = dict(config=profile("g2n2", untrained=True))
+    (tmp_path / "progress.pt").write_bytes(b"trained checkpoint")
+    monkeypatch.setattr(torch.optim, "Adam", lambda *a, **k: pytest.fail("constructed optimizer"))
+    with pytest.raises(ValueError, match="incompatible training checkpoint"):
+        train_with_checkpoint(model, None, binding=binding, directory=tmp_path)
