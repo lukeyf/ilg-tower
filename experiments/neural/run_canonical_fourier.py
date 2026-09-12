@@ -210,7 +210,31 @@ def worker_sources():
     )
 
 
-def profile(model, epochs=20, relabelings=32, row_chunk_size=131_072):
+def training_comparisons(relabelings, training_relabelings=None):
+    """Prespecified uniform subset; original logical batch boundaries remain."""
+    if training_relabelings is None or training_relabelings == relabelings:
+        return tuple(range(relabelings))
+    if (
+        training_relabelings not in (2, 4, 8, 16, 32)
+        or training_relabelings > relabelings
+        or relabelings % training_relabelings
+    ):
+        raise ValueError(
+            "training relabelings must be an even divisor of 32 and the evaluation count"
+        )
+    return tuple(range(0, relabelings, relabelings // training_relabelings))
+
+
+def canonical_protocol(config, cuda):
+    return bool(
+        cuda
+        and config["relabelings"] == config["training_relabelings"] == 32
+        and config["epochs"] == 20
+    )
+
+
+def profile(model, epochs=20, relabelings=32, row_chunk_size=131_072, training_relabelings=None):
+    selected = training_comparisons(relabelings, training_relabelings)
     return dict(
         model=model,
         hidden_dim=16,
@@ -231,6 +255,8 @@ def profile(model, epochs=20, relabelings=32, row_chunk_size=131_072):
         fourier_transform_chunk_entries=4_194_304,
         fourier_product_channel_chunk=1,
         relabelings=relabelings,
+        training_relabelings=len(selected),
+        training_comparison_indices=list(selected),
         batch_graphs=32,
         epochs=epochs,
         learning_rate=1e-4,
@@ -246,6 +272,7 @@ def profile(model, epochs=20, relabelings=32, row_chunk_size=131_072):
 def train_with_checkpoint(model, forward, *, binding, directory, stop_after_steps=None):
     """One pair at a time; save only after complete logical optimizer batches."""
     config = binding["config"]
+    selected = training_comparisons(config["relabelings"], config.get("training_relabelings"))
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-4, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer)
     path = Path(directory) / "progress.pt"
@@ -288,8 +315,12 @@ def train_with_checkpoint(model, forward, *, binding, directory, stop_after_step
     while not cursor["training_complete"]:
         for offset in range(cursor["next_offset"], config["relabelings"], 16):
             count = min(16, config["relabelings"] - offset)
+            selected_batch = tuple(i for i in selected if offset <= i < offset + count)
+            selected_count = len(selected_batch)
+            if not selected_count:
+                raise ValueError("a training subset must cover every original logical batch")
             optimizer.zero_grad()
-            for comparison in range(offset, offset + count):
+            for comparison in selected_batch:
                 first, second = forward(2 * comparison), forward(2 * comparison + 1)
                 loss = F.cosine_embedding_loss(
                     first[None], second[None], first.new_tensor([-1]), margin=0.0
@@ -300,8 +331,11 @@ def train_with_checkpoint(model, forward, *, binding, directory, stop_after_step
                     or not torch.isfinite(loss)
                 ):
                     raise FloatingPointError("nonfinite training prediction or loss")
-                (loss / count).backward()
-                cursor["epoch_loss"] += float(loss.detach())
+                (loss / selected_count).backward()
+                contribution = float(loss.detach())
+                if selected_count != count:
+                    contribution *= count / selected_count
+                cursor["epoch_loss"] += contribution
                 del first, second, loss
                 atomic_json(
                     Path(directory) / "live.json",
@@ -311,8 +345,9 @@ def train_with_checkpoint(model, forward, *, binding, directory, stop_after_step
                         model=config.get("model"),
                         depth=3,
                         epoch=cursor["epoch"] + 1,
-                        comparisons_completed=comparison + 1,
-                        comparisons_per_epoch=config["relabelings"],
+                        comparisons_completed=sum(i <= comparison for i in selected),
+                        comparisons_per_epoch=len(selected),
+                        official_comparison_index=comparison,
                         last_checkpoint_optimizer_steps=cursor["step_count"],
                         elapsed_seconds=time.monotonic() - started,
                         updated_unix=time.time(),
@@ -373,6 +408,13 @@ def main(argv=None):
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--epochs", type=int, default=20)
     parser.add_argument("--relabelings", type=int, default=32)
+    parser.add_argument(
+        "--training-relabelings",
+        type=int,
+        choices=(2, 4, 8, 16, 32),
+        default=None,
+        help="Prespecified training subset (2/4/8/16/32); evaluation cohorts are unchanged",
+    )
     parser.add_argument("--row-chunk-size", type=int, default=131_072)
     parser.add_argument("--hard-device-gb", type=float, default=80)
     parser.add_argument("--cpu-plan-gb", type=float, default=64)
@@ -395,6 +437,10 @@ def main(argv=None):
         or (args.stop_after_steps is not None and args.stop_after_steps < 1)
     ):
         parser.error("invalid cohort, training schedule, tile or budget")
+    try:
+        training_comparisons(args.relabelings, args.training_relabelings)
+    except ValueError as error:
+        parser.error(str(error))
     device = torch.device(args.device)
     cuda = device.type == "cuda"
     if cuda and not torch.cuda.is_available():
@@ -410,7 +456,9 @@ def main(argv=None):
     raw = np.load(args.data, allow_pickle=True)
     roots = load_brec_artifact(args.artifact)
     sources = worker_sources()
-    config = profile(args.model, args.epochs, args.relabelings, args.row_chunk_size)
+    config = profile(
+        args.model, args.epochs, args.relabelings, args.row_chunk_size, args.training_relabelings
+    )
     limits = MatrixBackendLimits(
         preferred_device_bytes=int(args.hard_device_gb * 1e9),
         hard_device_bytes=int(args.hard_device_gb * 1e9),
@@ -616,7 +664,7 @@ def main(argv=None):
             cuda_peak_allocated_bytes=torch.cuda.max_memory_allocated(device) if cuda else None,
             cuda_peak_reserved_bytes=torch.cuda.max_memory_reserved(device) if cuda else None,
             preflight_estimated_bytes=estimated,
-            canonical_protocol=args.relabelings == 32 and args.epochs == 20 and cuda,
+            canonical_protocol=canonical_protocol(config, cuda),
             completed_unix=time.time(),
             artifacts={
                 name: file_sha256(directory / name)

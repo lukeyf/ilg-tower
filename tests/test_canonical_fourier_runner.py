@@ -8,12 +8,14 @@ import pytest
 import torch
 
 from experiments.neural.run_canonical_fourier import (
+    canonical_protocol,
     construct_encoder,
     official_cohorts,
     predict,
     profile,
     recover_relabeling,
     train_with_checkpoint,
+    training_comparisons,
 )
 from ilg_tower.graphs import index_graph
 from ilg_tower.neural.fourier_backend import build_fourier_backend
@@ -119,3 +121,134 @@ def test_resume_at_optimizer_boundary_matches_uninterrupted(tmp_path):
         train_with_checkpoint(
             restored, lambda i: restored(inputs[i]), binding=changed, directory=partial_dir
         )
+
+
+@pytest.mark.parametrize("training", [None, 2, 4, 8, 16, 32])
+def test_training_subset_indices_keep_two_original_batches_and_full_evaluation(training):
+    cfg = profile("jointilg3", training_relabelings=training)
+    indices = training_comparisons(32, training)
+    count = training or 32
+    assert indices == tuple(range(0, 32, 32 // count))
+    assert len([i for i in indices if i < 16]) == count // 2
+    assert len([i for i in indices if i >= 16]) == count // 2
+    assert cfg["relabelings"] == 32  # Both stored evaluation cohorts remain 64 graphs.
+    assert cfg["training_relabelings"] == count
+    assert cfg["training_comparison_indices"] == list(indices)
+    assert canonical_protocol(cfg, True) == (count == 32)
+    assert not canonical_protocol(cfg, False)
+    if count == 2:
+        assert indices == (0, 16)
+    if count == 4:
+        assert indices == (0, 8, 16, 24)
+
+
+def _toy_model_and_inputs():
+    torch.manual_seed(914)
+    model = torch.nn.Sequential(
+        torch.nn.Linear(2, 4), torch.nn.Tanh(), torch.nn.Linear(4, 16)
+    ).double()
+    inputs = torch.arange(128, dtype=torch.float64).reshape(64, 2) / 100
+    return model, inputs
+
+
+def _direct_training(model, inputs, batches, epochs=2):
+    """Independent explicit mean losses for the original two Adam updates."""
+    optimizer = torch.optim.Adam(model.parameters(), lr=1e-4, weight_decay=1e-4)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer)
+    history = []
+    for _ in range(epochs):
+        epoch_loss = 0.0
+        for comparisons in batches:
+            optimizer.zero_grad()
+            for comparison in comparisons:
+                a, b = model(inputs[2 * comparison]), model(inputs[2 * comparison + 1])
+                loss = torch.nn.functional.cosine_embedding_loss(
+                    a[None], b[None], a.new_tensor([-1]), margin=0.0
+                )
+                (loss / len(comparisons)).backward()
+                epoch_loss += float(loss.detach()) * (16 / len(comparisons))
+            optimizer.step()
+        history.append(epoch_loss / 32)
+        scheduler.step(history[-1])
+    return history
+
+
+@pytest.mark.parametrize("training", [None, 2, 4])
+def test_default_exact_parity_and_reduced_mean_gradients_have_two_updates(tmp_path, training):
+    model, inputs = _toy_model_and_inputs()
+    expected = deepcopy(model)
+    cfg = dict(epochs=2, relabelings=32, batch_graphs=32, early_stop_loss=0.0)
+    if training is not None:
+        cfg["training_relabelings"] = training
+    selected = tuple(range(32)) if training is None else tuple(range(0, 32, 32 // training))
+    batches = [tuple(i for i in selected if begin <= i < begin + 16) for begin in (0, 16)]
+    expected_history = _direct_training(expected, inputs, batches)
+    calls = []
+
+    def forward(index):
+        calls.append(index)
+        return model(inputs[index])
+
+    cursor, _, _ = train_with_checkpoint(
+        model, forward, binding=dict(config=cfg, study="training subset"), directory=tmp_path
+    )
+    assert cursor["step_count"] == 4  # Two Adam updates in each of two epochs.
+    assert calls == [j for _ in range(2) for i in selected for j in (2 * i, 2 * i + 1)]
+    assert cursor["epoch_losses"] == expected_history
+    for name, value in expected.state_dict().items():
+        torch.testing.assert_close(model.state_dict()[name], value, atol=0, rtol=0)
+
+
+def test_two_training_relabelings_resume_with_full_evaluation_binding(tmp_path):
+    model, inputs = _toy_model_and_inputs()
+    expected = deepcopy(model)
+    _direct_training(expected, inputs, [(0,), (16,)])
+    cfg = dict(
+        epochs=2, relabelings=32, training_relabelings=2, batch_graphs=32, early_stop_loss=0.0
+    )
+    binding = dict(config=cfg, study="two training, 32 evaluation")
+    cursor, _, _ = train_with_checkpoint(
+        model, lambda i: model(inputs[i]), binding=binding, directory=tmp_path, stop_after_steps=1
+    )
+    assert cursor["next_offset"] == 16 and cursor["step_count"] == 1
+    restored, _ = _toy_model_and_inputs()
+    cursor, _, resumed = train_with_checkpoint(
+        restored, lambda i: restored(inputs[i]), binding=binding, directory=tmp_path
+    )
+    assert resumed == 1 and cursor["step_count"] == 4
+    assert cfg["relabelings"] == 32
+    for name, value in expected.state_dict().items():
+        torch.testing.assert_close(restored.state_dict()[name], value, atol=0, rtol=0)
+    with pytest.raises(ValueError, match="binding mismatch"):
+        train_with_checkpoint(
+            restored,
+            lambda i: restored(inputs[i]),
+            binding=dict(binding, config=dict(cfg, training_relabelings=4)),
+            directory=tmp_path,
+        )
+
+
+def test_default_small_cpu_smoke_still_uses_every_available_comparison():
+    cfg = profile("ppgnpp", epochs=1, relabelings=2)
+    assert cfg["training_relabelings"] == 2
+    assert cfg["training_comparison_indices"] == [0, 1]
+    assert not canonical_protocol(cfg, True)
+    with pytest.raises(ValueError):
+        training_comparisons(32, 3)
+    with pytest.raises(ValueError):
+        training_comparisons(2, 4)
+
+
+def test_reduced_training_keeps_all_128_stored_evaluation_graphs():
+    cfg = profile("jointilg3", training_relabelings=2)
+    roots = [nx.path_graph(5), nx.star_graph(4)]
+    raw = np.empty(51200, dtype=object)
+    encoded = [nx.to_graph6_bytes(g, header=False).strip() for g in roots]
+    for index in range(64):
+        raw[333 * 64 + index] = encoded[index % 2]
+        raw[733 * 64 + index] = encoded[1]
+    cohorts, receipt = official_cohorts(raw, roots, 333, cfg["relabelings"])
+    assert len(cohorts["main"]) == len(cohorts["reliability"]) == 64
+    assert receipt["main"][-1]["raw_index"] == 333 * 64 + 63
+    assert receipt["reliability"][-1]["raw_index"] == 733 * 64 + 63
+    assert cfg["training_comparison_indices"] == [0, 16]

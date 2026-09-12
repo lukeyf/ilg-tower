@@ -57,6 +57,28 @@ embeddings, model weights and verified cohort permutations are hash-bound.
 No ridge, alternative covariance rule, best-epoch selection or imputed oracle
 success changes the raw benchmark result.
 
+## Prespecified training-relabeling ablation
+
+`--training-relabelings 2` reduces training to comparisons 0 and 16, one from
+each original logical batch. Four selects 0, 8, 16 and 24; eight and sixteen
+use the corresponding equally spaced indices. Each batch averages its
+selected losses and gradients, and **both Adam updates remain in every
+production epoch**. Early stopping uses the average selected training loss;
+no evaluation statistic selects an epoch or training comparison.
+
+The default `--relabelings 32` remains unchanged: all 64 stored main graphs
+and all 64 own-reliability graphs execute independently for final evaluation.
+Reduced training is recorded as a noncanonical training schedule even though
+the full raw BREC evaluation remains. This is a training ablation: permutation
+equivariance makes relabeling gradients redundant over exact arithmetic, but
+finite-precision trajectories can differ, so separation must be measured.
+
+Omitting `--training-relabelings` retains every available training comparison
+and the preceding execution order. This also preserves the smaller, explicitly
+noncanonical CPU smoke schedules. The effective training count and selected
+indices bind checkpoints and results; changing them requires a new output
+directory. Optimizer-boundary resumption works for both schedules.
+
 An 80-billion-byte allocator cap is active by default. The row tile is
 131,072; Fourier tiles contain 4,194,304 entries and one product channel.
 Planning estimates precede training. `--allow-estimate-over-budget` permits a
