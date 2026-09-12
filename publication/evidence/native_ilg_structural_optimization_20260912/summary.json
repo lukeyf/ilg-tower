@@ -1,0 +1,389 @@
+{
+  "scope": "Bounded native inference optimization, not full39-pair BREC evaluation",
+  "code_commit": "520d3177f5b1f5f85a5e585241113895a8b235c0",
+  "archive_sha256": "4b22e68e9c2e1c05d0d3d7f981dba7e570e8d1da409198e5f0fa9684a62a69f3",
+  "archive_bytes": 2480810,
+  "remote_files_verified": 394,
+  "source_files_verified": 273,
+  "source_inventory_note": "271 source/test/config/document files plus two inert AppleDouble metadata files retained to match recorded source inventories",
+  "cuda_tests_passed": 161,
+  "profile": {
+    "width": 16,
+    "layers": 5,
+    "dtype": "float64",
+    "activation": "sin5",
+    "reference_order": 1024,
+    "row_tile": 524288
+  },
+  "selection": {
+    "candidates": [
+      {
+        "channels": 1,
+        "cache_operands": false,
+        "seconds": 44.93614407675341,
+        "peak_bytes": 47785705472
+      },
+      {
+        "channels": 1,
+        "cache_operands": true,
+        "seconds": 41.301052876748145,
+        "peak_bytes": 50197430272
+      },
+      {
+        "channels": 4,
+        "cache_operands": false,
+        "seconds": 55.79132213303819,
+        "peak_bytes": 66156756992
+      },
+      {
+        "channels": 4,
+        "cache_operands": true,
+        "seconds": 52.01076972670853,
+        "peak_bytes": 75803656192
+      }
+    ],
+    "selected": {
+      "channels": 1,
+      "cache_operands": true,
+      "seconds": 41.301052876748145,
+      "peak_bytes": 50197430272
+    },
+    "rule": "Fastest measured valid schedule within80GB; no separation scores used"
+  },
+  "largest_four_actual_views": {
+    "mean_seconds": 42.19641194550786,
+    "total_seconds": 168.78564778203145,
+    "peak_bytes": 50197430272,
+    "main_difference_l2": 0.011629475536603769,
+    "own_difference_l2": 9.6361355049384e-10,
+    "full_brec_score": false
+  },
+  "cells": [
+    {
+      "path": "results/final-validation/control320/pair320/result.json",
+      "status": "complete",
+      "config": {
+        "model": "jointilg3",
+        "training_mode": "untrained",
+        "hidden_dim": 16,
+        "scale_reference_order": 1024,
+        "evaluation_cache_ppgn_producers": false,
+        "evaluation_atomic_first_layer": true,
+        "evaluation_cache_joint_operands": true,
+        "output_dim": 16,
+        "layers": 5,
+        "dtype": "float64",
+        "activation": "sine",
+        "frequency": 5.0,
+        "hidden_norm": "none",
+        "output_layernorm": true,
+        "output_layernorm_eps": 1e-05,
+        "adapter": "top-only",
+        "depth": 3,
+        "reduction": "fourier-products-weighted-readout-v1",
+        "mathematical_equivalence": "real equations; not bitwise sorted dense equivalence",
+        "row_chunk_size": 524288,
+        "channel_chunk_size": 1,
+        "evaluation_row_chunk_size": 524288,
+        "evaluation_channel_chunk_size": 1,
+        "fourier_transform_chunk_entries": 4194304,
+        "fourier_product_channel_chunk": 1,
+        "relabelings": 32,
+        "training_relabelings": 0,
+        "training_comparison_indices": [],
+        "batch_graphs": null,
+        "epochs": 0,
+        "learning_rate": null,
+        "weight_decay": null,
+        "early_stop_loss": null,
+        "scheduler": null,
+        "threshold": 72.34,
+        "seed_policy": "preceding-model-construction",
+        "physical_micro_batch": 1
+      },
+      "verified_full_cohort_shapes": {
+        "main": [
+          64,
+          16
+        ],
+        "reliability": [
+          64,
+          16
+        ]
+      },
+      "passed": true,
+      "reliable": true,
+      "t2_main": 25648232964636.0,
+      "t2_reliability": 0.9840843321944703,
+      "diagnostics": {
+        "main": {
+          "mean_difference_norm": 0.00023289413262010274,
+          "covariance_norm": 1.7911097121230766e-20,
+          "covariance_rank": 16,
+          "covariance_exactly_zero": false,
+          "differences_exactly_constant": false,
+          "statistic_device": "cuda:0",
+          "statistic_dtype": "torch.float64"
+        },
+        "reliability": {
+          "mean_difference_norm": 2.4292105952100706e-11,
+          "covariance_norm": 1.748206543957494e-20,
+          "covariance_rank": 16,
+          "covariance_exactly_zero": false,
+          "differences_exactly_constant": false,
+          "statistic_device": "cuda:0",
+          "statistic_dtype": "torch.float64"
+        }
+      },
+      "evaluation_seconds": 110.81736138416454,
+      "epochs_completed": null,
+      "optimizer_steps": 0
+    },
+    {
+      "path": "results/validation/control320-reference1024/pair320/result.json",
+      "status": "complete",
+      "config": {
+        "model": "jointilg3",
+        "training_mode": "untrained",
+        "hidden_dim": 16,
+        "scale_reference_order": 1024,
+        "evaluation_cache_ppgn_producers": false,
+        "evaluation_atomic_first_layer": true,
+        "output_dim": 16,
+        "layers": 5,
+        "dtype": "float64",
+        "activation": "sine",
+        "frequency": 5.0,
+        "hidden_norm": "none",
+        "output_layernorm": true,
+        "output_layernorm_eps": 1e-05,
+        "adapter": "top-only",
+        "depth": 3,
+        "reduction": "fourier-products-weighted-readout-v1",
+        "mathematical_equivalence": "real equations; not bitwise sorted dense equivalence",
+        "row_chunk_size": 524288,
+        "channel_chunk_size": 1,
+        "evaluation_row_chunk_size": 524288,
+        "evaluation_channel_chunk_size": 4,
+        "fourier_transform_chunk_entries": 4194304,
+        "fourier_product_channel_chunk": 1,
+        "relabelings": 32,
+        "training_relabelings": 0,
+        "training_comparison_indices": [],
+        "batch_graphs": null,
+        "epochs": 0,
+        "learning_rate": null,
+        "weight_decay": null,
+        "early_stop_loss": null,
+        "scheduler": null,
+        "threshold": 72.34,
+        "seed_policy": "preceding-model-construction",
+        "physical_micro_batch": 1
+      },
+      "verified_full_cohort_shapes": {
+        "main": [
+          64,
+          16
+        ],
+        "reliability": [
+          64,
+          16
+        ]
+      },
+      "passed": true,
+      "reliable": true,
+      "t2_main": 78556312188768.0,
+      "t2_reliability": 1.6502673375543964,
+      "diagnostics": {
+        "main": {
+          "mean_difference_norm": 0.00023289500792542317,
+          "covariance_norm": 1.6948803751751448e-20,
+          "covariance_rank": 16,
+          "covariance_exactly_zero": false,
+          "differences_exactly_constant": false,
+          "statistic_device": "cuda:0",
+          "statistic_dtype": "torch.float64"
+        },
+        "reliability": {
+          "mean_difference_norm": 4.3622755760842286e-11,
+          "covariance_norm": 1.8551411052422433e-20,
+          "covariance_rank": 16,
+          "covariance_exactly_zero": false,
+          "differences_exactly_constant": false,
+          "statistic_device": "cuda:0",
+          "statistic_dtype": "torch.float64"
+        }
+      },
+      "evaluation_seconds": 60.770161238033324,
+      "epochs_completed": null,
+      "optimizer_steps": 0
+    }
+  ],
+  "measurements": [
+    {
+      "phase": "eval",
+      "row_chunk_size": 524288,
+      "channel_chunk_size": 1,
+      "atomic_first_layer": true,
+      "cache_joint_operands": true,
+      "forward_seconds": 168.78564778203145,
+      "backward_seconds": 0.0,
+      "step_seconds": 168.78564778203145,
+      "view_labels": [
+        "main0",
+        "main1",
+        "reliability0",
+        "reliability1"
+      ],
+      "cuda_peak_reserved_bytes": 50197430272,
+      "path": "results/final-validation/four-views345/eval-r524288-c1.json",
+      "saved_gradient_tensors": 0
+    },
+    {
+      "phase": "eval",
+      "row_chunk_size": 524288,
+      "channel_chunk_size": 1,
+      "atomic_first_layer": true,
+      "cache_joint_operands": true,
+      "forward_seconds": 41.301052876748145,
+      "backward_seconds": 0.0,
+      "step_seconds": 41.301052876748145,
+      "view_labels": [
+        "main0"
+      ],
+      "cuda_peak_reserved_bytes": 50197430272,
+      "path": "results/final-validation/operand-tiles/eval-r524288-c1.json",
+      "saved_gradient_tensors": 0
+    },
+    {
+      "phase": "eval",
+      "row_chunk_size": 524288,
+      "channel_chunk_size": 4,
+      "atomic_first_layer": true,
+      "cache_joint_operands": true,
+      "forward_seconds": 52.01076972670853,
+      "backward_seconds": 0.0,
+      "step_seconds": 52.01076972670853,
+      "view_labels": [
+        "main0"
+      ],
+      "cuda_peak_reserved_bytes": 75803656192,
+      "path": "results/final-validation/operand-tiles/eval-r524288-c4.json",
+      "saved_gradient_tensors": 0
+    },
+    {
+      "phase": "eval",
+      "row_chunk_size": 524288,
+      "channel_chunk_size": 4,
+      "atomic_first_layer": true,
+      "forward_seconds": 121.3257036707364,
+      "backward_seconds": 0.0,
+      "step_seconds": 121.3257036707364,
+      "view_labels": [
+        "main0"
+      ],
+      "cuda_peak_reserved_bytes": 66154659840,
+      "path": "results/profile-v10/eval-r524288-c4.json",
+      "saved_gradient_tensors": 0
+    },
+    {
+      "phase": "eval",
+      "row_chunk_size": 524288,
+      "channel_chunk_size": 4,
+      "atomic_first_layer": true,
+      "forward_seconds": 55.79132213303819,
+      "backward_seconds": 0.0,
+      "step_seconds": 55.79132213303819,
+      "view_labels": [
+        "main0"
+      ],
+      "cuda_peak_reserved_bytes": 66156756992,
+      "path": "results/profile-v11/eval-r524288-c4.json",
+      "saved_gradient_tensors": 0
+    },
+    {
+      "phase": "eval",
+      "row_chunk_size": 524288,
+      "channel_chunk_size": 4,
+      "forward_seconds": 80.62193784117699,
+      "backward_seconds": 0.0,
+      "step_seconds": 80.62193784117699,
+      "view_labels": [
+        "main0"
+      ],
+      "cuda_peak_reserved_bytes": 66154659840,
+      "path": "results/profile-v8/eval-r524288-c4.json",
+      "saved_gradient_tensors": 0
+    },
+    {
+      "phase": "eval",
+      "row_chunk_size": 524288,
+      "channel_chunk_size": 4,
+      "forward_seconds": 72.81898522889242,
+      "backward_seconds": 0.0,
+      "step_seconds": 72.81898522889242,
+      "view_labels": [
+        "main0"
+      ],
+      "cuda_peak_reserved_bytes": 66154659840,
+      "path": "results/profile-v9/eval-r524288-c4.json",
+      "saved_gradient_tensors": 0
+    },
+    {
+      "phase": "eval",
+      "row_chunk_size": 524288,
+      "channel_chunk_size": 4,
+      "atomic_first_layer": true,
+      "forward_seconds": 225.44327886914834,
+      "backward_seconds": 0.0,
+      "step_seconds": 225.44327886914834,
+      "view_labels": [
+        "main0",
+        "main1",
+        "reliability0",
+        "reliability1"
+      ],
+      "cuda_peak_reserved_bytes": 66156756992,
+      "path": "results/validation/four-views345/eval-r524288-c4.json",
+      "saved_gradient_tensors": 0
+    },
+    {
+      "phase": "eval",
+      "row_chunk_size": 524288,
+      "channel_chunk_size": 1,
+      "atomic_first_layer": true,
+      "forward_seconds": 44.93614407675341,
+      "backward_seconds": 0.0,
+      "step_seconds": 44.93614407675341,
+      "view_labels": [
+        "main0"
+      ],
+      "cuda_peak_reserved_bytes": 47785705472,
+      "path": "results/validation/low-memory345/eval-r524288-c1.json",
+      "saved_gradient_tensors": 0
+    },
+    {
+      "phase": "train",
+      "row_chunk_size": 524288,
+      "channel_chunk_size": 1,
+      "atomic_first_layer": false,
+      "forward_seconds": 2.2795605966821313,
+      "backward_seconds": 15.638168042059988,
+      "step_seconds": 18.012613008730114,
+      "view_labels": [
+        "main0",
+        "main1"
+      ],
+      "cuda_peak_reserved_bytes": 490733568,
+      "path": "results/validation/train320/train-r524288-c1.json",
+      "saved_gradient_tensors": 82
+    }
+  ],
+  "initialization_policy": "Timing uses one construction; scored controls use preceding-model construction. Do not merge separation evidence.",
+  "all39_evaluation_hours_from_four_view_mean": [
+    6.08401370282155,
+    8.12955262371045
+  ],
+  "largest_training_verified": false,
+  "full39_separation_verified": false
+}

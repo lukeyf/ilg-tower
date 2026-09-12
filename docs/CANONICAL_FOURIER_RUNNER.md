@@ -183,6 +183,25 @@ three full feature arrays; the first layer additionally retains its three-channe
 atomic input. Product stripes, metadata and workspace must be added to this
 count. The allocator cap and complete GPU peak measurement remain necessary.
 
+## Native ILG inference optimizations
+
+`--evaluation-atomic-first-layer` evaluates the first native layer using nine
+exact relation-pair counts derived from line-graph endpoints. GPU row tiles
+avoid full initial hidden states and first-layer Fourier products, and populate
+the existing bounded relation-code cache. It requires a Fourier relabel view
+of a line graph and preserves every original parameter and readout.
+
+`--evaluation-cache-joint-operands` reuses each route for sine and cosine,
+retaining two additional channel stripes. Both flags are native-inference-only;
+training and gradient replay keep their ordinary schedule. Tiny projected
+relation tables are shared within each layer execution in both paths.
+
+See [the measured native ablation](NATIVE_ILG_STRUCTURAL_OPTIMIZATION_20260912.md)
+for the selected channel1 profile, memory tradeoff, numerical controls and
+remaining validation scope. These options preserve real equations but do not
+make the old and new executor bitwise identical in general. Every stored
+main/control graph still receives an independent forward.
+
 ## Optional conditioning for large carriers
 
 `--scale-reference-order 1024` selects a separate initialization and optimization
