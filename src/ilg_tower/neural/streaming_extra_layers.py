@@ -290,13 +290,19 @@ def _joint_local(layer, pairs, order):
     return value
 
 
-def _joint_product_contribution(layer, product, channels):
-    aggregate = F.linear(product, layer.message_second.weight[:, channels])
-    return F.linear(aggregate, layer.update.net[0].weight[:, layer.state_dim :])
+def _joint_composed_weight(layer):
+    """Small per-execution composition; no nonlinear map lies between these weights.
+
+    Bias paths remain in _joint_local. Reassociation preserves the real model,
+    but its floating-point output need not equal the two original linear maps.
+    """
+    return layer.update.net[0].weight[:, layer.state_dim :] @ layer.message_second.weight
 
 
-def _joint_preactivation(layer, pairs, ops, channel_chunk):
+def _joint_preactivation(layer, pairs, ops, channel_chunk, composed_weight=None):
     _joint_check(layer)
+    if composed_weight is None:
+        composed_weight = _joint_composed_weight(layer)
     result = pairs.new_empty((len(pairs), layer.update.net[0].out_features))
     for start, stop in ops.rows():
         result[start:stop] = _joint_local(layer, pairs[start:stop], ops.order)
@@ -307,9 +313,7 @@ def _joint_preactivation(layer, pairs, ops, channel_chunk):
             product = product_forward(ops.backend, left, right)
             del left, right
             for start, stop in ops.rows():
-                result[start:stop].add_(
-                    _joint_product_contribution(layer, product[start:stop], channels)
-                )
+                result[start:stop].add_(F.linear(product[start:stop], composed_weight[:, channels]))
             del product
     return result
 
@@ -340,7 +344,14 @@ def joint_layer_vjp(
     consume_gradient=False,
 ):
     """Differentiate both sine products, with every original bias/residual path."""
-    value = _joint_preactivation(layer, pairs, ops, channel_chunk)
+    # Only this small weight graph survives the stripe loop. Every product
+    # contribution accumulates its adjoint here, then both original parameter
+    # tensors receive their chain-rule gradients once. Frozen tensors are skipped.
+    composed_parameters = (layer.update.net[0].weight, layer.message_second.weight)
+    with torch.enable_grad():
+        composed_weight = _joint_composed_weight(layer)
+    composed_gradient = torch.zeros_like(composed_weight) if composed_weight.requires_grad else None
+    value = _joint_preactivation(layer, pairs, ops, channel_chunk, composed_weight)
     gp = gradient if consume_gradient and gradient.shape == pairs.shape else torch.zeros_like(pairs)
     for start, stop in ops.rows():
         with torch.enable_grad():
@@ -372,15 +383,11 @@ def joint_layer_vjp(
             product = product_forward(ops.backend, left, right)
             product_gradient = torch.empty_like(product)
             for start, stop in ops.rows():
-                with torch.enable_grad():
-                    p = _leaf(product[start:stop])
-                    output = _joint_product_contribution(layer, p, channels)
-                    (dp,) = _vjp(
-                        output, (p,), layer.parameters(), value[start:stop], parameter_grads
-                    )
-                product_gradient[start:stop] = dp
-            if len(pairs):
-                del p, output, dp
+                product_gradient[start:stop] = F.linear(
+                    value[start:stop], composed_weight[:, channels].T
+                )
+                if composed_gradient is not None:
+                    composed_gradient[:, channels].add_(value[start:stop].T @ product[start:stop])
             del product
             dl, dr = product_vjp(ops.backend, left, right, product_gradient)
             del left, right, product_gradient
@@ -399,6 +406,9 @@ def joint_layer_vjp(
                         )
                     gp[start:stop].add_(dz)
             del dl, dr, route_gradient
+    if composed_gradient is not None and len(pairs):
+        with torch.enable_grad():
+            _vjp(composed_weight, (), composed_parameters, composed_gradient, parameter_grads)
     return gp
 
 

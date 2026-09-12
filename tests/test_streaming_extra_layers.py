@@ -13,7 +13,7 @@ from experiments.brec.audit_cfi_cycle_wht import spatial_orbital_indices
 from ilg_tower.graphs import index_graph
 from ilg_tower.neural.backbones import G2N2Layer
 from ilg_tower.neural.fourier_backend import build_fourier_backend
-from ilg_tower.neural.layers import FactoredJointPairLayer
+from ilg_tower.neural.layers import MLP, FactoredJointPairLayer
 from ilg_tower.neural.matrix_backend import DensePairBackend, build_line_backend
 from ilg_tower.neural.streaming_extra_layers import (
     g2_layer_forward,
@@ -307,3 +307,85 @@ def test_empty_carrier_forward_and_input_adjoints():
     joint = FactoredJointPairLayer(3, 1, activation_name="sine", activation_frequency=5)
     assert joint_layer_forward(joint, nn.Identity(), pairs, ops, 1).shape == (0, 3)
     assert joint_layer_vjp(joint, nn.Identity(), pairs, pairs, ops, 1, {}).shape == (0, 3)
+
+
+@pytest.mark.parametrize("frozen", ["message", "update", "both"])
+@pytest.mark.parametrize("message_bias", [True, False])
+def test_joint_composition_frozen_parameters_unequal_widths_and_biases(frozen, message_bias):
+    torch.manual_seed(220)
+    backend = _backend("fourier")
+    ops = PairStructure(backend, row_chunk_size=3)
+    layer = FactoredJointPairLayer(
+        3,
+        1,
+        message_dim=4,
+        relation_dim=2,
+        residual=True,
+        activation_name="sine",
+        activation_frequency=5,
+    ).double()
+    # State, message and update-hidden widths need not coincide.
+    layer.update = MLP(6, 5, 3, activation_name="sine", activation_frequency=5).double()
+    if not message_bias:
+        layer.message_second.bias = None
+    if frozen in ("message", "both"):
+        layer.message_second.weight.requires_grad_(False)
+    if frozen in ("update", "both"):
+        layer.update.net[0].weight.requires_grad_(False)
+    norm = nn.LayerNorm(3).double()
+    reference, reference_norm = deepcopy(layer), deepcopy(norm)
+    pairs = torch.randn(ops.pair_state_count, 3, dtype=torch.float64) * 0.2
+    rp = pairs.clone().requires_grad_()
+    dense, codes, representatives = _joint_reference_inputs(backend, rp)
+    expected = reference_norm(reference(dense, torch.ones(backend.order, 1).double(), codes))[
+        representatives
+    ]
+    cotangent = torch.randn_like(expected)
+    expected.mul(cotangent).sum().backward()
+    actual = joint_layer_forward(layer, norm, pairs, ops, 1)
+    torch.testing.assert_close(actual, expected, atol=2e-10, rtol=2e-10)
+    gradients = {}
+    for _ in range(2):
+        dp = joint_layer_vjp(
+            layer, norm, pairs, cotangent.clone(), ops, 1, gradients, consume_gradient=True
+        )
+        torch.testing.assert_close(dp, rp.grad, atol=2e-8, rtol=2e-8)
+    _parameter_comparison(layer, reference, gradients, factor=2)
+    _parameter_comparison(norm, reference_norm, gradients, factor=2)
+
+
+def test_joint_composition_is_once_per_execution_and_never_stale(monkeypatch):
+    from ilg_tower.neural import streaming_extra_layers as implementation
+
+    torch.manual_seed(221)
+    backend = _backend("dense")
+    ops = PairStructure(backend, row_chunk_size=2)
+    layer = FactoredJointPairLayer(
+        3, 1, message_dim=4, activation_name="sine", activation_frequency=5
+    ).double()
+    pairs = torch.randn(ops.pair_state_count, 3, dtype=torch.float64) * 0.1
+    ids = tuple(id(p) for p in layer.parameters())
+    rng = torch.get_rng_state().clone()
+    original = implementation._joint_composed_weight
+    calls = []
+
+    def composed(module):
+        calls.append(1)
+        return original(module)
+
+    monkeypatch.setattr(implementation, "_joint_composed_weight", composed)
+    first = joint_layer_forward(layer, nn.Identity(), pairs, ops, 1)
+    assert len(calls) == 1
+    joint_layer_vjp(layer, nn.Identity(), pairs, torch.ones_like(pairs), ops, 1, {})
+    assert len(calls) == 2
+    # Model mutation represents a later optimizer step; no cached product may survive.
+    with torch.no_grad():
+        layer.message_second.weight.mul_(0.7)
+        layer.update.net[0].weight.add_(0.03)
+    second = joint_layer_forward(layer, nn.Identity(), pairs, ops, 1)
+    assert len(calls) == 3 and not torch.equal(first, second)
+    dense, codes, _ = _joint_reference_inputs(backend, pairs)
+    expected = layer(dense, torch.ones(backend.order, 1).double(), codes).reshape_as(second)
+    torch.testing.assert_close(second, expected, atol=2e-10, rtol=2e-10)
+    assert tuple(id(p) for p in layer.parameters()) == ids
+    assert torch.equal(torch.get_rng_state(), rng)
