@@ -33,6 +33,12 @@ def test_shutdown_does_not_retry_permission_error(monkeypatch):
     assert len(calls) == 1
 
 
+def test_failed_cell_does_not_authorize_shutdown_before_cost_deadline():
+    assert not supervisor.shutdown_permitted(dict(status="stopped", deadline_unix=100), now=50)
+    assert supervisor.shutdown_permitted(dict(status="complete", deadline_unix=100), now=50)
+    assert supervisor.shutdown_permitted(dict(status="stopped", deadline_unix=100), now=100)
+
+
 def completed_cell(out, pair=345, *, passed=True):
     binding = {"config": {"model": "jointilg3"}, "seed": 100}
     directory = out / f"pair{pair:03d}"
@@ -85,16 +91,54 @@ def test_resume_requires_own_control_binding_and_all_artifact_checksums(tmp_path
         supervisor.checked_result(tmp_path / "failed", 345, binding)
 
 
+def test_valid_nonseparation_is_completed_reusable_evidence(tmp_path):
+    binding = completed_cell(tmp_path)
+    path = tmp_path / "pair345/result.json"
+    record = supervisor.read_json(path)
+    record.update(t2_main=0.807305, t2_reliability=0.782161,
+                  passed=False, separated=False, reliable=True)
+    supervisor.atomic_json(path, record)
+    assert not supervisor.checked_result(tmp_path, 345, binding, require_pass=False)["passed"]
+    with pytest.raises(ValueError, match="separation/own-control failed"):
+        supervisor.checked_result(tmp_path, 345, binding)
+    record["passed"] = True
+    supervisor.atomic_json(path, record)
+    with pytest.raises(ValueError, match="flags disagree"):
+        supervisor.checked_result(tmp_path, 345, binding, require_pass=False)
+
+
+def test_supervisor_resumes_completed_negative_without_rerunning(tmp_path, monkeypatch):
+    out = tmp_path / "out"
+    binding = completed_cell(out, 345)
+    completed_cell(out, 352)
+    path = out / "pair345/result.json"
+    record = supervisor.read_json(path)
+    record.update(t2_main=0.807305, t2_reliability=0.782161,
+                  passed=False, separated=False, reliable=True)
+    supervisor.atomic_json(path, record)
+    monkeypatch.setattr(supervisor, "verify_config", lambda _: None)
+    monkeypatch.setattr(supervisor.signal, "signal", lambda *_: None)
+    monkeypatch.setattr(supervisor.os, "sync", lambda: None)
+    monkeypatch.setattr(supervisor.subprocess, "Popen", lambda *a, **kw: pytest.fail("completed cell rerun"))
+    state = supervisor.supervise(dict(out=str(out), archive_dir=str(tmp_path / "archive"),
+        model="jointilg3", pairs=[345, 352], expected_binding=binding,
+        original_start_unix=supervisor.time.time(), max_hours=1))
+    assert state["status"] == "complete"
+    assert state["completed"] == [345, 352] and state["nonseparated"] == [345]
+
+
 def test_close_exclusion_uses_torch_additive_relative_and_absolute_tolerance(tmp_path):
     binding = completed_cell(tmp_path)
     path = tmp_path / "pair345/result.json"
     record = supervisor.read_json(path)
     # Both pass the threshold conditions, but torch.isclose excludes the cell.
     # math.isclose uses max(tolerances), which would incorrectly allow this.
-    record.update(t2_main=72.34036, t2_reliability=72.339636)
+    record.update(t2_main=72.34036, t2_reliability=72.339636,
+                  separated=False, passed=False)
     supervisor.atomic_json(path, record)
     with pytest.raises(ValueError, match="own-control failed"):
         supervisor.checked_result(tmp_path, 345, binding)
+    assert not supervisor.checked_result(tmp_path, 345, binding, require_pass=False)["passed"]
 
 
 def test_cache_eviction_never_touches_incomplete_unknown_or_result_files(tmp_path, monkeypatch):

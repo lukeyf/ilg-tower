@@ -51,6 +51,13 @@ def execute_shutdown(argv):
         return subprocess.run(["/bin/bash", executable, *argv[1:]], check=True)
 
 
+def shutdown_permitted(state, *, now=None):
+    """A failed cell requires review; completion or the cost deadline closes."""
+    return state.get("status") == "complete" or (
+        time.time() if now is None else now
+    ) >= state["deadline_unix"]
+
+
 def sha256(path):
     digest = hashlib.sha256()
     with Path(path).open("rb") as handle:
@@ -120,8 +127,14 @@ def checked_result(out, pair, binding, *, require_pass=True):
     # Match torch.isclose(input=first, other=own, atol=1e-6), including its
     # asymmetric relative tolerance, exactly at the scalar decision boundary.
     close = abs(first - own) <= 1e-6 + 1e-5 * abs(own)
-    passed = first > 72.34 and own < 72.34 and not close
-    if require_pass and not (passed and record.get("passed") and record.get("reliable") and record.get("separated")):
+    separated, reliable = first > 72.34 and not close, own < 72.34
+    passed = separated and reliable
+    expected = dict(separated=separated, reliable=reliable, passed=passed)
+    if any(record.get(name) is not value for name, value in expected.items()):
+        raise ValueError(f"pair {pair}: separation/own-control flags disagree with raw statistics")
+    if not reliable:
+        raise ValueError(f"pair {pair}: own-control failed (T2={first}, own={own})")
+    if require_pass and not passed:
         raise ValueError(f"pair {pair}: separation/own-control failed (T2={first}, own={own})")
     return record
 
@@ -295,7 +308,7 @@ def supervise(config):
     atomic_json(control / "config.json", config)
     deadline = config["original_start_unix"] + 3600 * config["max_hours"]
     state = dict(status="starting", model=config["model"], deadline_unix=deadline,
-                 supervisor_pid=os.getpid(), completed=[], total=len(config["pairs"]))
+                 supervisor_pid=os.getpid(), completed=[], nonseparated=[], total=len(config["pairs"]))
     child = None
 
     def publish(**updates):
@@ -314,8 +327,11 @@ def supervise(config):
     try:
         roots = set()
         for pair in config["pairs"]:
-            if checked_result(out, pair, config["expected_binding"]):
+            record = checked_result(out, pair, config["expected_binding"], require_pass=False)
+            if record:
                 state["completed"].append(pair)
+                if not record["passed"]:
+                    state["nonseparated"].append(pair)
                 roots.update(read_json(out / f"pair{pair:03d}" / "cohorts.json")["base_roots"])
         order = [345, 352, *[p for p in config["pairs"] if p not in {345, 352}]]
         for pair in order:
@@ -337,9 +353,12 @@ def supervise(config):
                     time.sleep(min(10, max(0, deadline - time.time())))
                 if child.returncode:
                     raise RuntimeError(f"pair {pair}: worker exited {child.returncode}; see per-pair log")
-            if checked_result(out, pair, config["expected_binding"]) is None:
+            record = checked_result(out, pair, config["expected_binding"], require_pass=False)
+            if record is None:
                 raise ValueError(f"pair {pair}: worker exited without a completed result")
             state["completed"].append(pair)
+            if not record["passed"]:
+                state["nonseparated"].append(pair)
             roots.update(read_json(out / f"pair{pair:03d}" / "cohorts.json")["base_roots"])
         publish(status="complete", worker_pid=None)
     except Exception as error:
@@ -353,6 +372,9 @@ def supervise(config):
     publish(backup=receipt, awaiting_backup_ack=True)
     shutdown = config.get("shutdown_argv")
     if not shutdown:
+        return state
+    if not shutdown_permitted(state):
+        publish(shutdown_deferred="Diagnosis required; a stopped queue is not completed work")
         return state
     fallback_at = deadline
     if config.get("persistent_backup_grace_seconds") is not None:

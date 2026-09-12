@@ -100,9 +100,14 @@ CONFIG is a JSON object with these fields:
 | `shutdown_argv` | Optional explicit command list, e.g. `["shutdown", "-h", "now"]` |
 
 The controller validates source and results, schedules345 then352 before
-remaining cells, launches one pair per subprocess, and stops on a failed
-control/separation, exception, STOP marker or original deadline. It keeps
-completed files and reuses only compatible cells. A STOP file in
+remaining cells, and launches one pair per subprocess. A finite nonseparation
+with a passing own control is completed evidence: retain it, report it in
+`nonseparated`, and continue. It must not trigger shutdown or a rerun.
+An own-control failure, exception, STOP marker or original deadline stops
+the queue and preserves its evidence. A stop before the deadline requires
+diagnosis; only completion or the original cost deadline permits automatic
+closure. The controller keeps completed files and reuses only compatible
+cells. A STOP file in
 `out/supervision/` interrupts the current cell and archives partial evidence;
 an interrupted untrained cell must repeat its evaluation on resume.
 
@@ -126,8 +131,10 @@ At completion or stop the controller copies all output evidence to
 `READY_FOR_SHUTDOWN.json` identifies that archive and manifest digest. Copy
 the archive locally, independently verify every file against `SHA256.json`,
 then write the exact manifest digest into `out/supervision/BACKUP_OK`.
-Only then does the configured shutdown run, after fresh identity and idle
-checks. The marker is archive-specific; never acknowledge a partial copy.
+Only then may a completed or deadline-expired experiment shut down, after
+fresh identity and idle checks. A stopped queue before its deadline remains
+available for diagnosis. The marker is archive-specific; never acknowledge
+a partial copy.
 
 An explicit `allow_persistent_only_shutdown: true` may be used only after
 confirming the archive disk survives machine shutdown. With
@@ -166,3 +173,22 @@ The wrapper SHA256 is
 Receipts are `/root/autodl-tmp/shutdown-wrapper-receipt.json` on each instance.
 The actual shutdown remains deferred until evidence is archived and the
 controller's identity and idle checks pass.
+
+At19:32UTC the wrappers were extended to call `shutdown_permitted` from the
+updated supervisor before reaching the provider script. This prevents the
+already-loaded supervisors from closing a rental merely after a failed cell,
+without restarting their active r3 workers. Receipts are now also recorded
+in `/root/autodl-tmp/shutdown-policy-receipt.json`. The updated supervisor
+source is deployed on both instances; if an old supervisor stops after a
+valid negative, resume its same configuration after that worker has exited.
+The updated version reuses the completed negative and continues. Review any
+own-control or numerical failure separately. Preserve the original deadline.
+
+The G2 eight-view conditioning pilot was inconclusive, not proof that the
+remaining benchmark was infeasible. Its shutdown decision was premature.
+Diagnosis resumed on46836 with an eight-minute,24GB-capped diagnostic alongside
+the unchanged native workers. The first target is G2's CUDA `index_add_`
+aggregation: enable strict deterministic algorithms and a deterministic
+cuBLAS workspace, then compare two executions of the same saved view/weights.
+Reproducibility and invariance across relabelings must be tested separately;
+neither a same-view check nor an eight-view pilot is a full BREC score.
