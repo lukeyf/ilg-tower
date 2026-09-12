@@ -96,11 +96,19 @@ def measure_case(
     progress=None,
     cell_scale=None,
     evaluation_views=4,
+    cache_ppgn_producers=False,
 ):
     """No hidden warmup/repeat; every case begins with the supplied same weights."""
     if evaluation_views not in (1, 4):
         raise ValueError("performance evaluation supports 1 or 4 actual views")
-    model = StreamingEncoder(deepcopy(template), row_chunk_size=rows, channel_chunk_size=channels)
+    if cache_ppgn_producers and (backbone != "ppgnpp" or phase != "eval" or channels != 1):
+        raise ValueError("producer caching is PPGN++ inference-only with channel tile1")
+    model = StreamingEncoder(
+        deepcopy(template),
+        row_chunk_size=rows,
+        channel_chunk_size=channels,
+        cache_ppgn_producers=cache_ppgn_producers,
+    )
     model = model.to(device=device, dtype=torch.float64)
     model.train(phase == "train")
     optimizer = (
@@ -181,6 +189,7 @@ def measure_case(
         row_chunk_size=rows,
         channel_chunk_size=channels,
         fourier_product_channel_chunk=1,
+        cache_ppgn_producers=cache_ppgn_producers,
         dtype="float64",
         model=backbone,
         started_unix=started,
@@ -233,6 +242,7 @@ def main(argv=None):
     parser.add_argument(
         "--reference", type=Path, help="Optional completed case JSON from identical weights/views"
     )
+    parser.add_argument("--cache-ppgn-producers", action="store_true")
     parser.add_argument("--evaluation-views", type=int, choices=(1, 4), default=4)
     parser.add_argument("--scale-reference-order", type=int, default=None)
     parser.add_argument("--hard-device-gb", type=float, default=80.0)
@@ -246,6 +256,10 @@ def main(argv=None):
         or any(not math.isfinite(x) or x <= 0 for x in (args.hard_device_gb, args.cpu_plan_gb))
     ):
         parser.error("invalid tile or budget")
+    if args.cache_ppgn_producers and (
+        args.model != "ppgnpp" or args.phase == "train" or args.channel_tiles != [1]
+    ):
+        parser.error("producer caching requires PPGN++ inference and channel tile1")
     if args.phase == "train" and args.channel_tiles != [1]:
         parser.error(
             "this training probe keeps channel tiles at 1; wider stripes are inference-only"
@@ -254,6 +268,7 @@ def main(argv=None):
         model=args.model,
         phase=args.phase,
         evaluation_views=args.evaluation_views,
+        cache_ppgn_producers=args.cache_ppgn_producers,
         scale_reference_order=args.scale_reference_order,
         pair=args.pair,
         seed=args.seed,
@@ -389,6 +404,7 @@ def main(argv=None):
                 progress=progress,
                 cell_scale=scale,
                 evaluation_views=args.evaluation_views,
+                cache_ppgn_producers=args.cache_ppgn_producers,
             )
             record["binding"] = binding
             if (

@@ -130,6 +130,22 @@ unchanged structural plans. Do not rewrite cache provenance to bypass validation
 Full-cohort runs must also bound regenerable cache disk
 use while retaining all learned results and evidence.
 
+## Optional PPGN++ inference producer cache
+
+`--evaluation-cache-ppgn-producers` computes each left/right producer's hidden
+MLP once per row tile and caches its projected channels. Projections, products
+and additions retain the original one-channel order. Once both producer caches
+exist, the inference-owned input can become the pointwise update accumulator.
+This removes repeated hidden-MLP work while retaining the same parameters and
+equations. It requires one-channel PPGN++ evaluation and is disabled by default.
+
+Each graph executes independently. No learned cache survives a forward. Training
+and backward prefix replay use the original schedule: an already-live adjoint
+would otherwise increase their peak memory. Uniform hidden-width inference holds
+three full feature arrays; the first layer additionally retains its three-channel
+atomic input. Product stripes, metadata and workspace must be added to this
+count. The allocator cap and complete GPU peak measurement remain necessary.
+
 ## Optional conditioning for large carriers
 
 `--scale-reference-order 1024` selects a separate initialization and optimization

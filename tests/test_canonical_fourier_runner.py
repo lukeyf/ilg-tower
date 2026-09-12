@@ -263,8 +263,10 @@ def test_reduced_training_keeps_all_128_stored_evaluation_graphs():
     assert cfg["training_comparison_indices"] == [0, 16]
 
 
-@pytest.mark.parametrize("kind", ["ppgnpp", "g2n2", "jointilg3"])
-def test_default_evaluation_matches_previous_loop_bitwise_without_new_parameters(kind):
+@pytest.mark.parametrize(
+    "kind,cache", [("ppgnpp", False), ("g2n2", False), ("jointilg3", False), ("ppgnpp", True)]
+)
+def test_default_evaluation_matches_previous_loop_bitwise_without_new_parameters(kind, cache):
     from experiments.neural.run_canonical_ilg import score_embeddings
 
     graph = index_graph([(0, 1), (1, 2)], nodes=range(3))
@@ -276,7 +278,7 @@ def test_default_evaluation_matches_previous_loop_bitwise_without_new_parameters
         channel_chunk_size=1,
     )
     views = dict(main=[backend] * 4, reliability=[backend] * 4)
-    cfg = profile(kind, relabelings=2, row_chunk_size=3)
+    cfg = profile(kind, relabelings=2, row_chunk_size=3, evaluation_cache_ppgn_producers=cache)
     assert cfg["evaluation_row_chunk_size"] == cfg["row_chunk_size"] == 3
     assert cfg["evaluation_channel_chunk_size"] == cfg["channel_chunk_size"] == 1
     model.eval()
@@ -294,21 +296,27 @@ def test_default_evaluation_matches_previous_loop_bitwise_without_new_parameters
         torch.testing.assert_close(scores[name], expected_scores[name], rtol=0, atol=0)
 
 
-@pytest.mark.parametrize("rows,channels", [(None, 1), (11, 4)])
-def test_evaluation_tiles_keep_all_128_independent_executions(rows, channels, monkeypatch):
+@pytest.mark.parametrize(
+    "kind,rows,channels,cache",
+    [("g2n2", None, 1, False), ("g2n2", 11, 4, False), ("ppgnpp", None, 1, True)],
+)
+def test_evaluation_tiles_keep_all_128_independent_executions(
+    kind, rows, channels, cache, monkeypatch
+):
     from experiments.neural import run_canonical_fourier as worker
 
     model = StreamingEncoder(
-        construct_encoder("g2n2", hidden_dim=3, layers=1).double(),
+        construct_encoder(kind, hidden_dim=3, layers=1).double(),
         row_chunk_size=7,
         channel_chunk_size=1,
     )
     cfg = profile(
-        "g2n2",
+        kind,
         training_relabelings=2,
         row_chunk_size=7,
         evaluation_row_chunk_size=rows,
         evaluation_channel_chunk_size=channels,
+        evaluation_cache_ppgn_producers=cache,
     )
     views = {name: [object() for _ in range(64)] for name in ("main", "reliability")}
     calls, progress = [], []
@@ -318,6 +326,7 @@ def test_evaluation_tiles_keep_all_128_independent_executions(rows, channels, mo
         assert not evaluator.training and not torch.is_grad_enabled()
         assert evaluator.options.row_chunk_size == (rows or 7)
         assert evaluator.options.channel_chunk_size == channels
+        assert evaluator.options.cache_ppgn_producers is cache
         calls.append(graph)
         return torch.arange(16, dtype=torch.float64) + len(calls) / 100
 
@@ -350,3 +359,10 @@ def test_evaluation_tiles_are_bound_to_resume_and_validate_ranges(tmp_path):
         profile("jointilg3", evaluation_row_chunk_size=0)
     with pytest.raises(ValueError, match="evaluation"):
         profile("jointilg3", evaluation_channel_chunk_size=3)
+
+
+def test_cached_producer_profile_requires_narrow_ppgn_inference():
+    with pytest.raises(ValueError, match="producer caching"):
+        profile("g2n2", evaluation_cache_ppgn_producers=True)
+    with pytest.raises(ValueError, match="producer caching"):
+        profile("ppgnpp", evaluation_cache_ppgn_producers=True, evaluation_channel_chunk_size=4)

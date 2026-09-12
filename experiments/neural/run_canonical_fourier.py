@@ -245,11 +245,16 @@ def profile(
     evaluation_row_chunk_size=None,
     evaluation_channel_chunk_size=1,
     scale_reference_order=None,
+    evaluation_cache_ppgn_producers=False,
 ):
     if scale_reference_order is not None and (
         type(scale_reference_order) is not int or scale_reference_order < 1
     ):
         raise ValueError("scale reference order must be a positive integer")
+    if evaluation_cache_ppgn_producers and (
+        model != "ppgnpp" or evaluation_channel_chunk_size != 1
+    ):
+        raise ValueError("producer caching requires PPGN++ evaluation with channel tile1")
     selected = training_comparisons(relabelings, training_relabelings)
     evaluation_rows = (
         row_chunk_size if evaluation_row_chunk_size is None else evaluation_row_chunk_size
@@ -260,6 +265,7 @@ def profile(
         model=model,
         hidden_dim=16,
         scale_reference_order=scale_reference_order,
+        evaluation_cache_ppgn_producers=evaluation_cache_ppgn_producers,
         output_dim=16,
         layers=5,
         dtype="float64",
@@ -301,6 +307,7 @@ def evaluate_cohorts(model, views, config, progress=None):
         model.encoder,
         row_chunk_size=config["evaluation_row_chunk_size"],
         channel_chunk_size=config["evaluation_channel_chunk_size"],
+        cache_ppgn_producers=config.get("evaluation_cache_ppgn_producers", False),
     ).eval()
     embeddings, statistics, diagnostics = {}, {}, {}
     for name, backends in views.items():
@@ -490,6 +497,7 @@ def main(argv=None):
         default=1,
         help="Evaluation-only channel tile; training remains at one channel",
     )
+    parser.add_argument("--evaluation-cache-ppgn-producers", action="store_true")
     parser.add_argument(
         "--scale-reference-order",
         type=int,
@@ -510,6 +518,10 @@ def main(argv=None):
         or len(set(args.pairs)) != len(args.pairs)
         or any(p not in R3_PAIRS for p in args.pairs)
         or (args.scale_reference_order is not None and args.scale_reference_order < 1)
+        or (
+            args.evaluation_cache_ppgn_producers
+            and (args.model != "ppgnpp" or args.evaluation_channel_chunk_size != 1)
+        )
         or args.epochs < 1
         or not 2 <= args.relabelings <= 32
         or args.row_chunk_size < 1
@@ -547,6 +559,7 @@ def main(argv=None):
         evaluation_row_chunk_size=args.evaluation_row_chunk_size,
         evaluation_channel_chunk_size=args.evaluation_channel_chunk_size,
         scale_reference_order=args.scale_reference_order,
+        evaluation_cache_ppgn_producers=args.evaluation_cache_ppgn_producers,
     )
     limits = MatrixBackendLimits(
         preferred_device_bytes=int(args.hard_device_gb * 1e9),
