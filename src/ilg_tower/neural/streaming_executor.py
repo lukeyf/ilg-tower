@@ -24,10 +24,15 @@ from .streaming_ops import MAX_ATOMIC_CACHE_BYTES, PairStructure, product_forwar
 class StreamingOptions:
     row_chunk_size: int = 4096
     channel_chunk_size: int = 1
+    cache_ppgn_producers: bool = False
 
     def __post_init__(self):
         _positive("row_chunk_size", self.row_chunk_size)
         _positive("channel_chunk_size", self.channel_chunk_size)
+        if type(self.cache_ppgn_producers) is not bool:
+            raise ValueError("cache_ppgn_producers must be Boolean")
+        if self.cache_ppgn_producers and self.channel_chunk_size != 1:
+            raise ValueError("cached PPGN producers preserve channel_chunk_size=1")
 
 
 def _parameters(module):
@@ -507,10 +512,16 @@ class _EncoderReplay(torch.autograd.Function):
         )
 
 
-def execute_streaming(encoder, backend, *, row_chunk_size=4096, channel_chunk_size=1):
-    """Execute the unchanged encoder with first-order, no-checkpoint replay."""
+def execute_streaming(
+    encoder, backend, *, row_chunk_size=4096, channel_chunk_size=1, cache_ppgn_producers=False
+):
+    """Execute the unchanged encoder with first-order, no-checkpoint replay.
+
+    Optional cached PPGN++ producers require channel size one and an outer
+    torch.no_grad context. That independent inference path never enters replay.
+    """
     _kind(encoder)
-    options = StreamingOptions(row_chunk_size, channel_chunk_size)
+    options = StreamingOptions(row_chunk_size, channel_chunk_size, cache_ppgn_producers)
     prototype = next(encoder.parameters())
     if prototype.dtype not in (torch.float32, torch.float64):
         raise ValueError("streaming execution requires float32 or float64")
@@ -521,17 +532,27 @@ def execute_streaming(encoder, backend, *, row_chunk_size=4096, channel_chunk_si
         for module in encoder.modules()
     ):
         raise ValueError("streaming replay requires stateless deterministic modules")
+    if cache_ppgn_producers:
+        if _kind(encoder) != "ppgnpp":
+            raise ValueError("cached producers are supported only for PPGN++")
+        if torch.is_grad_enabled():
+            raise ValueError("cached PPGN producers require an outer torch.no_grad context")
+        from .streaming_ppgn_inference import execute_ppgn_cached
+
+        return execute_ppgn_cached(encoder, backend, row_chunk_size=row_chunk_size)
     return _EncoderReplay.apply(encoder, backend, options, *_parameters(encoder))
 
 
 class StreamingEncoder(nn.Module):
     """Wrap a canonical encoder; all original trainable modules remain intact."""
 
-    def __init__(self, encoder, *, row_chunk_size=4096, channel_chunk_size=1):
+    def __init__(
+        self, encoder, *, row_chunk_size=4096, channel_chunk_size=1, cache_ppgn_producers=False
+    ):
         super().__init__()
         _kind(encoder)
         self.encoder = encoder
-        self.options = StreamingOptions(row_chunk_size, channel_chunk_size)
+        self.options = StreamingOptions(row_chunk_size, channel_chunk_size, cache_ppgn_producers)
 
     def forward(self, backend):
         return execute_streaming(self.encoder, backend, **vars(self.options))
