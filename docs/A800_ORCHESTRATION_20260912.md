@@ -1,12 +1,14 @@
 # A800 execution takeover, 12 September 2026
 
 The endpoints recovered and the PPGN++ and native ILG queues are supervised
-on ports 50639 and 46836. Four and ten completed r3 passes, respectively, were
+on ports50639 and46836. Four and ten completed r3 passes, respectively, were
 preserved. Both queues are evaluating pair345 before continuing to352 and
-the remaining pairs. The G2 queue is stopped because its numerical profile
-is unresolved; all available evidence was copied and verified locally.
-Its first shutdown call failed with ENOEXEC, and port36763 subsequently
-refused connections: successful provider shutdown is not confirmed.
+the remaining pairs. Native now has its GPU exclusively; the remaining root
+controls run alongside PPGN++. G2 port36763 became reachable again at19:45UTC
+with GPU-b6e85f39-99af-ed83-e3f0-89e83ef49c01 and is assigned isolated numerical
+diagnosis. Its original eight results are preserved. An earlier shutdown call
+failed with ENOEXEC, followed by connection refusal; this did not establish
+the provider's stopped state.
 Local evidence and current status are in
 `../reproductions/three-a800-orchestration-20260912/` from the repository root.
 
@@ -21,7 +23,7 @@ across isomorphic relabelings. Hold that profile for diagnosis; do not erase
 the failure, silently retune its weights or count a replacement profile as
 the same run. The original queues had not completed the largest345 gate.
 
-Matching native root controls are now running alongside native r3. The separate
+Matching native root controls are now finishing alongside PPGN++. The separate
 `experiments.neural.run_canonical_ilg_root` entry point accepts depth0 while
 preserving the original runner's remaining executable code. Use its usual
 `norm-fast-sorted-readout` arm, seed100, all400 pairs and a fresh output/cache.
@@ -74,6 +76,18 @@ directories separately before acknowledging their host's r3 archive: the
 r3 supervisor archives only its configured r3 output. All directories are
 on the documented persistent data disk; the finite root worker timeouts
 prevent indefinite companion runs.
+
+This initial split was revised at19:44UTC after isolating native throughput.
+With the G2 diagnostic finished and the root companion briefly suspended,
+the same running native worker completed two full view intervals in42.0716
+and42.4193s (mean42.2454s), matching the historical42.1964s four-view forward
+probe. The source manifests, runtime and optimization flags match; reported
+GPU SM clock was its maximum1410MHz. The root worker resumed automatically
+after this measurement. It was then stopped after completed pair329, keeping
+all completed results. Only the49 unfinished IDs330-379 excluding345 moved
+to50639's existing `native-root-tail-seed100` output. The current union is
+0-329 plus345 on46836 and330-399 excluding345 on50639. No r3 worker restarted.
+Timing evidence is in `native/contention/` in the local evidence directory.
 
 ## External supervisor
 
