@@ -171,3 +171,52 @@ def test_invalid_backend_and_flat_shapes_fail_clearly():
         ops.relation_codes(-1, 1, "cpu")
     with pytest.raises(ValueError, match="outside"):
         ops.relation_codes_at(torch.tensor([backend.pair_state_count]), "cpu")
+
+
+@pytest.mark.parametrize("kind", ["dense", "orbital", "fourier", "relabelled-fourier"])
+def test_diagonal_selection_matches_atomic_codes_without_reading_them(kind, monkeypatch):
+    backend, _, _, _, _ = _case("fourier" if kind == "relabelled-fourier" else kind)
+    if kind == "relabelled-fourier":
+        from ilg_tower.neural.relabel_fourier import FourierRelabelFamily
+
+        root = index_graph([(0, 1), (0, 2), (1, 2), (2, 3)], nodes=range(5))
+        permutation = np.array([4, 2, 0, 1, 3])
+        relabelled = index_graph([(int(permutation[i]), int(permutation[j]))
+                                 for i, j in root.iter_edges()], nodes=range(5))
+        backend = FourierRelabelFamily(backend, root).relabel(relabelled, permutation)
+    ops = PairStructure(backend, row_chunk_size=3)
+    expected = []
+    for start, stop in ops.rows():
+        codes = ops.relation_codes(start, stop, "cpu")
+        expected.append((torch.nonzero(codes == 0).flatten(), torch.nonzero(codes != 0).flatten()))
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("diagonal selection must not recompute adjacency relations")
+
+    monkeypatch.setattr(ops, "relation_codes", forbidden)
+    for (start, stop), (diagonal, off_diagonal) in zip(ops.rows(), expected, strict=True):
+        actual = ops.diagonal_selection(start, stop, "cpu")
+        torch.testing.assert_close(actual[0], diagonal, rtol=0, atol=0)
+        torch.testing.assert_close(actual[1], off_diagonal, rtol=0, atol=0)
+
+
+def test_all_offdiagonal_selection_reuses_only_a_bounded_tile_index():
+    graph = index_graph([], nodes=range(10))
+    ops = PairStructure(build_line_backend(graph, depth=0), row_chunk_size=4)
+    diagonal, first = ops.diagonal_selection(1, 5, "cpu")
+    assert diagonal.numel() == 0
+    _, second = ops.diagonal_selection(5, 9, "cpu")
+    assert first.data_ptr() == second.data_ptr()
+    _, shorter = ops.diagonal_selection(6, 8, "cpu")
+    assert first.data_ptr() == shorter.data_ptr()
+    assert sum(value.numel() for value in ops._row_index_cache.values()) <= 4
+    with pytest.raises(ValueError, match="configured row tile"):
+        ops.diagonal_selection(0, 100, "cpu")
+
+
+@pytest.mark.parametrize("order", [0, 1])
+def test_diagonal_selection_empty_and_singleton(order):
+    ops = PairStructure(build_line_backend(index_graph([], nodes=range(order)), depth=0), row_chunk_size=1)
+    diagonal, off_diagonal = ops.diagonal_selection(0, order, "cpu")
+    torch.testing.assert_close(diagonal, torch.arange(order), rtol=0, atol=0)
+    assert off_diagonal.numel() == 0

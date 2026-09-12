@@ -52,11 +52,8 @@ def _pointwise_vjp(value, inputs, gradient, module, destination):
 
 
 def _selected(module, ops, start, stop, device):
-    # The diagonal is fixed CPU metadata. Resolve row counts here rather than
-    # triggering CUDA nonzero/scalar synchronization through Boolean indexing.
-    codes = ops.relation_codes(start, stop, "cpu")
-    diagonal = torch.nonzero(codes == 0, as_tuple=False).flatten().to(device=device)
-    off_diagonal = torch.nonzero(codes != 0, as_tuple=False).flatten().to(device=device)
+    # Only equality membership is needed, not relabel-dependent adjacency.
+    diagonal, off_diagonal = ops.diagonal_selection(start, stop, device)
     return ((module.diagonal, diagonal), (module.off_diagonal, off_diagonal))
 
 

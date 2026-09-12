@@ -36,6 +36,12 @@ class PairStructure:
         self.pair_state_count = backend.pair_state_count
         self.node_state_count = backend.node_state_count
         self.is_dense = isinstance(backend, DensePairBackend)
+        # Equality orbitals do not move under a Fourier relabeling gauge.
+        # Keep only this small point-orbit-sized table, not Q atomic labels.
+        self._sorted_diagonal_indices = (
+            None if self.is_dense else np.sort(np.asarray(backend.diagonal_indices, dtype=np.int64))
+        )
+        self._row_index_cache: dict[torch.device, Tensor] = {}
 
     def rows(self) -> Iterator[tuple[int, int]]:
         for start in range(0, self.pair_state_count, self.row_chunk_size):
@@ -94,6 +100,40 @@ class PairStructure:
         return (self.relation_codes(start, stop, prototype.device) == 0).to(dtype=prototype.dtype)[
             :, None
         ]
+
+    def diagonal_selection(self, start: int, stop: int, device) -> tuple[Tensor, Tensor]:
+        """Ordered local diagonal/off-diagonal indices without adjacency lookup.
+
+        Repeated channel stripes select the same structural rows. Most large
+        orbital tiles contain no diagonal entries, so they reuse one bounded
+        device arange. Mixed tiles need only the fixed diagonal list and a
+        NumPy complement; no CPU torch.nonzero thread pool or Q-sized cache is
+        involved. Index order is identical to nonzero(relation_codes == 0).
+        """
+        self._bounds(start, stop)
+        length = stop - start
+        if length > self.row_chunk_size:
+            raise ValueError("diagonal selection exceeds the configured row tile")
+        device = torch.device(device)
+        if self.is_dense:
+            stride = self.order + 1
+            first = (start + stride - 1) // stride
+            last = (stop + stride - 1) // stride
+            diagonal = np.arange(first, last, dtype=np.int64) * stride - start
+        else:
+            indices = self._sorted_diagonal_indices
+            first, last = np.searchsorted(indices, (start, stop))
+            diagonal = indices[first:last] - start
+        if not len(diagonal) or len(diagonal) == length:
+            rows = self._row_index_cache.get(device)
+            if rows is None or rows.numel() < length:
+                rows = torch.arange(length, dtype=torch.long, device=device)
+                self._row_index_cache[device] = rows
+            selected = rows[:length]
+            return (selected, selected[:0]) if len(diagonal) else (selected[:0], selected)
+        mask = np.ones(length, dtype=bool)
+        mask[diagonal] = False
+        return self._index(diagonal, device), self._index(np.flatnonzero(mask), device)
 
     def source_indices(self, start: int, stop: int, device) -> Tensor:
         self._bounds(start, stop)
