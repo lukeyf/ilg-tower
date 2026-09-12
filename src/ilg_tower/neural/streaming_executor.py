@@ -25,6 +25,8 @@ class StreamingOptions:
     row_chunk_size: int = 4096
     channel_chunk_size: int = 1
     cache_ppgn_producers: bool = False
+    atomic_first_layer: bool = False
+    cache_joint_operands: bool = False
 
     def __post_init__(self):
         _positive("row_chunk_size", self.row_chunk_size)
@@ -33,6 +35,12 @@ class StreamingOptions:
             raise ValueError("cache_ppgn_producers must be Boolean")
         if self.cache_ppgn_producers and self.channel_chunk_size != 1:
             raise ValueError("cached PPGN producers preserve channel_chunk_size=1")
+        if type(self.atomic_first_layer) is not bool:
+            raise ValueError("atomic_first_layer must be Boolean")
+        if self.atomic_first_layer and self.cache_ppgn_producers:
+            raise ValueError("atomic first layer and PPGN producer cache support different models")
+        if type(self.cache_joint_operands) is not bool:
+            raise ValueError("cache_joint_operands must be Boolean")
 
 
 def _parameters(module):
@@ -281,7 +289,12 @@ def _layer_forward(encoder, index, pairs, nodes, ops, options):
             encoder.layers[index], pairs, nodes, ops, options.channel_chunk_size
         )
     return joint_layer_forward(
-        encoder.layers[index], encoder.norms[index], pairs, ops, options.channel_chunk_size
+        encoder.layers[index],
+        encoder.norms[index],
+        pairs,
+        ops,
+        options.channel_chunk_size,
+        cache_joint_operands=options.cache_joint_operands,
     ), None
 
 
@@ -513,16 +526,36 @@ class _EncoderReplay(torch.autograd.Function):
 
 
 def execute_streaming(
-    encoder, backend, *, row_chunk_size=4096, channel_chunk_size=1, cache_ppgn_producers=False
+    encoder,
+    backend,
+    *,
+    row_chunk_size=4096,
+    channel_chunk_size=1,
+    cache_ppgn_producers=False,
+    atomic_first_layer=False,
+    cache_joint_operands=False,
 ):
     """Execute the unchanged encoder with first-order, no-checkpoint replay.
 
     Optional cached PPGN++ producers require channel size one and an outer
     torch.no_grad context. That independent inference path never enters replay.
+    Native sine operand caching also requires outer no_grad and retains two
+    extra pair-by-channel stripes during the first product of each stripe.
     """
     _kind(encoder)
-    options = StreamingOptions(row_chunk_size, channel_chunk_size, cache_ppgn_producers)
+    options = StreamingOptions(
+        row_chunk_size,
+        channel_chunk_size,
+        cache_ppgn_producers,
+        atomic_first_layer,
+        cache_joint_operands,
+    )
     prototype = next(encoder.parameters())
+    if cache_joint_operands:
+        if _kind(encoder) != "jointilg3":
+            raise ValueError("cached sine operands support only native joint ILG")
+        if torch.is_grad_enabled():
+            raise ValueError("cached sine operands require an outer torch.no_grad context")
     if prototype.dtype not in (torch.float32, torch.float64):
         raise ValueError("streaming execution requires float32 or float64")
     if torch.is_autocast_enabled(prototype.device.type):
@@ -540,6 +573,20 @@ def execute_streaming(
         from .streaming_ppgn_inference import execute_ppgn_cached
 
         return execute_ppgn_cached(encoder, backend, row_chunk_size=row_chunk_size)
+    if atomic_first_layer:
+        if _kind(encoder) != "jointilg3":
+            raise ValueError("atomic first layer supports only native joint ILG")
+        if torch.is_grad_enabled():
+            raise ValueError("atomic first layer requires an outer torch.no_grad context")
+        from .joint_atomic_inference import execute_joint_atomic
+
+        return execute_joint_atomic(
+            encoder,
+            backend,
+            row_chunk_size=row_chunk_size,
+            channel_chunk_size=channel_chunk_size,
+            cache_joint_operands=cache_joint_operands,
+        )
     return _EncoderReplay.apply(encoder, backend, options, *_parameters(encoder))
 
 
@@ -547,12 +594,25 @@ class StreamingEncoder(nn.Module):
     """Wrap a canonical encoder; all original trainable modules remain intact."""
 
     def __init__(
-        self, encoder, *, row_chunk_size=4096, channel_chunk_size=1, cache_ppgn_producers=False
+        self,
+        encoder,
+        *,
+        row_chunk_size=4096,
+        channel_chunk_size=1,
+        cache_ppgn_producers=False,
+        atomic_first_layer=False,
+        cache_joint_operands=False,
     ):
         super().__init__()
         _kind(encoder)
         self.encoder = encoder
-        self.options = StreamingOptions(row_chunk_size, channel_chunk_size, cache_ppgn_producers)
+        self.options = StreamingOptions(
+            row_chunk_size,
+            channel_chunk_size,
+            cache_ppgn_producers,
+            atomic_first_layer,
+            cache_joint_operands,
+        )
 
     def forward(self, backend):
         return execute_streaming(self.encoder, backend, **vars(self.options))

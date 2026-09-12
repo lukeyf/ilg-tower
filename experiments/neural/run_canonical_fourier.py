@@ -247,10 +247,20 @@ def profile(
     evaluation_channel_chunk_size=1,
     scale_reference_order=None,
     evaluation_cache_ppgn_producers=False,
+    evaluation_atomic_first_layer=False,
+    evaluation_cache_joint_operands=False,
     untrained=False,
 ):
     if type(untrained) is not bool:
         raise ValueError("untrained must be Boolean")
+    if type(evaluation_atomic_first_layer) is not bool or (
+        evaluation_atomic_first_layer and model != "jointilg3"
+    ):
+        raise ValueError("atomic first-layer evaluation requires native ILG")
+    if type(evaluation_cache_joint_operands) is not bool or (
+        evaluation_cache_joint_operands and model != "jointilg3"
+    ):
+        raise ValueError("cached joint operands require native ILG")
     if untrained and (relabelings != 32 or training_relabelings is not None):
         raise ValueError("untrained evaluation requires all 32 relabelings and no training subset")
     if scale_reference_order is not None and (
@@ -273,6 +283,8 @@ def profile(
         hidden_dim=16,
         scale_reference_order=scale_reference_order,
         evaluation_cache_ppgn_producers=evaluation_cache_ppgn_producers,
+        evaluation_atomic_first_layer=evaluation_atomic_first_layer,
+        evaluation_cache_joint_operands=evaluation_cache_joint_operands,
         output_dim=16,
         layers=5,
         dtype="float64",
@@ -315,6 +327,8 @@ def evaluate_cohorts(model, views, config, progress=None):
         row_chunk_size=config["evaluation_row_chunk_size"],
         channel_chunk_size=config["evaluation_channel_chunk_size"],
         cache_ppgn_producers=config.get("evaluation_cache_ppgn_producers", False),
+        atomic_first_layer=config.get("evaluation_atomic_first_layer", False),
+        cache_joint_operands=config.get("evaluation_cache_joint_operands", False),
     ).eval()
     embeddings, statistics, diagnostics = {}, {}, {}
     for name, backends in views.items():
@@ -527,6 +541,8 @@ def main(argv=None):
         help="Evaluation-only channel tile; training remains at one channel",
     )
     parser.add_argument("--evaluation-cache-ppgn-producers", action="store_true")
+    parser.add_argument("--evaluation-atomic-first-layer", action="store_true")
+    parser.add_argument("--evaluation-cache-joint-operands", action="store_true")
     parser.add_argument(
         "--scale-reference-order",
         type=int,
@@ -558,6 +574,8 @@ def main(argv=None):
             args.evaluation_cache_ppgn_producers
             and (args.model != "ppgnpp" or args.evaluation_channel_chunk_size != 1)
         )
+        or (args.evaluation_atomic_first_layer and args.model != "jointilg3")
+        or (args.evaluation_cache_joint_operands and args.model != "jointilg3")
         or args.epochs < 1
         or not 2 <= args.relabelings <= 32
         or args.row_chunk_size < 1
@@ -596,6 +614,8 @@ def main(argv=None):
         evaluation_channel_chunk_size=args.evaluation_channel_chunk_size,
         scale_reference_order=args.scale_reference_order,
         evaluation_cache_ppgn_producers=args.evaluation_cache_ppgn_producers,
+        evaluation_atomic_first_layer=args.evaluation_atomic_first_layer,
+        evaluation_cache_joint_operands=args.evaluation_cache_joint_operands,
         untrained=args.untrained,
     )
     limits = MatrixBackendLimits(

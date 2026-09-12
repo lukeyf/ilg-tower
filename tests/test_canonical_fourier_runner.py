@@ -299,11 +299,17 @@ def test_default_evaluation_matches_previous_loop_bitwise_without_new_parameters
 
 
 @pytest.mark.parametrize(
-    "kind,rows,channels,cache",
-    [("g2n2", None, 1, False), ("g2n2", 11, 4, False), ("ppgnpp", None, 1, True)],
+    "kind,rows,channels,cache,atomic,operands",
+    [
+        ("g2n2", None, 1, False, False, False),
+        ("g2n2", 11, 4, False, False, False),
+        ("ppgnpp", None, 1, True, False, False),
+        ("jointilg3", 11, 4, False, True, True),
+        ("jointilg3", 7, 1, False, False, True),
+    ],
 )
 def test_evaluation_tiles_keep_all_128_independent_executions(
-    kind, rows, channels, cache, monkeypatch
+    kind, rows, channels, cache, atomic, operands, monkeypatch
 ):
     from experiments.neural import run_canonical_fourier as worker
 
@@ -319,6 +325,8 @@ def test_evaluation_tiles_keep_all_128_independent_executions(
         evaluation_row_chunk_size=rows,
         evaluation_channel_chunk_size=channels,
         evaluation_cache_ppgn_producers=cache,
+        evaluation_atomic_first_layer=atomic,
+        evaluation_cache_joint_operands=operands,
     )
     views = {name: [object() for _ in range(64)] for name in ("main", "reliability")}
     calls, progress = [], []
@@ -329,6 +337,8 @@ def test_evaluation_tiles_keep_all_128_independent_executions(
         assert evaluator.options.row_chunk_size == (rows or 7)
         assert evaluator.options.channel_chunk_size == channels
         assert evaluator.options.cache_ppgn_producers is cache
+        assert evaluator.options.atomic_first_layer is atomic
+        assert evaluator.options.cache_joint_operands is operands
         calls.append(graph)
         return torch.arange(16, dtype=torch.float64) + len(calls) / 100
 

@@ -97,17 +97,25 @@ def measure_case(
     cell_scale=None,
     evaluation_views=4,
     cache_ppgn_producers=False,
+    atomic_first_layer=False,
+    cache_joint_operands=False,
 ):
     """No hidden warmup/repeat; every case begins with the supplied same weights."""
     if evaluation_views not in (1, 4):
         raise ValueError("performance evaluation supports 1 or 4 actual views")
     if cache_ppgn_producers and (backbone != "ppgnpp" or phase != "eval" or channels != 1):
         raise ValueError("producer caching is PPGN++ inference-only with channel tile1")
+    if atomic_first_layer and (backbone != "jointilg3" or phase != "eval"):
+        raise ValueError("atomic first-layer execution is native ILG inference-only")
+    if cache_joint_operands and (backbone != "jointilg3" or phase != "eval"):
+        raise ValueError("cached joint operands are native ILG inference-only")
     model = StreamingEncoder(
         deepcopy(template),
         row_chunk_size=rows,
         channel_chunk_size=channels,
         cache_ppgn_producers=cache_ppgn_producers,
+        atomic_first_layer=atomic_first_layer,
+        cache_joint_operands=cache_joint_operands,
     )
     model = model.to(device=device, dtype=torch.float64)
     model.train(phase == "train")
@@ -190,6 +198,8 @@ def measure_case(
         channel_chunk_size=channels,
         fourier_product_channel_chunk=1,
         cache_ppgn_producers=cache_ppgn_producers,
+        atomic_first_layer=atomic_first_layer,
+        cache_joint_operands=cache_joint_operands,
         dtype="float64",
         model=backbone,
         started_unix=started,
@@ -243,11 +253,17 @@ def main(argv=None):
         "--reference", type=Path, help="Optional completed case JSON from identical weights/views"
     )
     parser.add_argument("--cache-ppgn-producers", action="store_true")
+    parser.add_argument("--atomic-first-layer", action="store_true")
+    parser.add_argument("--cache-joint-operands", action="store_true")
     parser.add_argument("--evaluation-views", type=int, choices=(1, 4), default=4)
     parser.add_argument("--scale-reference-order", type=int, default=None)
     parser.add_argument("--hard-device-gb", type=float, default=80.0)
     parser.add_argument("--cpu-plan-gb", type=float, default=64.0)
     args = parser.parse_args(argv)
+    if args.atomic_first_layer and (args.model != "jointilg3" or args.phase == "train"):
+        parser.error("atomic first-layer execution is native ILG inference-only")
+    if args.cache_joint_operands and (args.model != "jointilg3" or args.phase == "train"):
+        parser.error("cached joint operands are native ILG inference-only")
     if (
         (args.scale_reference_order is not None and args.scale_reference_order < 1)
         or any(row < 1 for row in args.row_tiles)
@@ -278,6 +294,8 @@ def main(argv=None):
         output_dim=16,
         dtype="float64",
         activation="sin5",
+        atomic_first_layer=args.atomic_first_layer,
+        cache_joint_operands=args.cache_joint_operands,
         hard_device_gb=args.hard_device_gb,
         cache=str(args.cache),
         scope="Performance only, no BREC score. Enforce an external wall-clock timeout.",
@@ -364,6 +382,8 @@ def main(argv=None):
         seed=args.seed,
         dtype="float64",
         cell_scale=scale.as_dict() if scale else None,
+        atomic_first_layer=args.atomic_first_layer,
+        cache_joint_operands=args.cache_joint_operands,
         initial_state_sha256=state_digest(template.state_dict()),
         initialization="one construct_encoder after torch.manual_seed; performance only",
         data_sha256=OFFICIAL_SHA256,
@@ -405,6 +425,8 @@ def main(argv=None):
                 cell_scale=scale,
                 evaluation_views=args.evaluation_views,
                 cache_ppgn_producers=args.cache_ppgn_producers,
+                atomic_first_layer=args.atomic_first_layer,
+                cache_joint_operands=args.cache_joint_operands,
             )
             record["binding"] = binding
             if (

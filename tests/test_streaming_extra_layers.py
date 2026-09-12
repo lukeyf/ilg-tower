@@ -1,6 +1,7 @@
 """Canonical output and every-parameter VJP checks for streamed extra layers."""
 
 # ruff: noqa: E402
+import weakref
 from copy import deepcopy
 
 import numpy as np
@@ -11,10 +12,14 @@ from torch import nn
 
 from experiments.brec.audit_cfi_cycle_wht import spatial_orbital_indices
 from ilg_tower.graphs import index_graph
-from ilg_tower.neural.backbones import G2N2Layer
+from ilg_tower.neural import streaming_extra_layers as extra_layers
+from ilg_tower.neural.backbones import G2N2Encoder, G2N2Layer
 from ilg_tower.neural.fourier_backend import build_fourier_backend
+from ilg_tower.neural.joint_ilg3 import JointILG3Encoder
 from ilg_tower.neural.layers import MLP, FactoredJointPairLayer
 from ilg_tower.neural.matrix_backend import DensePairBackend, build_line_backend
+from ilg_tower.neural.relabel_fourier import FourierRelabelFamily
+from ilg_tower.neural.streaming_executor import StreamingEncoder, StreamingOptions
 from ilg_tower.neural.streaming_extra_layers import (
     g2_layer_forward,
     g2_layer_vjp,
@@ -125,6 +130,171 @@ def _joint_reference_inputs(backend, pairs):
         torch.tensor(backend.orbitals.representative_targets.astype(np.int64)),
     )
     return pairs[labels], codes, representatives
+
+
+@pytest.mark.parametrize("kind", ["dense", "fourier", "relabeled_fourier"])
+@pytest.mark.parametrize("dtype", [torch.float32, torch.float64])
+@pytest.mark.parametrize("rows,channels", [(1, 1), (3, 2), (100, 7)])
+def test_joint_relation_tables_match_original_routes(kind, dtype, rows, channels):
+    torch.manual_seed(722)
+    backend = _backend("fourier" if kind == "relabeled_fourier" else kind)
+    if kind == "dense":
+        backend.relations[0, 1], backend.relations[1, 0] = 2, 1
+    elif kind == "relabeled_fourier":
+        graph = index_graph([(0, 1), (0, 2), (1, 2), (2, 3)], nodes=range(5))
+        permutation = np.array([2, 4, 1, 0, 3])
+        relabeled = index_graph(permutation[graph.endpoints].tolist(), nodes=range(5))
+        backend = FourierRelabelFamily(backend, graph).relabel(relabeled, permutation)
+    ops = PairStructure(backend, row_chunk_size=rows)
+    layer = FactoredJointPairLayer(4, 2, message_dim=5, relation_dim=3, activation_name="sine").to(
+        dtype=dtype
+    )
+    pairs = torch.randn(ops.pair_state_count, 4, dtype=dtype)
+    tolerance = 1e-6 if dtype == torch.float32 else 1e-14
+    with torch.no_grad():
+        tables = extra_layers._joint_relation_tables(layer)
+        assert [tuple(t.shape) for t in tables] == [(3, 5), (3, 5), (1, 5)]
+        assert sum(t.numel() for t in tables) == 7 * layer.message_dim
+        for stripe in extra_layers._stripes(layer.message_dim, channels):
+            for first, last in ops.rows():
+                for side in ("left", "right"):
+                    args = layer, pairs[first:last], ops, first, last, stripe, side
+                    expected = extra_layers._joint_route(*args)
+                    actual = extra_layers._joint_route(*args, relation_tables=tables)
+                    torch.testing.assert_close(actual, expected, atol=tolerance, rtol=tolerance)
+
+
+@pytest.mark.parametrize("dtype", [torch.float32, torch.float64])
+def test_joint_forward_projects_relations_once_without_retaining_a_parameter_cache(
+    dtype, monkeypatch
+):
+    torch.manual_seed(723)
+    backend = _backend("fourier")
+    ops = PairStructure(backend, row_chunk_size=3)
+    layer = FactoredJointPairLayer(
+        3, 1, message_dim=5, relation_dim=2, activation_name="sine", activation_frequency=5
+    ).to(dtype=dtype)
+    pairs = torch.randn(ops.pair_state_count, 3, dtype=dtype) * 0.1
+    original_tables = extra_layers._joint_relation_tables
+    table_calls, embedding_calls = [], []
+
+    def tables_once(current):
+        table_calls.append(current)
+        return original_tables(current)
+
+    monkeypatch.setattr(extra_layers, "_joint_relation_tables", tables_once)
+    hook = layer.relation_embedding.register_forward_hook(
+        lambda module, args, result: embedding_calls.append(len(result))
+    )
+    parameters = [(id(p), p._version, p.detach().clone()) for p in layer.parameters()]
+    keys = tuple(layer.state_dict())
+    rng = torch.get_rng_state().clone()
+    try:
+        actual = joint_layer_forward(layer, nn.Identity(), pairs, ops, 2)
+        assert table_calls == [layer]
+        assert not embedding_calls
+        # None uses the unchanged route projections from the preceding schedule.
+        monkeypatch.setattr(extra_layers, "_joint_relation_tables", lambda current: None)
+        expected = joint_layer_forward(layer, nn.Identity(), pairs, ops, 2)
+        assert embedding_calls
+    finally:
+        hook.remove()
+    tolerance = 1e-5 if dtype == torch.float32 else 1e-12
+    torch.testing.assert_close(actual, expected, atol=tolerance, rtol=tolerance)
+    assert torch.equal(torch.get_rng_state(), rng)
+    assert tuple(layer.state_dict()) == keys
+    for parameter, (identity, version, value) in zip(layer.parameters(), parameters, strict=True):
+        assert id(parameter) == identity and parameter._version == version
+        assert torch.equal(parameter, value)
+    # The next execution must use changed weights rather than a stale table.
+    with torch.no_grad():
+        layer.relation_embedding.weight.add_(0.125)
+    changed_expected = joint_layer_forward(layer, nn.Identity(), pairs, ops, 2)
+    monkeypatch.setattr(extra_layers, "_joint_relation_tables", tables_once)
+    changed_actual = joint_layer_forward(layer, nn.Identity(), pairs, ops, 2)
+    assert table_calls == [layer, layer]
+    torch.testing.assert_close(changed_actual, changed_expected, atol=tolerance, rtol=tolerance)
+    assert not torch.equal(actual, changed_actual)
+
+
+@pytest.mark.parametrize("kind", ["dense", "fourier"])
+@pytest.mark.parametrize("channels", [1, 2, 4, 7])
+@pytest.mark.parametrize("device", ["cpu", "cuda"])
+def test_joint_cached_operands_bitwise_forward_parity(kind, channels, device):
+    if device == "cuda" and not torch.cuda.is_available():
+        pytest.skip("CUDA parity requires a GPU")
+    torch.manual_seed(725)
+    backend = _backend(kind)
+    if kind == "dense":
+        backend.relations[0, 1], backend.relations[1, 0] = 2, 1
+    encoder = JointILG3Encoder(
+        3,
+        7,
+        layers=2,
+        message_dim=5,
+        relation_dim=2,
+        activation_name="sine",
+        activation_frequency=5,
+    ).to(device=device, dtype=torch.float64)
+    ordinary = StreamingEncoder(encoder, row_chunk_size=3, channel_chunk_size=channels)
+    cached = StreamingEncoder(
+        encoder, row_chunk_size=3, channel_chunk_size=channels, cache_joint_operands=True
+    )
+    state = {key: value.clone() for key, value in encoder.state_dict().items()}
+    with torch.no_grad():
+        expected, actual = ordinary(backend), cached(backend)
+    torch.testing.assert_close(actual, expected, atol=0, rtol=0)
+    assert all(torch.equal(value, state[key]) for key, value in encoder.state_dict().items())
+
+
+def test_joint_cached_operands_halves_route_calls_and_releases_first_product_inputs(monkeypatch):
+    backend = _backend("fourier")
+    ops = PairStructure(backend, row_chunk_size=3)
+    layer = FactoredJointPairLayer(3, 1, message_dim=5, activation_name="sine").double()
+    pairs = torch.randn(ops.pair_state_count, 3, dtype=torch.float64)
+    original_route = extra_layers._joint_route
+    original_operands = extra_layers._joint_sincos_operands
+    original_product = extra_layers.product_forward
+    route_calls, operands, product_counts = [], [], []
+
+    def route(*args, **kwargs):
+        route_calls.append(1)
+        return original_route(*args, **kwargs)
+
+    def sincos(*args, **kwargs):
+        values = original_operands(*args, **kwargs)
+        operands.extend(weakref.ref(value) for value in values)
+        return values
+
+    def product(*args, **kwargs):
+        live = sum(ref() is not None for ref in operands)
+        product_counts.append(live)
+        assert live == (4 if len(product_counts) % 2 else 2)
+        return original_product(*args, **kwargs)
+
+    monkeypatch.setattr(extra_layers, "_joint_route", route)
+    joint_layer_forward(layer, nn.Identity(), pairs, ops, 2)
+    baseline_calls = len(route_calls)
+    route_calls.clear()
+    monkeypatch.setattr(extra_layers, "_joint_sincos_operands", sincos)
+    monkeypatch.setattr(extra_layers, "product_forward", product)
+    joint_layer_forward(layer, nn.Identity(), pairs, ops, 2, cache_joint_operands=True)
+    assert len(route_calls) * 2 == baseline_calls
+    assert product_counts == [4, 2, 4, 2, 4, 2]
+    assert all(ref() is None for ref in operands)
+
+
+def test_joint_operand_cache_rejects_gradients_and_other_models():
+    backend = _backend("dense")
+    encoder = JointILG3Encoder(3, 7, layers=1, activation_name="sine").double()
+    model = StreamingEncoder(encoder, cache_joint_operands=True)
+    with pytest.raises(ValueError, match="no_grad"):
+        model(backend)
+    other = StreamingEncoder(G2N2Encoder(3, 7, layers=1).double(), cache_joint_operands=True)
+    with torch.no_grad(), pytest.raises(ValueError, match="only native"):
+        other(backend)
+    with pytest.raises(ValueError, match="Boolean"):
+        StreamingOptions(cache_joint_operands=1)
 
 
 @pytest.mark.parametrize("kind", ["dense", "fourier"])

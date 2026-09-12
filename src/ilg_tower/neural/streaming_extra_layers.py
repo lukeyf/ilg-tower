@@ -252,7 +252,26 @@ def _joint_check(layer):
         raise ValueError("streamed joint execution requires a one-hidden-layer update")
 
 
-def _joint_route(layer, pairs, ops, start, stop, channels, side):
+def _joint_relation_tables(layer):
+    """Project the three atomic relations once per preactivation execution.
+
+    These tiny tables are never retained across calls or used for the route
+    VJP. The real-valued projections are unchanged; a smaller GEMM shape can
+    change floating-point rounding relative to projecting every repeated row.
+    """
+    weight = layer.message_first.weight
+    e0, r0 = layer.object_dim, layer.object_dim + layer.relation_dim
+    r1 = r0 + layer.relation_dim
+    relations = layer.relation_embedding.weight
+    right = F.linear(relations, weight[:, e0:r0])
+    left = F.linear(relations, weight[:, r0:r1])
+    replacement = F.linear(
+        weight.new_ones((1, layer.object_dim)), weight[:, :e0], layer.message_first.bias
+    )
+    return right, left, replacement
+
+
+def _joint_route(layer, pairs, ops, start, stop, channels, side, relation_tables=None):
     weight = layer.message_first.weight[channels]
     e0, r0 = layer.object_dim, layer.object_dim + layer.relation_dim
     r1, s0 = r0 + layer.relation_dim, r0 + layer.relation_dim + layer.state_dim
@@ -263,22 +282,45 @@ def _joint_route(layer, pairs, ops, start, stop, channels, side):
         codes = ops.relation_codes_at(transposed, pairs.device)
     else:
         codes = ops.relation_codes(start, stop, pairs.device)
-    relations = layer.relation_embedding(codes)
+    if relation_tables is None:
+        relations = layer.relation_embedding(codes)
+        relation = F.linear(relations, weight[:, e0:r0] if side == "right" else weight[:, r0:r1])
+    else:
+        table = relation_tables[0 if side == "right" else 1]
+        relation = table[:, channels][codes]
     if side == "right":
-        return F.linear(relations, weight[:, e0:r0]) + F.linear(pairs, weight[:, s0:])
+        return relation + F.linear(pairs, weight[:, s0:])
     # The native encoder's object features are fixed ones, never learned IDs.
-    ones = pairs.new_ones((1, layer.object_dim))
-    replacement = F.linear(ones, weight[:, :e0], layer.message_first.bias[channels])
-    return replacement + F.linear(relations, weight[:, r0:r1]) + F.linear(pairs, weight[:, r1:s0])
+    if relation_tables is None:
+        ones = pairs.new_ones((1, layer.object_dim))
+        replacement = F.linear(ones, weight[:, :e0], layer.message_first.bias[channels])
+    else:
+        replacement = relation_tables[2][:, channels]
+    return replacement + relation + F.linear(pairs, weight[:, r1:s0])
 
 
-def _joint_operand(layer, pairs, ops, channels, side, trig):
+def _joint_operand(layer, pairs, ops, channels, side, trig, relation_tables=None):
     result = pairs.new_empty((len(pairs), channels.stop - channels.start))
     frequency = layer.message_activation.frequency
     for start, stop in ops.rows():
-        route = _joint_route(layer, pairs[start:stop], ops, start, stop, channels, side)
+        route = _joint_route(
+            layer, pairs[start:stop], ops, start, stop, channels, side, relation_tables
+        )
         result[start:stop] = trig(frequency * route)
     return result
+
+
+def _joint_sincos_operands(layer, pairs, ops, channels, side, relation_tables):
+    """Reuse each row's route and phase; retain two independently owned stripes."""
+    sine = pairs.new_empty((len(pairs), channels.stop - channels.start))
+    cosine = torch.empty_like(sine)
+    for start, stop in ops.rows():
+        route = _joint_route(
+            layer, pairs[start:stop], ops, start, stop, channels, side, relation_tables
+        )
+        phase = layer.message_activation.frequency * route
+        sine[start:stop], cosine[start:stop] = torch.sin(phase), torch.cos(phase)
+    return sine, cosine
 
 
 def _joint_local(layer, pairs, order):
@@ -299,17 +341,41 @@ def _joint_composed_weight(layer):
     return layer.update.net[0].weight[:, layer.state_dim :] @ layer.message_second.weight
 
 
-def _joint_preactivation(layer, pairs, ops, channel_chunk, composed_weight=None):
+def _joint_preactivation(
+    layer, pairs, ops, channel_chunk, composed_weight=None, *, cache_joint_operands=False
+):
     _joint_check(layer)
     if composed_weight is None:
         composed_weight = _joint_composed_weight(layer)
+    relation_tables = _joint_relation_tables(layer)
     result = pairs.new_empty((len(pairs), layer.update.net[0].out_features))
     for start, stop in ops.rows():
         result[start:stop] = _joint_local(layer, pairs[start:stop], ops.order)
     for channels in _stripes(layer.message_dim, channel_chunk):
-        for left_trig, right_trig in ((torch.sin, torch.cos), (torch.cos, torch.sin)):
-            left = _joint_operand(layer, pairs, ops, channels, "right", left_trig)
-            right = _joint_operand(layer, pairs, ops, channels, "left", right_trig)
+        if cache_joint_operands:
+            left_sin, left_cos = _joint_sincos_operands(
+                layer, pairs, ops, channels, "right", relation_tables
+            )
+            right_sin, right_cos = _joint_sincos_operands(
+                layer, pairs, ops, channels, "left", relation_tables
+            )
+        for index, (left_trig, right_trig) in enumerate(
+            ((torch.sin, torch.cos), (torch.cos, torch.sin))
+        ):
+            if cache_joint_operands:
+                if index == 0:
+                    left, right = left_sin, right_cos
+                    del left_sin, right_cos
+                else:
+                    left, right = left_cos, right_sin
+                    del left_cos, right_sin
+            else:
+                left = _joint_operand(
+                    layer, pairs, ops, channels, "right", left_trig, relation_tables
+                )
+                right = _joint_operand(
+                    layer, pairs, ops, channels, "left", right_trig, relation_tables
+                )
             product = product_forward(ops.backend, left, right)
             del left, right
             for start, stop in ops.rows():
@@ -319,9 +385,11 @@ def _joint_preactivation(layer, pairs, ops, channel_chunk, composed_weight=None)
 
 
 @torch.no_grad()
-def joint_layer_forward(layer, norm, pairs, ops, channel_chunk):
+def joint_layer_forward(layer, norm, pairs, ops, channel_chunk, *, cache_joint_operands=False):
     """Native sine layer with constant object features and structural relations."""
-    value = _joint_preactivation(layer, pairs, ops, channel_chunk)
+    value = _joint_preactivation(
+        layer, pairs, ops, channel_chunk, cache_joint_operands=cache_joint_operands
+    )
     result = value if value.shape[1] == layer.state_dim else pairs.new_empty(pairs.shape)
     for start, stop in ops.rows():
         updated = layer.update.net[2](layer.update.net[1](value[start:stop]))
