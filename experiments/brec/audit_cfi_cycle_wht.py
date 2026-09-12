@@ -35,6 +35,7 @@ from collections import Counter, deque
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
@@ -479,6 +480,9 @@ def _word_image(generators: tuple[np.ndarray, ...], word: int, vertex: int) -> i
     return image
 
 
+_SPATIAL_WORD_IMAGE_MAX_BYTES = 64 * 2**20
+
+
 @dataclass(frozen=True, slots=True)
 class SpatialOrbitals:
     """Sparse orbitals of the diagonal cycle action on ordered pairs.
@@ -529,6 +533,12 @@ def compile_spatial_orbitals(
     point_pair_offsets = np.empty(orbit_count * orbit_count + 1, dtype=np.uint64)
     quotient_cache: dict[tuple[int, ...], tuple[int, ...]] = {}
 
+    @lru_cache(maxsize=65536)
+    def sum_basis_for(source_stabilizer, target_stabilizer):
+        # Preserve input order: the existing echelon basis need not be the
+        # same tuple when two equivalent generating lists are reordered.
+        return gf2_row_basis(source_stabilizer + target_stabilizer)
+
     # First pass computes exact compact sizes and offsets only. Quotient bases
     # repeat heavily, so their canonical representative tuples are cached.
     orbital_count = 0
@@ -537,7 +547,7 @@ def compile_spatial_orbitals(
         for target_stabilizer in point_orbits.stabilizers:
             point_pair_offsets[pair_slot] = orbital_count
             pair_slot += 1
-            sum_basis = gf2_row_basis(source_stabilizer + target_stabilizer)
+            sum_basis = sum_basis_for(source_stabilizer, target_stabilizer)
             quotient_representatives = quotient_cache.get(sum_basis)
             if quotient_representatives is None:
                 _, _, quotient_representatives = _quotient_coordinates(beta, sum_basis)
@@ -559,6 +569,21 @@ def compile_spatial_orbitals(
     representative_targets = np.empty(orbital_count, dtype=np.uint32)
     weights = np.empty(orbital_count, dtype=np.uint32)
 
+    # Repeated targets need the same word images in many point-pair blocks.
+    # Doubling follows _word_image's ascending generator order exactly. The
+    # optional table is <=64 MiB; its indexed int64 gather is <=8 MiB. Larger
+    # actions retain the original bounded scalar path, and no table is saved.
+    word_images = None
+    if group_order * orbit_count * np.dtype(np.uint32).itemsize <= _SPATIAL_WORD_IMAGE_MAX_BYTES:
+        word_images = np.empty((group_order, orbit_count), dtype=np.uint32)
+        word_images[0] = point_orbits.representatives
+        flat_images = word_images.reshape(-1)
+        for generator_index, permutation in enumerate(generators):
+            offset = (1 << generator_index) * orbit_count
+            for start in range(0, offset, 1 << 20):
+                stop = min(start + (1 << 20), offset)
+                flat_images[offset + start : offset + stop] = permutation[flat_images[start:stop]]
+
     # Second pass fills each canonical point-pair block directly into compact
     # arrays. No O(Q_A) Python integer lists are retained.
     pair_slot = 0
@@ -571,7 +596,7 @@ def compile_spatial_orbitals(
             start = int(point_pair_offsets[pair_slot])
             stop = int(point_pair_offsets[pair_slot + 1])
             pair_slot += 1
-            sum_basis = gf2_row_basis(source_stabilizer + target_stabilizer)
+            sum_basis = sum_basis_for(source_stabilizer, target_stabilizer)
             quotient_representatives = quotient_cache[sum_basis]
             _require(
                 stop - start == len(quotient_representatives),
@@ -583,14 +608,14 @@ def compile_spatial_orbitals(
             targets[start:stop] = target_orbit
             cosets[start:stop] = quotient_representatives
             representative_sources[start:stop] = source
-            representative_targets[start:stop] = np.fromiter(
-                (
-                    _word_image(generators, relative_coset, target)
-                    for relative_coset in quotient_representatives
-                ),
-                dtype=np.uint32,
-                count=stop - start,
-            )
+            if word_images is None:
+                representative_targets[start:stop] = np.fromiter(
+                    (_word_image(generators, relative_coset, target)
+                     for relative_coset in quotient_representatives),
+                    dtype=np.uint32, count=stop - start,
+                )
+            else:
+                representative_targets[start:stop] = word_images[quotient_representatives, target_orbit]
             weights[start:stop] = orbital_weight
             if key_to_index is not None:
                 for local, relative_coset in enumerate(quotient_representatives):
