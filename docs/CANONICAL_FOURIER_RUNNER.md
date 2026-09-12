@@ -79,11 +79,29 @@ noncanonical CPU smoke schedules. The effective training count and selected
 indices bind checkpoints and results; changing them requires a new output
 directory. Optimizer-boundary resumption works for both schedules.
 
+## Evaluation tiles
+
+`--evaluation-row-chunk-size` changes only the final evaluation row tile;
+omitting it uses the training `--row-chunk-size`. The optional
+`--evaluation-channel-chunk-size` accepts 1,2 or4 and defaults to1. Training
+continues to use its original row tile and one channel. Evaluation wraps the
+same trained encoder and parameter objects, without reconstruction or
+reinitialization. All64 main and64 own-control graphs still execute independently.
+
+The effective evaluation tiles are recorded in the profile, checkpoint and
+result binding. The defaults preserve the previous execution order and outputs.
+Larger tiles preserve the real equations but can change floating-point reduction
+order, so measure separation and own reliability under the declared setting.
+Choose tiles before the run; changing them requires a separate output binding,
+and evaluation scores never select training epochs.
+
 An 80-billion-byte allocator cap is active by default. The row tile is
 131,072; Fourier tiles contain 4,194,304 entries and one product channel.
 Planning estimates precede training. `--allow-estimate-over-budget` permits a
 deliberate CUDA measurement past that estimate while retaining the actual
-allocator cap. A complete hard-case GPU measurement is still required; local
+allocator cap. The preflight estimate uses training tiles and does not bound
+the peak of wider inference tiles. The allocator cap and recorded peak cover
+the entire invocation, including evaluation. A complete hard-case GPU measurement is still required; local
 correctness and the earlier four-layer receipts do not establish a five-layer
 fit.
 
@@ -106,7 +124,8 @@ tests compare cached/uncached relabelled outputs and parameter gradients
 bitwise and check inference product equality and temporary-buffer lifetimes.
 Their speed and largest-case capacity still require measurement on CUDA.
 
-Structural cache files include compiler source hashes. A new frozen source
-needs its own cache directory; do not rewrite a previous cache's provenance
-to bypass validation. Full-cohort runs must also bound regenerable cache disk
+Structural cache files include compiler/backend source hashes. Changes to those
+sources need a new cache directory; worker-only evaluation options can reuse
+unchanged structural plans. Do not rewrite cache provenance to bypass validation.
+Full-cohort runs must also bound regenerable cache disk
 use while retaining all learned results and evidence.

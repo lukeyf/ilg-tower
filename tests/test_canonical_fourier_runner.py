@@ -10,6 +10,7 @@ import torch
 from experiments.neural.run_canonical_fourier import (
     canonical_protocol,
     construct_encoder,
+    evaluate_cohorts,
     official_cohorts,
     predict,
     profile,
@@ -252,3 +253,92 @@ def test_reduced_training_keeps_all_128_stored_evaluation_graphs():
     assert receipt["main"][-1]["raw_index"] == 333 * 64 + 63
     assert receipt["reliability"][-1]["raw_index"] == 733 * 64 + 63
     assert cfg["training_comparison_indices"] == [0, 16]
+
+
+@pytest.mark.parametrize("kind", ["ppgnpp", "g2n2", "jointilg3"])
+def test_default_evaluation_matches_previous_loop_bitwise_without_new_parameters(kind):
+    from experiments.neural.run_canonical_ilg import score_embeddings
+
+    graph = index_graph([(0, 1), (1, 2)], nodes=range(3))
+    backend = build_line_backend(graph, depth=0)
+    torch.manual_seed(642)
+    model = StreamingEncoder(
+        construct_encoder(kind, hidden_dim=3, layers=1).double(),
+        row_chunk_size=3,
+        channel_chunk_size=1,
+    )
+    views = dict(main=[backend] * 4, reliability=[backend] * 4)
+    cfg = profile(kind, relabelings=2, row_chunk_size=3)
+    assert cfg["evaluation_row_chunk_size"] == cfg["row_chunk_size"] == 3
+    assert cfg["evaluation_channel_chunk_size"] == cfg["channel_chunk_size"] == 1
+    model.eval()
+    expected, expected_scores = {}, {}
+    with torch.no_grad():
+        for name, backends in views.items():
+            values = torch.stack([predict(model, b, kind) for b in backends])
+            expected[name], expected_scores[name] = values.numpy(), score_embeddings(values)[0]
+    parameters, rng = tuple(model.parameters()), torch.get_rng_state().clone()
+    actual, scores, _ = evaluate_cohorts(model, views, cfg)
+    assert all(a is b for a, b in zip(parameters, model.parameters(), strict=True))
+    assert torch.equal(rng, torch.get_rng_state())
+    for name in views:
+        np.testing.assert_array_equal(actual[name], expected[name])
+        torch.testing.assert_close(scores[name], expected_scores[name], rtol=0, atol=0)
+
+
+@pytest.mark.parametrize("rows,channels", [(None, 1), (11, 4)])
+def test_evaluation_tiles_keep_all_128_independent_executions(rows, channels, monkeypatch):
+    from experiments.neural import run_canonical_fourier as worker
+
+    model = StreamingEncoder(
+        construct_encoder("g2n2", hidden_dim=3, layers=1).double(),
+        row_chunk_size=7,
+        channel_chunk_size=1,
+    )
+    cfg = profile(
+        "g2n2",
+        training_relabelings=2,
+        row_chunk_size=7,
+        evaluation_row_chunk_size=rows,
+        evaluation_channel_chunk_size=channels,
+    )
+    views = {name: [object() for _ in range(64)] for name in ("main", "reliability")}
+    calls, progress = [], []
+
+    def predicted(evaluator, graph, kind):
+        assert evaluator.encoder is model.encoder
+        assert not evaluator.training and not torch.is_grad_enabled()
+        assert evaluator.options.row_chunk_size == (rows or 7)
+        assert evaluator.options.channel_chunk_size == channels
+        calls.append(graph)
+        return torch.arange(16, dtype=torch.float64) + len(calls) / 100
+
+    monkeypatch.setattr(worker, "predict", predicted)
+    embeddings, statistics, diagnostics = evaluate_cohorts(model, views, cfg, progress.append)
+    assert calls == views["main"] + views["reliability"]
+    assert len(progress) == 128
+    assert model.options.row_chunk_size == 7 and model.options.channel_chunk_size == 1
+    assert cfg["training_comparison_indices"] == [0, 16]
+    assert set(statistics) == set(diagnostics) == {"main", "reliability"}
+    assert all(value.shape == (64, 16) for value in embeddings.values())
+
+
+def test_evaluation_tiles_are_bound_to_resume_and_validate_ranges(tmp_path):
+    model, inputs = _toy_model_and_inputs()
+    cfg = profile("jointilg3", epochs=2, row_chunk_size=7, training_relabelings=2)
+    binding = dict(config=cfg, study="fixed inference tiles")
+    train_with_checkpoint(
+        model, lambda i: model(inputs[i]), binding=binding, directory=tmp_path, stop_after_steps=1
+    )
+    for key, value in (("evaluation_row_chunk_size", 11), ("evaluation_channel_chunk_size", 2)):
+        with pytest.raises(ValueError, match="binding mismatch"):
+            train_with_checkpoint(
+                model,
+                lambda i: model(inputs[i]),
+                binding=dict(binding, config=dict(cfg, **{key: value})),
+                directory=tmp_path,
+            )
+    with pytest.raises(ValueError, match="evaluation"):
+        profile("jointilg3", evaluation_row_chunk_size=0)
+    with pytest.raises(ValueError, match="evaluation"):
+        profile("jointilg3", evaluation_channel_chunk_size=3)

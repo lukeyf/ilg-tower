@@ -233,8 +233,22 @@ def canonical_protocol(config, cuda):
     )
 
 
-def profile(model, epochs=20, relabelings=32, row_chunk_size=131_072, training_relabelings=None):
+def profile(
+    model,
+    epochs=20,
+    relabelings=32,
+    row_chunk_size=131_072,
+    training_relabelings=None,
+    *,
+    evaluation_row_chunk_size=None,
+    evaluation_channel_chunk_size=1,
+):
     selected = training_comparisons(relabelings, training_relabelings)
+    evaluation_rows = (
+        row_chunk_size if evaluation_row_chunk_size is None else evaluation_row_chunk_size
+    )
+    if evaluation_rows < 1 or evaluation_channel_chunk_size not in (1, 2, 4):
+        raise ValueError("evaluation requires positive row tiles and channel tiles of 1, 2 or 4")
     return dict(
         model=model,
         hidden_dim=16,
@@ -252,6 +266,8 @@ def profile(model, epochs=20, relabelings=32, row_chunk_size=131_072, training_r
         mathematical_equivalence="real equations; not bitwise sorted dense equivalence",
         row_chunk_size=row_chunk_size,
         channel_chunk_size=1,
+        evaluation_row_chunk_size=evaluation_rows,
+        evaluation_channel_chunk_size=evaluation_channel_chunk_size,
         fourier_transform_chunk_entries=4_194_304,
         fourier_product_channel_chunk=1,
         relabelings=relabelings,
@@ -267,6 +283,35 @@ def profile(model, epochs=20, relabelings=32, row_chunk_size=131_072, training_r
         seed_policy="preceding-model-construction",
         physical_micro_batch=2,
     )
+
+
+@torch.no_grad()
+def evaluate_cohorts(model, views, config, progress=None):
+    """Independently execute every stored graph using the same trained parameters."""
+    model.eval()
+    evaluator = StreamingEncoder(
+        model.encoder,
+        row_chunk_size=config["evaluation_row_chunk_size"],
+        channel_chunk_size=config["evaluation_channel_chunk_size"],
+    ).eval()
+    embeddings, statistics, diagnostics = {}, {}, {}
+    for name, backends in views.items():
+        predicted = []
+        for index, backend in enumerate(backends):
+            predicted.append(predict(evaluator, backend, config["model"]))
+            if progress:
+                progress(
+                    dict(
+                        phase="evaluation",
+                        cohort=name,
+                        graphs_completed=index + 1,
+                        graphs_total=len(backends),
+                    )
+                )
+        values = torch.stack(predicted)
+        statistics[name], diagnostics[name] = score_embeddings(values)
+        embeddings[name] = values.cpu().numpy()
+    return embeddings, statistics, diagnostics
 
 
 def train_with_checkpoint(model, forward, *, binding, directory, stop_after_steps=None):
@@ -416,6 +461,19 @@ def main(argv=None):
         help="Prespecified training subset (2/4/8/16/32); evaluation cohorts are unchanged",
     )
     parser.add_argument("--row-chunk-size", type=int, default=131_072)
+    parser.add_argument(
+        "--evaluation-row-chunk-size",
+        type=int,
+        default=None,
+        help="Evaluation-only row tile; default uses the training row tile",
+    )
+    parser.add_argument(
+        "--evaluation-channel-chunk-size",
+        type=int,
+        choices=(1, 2, 4),
+        default=1,
+        help="Evaluation-only channel tile; training remains at one channel",
+    )
     parser.add_argument("--hard-device-gb", type=float, default=80)
     parser.add_argument("--cpu-plan-gb", type=float, default=64)
     parser.add_argument("--allow-estimate-over-budget", action="store_true")
@@ -432,6 +490,7 @@ def main(argv=None):
         or args.epochs < 1
         or not 2 <= args.relabelings <= 32
         or args.row_chunk_size < 1
+        or (args.evaluation_row_chunk_size is not None and args.evaluation_row_chunk_size < 1)
         or args.hard_device_gb <= 0
         or args.cpu_plan_gb <= 0
         or (args.stop_after_steps is not None and args.stop_after_steps < 1)
@@ -457,7 +516,13 @@ def main(argv=None):
     roots = load_brec_artifact(args.artifact)
     sources = worker_sources()
     config = profile(
-        args.model, args.epochs, args.relabelings, args.row_chunk_size, args.training_relabelings
+        args.model,
+        args.epochs,
+        args.relabelings,
+        args.row_chunk_size,
+        args.training_relabelings,
+        evaluation_row_chunk_size=args.evaluation_row_chunk_size,
+        evaluation_channel_chunk_size=args.evaluation_channel_chunk_size,
     )
     limits = MatrixBackendLimits(
         preferred_device_bytes=int(args.hard_device_gb * 1e9),
@@ -597,25 +662,8 @@ def main(argv=None):
                 flush=True,
             )
             return 0
-        model.eval()
         evaluation_started = time.monotonic()
-        embeddings, statistics, diagnostics = {}, {}, {}
-        with torch.no_grad():
-            for name, backends in views.items():
-                predicted = []
-                for index, backend in enumerate(backends):
-                    predicted.append(predict(model, backend, args.model))
-                    progress(
-                        dict(
-                            phase="evaluation",
-                            cohort=name,
-                            graphs_completed=index + 1,
-                            graphs_total=len(backends),
-                        )
-                    )
-                values = torch.stack(predicted)
-                statistics[name], diagnostics[name] = score_embeddings(values)
-                embeddings[name] = values.cpu().numpy()
+        embeddings, statistics, diagnostics = evaluate_cohorts(model, views, config, progress)
         if cuda:
             torch.cuda.synchronize(device)
         first, control = statistics["main"], statistics["reliability"]
@@ -664,6 +712,7 @@ def main(argv=None):
             cuda_peak_allocated_bytes=torch.cuda.max_memory_allocated(device) if cuda else None,
             cuda_peak_reserved_bytes=torch.cuda.max_memory_reserved(device) if cuda else None,
             preflight_estimated_bytes=estimated,
+            preflight_estimate_scope="training tiles; not a bound on wider inference tiles",
             canonical_protocol=canonical_protocol(config, cuda),
             completed_unix=time.time(),
             artifacts={
@@ -696,7 +745,7 @@ def main(argv=None):
             ),
             flush=True,
         )
-        del model, encoder, views, families, values, predicted, backends, backend
+        del model, encoder, views, families
         gc.collect()
         if cuda:
             torch.cuda.empty_cache()
