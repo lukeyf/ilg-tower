@@ -1,5 +1,10 @@
 # Official-cohort BREC at line depth three
 
+For the measured A800 resource envelope, numerical pilot failures and current
+limits on a full-cohort claim, see
+[the optimization assessment](A800_OPTIMIZATION_20260912.md). Execution capacity
+does not establish recovery of every theoretical separation.
+
 `experiments.neural.run_canonical_fourier` runs PPGN++, G²N² and native joint
 ILG on the 39 CFI pairs assigned depth three: 320–353 and 355–359. It uses the
 same stored `brec_v3.npy` cohorts as the canonical dense workers: 32 alternating
