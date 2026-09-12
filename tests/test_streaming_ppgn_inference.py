@@ -46,6 +46,27 @@ def backend(kind="dense", empty=False):
     return FourierRelabelFamily(base, graph).relabel(mapped, permutation)
 
 
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required")
+@pytest.mark.parametrize("dtype", [torch.float32, torch.float64])
+@pytest.mark.parametrize("scaled", [False, True])
+def test_cuda_cached_forward_matches_channel_one_bitwise(dtype, scaled):
+    prepared = backend("fourier_relabel")
+    torch.manual_seed(183)
+    encoder = PPGNPlusPlusEncoder(4, 16, layers=3, normalization="layernorm").to(
+        device="cuda", dtype=dtype
+    )
+    sine(encoder)
+    if scaled:
+        apply_cell_scale(encoder, carrier_order=2048)
+    normal = StreamingEncoder(encoder, row_chunk_size=7)
+    cached = StreamingEncoder(encoder, row_chunk_size=7, cache_ppgn_producers=True)
+    with torch.no_grad():
+        expected = normal(prepared)
+        actual = cached(prepared)
+        repeat = normal(prepared)
+    assert torch.equal(expected, actual) and torch.equal(expected, repeat)
+
+
 @pytest.mark.parametrize("kind", ["dense", "fourier_relabel"])
 @pytest.mark.parametrize("readout", ["all", "last"])
 @pytest.mark.parametrize("dtype", [torch.float32, torch.float64])
