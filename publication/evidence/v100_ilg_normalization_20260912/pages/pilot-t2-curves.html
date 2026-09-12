@@ -1,0 +1,476 @@
+<title>ILG Pilot T² Curves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root {
+    color-scheme: light;
+    --ground: #f4f6f8;
+    --panel: #ffffff;
+    --panel-sunk: #f3f5f7;
+    --ink: #101820;
+    --ink-2: #4c5966;
+    --muted: #6f7b87;
+    --hairline: #dce2e7;
+    --grid: #e8ecef;
+    --series-1: #2a78d6;
+    --series-2: #eb6834;
+    --series-3: #1baf7a;
+    --good-ink: #006300;
+    --critical: #d03b3b;
+    --critical-ink: #a32424;
+    --shadow: 0 1px 2px rgba(16, 24, 32, 0.05);
+    --tip-shadow: 0 6px 20px rgba(16, 24, 32, 0.12);
+    --font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+    --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --ground: #0e1215;
+      --panel: #161b1f;
+      --panel-sunk: #1b2126;
+      --ink: #e9eef2;
+      --ink-2: #a9b4be;
+      --muted: #85919c;
+      --hairline: #283038;
+      --grid: #222a30;
+      --series-1: #3987e5;
+      --series-2: #d95926;
+      --series-3: #199e70;
+      --good-ink: #2fbf2f;
+      --critical: #ef7070;
+      --critical-ink: #ef7070;
+      --shadow: none;
+      --tip-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ground: #0e1215;
+    --panel: #161b1f;
+    --panel-sunk: #1b2126;
+    --ink: #e9eef2;
+    --ink-2: #a9b4be;
+    --muted: #85919c;
+    --hairline: #283038;
+    --grid: #222a30;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --good-ink: #2fbf2f;
+    --critical: #ef7070;
+    --critical-ink: #ef7070;
+    --shadow: none;
+    --tip-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 15px/1.5 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  .sheet { max-width: 1120px; margin: 0 auto; padding: 26px 22px 52px; display: grid; gap: 18px; }
+
+  .masthead {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 12px 24px; padding-bottom: 16px; border-bottom: 1px solid var(--hairline);
+  }
+  .eyebrow { font: 500 12px/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+  h1 {
+    margin: 6px 0 4px; font-family: var(--font-display); font-stretch: 75%; font-weight: 700;
+    font-size: 38px; line-height: 1; letter-spacing: -0.005em; text-wrap: balance;
+  }
+  .masthead .sub { margin: 0; color: var(--ink-2); font-size: 14px; max-width: 78ch; }
+  .stamp { display: grid; justify-items: end; gap: 6px; text-align: right; }
+  .stamp time { font: 500 13px/1.3 var(--font-mono); color: var(--ink-2); }
+
+  .facts {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  }
+  .fact {
+    background: var(--panel); border: 1px solid var(--hairline); border-radius: 10px;
+    padding: 12px 14px; box-shadow: var(--shadow); display: grid; gap: 3px;
+  }
+  .fact dt { font: 500 11px/1.2 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .fact dd {
+    margin: 0; font-family: var(--font-display); font-stretch: 85%; font-weight: 650; font-size: 21px;
+    line-height: 1.15; font-variant-numeric: tabular-nums;
+  }
+  .fact dd .soft { font-family: var(--font-body); font-weight: 400; font-size: 13px; color: var(--muted); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--hairline); border-radius: 12px;
+    padding: 16px 18px 14px; box-shadow: var(--shadow);
+  }
+  .panel h2 {
+    margin: 0; font-family: var(--font-display); font-stretch: 80%; font-weight: 650;
+    font-size: 17px; line-height: 1.2;
+  }
+  .panel .note { margin: 4px 0 10px; color: var(--ink-2); font-size: 13px; max-width: 90ch; }
+
+  .plot { position: relative; }
+  .plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .axis { font: 500 11px var(--font-mono); fill: var(--muted); }
+  .axis-title { font: 500 11px var(--font-mono); fill: var(--muted); letter-spacing: 0.05em; }
+  .endlabel { font: 700 11px var(--font-body); fill: var(--ink-2); }
+  .rule-label { font: 700 11px var(--font-body); fill: var(--critical-ink); }
+
+  .tip {
+    position: absolute; pointer-events: none; z-index: 3; min-width: 132px;
+    background: var(--panel); border: 1px solid var(--hairline); border-radius: 9px;
+    box-shadow: var(--tip-shadow); padding: 8px 10px; font-size: 12px; transform: translate(-50%, 6px);
+  }
+  .tip[hidden] { display: none !important; }
+  .tip b { font-family: var(--font-mono); font-weight: 600; }
+  .tip ul { margin: 5px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+  .tip li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .tip .val { margin-left: auto; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; align-items: center; }
+  .legend .group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .legend .item { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+  .legend .swatch { width: 22px; height: 0; border-top-width: 3px; border-top-style: solid; border-radius: 2px; }
+  .legend .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--muted); background: var(--panel); }
+  .legend .sep { width: 1px; height: 18px; background: var(--hairline); }
+
+  .tablewrap { overflow-x: auto; margin-top: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  caption { text-align: left; color: var(--ink-2); font-size: 13px; padding-bottom: 8px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--hairline); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font: 500 11px/1.2 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  tbody td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  tbody td:first-child { font-family: var(--font-body); }
+  .cellkey { display: inline-flex; align-items: center; gap: 7px; }
+  .cellkey .swatch { width: 18px; height: 0; border-top-width: 3px; border-top-style: solid; border-radius: 2px; }
+  .over { color: var(--good-ink); font-weight: 700; }
+  .state { color: var(--muted); font-size: 12px; font-family: var(--font-body); }
+
+  footer { color: var(--muted); font-size: 12.5px; max-width: 92ch; }
+  footer p { margin: 0 0 6px; }
+
+  @media (max-width: 900px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } h1 { font-size: 32px; } }
+  @media (max-width: 520px) { .facts { grid-template-columns: 1fr; } }
+</style>
+
+<main class="sheet">
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">AutoDL · Tesla V100 32 GB</div>
+      <h1>ILG Pilot T² Curves</h1>
+      <p class="sub">Six four-vertex BREC cells retrained for 40 epochs with early stopping off. Each point is Hotelling's T²
+        for the pair after that epoch; a pair counts as separated only above 72.34.</p>
+    </div>
+    <div class="stamp">
+      <span class="eyebrow">Updated</span>
+      <time id="updated">waiting for data</time>
+    </div>
+  </header>
+
+  <dl class="facts" id="facts"></dl>
+
+  <section class="panel">
+    <h2>T² after each epoch</h2>
+    <p class="note">Log scale. Readings come after epochs 1, 2, 5, 10, 20 and at the end of training. The ring on each
+      line marks where the original run stopped under the loss &lt; 0.2 rule.</p>
+    <div class="plot" id="t2plot">
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Training loss</h2>
+    <p class="note">Mean cosine loss over the pair's 32 relabelings. The original protocol stopped once this fell below 0.2,
+      which is why these cells trained for only one to six epochs before.</p>
+    <div class="plot" id="lossplot"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Readings</h2>
+    <div class="tablewrap">
+      <table id="table">
+        <caption>T² per cell, with the value the original early-stopped run reached.</caption>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p>Protocol: ILG-3-GNN on L(G), width 16, 5 layers, sin(5x), FP64, Adam 1e-4 with weight decay 1e-4 and a plateau
+      scheduler, 32-graph batches, 32 fixed relabelings. Only the epoch count and early stopping changed.</p>
+    <p>Pairs 372, 373 and 375 are the four-vertex pairs that failed on every seed of the canonical run. Their line graphs
+      have 945 vertices, where this model's outputs vary noticeably between relabelings.</p>
+  </footer>
+</main>
+
+<script>
+  const PAIRS = [372, 373, 375];
+  const COLOR = { 372: "var(--series-1)", 373: "var(--series-2)", 375: "var(--series-3)" };
+  const DASH = { 100: "", 200: "7 5" };
+  const W = 960, H = 430, M = { l: 58, r: 104, t: 16, b: 42 };
+  const LW = 960, LH = 240, LM = { l: 58, r: 104, t: 16, b: 42 };
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  const tip = document.getElementById("tip");
+  const nf = new Intl.NumberFormat("en-GB");
+
+  function svg(tag, attrs) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v !== null && v !== undefined) node.setAttribute(k, v);
+    return node;
+  }
+  function el(tag, attrs, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined) continue;
+      if (k === "text") node.textContent = v;
+      else if (k === "html") node.innerHTML = v;
+      else node.setAttribute(k, v);
+    }
+    for (const kid of kids) if (kid) node.append(kid);
+    return node;
+  }
+  function clockLondon(seconds, reference) {
+    if (!Number.isFinite(seconds)) return "—";
+    const date = new Date(seconds * 1000);
+    const opts = { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hour12: false };
+    const day = (d) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short" }).format(d);
+    const same = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric" });
+    const stamp = new Intl.DateTimeFormat("en-GB", opts).format(date);
+    if (reference && same.format(date) !== same.format(new Date(reference * 1000))) return `${day(date)} ${stamp}`;
+    return stamp;
+  }
+  function fmtT2(value) {
+    if (!Number.isFinite(value)) return "—";
+    if (value >= 100) return value.toFixed(0);
+    if (value >= 10) return value.toFixed(1);
+    return value.toFixed(2);
+  }
+
+  function frame(target, width, height, margin, yTicks, yOf, xOf, xLabel, yLabel) {
+    const node = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img" });
+    for (const tick of yTicks) {
+      const y = yOf(tick.value);
+      node.append(svg("line", { x1: margin.l, x2: width - margin.r, y1: y, y2: y, stroke: "var(--grid)", "stroke-width": 1 }));
+      node.append(Object.assign(svg("text", { x: margin.l - 10, y: y + 4, "text-anchor": "end", class: "axis" }), { textContent: tick.label }));
+    }
+    for (let epoch = 0; epoch <= 40; epoch += 5) {
+      const x = xOf(epoch);
+      node.append(svg("line", { x1: x, x2: x, y1: margin.t, y2: height - margin.b, stroke: "var(--grid)", "stroke-width": 1 }));
+      node.append(Object.assign(svg("text", { x, y: height - margin.b + 18, "text-anchor": "middle", class: "axis" }), { textContent: String(epoch) }));
+    }
+    node.append(svg("line", {
+      x1: margin.l, x2: width - margin.r, y1: height - margin.b, y2: height - margin.b,
+      stroke: "var(--hairline)", "stroke-width": 1.5,
+    }));
+    node.append(Object.assign(svg("text", { x: (margin.l + width - margin.r) / 2, y: height - 6, "text-anchor": "middle", class: "axis-title" }), { textContent: xLabel }));
+    node.append(Object.assign(svg("text", { x: margin.l - 10, y: margin.t - 2, "text-anchor": "end", class: "axis-title" }), { textContent: yLabel }));
+    for (const old of target.querySelectorAll("svg")) old.remove();  // keep the tooltip element in place
+    target.append(node);
+    return node;
+  }
+
+  function drawT2(data) {
+    const host = document.getElementById("t2plot");
+    const cells = (data && data.cells) || [];
+    const values = cells.flatMap((c) => (c.points || []).map((p) => p.t2)).filter((v) => Number.isFinite(v) && v > 0);
+    const threshold = (data && data.threshold) || 72.34;
+    const lo = Math.min(0.5, ...(values.length ? [Math.min(...values) * 0.6] : [0.5]));
+    const hi = Math.max(threshold * 3, ...(values.length ? [Math.max(...values) * 1.6] : [300]));
+    const logLo = Math.log10(lo), logHi = Math.log10(hi);
+    const yOf = (v) => H - M.b - ((Math.log10(Math.max(v, lo)) - logLo) / (logHi - logLo)) * (H - M.t - M.b);
+    const xOf = (e) => M.l + (e / 40) * (W - M.l - M.r);
+    const ticks = [];
+    for (let power = Math.floor(logLo); power <= Math.ceil(logHi); power += 1) {
+      const value = Math.pow(10, power);
+      if (value >= lo && value <= hi) ticks.push({ value, label: value >= 1 ? nf.format(value) : String(value) });
+    }
+    const node = frame(host, W, H, M, ticks, yOf, xOf, "training epoch", "T²");
+
+    const yRule = yOf(threshold);
+    node.append(svg("line", {
+      x1: M.l, x2: W - M.r, y1: yRule, y2: yRule, stroke: "var(--critical)", "stroke-width": 2, "stroke-dasharray": "4 4",
+    }));
+    node.append(Object.assign(svg("text", { x: W - M.r + 8, y: yRule + 4, class: "rule-label" }), { textContent: "72.34 = separated" }));
+
+    const labelled = [];
+    for (const cell of cells) {
+      const points = (cell.points || []).filter((p) => Number.isFinite(p.t2));
+      const color = COLOR[cell.pair];
+      if (cell.canonical && Number.isFinite(cell.canonical.t2)) {
+        node.append(svg("circle", {
+          cx: xOf(cell.canonical.epochs), cy: yOf(cell.canonical.t2), r: 6,
+          fill: "var(--panel)", stroke: color, "stroke-width": 2, opacity: 0.85,
+        }));
+      }
+      if (!points.length) continue;
+      const path = points.map((p, i) => `${i ? "L" : "M"}${xOf(p.epoch).toFixed(1)} ${yOf(p.t2).toFixed(1)}`).join(" ");
+      node.append(svg("path", {
+        d: path, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round",
+        "stroke-linecap": "round", "stroke-dasharray": DASH[cell.seed] || null,
+      }));
+      for (const p of points) {
+        node.append(svg("circle", { cx: xOf(p.epoch), cy: yOf(p.t2), r: 4.5, fill: color, stroke: "var(--panel)", "stroke-width": 2 }));
+      }
+      const last = points[points.length - 1];
+      let ly = yOf(last.t2) + 4;
+      while (labelled.some((y) => Math.abs(y - ly) < 13)) ly += 13;
+      labelled.push(ly);
+      node.append(Object.assign(svg("text", { x: xOf(last.epoch) + 10, y: ly, class: "endlabel" }), { textContent: cell.key }));
+    }
+
+    const crosshair = svg("line", { y1: M.t, y2: H - M.b, stroke: "var(--muted)", "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0 });
+    node.append(crosshair);
+    const overlay = svg("rect", { x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, fill: "transparent" });
+    node.append(overlay);
+    const epochs = [...new Set(cells.flatMap((c) => (c.points || []).map((p) => p.epoch)))].sort((a, b) => a - b);
+    overlay.addEventListener("pointermove", (event) => {
+      if (!epochs.length) return;
+      const rect = node.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width) * W;
+      const epoch = epochs.reduce((best, e) => (Math.abs(xOf(e) - x) < Math.abs(xOf(best) - x) ? e : best), epochs[0]);
+      crosshair.setAttribute("x1", xOf(epoch));
+      crosshair.setAttribute("x2", xOf(epoch));
+      crosshair.setAttribute("opacity", 1);
+      const rows = cells
+        .map((c) => ({ cell: c, point: (c.points || []).find((p) => p.epoch === epoch) }))
+        .filter((row) => row.point);
+      tip.replaceChildren(
+        el("b", { text: `Epoch ${epoch}` }),
+        el("ul", {}, ...rows.map((row) => el("li", {},
+          el("span", { class: "dot", style: `border-color:${COLOR[row.cell.pair]};background:${COLOR[row.cell.pair]}` }),
+          el("span", { text: row.cell.key }),
+          el("span", { class: "val", text: fmtT2(row.point.t2) })))));
+      tip.hidden = false;
+      tip.style.left = `${(xOf(epoch) / W) * 100}%`;
+      tip.style.top = `${(M.t / H) * 100}%`;
+    });
+    overlay.addEventListener("pointerleave", () => {
+      tip.hidden = true;
+      crosshair.setAttribute("opacity", 0);
+    });
+  }
+
+  function drawLoss(data) {
+    const host = document.getElementById("lossplot");
+    const cells = (data && data.cells) || [];
+    const losses = cells.flatMap((c) => (c.points || []).map((p) => p.loss)).filter(Number.isFinite);
+    const hi = Math.max(0.45, ...(losses.length ? [Math.max(...losses) * 1.15] : [0.45]));
+    const yOf = (v) => LH - LM.b - (Math.min(v, hi) / hi) * (LH - LM.t - LM.b);
+    const xOf = (e) => LM.l + (e / 40) * (LW - LM.l - LM.r);
+    const ticks = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6].filter((v) => v <= hi).map((v) => ({ value: v, label: v.toFixed(1) }));
+    const node = frame(host, LW, LH, LM, ticks, yOf, xOf, "training epoch", "loss");
+    const yRule = yOf(0.2);
+    node.append(svg("line", { x1: LM.l, x2: LW - LM.r, y1: yRule, y2: yRule, stroke: "var(--critical)", "stroke-width": 2, "stroke-dasharray": "4 4" }));
+    node.append(Object.assign(svg("text", { x: LW - LM.r + 8, y: yRule + 4, class: "rule-label" }), { textContent: "0.2 stop rule" }));
+    for (const cell of cells) {
+      const points = (cell.points || []).filter((p) => Number.isFinite(p.loss));
+      if (!points.length) continue;
+      node.append(svg("path", {
+        d: points.map((p, i) => `${i ? "L" : "M"}${xOf(p.epoch).toFixed(1)} ${yOf(p.loss).toFixed(1)}`).join(" "),
+        fill: "none", stroke: COLOR[cell.pair], "stroke-width": 2, "stroke-linejoin": "round",
+        "stroke-linecap": "round", "stroke-dasharray": DASH[cell.seed] || null,
+      }));
+      for (const p of points) {
+        node.append(svg("circle", { cx: xOf(p.epoch), cy: yOf(p.loss), r: 4, fill: COLOR[cell.pair], stroke: "var(--panel)", "stroke-width": 2 }));
+      }
+    }
+  }
+
+  function drawLegend() {
+    const legend = document.getElementById("legend");
+    const pairs = el("div", { class: "group" }, el("span", { class: "item", text: "Pair" }));
+    for (const pair of PAIRS) {
+      pairs.append(el("span", { class: "item" },
+        el("span", { class: "swatch", style: `border-top-color:${COLOR[pair]}` }),
+        el("span", { text: String(pair) })));
+    }
+    const seeds = el("div", { class: "group" }, el("span", { class: "item", text: "Seed" }));
+    for (const seed of [100, 200]) {
+      seeds.append(el("span", { class: "item" },
+        el("span", { class: "swatch", style: `border-top-color:var(--muted);border-top-style:${seed === 200 ? "dashed" : "solid"}` }),
+        el("span", { text: String(seed) })));
+    }
+    const ring = el("div", { class: "group" }, el("span", { class: "item" },
+      el("span", { class: "dot" }), el("span", { text: "where the original run stopped" })));
+    legend.replaceChildren(pairs, el("span", { class: "sep" }), seeds, el("span", { class: "sep" }), ring);
+  }
+
+  function drawFacts(data) {
+    const facts = document.getElementById("facts");
+    const counts = (data && data.counts) || {};
+    const gpu = (data && data.gpu) || {};
+    const eta = (data && data.eta) || {};
+    const now = data && data.updated;
+    const items = [
+      ["Cells", `${counts.done || 0} of 6`, "finished"],
+      ["Running", `${counts.running || 0}`, counts.queued ? `${counts.queued} queued` : "none queued"],
+      ["GPU", Number.isFinite(gpu.util) ? `${Math.round(gpu.util)}%` : "—",
+        Number.isFinite(gpu.memUsed) && Number.isFinite(gpu.memTotal)
+          ? `${gpu.memUsed.toFixed(1)} of ${gpu.memTotal.toFixed(0)} GB` : ""],
+      ["All six done", clockLondon(eta.all, now), eta.next ? `next ${clockLondon(eta.next, now)}` : ""],
+    ];
+    facts.replaceChildren(...items.map(([term, value, soft]) => el("div", { class: "fact" },
+      el("dt", { text: term }),
+      el("dd", {}, document.createTextNode(value), soft ? el("span", { class: "soft", text: ` · ${soft}` }) : null))));
+  }
+
+  function drawTable(data) {
+    const table = document.getElementById("table");
+    const cells = (data && data.cells) || [];
+    const evals = (data && data.evals) || [1, 2, 5, 10, 20];
+    const columns = [...evals, data && data.epochs ? data.epochs : 40];
+    const head = el("tr", {}, el("th", { text: "Cell" }), el("th", { text: "Original" }));
+    for (const epoch of columns) head.append(el("th", { text: `Epoch ${epoch}` }));
+    head.append(el("th", { text: "Status" }));
+    const body = el("tbody", {});
+    for (const cell of cells) {
+      const row = el("tr", {},
+        el("td", {}, el("span", { class: "cellkey" },
+          el("span", { class: "swatch", style: `border-top-color:${COLOR[cell.pair]};border-top-style:${cell.seed === 200 ? "dashed" : "solid"}` }),
+          el("span", { text: cell.key }))),
+        el("td", { text: cell.canonical ? `${fmtT2(cell.canonical.t2)} @${cell.canonical.epochs}` : "—" }));
+      for (const epoch of columns) {
+        const point = (cell.points || []).find((p) => p.epoch === epoch);
+        const over = point && point.t2 > ((data && data.threshold) || 72.34);
+        row.append(el("td", { class: over ? "over" : null, text: point ? fmtT2(point.t2) : "—" }));
+      }
+      const status = cell.state === "running" && Number.isFinite(cell.epochEstimate)
+        ? `running, epoch ~${Math.round(cell.epochEstimate)}`
+        : cell.state === "done" ? (cell.passed ? "done, separated" : "done, not separated") : cell.state;
+      row.append(el("td", { class: "state", text: status }));
+      body.append(row);
+    }
+    table.replaceChildren(
+      el("caption", { text: "T² per cell, with the value the original early-stopped run reached." }),
+      el("thead", {}, head), body);
+  }
+
+  function render(data) {
+    const stamp = document.getElementById("updated");
+    stamp.textContent = data && data.updated
+      ? `${clockLondon(data.updated, data.updated)} London`
+      : "waiting for data";
+    drawFacts(data);
+    drawT2(data);
+    drawLoss(data);
+    drawTable(data);
+  }
+
+  drawLegend();
+  render(window.__PILOT_PREVIEW__ || null);
+
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("db").then((db) => {
+      if (!db) return;
+      db.doc("pilot/latest").onSnapshot((snap) => {
+        if (snap.exists) render(snap.data());
+      });
+    }).catch(() => {});
+  }
+</script>
