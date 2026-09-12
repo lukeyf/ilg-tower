@@ -15,6 +15,7 @@ Create out/supervision/STOP to stop cleanly and archive partial results.
 from __future__ import annotations
 
 import argparse
+import errno
 from contextlib import contextmanager
 import fcntl
 import hashlib
@@ -35,6 +36,19 @@ import numpy as np
 GIB = 1024**3
 PLAN_NAME = re.compile(r"fourier-v1-[0-9a-f]{64}-r3\.npz\Z")
 ARTIFACTS = {"weights.pt", "embeddings.npz", "cohorts.json"}
+
+
+def execute_shutdown(argv):
+    """AutoDL may supply an executable shell script without a shebang."""
+    try:
+        return subprocess.run(argv, check=True)
+    except OSError as error:
+        if error.errno != errno.ENOEXEC:
+            raise
+        executable = shutil.which(argv[0])
+        if executable is None:
+            raise
+        return subprocess.run(["/bin/bash", executable, *argv[1:]], check=True)
 
 
 def sha256(path):
@@ -352,7 +366,7 @@ def supervise(config):
             try:
                 with shutdown_guard(config):
                     publish(awaiting_backup_ack=False, shutdown_reason="local-backup-verified" if acknowledged else "explicit-persistent-backup-deadline")
-                    subprocess.run(shutdown, check=True)
+                    execute_shutdown(shutdown)
             except Exception as error:
                 publish(shutdown_blocked=str(error))
                 raise

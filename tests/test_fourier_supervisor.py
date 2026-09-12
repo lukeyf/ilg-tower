@@ -1,6 +1,7 @@
 """Supervision must preserve provenance, controls, and unfinished evidence."""
 
 import json
+import errno
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -8,6 +9,28 @@ import numpy as np
 import pytest
 
 from experiments.neural import supervise_fourier as supervisor
+
+
+def test_shutdown_supports_provider_script_without_shebang(tmp_path):
+    script = tmp_path / "shutdown"
+    receipt = tmp_path / "receipt"
+    script.write_text('printf "%s\\n" "$@" > "$1"\n')
+    script.chmod(0o755)
+    supervisor.execute_shutdown([str(script), str(receipt), "literal; argument"])
+    assert receipt.read_text().splitlines() == [str(receipt), "literal; argument"]
+
+
+def test_shutdown_does_not_retry_permission_error(monkeypatch):
+    calls = []
+
+    def denied(*args, **kwargs):
+        calls.append(args)
+        raise PermissionError(errno.EACCES, "denied")
+
+    monkeypatch.setattr(supervisor.subprocess, "run", denied)
+    with pytest.raises(PermissionError):
+        supervisor.execute_shutdown(["shutdown", "-h", "now"])
+    assert len(calls) == 1
 
 
 def completed_cell(out, pair=345, *, passed=True):

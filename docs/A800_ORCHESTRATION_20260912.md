@@ -1,9 +1,13 @@
 # A800 execution takeover, 12 September 2026
 
-The three original endpoints became unreachable during takeover. No queue was
-restarted and no shutdown was issued by this task. The controller below is
-locally tested; deployment, GPU throughput comparisons and shutdown execution
-still require a live endpoint. Local evidence and status are in
+The endpoints recovered and the PPGN++ and native ILG queues are supervised
+on ports 50639 and 46836. Four and ten completed r3 passes, respectively, were
+preserved. Both queues are evaluating pair345 before continuing to352 and
+the remaining pairs. The G2 queue is stopped because its numerical profile
+is unresolved; all available evidence was copied and verified locally.
+Its first shutdown call failed with ENOEXEC, and port36763 subsequently
+refused connections: successful provider shutdown is not confirmed.
+Local evidence and current status are in
 `../reproductions/three-a800-orchestration-20260912/` from the repository root.
 
 ## Scientific state
@@ -17,7 +21,7 @@ across isomorphic relabelings. Hold that profile for diagnosis; do not erase
 the failure, silently retune its weights or count a replacement profile as
 the same run. The original queues had not completed the largest345 gate.
 
-Matching native root controls remain missing. The separate
+Matching native root controls are now running alongside native r3. The separate
 `experiments.neural.run_canonical_ilg_root` entry point accepts depth0 while
 preserving the original runner's remaining executable code. Use its usual
 `norm-fast-sorted-readout` arm, seed100, all400 pairs and a fresh output/cache.
@@ -34,12 +38,22 @@ gaps or establish lower GPU-hours. Keep separate useful large workers when
 available; shut down machines without a validated useful queue.
 
 The next low-cost comparison is identical view execution at default,4 and1
-CPU threads, retaining outputs and numerical differences. The stopped G2
-runtime reported56 intra-op and56 inter-op threads. No thread-speedup has yet
-been measured. A native root control has at most198 vertices and may be a
-small companion job, but first measure its peak and aggregate throughput
-alone versus overlapped. Record execution environment choices; do not infer
-success from a higher instantaneous utilization percentage.
+CPU threads, retaining outputs and numerical differences. This comparison is
+complete: four threads reduced native time per probed view from18.19 to14.36s
+and PPGN++ from38.029 to36.610s. Repeated identical probe inputs produced
+bitwise-identical predictions in those two models. G2 improved from20.92 to
+17.51s, but failed numerical stability and cannot be described as equivalent.
+All probes used pair324; these are local throughput measurements.
+
+The native root control has at most198 vertices. Its largest capacity probe
+reserved0.277GB. Running the full control alongside native r3 yielded97–99%
+mean utilization in30–40s samples, with about48.5GiB device memory in use.
+Large-view time rose from about47.5 to52.0s in a short comparison that was
+not isolated enough to establish causality. PPGN++ averaged54.6% in a30s
+sample, with a sampled maximum of69.25GiB. These samples are not full-run
+peak measurements. Two large workers still cannot safely overlap on one
+80GB device. Retain two useful rentals and compare completed throughput,
+not instantaneous utilization alone.
 
 ## External supervisor
 
@@ -107,3 +121,28 @@ a rental or whether billing ended.
 The supervisor is not a benchmark result or a throughput optimization. Keep
 the deployment manifest, interrupted attempts and actual rental time with
 the final scientific ledger.
+
+## AutoDL shutdown compatibility
+
+On both live instances `/usr/bin/shutdown` is a205-byte executable shell
+script without a shebang. Python's direct subprocess launch raises ENOEXEC.
+The controller now retries only that error through `/bin/bash`; permission
+and other execution errors still fail closed. Tests use a harmless local
+script and never invoke a real shutdown.
+
+The already-running supervisors retain their loaded code. To fix their
+closure without restarting the costly evaluations, `/usr/local/bin/shutdown`
+was installed on both verified instances with these exact contents:
+
+```bash
+#!/bin/bash
+exec /bin/bash /usr/bin/shutdown "$@"
+```
+
+That path did not previously exist and precedes `/usr/bin` in both supervisor
+environments. The provider file was preserved; both files passed `bash -n`.
+The wrapper SHA256 is
+`73ba7482f349157862878c3d8eb422bbb32ca3a7689ba374cd1218236c91dfc4`.
+Receipts are `/root/autodl-tmp/shutdown-wrapper-receipt.json` on each instance.
+The actual shutdown remains deferred until evidence is archived and the
+controller's identity and idle checks pass.
