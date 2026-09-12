@@ -46,6 +46,8 @@ MODULI = (524_287, 131_071, 65_521)
 MODULUS = MODULI[0]
 MOMENT_ORDERS = (1, 2, 3, 4)
 TOKEN_MAP_VERSION = 1
+THIRD_SCREEN_TOKEN_DOMAIN = 4
+JOINT_HISTOGRAM_SKETCH_LANES = 3
 SOURCE = Path(__file__).with_name("line_pair_second_moment_native.cpp")
 HEADER = Path(__file__).with_name("line_pair_second_moment_native_api.hpp")
 NATIVE_BUILD_SCHEMA = "ilg-line-pair-second-moment-native-build-v2"
@@ -439,6 +441,122 @@ class NativeSecondMomentResult:
 
 
 @dataclass(frozen=True, slots=True)
+class NativeContractedThirdResult:
+    """A verified v2 result plus exact third-screen orbit-block evidence."""
+
+    second_round: NativeSecondMomentResult
+    orbit_blocks: np.ndarray
+    joint_histogram_sketch: tuple[int, ...]
+
+    def __post_init__(self) -> None:
+        blocks = self.orbit_blocks
+        orbit_count = self.second_round.plan.point_orbits
+        expected_shape = (orbit_count, orbit_count, len(MODULI), len(MOMENT_ORDERS))
+        if (
+            not isinstance(blocks, np.ndarray)
+            or blocks.dtype != np.dtype("<u4")
+            or blocks.shape != expected_shape
+            or not blocks.flags.c_contiguous
+            or blocks.flags.writeable
+        ):
+            raise ValueError("native third-screen orbit blocks are malformed")
+        for channel, modulus in enumerate(MODULI):
+            if np.any(blocks[:, :, channel, :] >= modulus):
+                raise ValueError("native third-screen orbit block is unreduced")
+        if (
+            len(self.joint_histogram_sketch) != JOINT_HISTOGRAM_SKETCH_LANES
+            or any(not 0 <= value < 2**64 for value in self.joint_histogram_sketch)
+        ):
+            raise ValueError("native joint histogram sketch is malformed")
+
+    @property
+    def evidence_sha256(self) -> str:
+        descriptor = np.asarray(
+            [
+                1,
+                self.second_round.plan.line_vertices,
+                self.second_round.plan.point_orbits,
+                len(MODULI),
+                len(MOMENT_ORDERS),
+                THIRD_SCREEN_TOKEN_DOMAIN,
+                *MODULI,
+                *MOMENT_ORDERS,
+            ],
+            dtype="<u8",
+        )
+        digest = hashlib.sha256(b"ilg-pair2/contracted-third-orbit-blocks/v1\0")
+        digest.update(descriptor.tobytes())
+        digest.update(bytes.fromhex(self.second_round.plan.endpoint_sha256))
+        digest.update(bytes.fromhex(self.second_round.plan.orbit_sha256))
+        digest.update(memoryview(self.orbit_blocks).cast("B"))
+        return digest.hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class NativeSelectedFingerprintResult:
+    """A verified v2 result plus exact public fingerprints on chosen targets.
+
+    The three residues are deterministic images of the literal second-round
+    signature.  A weighted histogram mismatch is therefore a sound positive
+    certificate, but an equal fingerprint histogram is never promoted to a
+    literal-signature equality claim.
+    """
+
+    second_round: NativeSecondMomentResult
+    selected_targets: np.ndarray
+    fingerprints: np.ndarray
+
+    def __post_init__(self) -> None:
+        targets = self.selected_targets
+        values = self.fingerprints
+        orbit_count = self.second_round.plan.point_orbits
+        if (
+            not isinstance(targets, np.ndarray)
+            or targets.dtype != np.dtype("<u4")
+            or targets.ndim != 1
+            or targets.size == 0
+            or not targets.flags.c_contiguous
+            or targets.flags.writeable
+            or int(targets[-1]) >= self.second_round.plan.line_vertices
+            or (targets.size > 1 and np.any(targets[1:] <= targets[:-1]))
+        ):
+            raise ValueError("native selected targets are malformed")
+        expected_shape = (orbit_count, targets.size, len(MODULI))
+        if (
+            not isinstance(values, np.ndarray)
+            or values.dtype != np.dtype("<u4")
+            or values.shape != expected_shape
+            or not values.flags.c_contiguous
+            or values.flags.writeable
+        ):
+            raise ValueError("native selected fingerprints are malformed")
+        for channel, modulus in enumerate(MODULI):
+            if np.any(values[:, :, channel] >= modulus):
+                raise ValueError("native selected fingerprint is unreduced")
+
+    @property
+    def evidence_sha256(self) -> str:
+        descriptor = np.asarray(
+            [
+                1,
+                self.second_round.plan.line_vertices,
+                self.second_round.plan.point_orbits,
+                self.selected_targets.size,
+                len(MODULI),
+                *MODULI,
+            ],
+            dtype="<u8",
+        )
+        digest = hashlib.sha256(b"ilg-pair2/selected-fingerprints/v1\0")
+        digest.update(descriptor.tobytes())
+        digest.update(bytes.fromhex(self.second_round.plan.endpoint_sha256))
+        digest.update(bytes.fromhex(self.second_round.plan.orbit_sha256))
+        digest.update(memoryview(self.selected_targets).cast("B"))
+        digest.update(memoryview(self.fingerprints).cast("B"))
+        return digest.hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
 class NativeInput:
     root_vertices: int
     endpoints: np.ndarray
@@ -642,6 +760,12 @@ def configure_native_library(library: ctypes.CDLL) -> None:
         ctypes.c_uint32,
     ]
     library.ilg_pair2_public_token.restype = ctypes.c_uint32
+    library.ilg_pair2_public_joint_token.argtypes = [
+        _VOID,
+        ctypes.c_uint32,
+        ctypes.c_uint32,
+    ]
+    library.ilg_pair2_public_joint_token.restype = ctypes.c_uint32
     common = [
         ctypes.c_uint32,
         _VOID,
@@ -672,6 +796,34 @@ def configure_native_library(library: ctypes.CDLL) -> None:
         _VOID,
     ]
     library.ilg_pair2_evaluate.restype = ctypes.c_int
+    library.ilg_pair2_evaluate_third_blocks.argtypes = [
+        *common,
+        ctypes.POINTER(_CNativePlan),
+        _VOID,
+        _VOID,
+        _VOID,
+        _VOID,
+        _VOID,
+        _VOID,
+        ctypes.c_uint64,
+        _VOID,
+        ctypes.c_uint32,
+    ]
+    library.ilg_pair2_evaluate_third_blocks.restype = ctypes.c_int
+    library.ilg_pair2_evaluate_selected_fingerprints.argtypes = [
+        *common,
+        ctypes.POINTER(_CNativePlan),
+        _VOID,
+        _VOID,
+        _VOID,
+        _VOID,
+        _VOID,
+        _VOID,
+        ctypes.c_uint32,
+        _VOID,
+        ctypes.c_uint64,
+    ]
+    library.ilg_pair2_evaluate_selected_fingerprints.restype = ctypes.c_int
     if library.ilg_pair2_abi_version() != 2 or library.ilg_pair2_modulus() != MODULUS:
         raise NativeSecondMomentError("native ABI or modulus changed")
 
@@ -854,6 +1006,7 @@ def evaluate_native_second_moments(
     *,
     compiled: CompiledNativeSecondMoment,
     limits: NativeSecondMomentLimits | None = None,
+    third_orbit_blocks: np.ndarray | None = None,
 ) -> NativeSecondMomentResult:
     limits = limits or NativeSecondMomentLimits()
     problem = NativeInput.from_problem(root, point_orbits)
@@ -874,6 +1027,48 @@ def evaluate_native_second_moments(
         problem=problem,
         config_sha256=config_sha256,
     )
+    if third_orbit_blocks is not None:
+        expected_shape = (
+            point_orbits.orbit_count,
+            point_orbits.orbit_count,
+            len(MODULI),
+            len(MOMENT_ORDERS),
+        )
+        if limits.channels != len(MODULI):
+            raise NativeSecondMomentError(
+                "third-screen orbit blocks require all public channels"
+            )
+        if (
+            not isinstance(third_orbit_blocks, np.ndarray)
+            or third_orbit_blocks.dtype != np.dtype("<u4")
+            or third_orbit_blocks.shape != expected_shape
+            or not third_orbit_blocks.flags.c_contiguous
+            or not third_orbit_blocks.flags.writeable
+        ):
+            raise NativeSecondMomentError(
+                "third-screen output must be a writable contiguous little-endian uint32 array"
+            )
+        third_scratch_bytes = (
+            limits.workers
+            * point_orbits.orbit_count
+            * (
+                len(MODULI)
+                * len(MOMENT_ORDERS)
+                * (np.dtype("<u4").itemsize + np.dtype("<i8").itemsize)
+                + len(MODULI) * np.dtype("<u8").itemsize
+            )
+            + limits.workers * JOINT_HISTOGRAM_SKETCH_LANES * np.dtype("<u8").itemsize
+        )
+        if (
+            plan.estimated_peak_payload_bytes
+            + third_orbit_blocks.nbytes
+            + third_scratch_bytes
+            + 2 * JOINT_HISTOGRAM_SKETCH_LANES * np.dtype("<u8").itemsize
+            > limits.memory_bytes
+        ):
+            raise NativeSecondMomentError(
+                "third-screen evidence crosses the numeric memory cap"
+            )
     row_width = limits.channels * len(MOMENT_ORDERS)
     output = np.empty(row_width, dtype=np.uint32)
     native_histogram = np.empty(MODULUS, dtype=np.uint64)
@@ -881,7 +1076,7 @@ def evaluate_native_second_moments(
     representative_rows = np.empty((point_orbits.orbit_count, row_width), dtype=np.uint32)
     metrics = np.empty(4, dtype=np.uint64)
     started = perf_counter()
-    status = compiled.library.ilg_pair2_evaluate(
+    arguments = (
         *_native_arguments(problem, limits, endpoint_digest, orbit_digest, config_digest),
         ctypes.byref(plan_raw),
         _pointer(output),
@@ -890,6 +1085,20 @@ def evaluate_native_second_moments(
         _pointer(representative_rows),
         _pointer(metrics),
     )
+    if third_orbit_blocks is None:
+        status = compiled.library.ilg_pair2_evaluate(*arguments)
+    else:
+        joint_histogram_sketch = np.empty(
+            JOINT_HISTOGRAM_SKETCH_LANES,
+            dtype=np.uint64,
+        )
+        status = compiled.library.ilg_pair2_evaluate_third_blocks(
+            *arguments,
+            _pointer(third_orbit_blocks),
+            third_orbit_blocks.size,
+            _pointer(joint_histogram_sketch),
+            joint_histogram_sketch.size,
+        )
     elapsed = perf_counter() - started
     if status:
         _raise_native(compiled.library, "native evaluation", status)
@@ -943,6 +1152,367 @@ def evaluate_native_second_moments(
         peak_rss_bytes=peak_rss_bytes,
         native_build_sha256=compiled.build_receipt.binding_sha256,
         config_sha256=config_sha256,
+    )
+
+
+def evaluate_native_contracted_third_blocks(
+    root: IndexedGraph,
+    point_orbits: LinePointOrbits,
+    *,
+    compiled: CompiledNativeSecondMoment,
+    limits: NativeSecondMomentLimits | None = None,
+    output: np.ndarray | None = None,
+) -> NativeContractedThirdResult:
+    """Evaluate v2 once and emit exact point-orbit blocks for round-three screening.
+
+    ``output`` may be a writable C-contiguous ``numpy.memmap``.  The kernel
+    writes each outer-orbit row directly, so no native 54 MiB staging copy is
+    needed for pair 354.
+    """
+
+    limits = limits or NativeSecondMomentLimits(channels=len(MODULI))
+    if limits.channels != len(MODULI):
+        raise ValueError("contracted third screening requires all public channels")
+    shape = (
+        point_orbits.orbit_count,
+        point_orbits.orbit_count,
+        len(MODULI),
+        len(MOMENT_ORDERS),
+    )
+    block_bytes = math.prod(shape) * np.dtype("<u4").itemsize
+    if output is not None and (
+        not isinstance(output, np.ndarray)
+        or output.dtype != np.dtype("<u4")
+        or output.shape != shape
+        or not output.flags.c_contiguous
+        or not output.flags.writeable
+    ):
+        raise NativeSecondMomentError(
+            "third-screen output must be a writable contiguous little-endian uint32 array"
+        )
+    problem = NativeInput.from_problem(root, point_orbits)
+    problem.validate_bindings()
+    endpoint_digest = _digest_array(problem.endpoint_sha256)
+    orbit_digest = _digest_array(problem.orbit_sha256)
+    config_digest = _config_digest_array(limits)
+    config_sha256 = native_config_sha256(limits)
+    plan_raw = _CNativePlan()
+    status = compiled.library.ilg_pair2_preflight(
+        *_native_arguments(problem, limits, endpoint_digest, orbit_digest, config_digest),
+        ctypes.byref(plan_raw),
+    )
+    if status:
+        _raise_native(compiled.library, "native preflight", status)
+    plan = NativeSecondMomentPlan.from_ctypes(
+        plan_raw,
+        problem=problem,
+        config_sha256=config_sha256,
+    )
+    third_scratch_bytes = (
+        limits.workers
+        * point_orbits.orbit_count
+        * (
+            len(MODULI)
+            * len(MOMENT_ORDERS)
+            * (np.dtype("<u4").itemsize + np.dtype("<i8").itemsize)
+            + len(MODULI) * np.dtype("<u8").itemsize
+        )
+        + limits.workers * JOINT_HISTOGRAM_SKETCH_LANES * np.dtype("<u8").itemsize
+    )
+    if (
+        plan.estimated_peak_payload_bytes
+        + block_bytes
+        + third_scratch_bytes
+        + 2 * JOINT_HISTOGRAM_SKETCH_LANES * np.dtype("<u8").itemsize
+        > limits.memory_bytes
+    ):
+        raise NativeSecondMomentError("third-screen evidence crosses the numeric memory cap")
+    # Allocate the quadratic block only after native preflight and the exact
+    # caller-plus-worker numeric gate have both admitted it.
+    blocks = np.empty(shape, dtype="<u4") if output is None else output
+    assert isinstance(blocks, np.ndarray)
+    # The private optional output is captured without widening the legacy v2
+    # result surface.  It is populated by the same admitted native call.
+    sketch = np.empty(JOINT_HISTOGRAM_SKETCH_LANES, dtype=np.uint64)
+
+    # Reuse the standard wrapper's validation by giving it the same block;
+    # its native call also returns the sketch, but that private array is not
+    # exposed. Run the admitted C ABI directly here to avoid a second pass.
+    row_width = len(MODULI) * len(MOMENT_ORDERS)
+    moment_output = np.empty(row_width, dtype=np.uint32)
+    native_histogram = np.empty(MODULUS, dtype=np.uint64)
+    representative_ids = np.empty(point_orbits.orbit_count, dtype=np.uint32)
+    representative_rows = np.empty((point_orbits.orbit_count, row_width), dtype=np.uint32)
+    metrics = np.empty(4, dtype=np.uint64)
+    started = perf_counter()
+    status = compiled.library.ilg_pair2_evaluate_third_blocks(
+        *_native_arguments(problem, limits, endpoint_digest, orbit_digest, config_digest),
+        ctypes.byref(plan_raw),
+        _pointer(moment_output),
+        _pointer(native_histogram),
+        _pointer(representative_ids),
+        _pointer(representative_rows),
+        _pointer(metrics),
+        _pointer(blocks),
+        blocks.size,
+        _pointer(sketch),
+        sketch.size,
+    )
+    elapsed = perf_counter() - started
+    if status:
+        _raise_native(compiled.library, "native contracted-third evaluation", status)
+    if not np.array_equal(
+        representative_ids,
+        np.asarray(point_orbits.representatives, dtype=np.uint32),
+    ):
+        raise NativeSecondMomentError("native representative order differs from its orbit input")
+    active_moduli = MODULI
+    moments = tuple(int(value) for value in moment_output)
+    for channel, modulus in enumerate(active_moduli):
+        values = moments[
+            channel * len(MOMENT_ORDERS) : (channel + 1) * len(MOMENT_ORDERS)
+        ]
+        if any(not 0 <= value < modulus for value in values):
+            raise NativeSecondMomentError("native output contains an unreduced residue")
+    if int(metrics[0]) != plan.nested_deviation_updates:
+        raise NativeSecondMomentError("native update receipt disagrees with preflight")
+    if int(metrics[1]) != point_orbits.orbit_count:
+        raise NativeSecondMomentError("native representative receipt is incomplete")
+    if int(metrics[3]) > plan.radius_four_target_evaluations:
+        raise NativeSecondMomentError(
+            "native target replacement receipt exceeds its preflight bound"
+        )
+    recomputed = tuple(
+        sum(
+            int(weight) * int(representative_rows[orbit, channel * 4 + moment])
+            for orbit, weight in enumerate(point_orbits.sizes)
+        )
+        % modulus
+        for channel, modulus in enumerate(active_moduli)
+        for moment in range(len(MOMENT_ORDERS))
+    )
+    if recomputed != moments:
+        raise NativeSecondMomentError("native aggregate differs from representative row moments")
+    if sys.byteorder != "little":
+        native_histogram.byteswap(inplace=True)
+    first_channel_histogram = native_histogram.view("<u8")
+    if sum(int(value) for value in first_channel_histogram) != plan.ordered_pair_states:
+        raise NativeSecondMomentError("native histogram total differs from the carrier square")
+    first_channel_histogram.flags.writeable = False
+    peak_rss_bytes = _peak_rss_bytes()
+    if peak_rss_bytes >= limits.max_rss_bytes:
+        raise NativeSecondMomentError("native evaluation reached its live RSS cap")
+    second_round = NativeSecondMomentResult(
+        moments=moments,  # type: ignore[arg-type]
+        representative_ids=tuple(int(value) for value in representative_ids),
+        representative_moments=tuple(
+            tuple(int(value) for value in row) for row in representative_rows
+        ),  # type: ignore[arg-type]
+        first_channel_histogram=first_channel_histogram,
+        moduli=active_moduli,
+        plan=plan,
+        nested_deviation_updates=int(metrics[0]),
+        evaluated_representatives=int(metrics[1]),
+        first_color_palette=int(metrics[2]),
+        evaluated_target_replacements=int(metrics[3]),
+        elapsed_seconds=elapsed,
+        peak_rss_bytes=peak_rss_bytes,
+        native_build_sha256=compiled.build_receipt.binding_sha256,
+        config_sha256=config_sha256,
+    )
+    if isinstance(blocks, np.memmap):
+        blocks.flush()
+    blocks.flags.writeable = False
+    return NativeContractedThirdResult(
+        second_round=second_round,
+        orbit_blocks=blocks,
+        joint_histogram_sketch=tuple(int(value) for value in sketch),
+    )
+
+
+def evaluate_native_selected_fingerprints(
+    root: IndexedGraph,
+    point_orbits: LinePointOrbits,
+    selected_targets: object,
+    *,
+    compiled: CompiledNativeSecondMoment,
+    limits: NativeSecondMomentLimits | None = None,
+    output: np.ndarray | None = None,
+) -> NativeSelectedFingerprintResult:
+    """Evaluate exact public second-round fingerprints on selected columns.
+
+    The full sparse second-round computation is shared across the requested
+    columns; only ``point_orbits × selected_targets × 3`` residues are
+    materialized.  Internal allocation occurs only after the ordinary native
+    preflight and the exact extra-evidence memory gate have succeeded.
+    """
+
+    limits = limits or NativeSecondMomentLimits(channels=len(MODULI))
+    if limits.channels != len(MODULI):
+        raise ValueError("selected fingerprints require all public channels")
+    if sys.byteorder != "little":
+        raise NativeSecondMomentError(
+            "selected-fingerprint mmap ABI requires a little-endian host"
+        )
+    candidate_targets = np.asarray(selected_targets)
+    if (
+        candidate_targets.ndim != 1
+        or candidate_targets.size == 0
+        or candidate_targets.dtype.kind not in "iu"
+        or candidate_targets.size > np.iinfo(np.uint32).max
+    ):
+        raise ValueError("selected targets must be a nonempty integer vector")
+    target_values = tuple(int(value) for value in candidate_targets)
+    if (
+        target_values[0] < 0
+        or target_values[-1] >= root.edge_count
+        or any(
+            right <= left
+            for left, right in zip(target_values, target_values[1:], strict=False)
+        )
+    ):
+        raise ValueError(
+            "selected targets must be strictly increasing carrier indices"
+        )
+    targets = np.array(target_values, dtype="<u4", order="C", copy=True)
+    shape = (point_orbits.orbit_count, targets.size, len(MODULI))
+    fingerprint_bytes = math.prod(shape) * np.dtype("<u4").itemsize
+    evidence_bytes = fingerprint_bytes + targets.nbytes
+    if output is not None and (
+        not isinstance(output, np.ndarray)
+        or output.dtype != np.dtype("<u4")
+        or output.shape != shape
+        or not output.flags.c_contiguous
+        or not output.flags.writeable
+    ):
+        raise NativeSecondMomentError(
+            "selected-fingerprint output must be a writable contiguous "
+            "little-endian uint32 array"
+        )
+
+    problem = NativeInput.from_problem(root, point_orbits)
+    problem.validate_bindings()
+    endpoint_digest = _digest_array(problem.endpoint_sha256)
+    orbit_digest = _digest_array(problem.orbit_sha256)
+    config_digest = _config_digest_array(limits)
+    config_sha256 = native_config_sha256(limits)
+    plan_raw = _CNativePlan()
+    status = compiled.library.ilg_pair2_preflight(
+        *_native_arguments(problem, limits, endpoint_digest, orbit_digest, config_digest),
+        ctypes.byref(plan_raw),
+    )
+    if status:
+        _raise_native(compiled.library, "native preflight", status)
+    plan = NativeSecondMomentPlan.from_ctypes(
+        plan_raw,
+        problem=problem,
+        config_sha256=config_sha256,
+    )
+    if (
+        evidence_bytes > limits.memory_bytes
+        or plan.estimated_peak_payload_bytes > limits.memory_bytes - evidence_bytes
+    ):
+        raise NativeSecondMomentError(
+            "selected-fingerprint evidence crosses the numeric memory cap"
+        )
+    fingerprints = np.empty(shape, dtype="<u4") if output is None else output
+    assert isinstance(fingerprints, np.ndarray)
+
+    row_width = len(MODULI) * len(MOMENT_ORDERS)
+    moment_output = np.empty(row_width, dtype=np.uint32)
+    native_histogram = np.empty(MODULUS, dtype=np.uint64)
+    representative_ids = np.empty(point_orbits.orbit_count, dtype=np.uint32)
+    representative_rows = np.empty((point_orbits.orbit_count, row_width), dtype=np.uint32)
+    metrics = np.empty(4, dtype=np.uint64)
+    started = perf_counter()
+    status = compiled.library.ilg_pair2_evaluate_selected_fingerprints(
+        *_native_arguments(problem, limits, endpoint_digest, orbit_digest, config_digest),
+        ctypes.byref(plan_raw),
+        _pointer(moment_output),
+        _pointer(native_histogram),
+        _pointer(representative_ids),
+        _pointer(representative_rows),
+        _pointer(metrics),
+        _pointer(targets),
+        targets.size,
+        _pointer(fingerprints),
+        fingerprints.size,
+    )
+    elapsed = perf_counter() - started
+    if status:
+        _raise_native(compiled.library, "native selected-fingerprint evaluation", status)
+    if not np.array_equal(
+        representative_ids,
+        np.asarray(point_orbits.representatives, dtype=np.uint32),
+    ):
+        raise NativeSecondMomentError(
+            "native representative order differs from its orbit input"
+        )
+    moments = tuple(int(value) for value in moment_output)
+    for channel, modulus in enumerate(MODULI):
+        values = moments[
+            channel * len(MOMENT_ORDERS) : (channel + 1) * len(MOMENT_ORDERS)
+        ]
+        if any(not 0 <= value < modulus for value in values):
+            raise NativeSecondMomentError("native output contains an unreduced residue")
+    if int(metrics[0]) != plan.nested_deviation_updates:
+        raise NativeSecondMomentError("native update receipt disagrees with preflight")
+    if int(metrics[1]) != point_orbits.orbit_count:
+        raise NativeSecondMomentError("native representative receipt is incomplete")
+    if int(metrics[3]) > plan.radius_four_target_evaluations:
+        raise NativeSecondMomentError(
+            "native target replacement receipt exceeds its preflight bound"
+        )
+    recomputed = tuple(
+        sum(
+            int(weight) * int(representative_rows[orbit, channel * 4 + moment])
+            for orbit, weight in enumerate(point_orbits.sizes)
+        )
+        % modulus
+        for channel, modulus in enumerate(MODULI)
+        for moment in range(len(MOMENT_ORDERS))
+    )
+    if recomputed != moments:
+        raise NativeSecondMomentError(
+            "native aggregate differs from representative row moments"
+        )
+    if sys.byteorder != "little":
+        native_histogram.byteswap(inplace=True)
+    first_channel_histogram = native_histogram.view("<u8")
+    if sum(int(value) for value in first_channel_histogram) != plan.ordered_pair_states:
+        raise NativeSecondMomentError(
+            "native histogram total differs from the carrier square"
+        )
+    first_channel_histogram.flags.writeable = False
+    peak_rss_bytes = _peak_rss_bytes()
+    if peak_rss_bytes >= limits.max_rss_bytes:
+        raise NativeSecondMomentError("native evaluation reached its live RSS cap")
+    second_round = NativeSecondMomentResult(
+        moments=moments,
+        representative_ids=tuple(int(value) for value in representative_ids),
+        representative_moments=tuple(
+            tuple(int(value) for value in row) for row in representative_rows
+        ),
+        first_channel_histogram=first_channel_histogram,
+        moduli=MODULI,
+        plan=plan,
+        nested_deviation_updates=int(metrics[0]),
+        evaluated_representatives=int(metrics[1]),
+        first_color_palette=int(metrics[2]),
+        evaluated_target_replacements=int(metrics[3]),
+        elapsed_seconds=elapsed,
+        peak_rss_bytes=peak_rss_bytes,
+        native_build_sha256=compiled.build_receipt.binding_sha256,
+        config_sha256=config_sha256,
+    )
+    if isinstance(fingerprints, np.memmap):
+        fingerprints.flush()
+    targets.flags.writeable = False
+    fingerprints.flags.writeable = False
+    return NativeSelectedFingerprintResult(
+        second_round=second_round,
+        selected_targets=targets,
+        fingerprints=fingerprints,
     )
 
 

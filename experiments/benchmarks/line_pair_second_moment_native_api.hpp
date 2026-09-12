@@ -105,6 +105,10 @@ struct MomentResult {
   // Number of unique target replacements actually made after orbit-baseline
   // aggregation. This is bounded by the preflight radius-four total.
   std::uint64_t evaluated_target_replacements{};
+  // Three full-width public SplitMix sums over the complete three-channel
+  // second-round fingerprint key. Populated only by the opt-in third-screen
+  // path; mismatch is a sound second-round histogram certificate.
+  std::array<std::uint64_t, 3> joint_histogram_sketch{};
 };
 
 using FirstColor = std::array<std::uint32_t, 4>;

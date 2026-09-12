@@ -30,6 +30,7 @@ constexpr std::array<std::uint32_t, 3> kModuli{
 constexpr std::uint32_t kMaxChannels = kModuli.size();
 constexpr std::uint32_t kMoments = 4U;
 constexpr std::uint32_t kMaxMomentColumns = kMaxChannels * kMoments;
+constexpr std::uint32_t kJointSketchLanes = kMaxChannels;
 constexpr std::uint64_t kMask64 = std::numeric_limits<std::uint64_t>::max();
 constexpr std::array<std::uint64_t, 3> kSeeds{
     0x243F6A8885A308D3ULL,
@@ -93,15 +94,60 @@ std::uint32_t MultiplyChannel(std::uint32_t channel, std::uint32_t left,
   return ReduceChannel(channel, static_cast<std::uint64_t>(left) * right);
 }
 
-std::uint64_t SplitMix64(std::uint64_t value) noexcept {
+constexpr std::uint64_t SplitMix64(std::uint64_t value) noexcept {
   value = (value + 0x9E3779B97F4A7C15ULL) & kMask64;
   value = ((value ^ (value >> 30U)) * 0xBF58476D1CE4E5B9ULL) & kMask64;
   value = ((value ^ (value >> 27U)) * 0x94D049BB133111EBULL) & kMask64;
   return value ^ (value >> 31U);
 }
 
-std::uint32_t ColorToken(const FirstColor& color, std::uint32_t modulus,
-                         std::uint32_t channel, std::uint32_t domain) {
+constexpr std::array<std::uint64_t, kMaxChannels> kThirdTokenSalts{
+    SplitMix64(kSeeds[0] ^ SplitMix64(4U) ^ SplitMix64(kMaxChannels)),
+    SplitMix64(kSeeds[1] ^ SplitMix64(4U) ^ SplitMix64(kMaxChannels)),
+    SplitMix64(kSeeds[2] ^ SplitMix64(4U) ^ SplitMix64(kMaxChannels)),
+};
+
+std::uint64_t ThirdJointKey(
+    const std::array<std::uint32_t, kMaxChannels>& fingerprint) {
+  if (fingerprint[0] >= kModuli[0] ||
+      fingerprint[1] >= kModuli[1] || fingerprint[2] >= kModuli[2]) {
+    throw std::invalid_argument("invalid public joint fingerprint");
+  }
+  // Mixed radix is injective on the three residue ranges and fits below 2^52.
+  return (static_cast<std::uint64_t>(fingerprint[0]) * kModuli[1] +
+          fingerprint[1]) *
+             kModuli[2] +
+         fingerprint[2];
+}
+
+std::uint64_t ThirdFullTokenFromKey(std::uint64_t key,
+                                    std::uint32_t channel) {
+  if (channel >= kMaxChannels) {
+    throw std::invalid_argument("invalid public joint-token channel");
+  }
+  return SplitMix64(kThirdTokenSalts[channel] ^ key);
+}
+
+std::uint32_t ThirdTokenFromFull(std::uint64_t token,
+                                std::uint32_t channel) noexcept {
+  return static_cast<std::uint32_t>(token % kModuli[channel]);
+}
+
+void AccumulateJointSketch(
+    const std::array<std::uint64_t, kMaxChannels>& tokens,
+    std::uint64_t multiplicity, bool subtract,
+    std::uint64_t* sketch) noexcept {
+  for (std::uint32_t channel = 0; channel < kMaxChannels; ++channel) {
+    const auto term = tokens[channel] * multiplicity;
+    sketch[channel] = subtract ? sketch[channel] - term
+                               : sketch[channel] + term;
+  }
+}
+
+template <std::size_t Width>
+std::uint32_t ColorToken(const std::array<std::uint32_t, Width>& color,
+                         std::uint32_t modulus, std::uint32_t channel,
+                         std::uint32_t domain) {
   if (modulus < 2 || channel >= kSeeds.size()) {
     throw std::invalid_argument("invalid public token channel or modulus");
   }
@@ -362,22 +408,24 @@ class SupportBuilder {
     relevant_vertices_.clear();
     const auto left = graph_.endpoint(anchor, 0);
     const auto right = graph_.endpoint(anchor, 1);
-    relevant_vertices_.push_back(left);
-    relevant_vertices_.push_back(right);
+    const auto append_relevant = [&](std::uint32_t vertex) {
+      if (vertex_stamps_[vertex] != epoch_) {
+        vertex_stamps_[vertex] = epoch_;
+        relevant_vertices_.push_back(vertex);
+      }
+    };
+    append_relevant(left);
+    append_relevant(right);
     for (const auto edge : graph_.incident(left)) {
       const auto other = graph_.other(edge, left);
       left_stamps_[other] = epoch_;
-      relevant_vertices_.push_back(other);
+      append_relevant(other);
     }
     for (const auto edge : graph_.incident(right)) {
       const auto other = graph_.other(edge, right);
       right_stamps_[other] = epoch_;
-      relevant_vertices_.push_back(other);
+      append_relevant(other);
     }
-    std::sort(relevant_vertices_.begin(), relevant_vertices_.end());
-    relevant_vertices_.erase(
-        std::unique(relevant_vertices_.begin(), relevant_vertices_.end()),
-        relevant_vertices_.end());
 
     for (const auto vertex : relevant_vertices_) {
       for (const auto target : graph_.incident(vertex)) {
@@ -501,13 +549,60 @@ class Engine {
 
   [[nodiscard]] const SparsePlan& plan() const noexcept { return plan_; }
 
-  MomentResult Evaluate() {
-    BuildPalette();
-    BuildBaseTable();
+  MomentResult Evaluate(std::uint32_t* third_orbit_blocks = nullptr,
+                        std::uint64_t third_orbit_block_values = 0U,
+                        std::span<const std::uint32_t> selected_targets = {},
+                        std::uint32_t* selected_fingerprints = nullptr,
+                        std::uint64_t selected_fingerprint_values = 0U) {
     const auto orbit_count = orbits_.representatives.size();
     const auto orbit_count_u32 = static_cast<std::uint32_t>(orbit_count);
     const auto channels = static_cast<std::uint32_t>(config_.moduli.size());
     const auto row_width = channels * kMoments;
+    const auto expected_third_values = CheckedMultiply(
+        CheckedMultiply(orbit_count, orbit_count,
+                        "third-screen orbit-block shape overflow"),
+        kMaxChannels * kMoments,
+        "third-screen orbit-block shape overflow");
+    if (third_orbit_blocks == nullptr && third_orbit_block_values != 0U) {
+      throw std::invalid_argument(
+          "third-screen orbit-block pointer and size disagree");
+    }
+    if (third_orbit_blocks != nullptr &&
+        (channels != kMaxChannels ||
+         third_orbit_block_values != expected_third_values)) {
+      throw std::invalid_argument(
+          "third-screen orbit blocks require all channels and the exact shape");
+    }
+    const auto expected_selected_values = CheckedMultiply(
+        CheckedMultiply(orbit_count, selected_targets.size(),
+                        "selected-fingerprint shape overflow"),
+        kMaxChannels, "selected-fingerprint shape overflow");
+    if ((selected_fingerprints == nullptr) != selected_targets.empty() ||
+        (selected_fingerprints == nullptr) !=
+            (selected_fingerprint_values == 0U)) {
+      throw std::invalid_argument(
+          "selected targets, output pointer, and size disagree");
+    }
+    if (selected_fingerprints != nullptr &&
+        (channels != kMaxChannels ||
+         selected_fingerprint_values != expected_selected_values)) {
+      throw std::invalid_argument(
+          "selected fingerprints require all channels and the exact shape");
+    }
+    for (std::size_t index = 0; index < selected_targets.size(); ++index) {
+      if (selected_targets[index] >= graph_.line_vertices() ||
+          (index != 0U &&
+           selected_targets[index] <= selected_targets[index - 1U])) {
+        throw std::invalid_argument(
+            "selected targets must be strictly increasing carrier indices");
+      }
+    }
+    // Reject malformed opt-in outputs before constructing the palette and
+    // dense orbit-baseline table.  This matters for pair-sized calls where a
+    // bad selected-target list should fail in O(selected targets), not after
+    // the dominant setup work.
+    BuildPalette();
+    BuildBaseTable();
     const auto workers = std::min<std::uint32_t>(
         config_.workers, std::max<std::uint32_t>(1U, orbit_count_u32));
     const auto boundaries = WorkBoundaries(workers);
@@ -520,6 +615,11 @@ class Engine {
     std::vector<std::uint64_t> update_counts(workers, 0U);
     std::vector<std::uint64_t> evaluated_counts(workers, 0U);
     std::vector<std::uint64_t> replacement_counts(workers, 0U);
+    std::vector<std::uint64_t> worker_joint_sketches(
+        third_orbit_blocks == nullptr
+            ? 0U
+            : static_cast<std::size_t>(workers) * kJointSketchLanes,
+        0U);
     std::vector<std::exception_ptr> failures(workers);
     std::vector<std::thread> pool;
     pool.reserve(workers > 0 ? workers - 1U : 0U);
@@ -531,7 +631,14 @@ class Engine {
                           static_cast<std::size_t>(worker) * row_width,
                       worker_histograms.data() +
                           static_cast<std::size_t>(worker) * kModuli[0],
-                      representative_rows, update_counts[worker],
+                      representative_rows, third_orbit_blocks,
+                      third_orbit_blocks == nullptr
+                          ? nullptr
+                          : worker_joint_sketches.data() +
+                                static_cast<std::size_t>(worker) *
+                                    kJointSketchLanes,
+                      selected_targets, selected_fingerprints,
+                      update_counts[worker],
                       evaluated_counts[worker], replacement_counts[worker]);
       } catch (...) {
         failures[worker] = std::current_exception();
@@ -585,6 +692,16 @@ class Engine {
     result.representative_ids.assign(orbits_.representatives.begin(),
                                      orbits_.representatives.end());
     result.representative_residues = std::move(representative_rows);
+    if (third_orbit_blocks != nullptr) {
+      for (std::uint32_t lane = 0; lane < kJointSketchLanes; ++lane) {
+        for (std::uint32_t worker = 0; worker < workers; ++worker) {
+          result.joint_histogram_sketch[lane] +=
+              worker_joint_sketches[static_cast<std::size_t>(worker) *
+                                        kJointSketchLanes +
+                                    lane];
+        }
+      }
+    }
     for (std::uint32_t channel = 0; channel < channels; ++channel) {
       for (std::uint32_t moment = 0; moment < kMoments; ++moment) {
         const auto column = channel * kMoments + moment;
@@ -760,6 +877,21 @@ class Engine {
     if (plan_.radius_four_target_evaluations > config_.radius_four_target_cap) {
       throw std::runtime_error("radius-four target cap exceeded");
     }
+    // Each target receives at most one nested term per representative-support
+    // middle, plus one old-color delta.  This admits exact raw uint64
+    // accumulation with one modular reduction when the touched target is
+    // finalized, eliminating billions of reductions on pair 354.
+    for (const auto modulus : config_.moduli) {
+      const auto maximum_delta = static_cast<std::uint64_t>(modulus) - 1U;
+      const auto product = CheckedMultiply(
+          maximum_delta, maximum_delta,
+          "raw correction product exceeds uint64");
+      (void)CheckedAdd(
+          CheckedMultiply(plan_.max_deviation_support, product,
+                          "raw correction accumulator exceeds uint64"),
+          maximum_delta,
+          "raw correction accumulator exceeds uint64");
+    }
 
     const auto degree_span = static_cast<std::uint64_t>(graph_.max_line_degree()) + 1U;
     const auto lookup_cells = CheckedMultiply(
@@ -833,9 +965,10 @@ class Engine {
         orbit_count * (sizeof(std::uint64_t) * 3U + sizeof(std::uint32_t)) +
         base_table_bytes + schedule_output_bytes;
     plan_.per_worker_payload_bytes =
-        // One modular correction lane per channel, one correction stamp,
+        // One raw uint64 correction lane per channel, one correction stamp,
         // and the independent radius-two SupportBuilder edge stamp.
-        edges * ((channels + 2U) * sizeof(std::uint32_t)) +
+        edges * (channels * sizeof(std::uint64_t) +
+                 2U * sizeof(std::uint32_t)) +
         static_cast<std::uint64_t>(plan_.max_radius_four_ball) *
             sizeof(std::uint32_t) +
         graph_.root_vertices() * sizeof(std::uint32_t) * 4U +
@@ -1029,6 +1162,10 @@ class Engine {
                      std::uint64_t* moments,
                      std::uint64_t* first_channel_histogram,
                      std::vector<std::uint32_t>& representative_rows,
+                     std::uint32_t* third_orbit_blocks,
+                     std::uint64_t* joint_histogram_sketch,
+                     std::span<const std::uint32_t> selected_targets,
+                     std::uint32_t* selected_fingerprints,
                      std::uint64_t& update_count,
                      std::uint64_t& evaluated_count,
                      std::uint64_t& replacement_count) const {
@@ -1040,13 +1177,29 @@ class Engine {
     SupportBuilder builder(graph_);
     std::vector<Deviation> representative_support;
     std::vector<Deviation> middle_support;
-    std::vector<std::uint32_t> corrections(edges * channels, 0U);
+    std::vector<std::uint64_t> corrections(edges * channels, 0U);
     std::vector<std::uint32_t> correction_stamps(edges, 0U);
     std::vector<std::uint32_t> touched;
     touched.reserve(plan_.max_radius_four_ball);
     std::vector<std::uint64_t> dense(classes * channels, 0U);
     std::vector<std::uint32_t> dense_residues(classes * channels, 0U);
     std::vector<std::uint32_t> old_baselines(classes * channels, 0U);
+    // Only the opt-in contracted third-round path uses these row-local arrays.
+    // Baseline powers are computed once per target orbit. Signed raw deltas
+    // gather all physical replacements in an orbit and are reduced in one
+    // sequential pass, avoiding random mmap writes and per-target reductions.
+    std::vector<std::uint32_t> third_baseline_powers(
+        third_orbit_blocks == nullptr
+            ? 0U
+            : orbit_count * kMaxChannels * kMoments,
+        0U);
+    std::vector<std::int64_t> third_power_deltas(
+        third_orbit_blocks == nullptr
+            ? 0U
+            : orbit_count * kMaxChannels * kMoments,
+        0);
+    std::vector<std::uint64_t> third_baseline_full_tokens(
+        third_orbit_blocks == nullptr ? 0U : orbit_count * kMaxChannels, 0U);
     std::uint32_t correction_epoch = 0U;
     std::fill(moments, moments + row_width, 0U);
 
@@ -1058,6 +1211,9 @@ class Engine {
         correction_epoch = 1U;
       }
       touched.clear();
+      if (third_orbit_blocks != nullptr) {
+        std::fill(third_power_deltas.begin(), third_power_deltas.end(), 0);
+      }
       const auto representative = orbits_.representatives[orbit];
       const auto representative_degree = graph_.line_degrees()[representative];
       const auto representative_bin = graph_.degree_bins()[representative];
@@ -1066,9 +1222,7 @@ class Engine {
         throw std::logic_error("runtime representative support changed after preflight");
       }
 
-      const auto add_correction = [&](std::uint32_t target,
-                                      std::uint32_t channel,
-                                      std::uint32_t value) {
+      const auto correction_row = [&](std::uint32_t target) {
         if (correction_stamps[target] != correction_epoch) {
           correction_stamps[target] = correction_epoch;
           touched.push_back(target);
@@ -1076,10 +1230,8 @@ class Engine {
           std::fill(corrections.data() + offset,
                     corrections.data() + offset + channels, 0U);
         }
-        const auto offset = static_cast<std::size_t>(target) * channels +
-                            channel;
-        corrections[offset] =
-            AddChannel(channel, corrections[offset], value);
+        const auto offset = static_cast<std::size_t>(target) * channels;
+        return corrections.data() + offset;
       };
 
       // The literal old color differs from its degree baseline only on D_e.
@@ -1089,11 +1241,11 @@ class Engine {
                                      target_degree, deviation.common});
         const auto baseline =
             ColorId({kNonedge, representative_degree, target_degree, 0U});
+        auto* const correction = correction_row(deviation.target);
         for (std::uint32_t channel = 0; channel < channels; ++channel) {
-          add_correction(
-              deviation.target, channel,
-              SubtractChannel(channel, TokenAt(token_old_, channel, actual),
-                              TokenAt(token_old_, channel, baseline)));
+          correction[channel] += SubtractChannel(
+              channel, TokenAt(token_old_, channel, actual),
+              TokenAt(token_old_, channel, baseline));
         }
       }
 
@@ -1117,9 +1269,10 @@ class Engine {
           const auto baseline_left =
               ColorId({kNonedge, middle_degree, target_degree, 0U});
           for (std::uint32_t channel = 0; channel < channels; ++channel) {
-            dense[target_bin * channels + channel] += MultiplyChannel(
-                channel, TokenAt(token_left_, channel, baseline_left),
-                right_delta[channel]);
+            dense[target_bin * channels + channel] +=
+                static_cast<std::uint64_t>(
+                    TokenAt(token_left_, channel, baseline_left)) *
+                right_delta[channel];
           }
         }
         builder.Build(middle, middle_support);
@@ -1131,13 +1284,13 @@ class Engine {
                        target_deviation.common});
           const auto baseline_left =
               ColorId({kNonedge, middle_degree, target_degree, 0U});
+          auto* const correction = correction_row(target_deviation.target);
           for (std::uint32_t channel = 0; channel < channels; ++channel) {
             const auto left_delta = SubtractChannel(
                 channel, TokenAt(token_left_, channel, actual_left),
                 TokenAt(token_left_, channel, baseline_left));
-            add_correction(
-                target_deviation.target, channel,
-                MultiplyChannel(channel, left_delta, right_delta[channel]));
+            correction[channel] +=
+                static_cast<std::uint64_t>(left_delta) * right_delta[channel];
           }
         }
       }
@@ -1180,8 +1333,10 @@ class Engine {
         const auto target_bin = graph_.degree_bins()[target];
         const auto multiplicity = orbits_.weights[target_orbit];
         std::uint32_t first_channel_baseline = 0U;
+        std::array<std::uint32_t, kMaxChannels> baseline_values{};
         for (std::uint32_t channel = 0; channel < channels; ++channel) {
           const auto value = baseline_value(target_bin, target_orbit, channel);
+          baseline_values[channel] = value;
           if (channel == 0U) {
             first_channel_baseline = value;
           }
@@ -1193,6 +1348,33 @@ class Engine {
           row_sums[column + 1U] += multiplicity * square;
           row_sums[column + 2U] += multiplicity * cube;
           row_sums[column + 3U] += multiplicity * fourth;
+        }
+        if (third_orbit_blocks != nullptr) {
+          const auto key = ThirdJointKey(baseline_values);
+          std::array<std::uint64_t, kMaxChannels> full_tokens{};
+          for (std::uint32_t channel = 0; channel < kMaxChannels; ++channel) {
+            const auto full_token = ThirdFullTokenFromKey(key, channel);
+            full_tokens[channel] = full_token;
+            third_baseline_full_tokens[target_orbit * kMaxChannels + channel] =
+                full_token;
+            const auto token = ThirdTokenFromFull(full_token, channel);
+            const auto square = MultiplyChannel(channel, token, token);
+            const std::array<std::uint32_t, kMoments> powers{
+                token,
+                square,
+                MultiplyChannel(channel, square, token),
+                MultiplyChannel(channel, square, square),
+            };
+            for (std::uint32_t moment = 0; moment < kMoments; ++moment) {
+              const auto lane = channel * kMoments + moment;
+              third_baseline_powers[target_orbit * kMaxChannels * kMoments +
+                                    lane] = powers[moment];
+            }
+          }
+          AccumulateJointSketch(
+              full_tokens,
+              static_cast<std::uint64_t>(row_multiplicity) * multiplicity,
+              false, joint_histogram_sketch);
         }
         first_channel_histogram[first_channel_baseline] = CheckedAdd(
             first_channel_histogram[first_channel_baseline],
@@ -1206,10 +1388,13 @@ class Engine {
         const auto target_bin = graph_.degree_bins()[target];
         const auto correction_offset =
             static_cast<std::size_t>(target) * channels;
+        std::array<std::uint32_t, kMaxChannels> actual_values{};
         for (std::uint32_t channel = 0; channel < channels; ++channel) {
           const auto baseline = baseline_value(target_bin, target_orbit, channel);
           const auto actual = AddChannel(
-              channel, baseline, corrections[correction_offset + channel]);
+              channel, baseline,
+              ReduceChannel(channel, corrections[correction_offset + channel]));
+          actual_values[channel] = actual;
           if (channel == 0U) {
             if (first_channel_histogram[baseline] < row_multiplicity) {
               throw std::logic_error(
@@ -1240,6 +1425,95 @@ class Engine {
             row_sums[column + moment] +=
                 static_cast<std::uint64_t>(actual_powers[moment]) +
                 config_.moduli[channel] - baseline_powers[moment];
+          }
+        }
+        if (third_orbit_blocks != nullptr) {
+          const auto key = ThirdJointKey(actual_values);
+          std::array<std::uint64_t, kMaxChannels> baseline_full_tokens{};
+          std::array<std::uint64_t, kMaxChannels> actual_full_tokens{};
+          for (std::uint32_t channel = 0; channel < kMaxChannels; ++channel) {
+            baseline_full_tokens[channel] =
+                third_baseline_full_tokens[target_orbit * kMaxChannels + channel];
+            actual_full_tokens[channel] = ThirdFullTokenFromKey(key, channel);
+          }
+          AccumulateJointSketch(baseline_full_tokens, row_multiplicity, true,
+                                joint_histogram_sketch);
+          AccumulateJointSketch(actual_full_tokens, row_multiplicity, false,
+                                joint_histogram_sketch);
+          const auto power_offset =
+              static_cast<std::size_t>(target_orbit) * kMaxChannels * kMoments;
+          for (std::uint32_t channel = 0; channel < kMaxChannels; ++channel) {
+            const auto actual_token =
+                ThirdTokenFromFull(actual_full_tokens[channel], channel);
+            const auto actual_square =
+                MultiplyChannel(channel, actual_token, actual_token);
+            const std::array<std::uint32_t, kMoments> actual_powers{
+                actual_token,
+                actual_square,
+                MultiplyChannel(channel, actual_square, actual_token),
+                MultiplyChannel(channel, actual_square, actual_square),
+            };
+            for (std::uint32_t moment = 0; moment < kMoments; ++moment) {
+              const auto lane = channel * kMoments + moment;
+              third_power_deltas[power_offset + lane] +=
+                  static_cast<std::int64_t>(actual_powers[moment]) -
+                  third_baseline_powers[power_offset + lane];
+            }
+          }
+        }
+      }
+
+      if (selected_fingerprints != nullptr) {
+        const auto selected_row_offset =
+            static_cast<std::size_t>(orbit) * selected_targets.size() *
+            kMaxChannels;
+        for (std::size_t selected = 0; selected < selected_targets.size();
+             ++selected) {
+          const auto target = selected_targets[selected];
+          const auto target_orbit = orbits_.labels[target];
+          const auto target_bin = graph_.degree_bins()[target];
+          const auto correction_offset =
+              static_cast<std::size_t>(target) * channels;
+          for (std::uint32_t channel = 0; channel < kMaxChannels; ++channel) {
+            auto value = baseline_value(target_bin, target_orbit, channel);
+            if (correction_stamps[target] == correction_epoch) {
+              value = AddChannel(
+                  channel, value,
+                  ReduceChannel(channel,
+                                corrections[correction_offset + channel]));
+            }
+            selected_fingerprints[selected_row_offset +
+                                  selected * kMaxChannels + channel] = value;
+          }
+        }
+      }
+
+      if (third_orbit_blocks != nullptr) {
+        const auto row_offset = static_cast<std::size_t>(orbit) * orbit_count *
+                                kMaxChannels * kMoments;
+        for (std::uint32_t target_orbit = 0; target_orbit < orbit_count;
+             ++target_orbit) {
+          const auto target_offset =
+              static_cast<std::size_t>(target_orbit) * kMaxChannels * kMoments;
+          const auto multiplicity = orbits_.weights[target_orbit];
+          for (std::uint32_t channel = 0; channel < kMaxChannels; ++channel) {
+            const auto modulus = static_cast<std::int64_t>(kModuli[channel]);
+            const auto reduced_multiplicity = static_cast<std::uint32_t>(
+                multiplicity % kModuli[channel]);
+            for (std::uint32_t moment = 0; moment < kMoments; ++moment) {
+              const auto lane = channel * kMoments + moment;
+              auto delta = third_power_deltas[target_offset + lane] % modulus;
+              if (delta < 0) {
+                delta += modulus;
+              }
+              const auto baseline = MultiplyChannel(
+                  channel, reduced_multiplicity,
+                  third_baseline_powers[target_offset + lane]);
+              third_orbit_blocks[row_offset + target_offset + lane] = AddChannel(
+                  channel,
+                  baseline,
+                  static_cast<std::uint32_t>(delta));
+            }
           }
         }
       }
@@ -1370,6 +1644,35 @@ ilg_tower::pair_second_moment::MomentConfigView MakeConfig(
           orders, workers, memory_cap, row_state_cap, nested_cap,
           radius_four_cap, 1U, digest};
 }
+
+std::uint64_t ThirdBlockValueCount(std::uint32_t orbit_count) {
+  constexpr std::uint64_t lanes = 3U * 4U;
+  const auto count = static_cast<std::uint64_t>(orbit_count);
+  if (count != 0U && count > std::numeric_limits<std::uint64_t>::max() / count) {
+    throw std::overflow_error("third-screen orbit-block shape overflow");
+  }
+  const auto cells = count * count;
+  if (cells > std::numeric_limits<std::uint64_t>::max() / lanes) {
+    throw std::overflow_error("third-screen orbit-block shape overflow");
+  }
+  return cells * lanes;
+}
+
+std::uint64_t SelectedFingerprintValueCount(std::uint32_t orbit_count,
+                                            std::uint32_t selected_count) {
+  constexpr std::uint64_t channels = 3U;
+  const auto rows = static_cast<std::uint64_t>(orbit_count);
+  const auto targets = static_cast<std::uint64_t>(selected_count);
+  if (targets != 0U &&
+      rows > std::numeric_limits<std::uint64_t>::max() / targets) {
+    throw std::overflow_error("selected-fingerprint shape overflow");
+  }
+  const auto cells = rows * targets;
+  if (cells > std::numeric_limits<std::uint64_t>::max() / channels) {
+    throw std::overflow_error("selected-fingerprint shape overflow");
+  }
+  return cells * channels;
+}
 }  // namespace
 
 extern "C" {
@@ -1390,6 +1693,29 @@ std::uint32_t ilg_pair2_public_token(const std::uint32_t* color,
       color[0], color[1], color[2], color[3]};
   return ilg_tower::pair_second_moment::PublicColorToken(
       value, moduli[channel], channel, domain);
+}
+
+std::uint32_t ilg_pair2_public_joint_token(const std::uint32_t* fingerprint,
+                                           std::uint32_t channel,
+                                           std::uint32_t domain) {
+  static constexpr std::array<std::uint32_t, 3> moduli{
+      524287U, 131071U, 65521U};
+  if (fingerprint == nullptr || channel >= moduli.size()) {
+    return 0U;
+  }
+  const std::array<std::uint32_t, 3> value{
+      fingerprint[0], fingerprint[1], fingerprint[2]};
+  if (domain != 4U) {
+    return 0U;
+  }
+  try {
+    return ilg_tower::pair_second_moment::ThirdTokenFromFull(
+        ilg_tower::pair_second_moment::ThirdFullTokenFromKey(
+            ilg_tower::pair_second_moment::ThirdJointKey(value), channel),
+        channel);
+  } catch (...) {
+    return 0U;
+  }
 }
 
 int ilg_pair2_preflight(
@@ -1475,6 +1801,234 @@ int ilg_pair2_evaluate(
       throw std::invalid_argument("admitted native preflight plan changed");
     }
     const auto result = engine.Evaluate();
+    std::copy(result.residues.begin(), result.residues.end(), moments);
+    std::copy(result.first_channel_histogram.begin(),
+              result.first_channel_histogram.end(), first_channel_histogram);
+    std::copy(result.representative_ids.begin(), result.representative_ids.end(),
+              representative_ids);
+    std::copy(result.representative_residues.begin(),
+              result.representative_residues.end(), representative_moments);
+    metrics[0] = engine.plan().nested_deviation_updates;
+    metrics[1] = result.evaluated_representatives;
+    metrics[2] = engine.palette_size();
+    metrics[3] = result.evaluated_target_replacements;
+  });
+}
+
+int ilg_pair2_evaluate_third_blocks(
+    std::uint32_t root_vertices, const std::uint32_t* endpoints,
+    std::uint64_t line_vertices, const std::uint32_t* labels,
+    const std::uint32_t* representatives, const std::uint64_t* weights,
+    std::uint32_t orbit_count, std::uint32_t workers,
+    std::uint32_t channel_count,
+    std::uint64_t memory_cap, std::uint64_t row_state_cap,
+    std::uint64_t nested_cap, std::uint64_t radius_four_cap,
+    const std::uint8_t* endpoint_sha256, const std::uint8_t* orbit_sha256,
+    const std::uint8_t* config_sha256,
+    const ilg_tower::pair_second_moment::SparsePlan* admitted_plan,
+    std::uint32_t* moments, std::uint64_t* first_channel_histogram,
+    std::uint32_t* representative_ids,
+    std::uint32_t* representative_moments, std::uint64_t* metrics,
+    std::uint32_t* third_orbit_blocks,
+    std::uint64_t third_orbit_block_values,
+    std::uint64_t* joint_histogram_sketch,
+    std::uint32_t joint_histogram_sketch_values) {
+  return Protect([&]() {
+    if (channel_count != 3U) {
+      throw std::invalid_argument(
+          "third-screen evaluation requires all three public channels");
+    }
+    // Validate before the scratch-overflow division below. Engine construction
+    // repeats the same check, but it occurs after this C-ABI-specific gate.
+    if (workers == 0U || workers > 64U) {
+      throw std::invalid_argument("workers must lie in [1,64]");
+    }
+    const auto expected_values = ThirdBlockValueCount(orbit_count);
+    if (admitted_plan == nullptr || moments == nullptr ||
+        first_channel_histogram == nullptr || metrics == nullptr ||
+        (expected_values != 0U && third_orbit_blocks == nullptr) ||
+        joint_histogram_sketch == nullptr ||
+        (orbit_count != 0U &&
+         (representative_ids == nullptr || representative_moments == nullptr)) ||
+        (line_vertices != 0U && (endpoints == nullptr || labels == nullptr)) ||
+        (orbit_count != 0U && (representatives == nullptr || weights == nullptr))) {
+      throw std::invalid_argument(
+          "native third-screen evaluation received a null required pointer");
+    }
+    if (line_vertices > std::numeric_limits<std::uint32_t>::max() ||
+        line_vertices > std::numeric_limits<std::size_t>::max() / 2U) {
+      throw std::invalid_argument(
+          "native line-vertex count exceeds exact uint32 indexing");
+    }
+    if (third_orbit_block_values != expected_values) {
+      throw std::invalid_argument(
+          "third-screen orbit-block value count changed");
+    }
+    if (joint_histogram_sketch_values != 3U) {
+      throw std::invalid_argument("joint histogram sketch shape changed");
+    }
+    if (expected_values >
+        std::numeric_limits<std::uint64_t>::max() / sizeof(std::uint32_t)) {
+      throw std::overflow_error("third-screen orbit-block payload overflow");
+    }
+    const auto block_bytes = expected_values * sizeof(std::uint32_t);
+    constexpr auto third_power_lane_bytes =
+        sizeof(std::uint32_t) + sizeof(std::int64_t);
+    constexpr auto third_row_bytes_per_orbit =
+        3U * 4U * third_power_lane_bytes + 3U * sizeof(std::uint64_t);
+    constexpr auto third_worker_sketch_bytes =
+        3U * sizeof(std::uint64_t);
+    const auto orbit_count_u64 = static_cast<std::uint64_t>(orbit_count);
+    if (orbit_count_u64 >
+            (std::numeric_limits<std::uint64_t>::max() -
+             third_worker_sketch_bytes) /
+                third_row_bytes_per_orbit ||
+        orbit_count_u64 * third_row_bytes_per_orbit +
+                third_worker_sketch_bytes >
+            std::numeric_limits<std::uint64_t>::max() / workers) {
+      throw std::overflow_error("third-screen worker scratch overflow");
+    }
+    const auto third_scratch_bytes =
+        (orbit_count_u64 * third_row_bytes_per_orbit +
+         third_worker_sketch_bytes) *
+        workers;
+    constexpr auto third_result_and_caller_sketch_bytes =
+        2U * 3U * sizeof(std::uint64_t);
+    const auto line_count = static_cast<std::size_t>(line_vertices);
+    const auto root = ilg_tower::pair_second_moment::EndpointTableView{
+        root_vertices,
+        std::span<const std::uint32_t>(endpoints, 2U * line_count),
+        CopyDigest(endpoint_sha256, "endpoint")};
+    const auto orbits = ilg_tower::pair_second_moment::PointOrbitView{
+        std::span<const std::uint32_t>(labels, line_count),
+        std::span<const std::uint32_t>(representatives, orbit_count),
+        std::span<const std::uint64_t>(weights, orbit_count),
+        CopyDigest(orbit_sha256, "orbit")};
+    ilg_tower::pair_second_moment::Engine engine(
+        root, orbits,
+        MakeConfig(workers, channel_count, memory_cap, row_state_cap, nested_cap,
+                   radius_four_cap, config_sha256));
+    if (!ilg_tower::pair_second_moment::PlansEqual(engine.plan(),
+                                                    *admitted_plan)) {
+      throw std::invalid_argument("admitted native preflight plan changed");
+    }
+    if (block_bytes > memory_cap ||
+        third_result_and_caller_sketch_bytes > memory_cap - block_bytes ||
+        third_scratch_bytes >
+            memory_cap - block_bytes - third_result_and_caller_sketch_bytes ||
+        engine.plan().estimated_peak_payload_bytes >
+            memory_cap - block_bytes - third_result_and_caller_sketch_bytes -
+                third_scratch_bytes) {
+      throw std::runtime_error(
+          "third-screen evidence crosses the numeric memory cap");
+    }
+    const auto result =
+        engine.Evaluate(third_orbit_blocks, third_orbit_block_values);
+    std::copy(result.residues.begin(), result.residues.end(), moments);
+    std::copy(result.first_channel_histogram.begin(),
+              result.first_channel_histogram.end(), first_channel_histogram);
+    std::copy(result.representative_ids.begin(), result.representative_ids.end(),
+              representative_ids);
+    std::copy(result.representative_residues.begin(),
+              result.representative_residues.end(), representative_moments);
+    std::copy(result.joint_histogram_sketch.begin(),
+              result.joint_histogram_sketch.end(), joint_histogram_sketch);
+    metrics[0] = engine.plan().nested_deviation_updates;
+    metrics[1] = result.evaluated_representatives;
+    metrics[2] = engine.palette_size();
+    metrics[3] = result.evaluated_target_replacements;
+  });
+}
+
+int ilg_pair2_evaluate_selected_fingerprints(
+    std::uint32_t root_vertices, const std::uint32_t* endpoints,
+    std::uint64_t line_vertices, const std::uint32_t* labels,
+    const std::uint32_t* representatives, const std::uint64_t* weights,
+    std::uint32_t orbit_count, std::uint32_t workers,
+    std::uint32_t channel_count,
+    std::uint64_t memory_cap, std::uint64_t row_state_cap,
+    std::uint64_t nested_cap, std::uint64_t radius_four_cap,
+    const std::uint8_t* endpoint_sha256, const std::uint8_t* orbit_sha256,
+    const std::uint8_t* config_sha256,
+    const ilg_tower::pair_second_moment::SparsePlan* admitted_plan,
+    std::uint32_t* moments, std::uint64_t* first_channel_histogram,
+    std::uint32_t* representative_ids,
+    std::uint32_t* representative_moments, std::uint64_t* metrics,
+    const std::uint32_t* selected_targets, std::uint32_t selected_target_count,
+    std::uint32_t* selected_fingerprints,
+    std::uint64_t selected_fingerprint_values) {
+  return Protect([&]() {
+    if (channel_count != 3U) {
+      throw std::invalid_argument(
+          "selected-fingerprint evaluation requires all three public channels");
+    }
+    if (selected_target_count == 0U) {
+      throw std::invalid_argument(
+          "selected-fingerprint evaluation requires at least one target");
+    }
+    const auto expected_values =
+        SelectedFingerprintValueCount(orbit_count, selected_target_count);
+    if (admitted_plan == nullptr || moments == nullptr ||
+        first_channel_histogram == nullptr || metrics == nullptr ||
+        selected_targets == nullptr || selected_fingerprints == nullptr ||
+        (orbit_count != 0U &&
+         (representative_ids == nullptr || representative_moments == nullptr)) ||
+        (line_vertices != 0U && (endpoints == nullptr || labels == nullptr)) ||
+        (orbit_count != 0U &&
+         (representatives == nullptr || weights == nullptr))) {
+      throw std::invalid_argument(
+          "native selected-fingerprint evaluation received a null required pointer");
+    }
+    if (line_vertices > std::numeric_limits<std::uint32_t>::max() ||
+        line_vertices > std::numeric_limits<std::size_t>::max() / 2U) {
+      throw std::invalid_argument(
+          "native line-vertex count exceeds exact uint32 indexing");
+    }
+    if (selected_fingerprint_values != expected_values) {
+      throw std::invalid_argument(
+          "selected-fingerprint output value count changed");
+    }
+    if (expected_values >
+        std::numeric_limits<std::uint64_t>::max() / sizeof(std::uint32_t)) {
+      throw std::overflow_error("selected-fingerprint payload overflow");
+    }
+    const auto selected_bytes = expected_values * sizeof(std::uint32_t);
+    const auto target_bytes =
+        static_cast<std::uint64_t>(selected_target_count) * sizeof(std::uint32_t);
+    if (selected_bytes >
+        std::numeric_limits<std::uint64_t>::max() - target_bytes) {
+      throw std::overflow_error("selected-fingerprint evidence overflow");
+    }
+    const auto evidence_bytes = selected_bytes + target_bytes;
+    const auto line_count = static_cast<std::size_t>(line_vertices);
+    const auto root = ilg_tower::pair_second_moment::EndpointTableView{
+        root_vertices,
+        std::span<const std::uint32_t>(endpoints, 2U * line_count),
+        CopyDigest(endpoint_sha256, "endpoint")};
+    const auto orbits = ilg_tower::pair_second_moment::PointOrbitView{
+        std::span<const std::uint32_t>(labels, line_count),
+        std::span<const std::uint32_t>(representatives, orbit_count),
+        std::span<const std::uint64_t>(weights, orbit_count),
+        CopyDigest(orbit_sha256, "orbit")};
+    ilg_tower::pair_second_moment::Engine engine(
+        root, orbits,
+        MakeConfig(workers, channel_count, memory_cap, row_state_cap, nested_cap,
+                   radius_four_cap, config_sha256));
+    if (!ilg_tower::pair_second_moment::PlansEqual(engine.plan(),
+                                                    *admitted_plan)) {
+      throw std::invalid_argument("admitted native preflight plan changed");
+    }
+    if (evidence_bytes > memory_cap ||
+        engine.plan().estimated_peak_payload_bytes >
+            memory_cap - evidence_bytes) {
+      throw std::runtime_error(
+          "selected-fingerprint evidence crosses the numeric memory cap");
+    }
+    const auto result = engine.Evaluate(
+        nullptr, 0U,
+        std::span<const std::uint32_t>(selected_targets,
+                                      selected_target_count),
+        selected_fingerprints, selected_fingerprint_values);
     std::copy(result.residues.begin(), result.residues.end(), moments);
     std::copy(result.first_channel_histogram.begin(),
               result.first_channel_histogram.end(), first_channel_histogram);

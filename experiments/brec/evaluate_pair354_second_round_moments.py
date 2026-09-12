@@ -538,7 +538,7 @@ def _expected_pair_payload_bytes(*, channels: int, workers: int) -> tuple[int, i
         + schedule_output
     )
     per_worker = (
-        EXPECTED_LINE_VERTICES * (channels + 2) * 4
+        EXPECTED_LINE_VERTICES * (channels * 8 + 2 * 4)
         + EXPECTED_MAX_RADIUS_FOUR_BALL * 4
         + EXPECTED_ROOT_VERTICES * 4 * 4
         + EXPECTED_MAX_DEVIATION_SUPPORT * 12 * 2

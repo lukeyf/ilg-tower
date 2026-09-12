@@ -23,6 +23,12 @@ from ilg_tower.line_pair_second_round import (
     sparse_second_round_moments,
     sparse_second_round_signature,
 )
+from ilg_tower.line_pair_third_screen import (
+    contracted_third_screen_from_orbit_blocks,
+    contracted_third_screen_from_representative_rows,
+    joint_histogram_sketch_from_representative_rows,
+    public_third_screen_tokens,
+)
 
 
 @pytest.fixture(scope="module")
@@ -324,6 +330,318 @@ def test_three_channel_fused_native_matches_literal_scalar_oracle(
     )
 
 
+def test_contracted_third_blocks_match_independent_scalar_oracle_and_threads(
+    compiled: native.CompiledNativeSecondMoment,
+    tmp_path: Path,
+) -> None:
+    root = index_graph(
+        [(vertex, vertex + 1) for vertex in range(5)],
+        nodes=range(6),
+    )
+    reflection = np.arange(5, -1, -1, dtype=np.int64)
+    orbits = line_point_orbits_from_automorphisms(root, (reflection,))
+    assert tuple(int(value) for value in orbits.sizes) == (2, 2, 1)
+
+    token_rows = np.empty(
+        (orbits.orbit_count, root.edge_count, len(native.MODULI)),
+        dtype=np.uint32,
+    )
+    fingerprint_rows = np.empty_like(token_rows)
+    expected_blocks = np.zeros(
+        (
+            orbits.orbit_count,
+            orbits.orbit_count,
+            len(native.MODULI),
+            len(native.MOMENT_ORDERS),
+        ),
+        dtype=np.uint32,
+    )
+    for outer, representative in enumerate(orbits.representatives):
+        for target in range(root.edge_count):
+            signature = sparse_second_round_signature(
+                root,
+                int(representative),
+                target,
+            )
+            fingerprint = tuple(
+                second_signature_fingerprint(
+                    signature,
+                    modulus=modulus,
+                    channel=channel,
+                )
+                for channel, modulus in enumerate(native.MODULI)
+            )
+            tokens = public_third_screen_tokens(fingerprint)
+            fingerprint_rows[outer, target, :] = fingerprint
+            token_rows[outer, target, :] = tokens
+            target_orbit = int(orbits.labels[target])
+            for channel, (token, modulus) in enumerate(
+                zip(tokens, native.MODULI, strict=True)
+            ):
+                for moment, order in enumerate(native.MOMENT_ORDERS):
+                    expected_blocks[outer, target_orbit, channel, moment] = (
+                        int(expected_blocks[outer, target_orbit, channel, moment])
+                        + pow(token, order, modulus)
+                    ) % modulus
+
+    outputs = []
+    for workers in (1, 4):
+        path = tmp_path / f"third-blocks-{workers}.u32le"
+        block_output = np.memmap(
+            path,
+            mode="w+",
+            dtype="<u4",
+            shape=expected_blocks.shape,
+        )
+        result = native.evaluate_native_contracted_third_blocks(
+            root,
+            orbits,
+            compiled=compiled,
+            limits=native.NativeSecondMomentLimits(workers=workers, channels=3),
+            output=block_output,
+        )
+        assert np.array_equal(result.orbit_blocks, expected_blocks)
+        assert result.second_round.moments == _oracle(
+            root,
+            orbits,
+            moduli=native.MODULI,
+        )
+        assert result.joint_histogram_sketch == (
+            joint_histogram_sketch_from_representative_rows(
+                fingerprint_rows,
+                orbit_weights=orbits.sizes,
+            )
+        )
+        outputs.append(result)
+
+    assert outputs[0].evidence_sha256 == outputs[1].evidence_sha256
+    reduced = contracted_third_screen_from_orbit_blocks(
+        outputs[0].orbit_blocks,
+        orbit_weights=orbits.sizes,
+        line_vertices=root.edge_count,
+    )
+    scalar = contracted_third_screen_from_representative_rows(
+        token_rows,
+        orbit_labels=orbits.labels,
+        representatives=orbits.representatives,
+        orbit_weights=orbits.sizes,
+    )
+    assert reduced == scalar
+
+    joint = np.asarray((417_019, 99_003, 52_117), dtype=np.uint32)
+    for channel, _modulus in enumerate(native.MODULI):
+        observed = int(
+            compiled.library.ilg_pair2_public_joint_token(
+                native._pointer(joint),
+                channel,
+                native.THIRD_SCREEN_TOKEN_DOMAIN,
+            )
+        )
+        assert observed == public_third_screen_tokens(
+            tuple(int(value) for value in joint)
+        )[channel]
+
+
+def test_contracted_third_wrapper_fails_closed_on_channel_and_output_shape(
+    compiled: native.CompiledNativeSecondMoment,
+) -> None:
+    root = _root(41)
+    orbits = line_point_orbits_from_automorphisms(root, ())
+    with pytest.raises(ValueError, match="all public channels"):
+        native.evaluate_native_contracted_third_blocks(
+            root,
+            orbits,
+            compiled=compiled,
+            limits=native.NativeSecondMomentLimits(workers=1, channels=1),
+        )
+    wrong = np.empty((1,), dtype="<u4")
+    with pytest.raises(native.NativeSecondMomentError, match="output"):
+        native.evaluate_native_contracted_third_blocks(
+            root,
+            orbits,
+            compiled=compiled,
+            limits=native.NativeSecondMomentLimits(workers=1, channels=3),
+            output=wrong,
+        )
+
+
+def test_contracted_third_preflights_before_internal_block_allocation(
+    compiled: native.CompiledNativeSecondMoment,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = _root(42)
+    orbits = line_point_orbits_from_automorphisms(root, ())
+    forbidden_shape = (orbits.orbit_count, orbits.orbit_count, 3, 4)
+    original_empty = np.empty
+
+    def guarded_empty(shape: object, *args: object, **kwargs: object) -> np.ndarray:
+        if shape == forbidden_shape:
+            raise AssertionError("quadratic output allocated before preflight")
+        return original_empty(shape, *args, **kwargs)
+
+    monkeypatch.setattr(native.np, "empty", guarded_empty)
+    with pytest.raises(native.NativeSecondMomentError, match="cap"):
+        native.evaluate_native_contracted_third_blocks(
+            root,
+            orbits,
+            compiled=compiled,
+            limits=native.NativeSecondMomentLimits(
+                workers=1,
+                channels=3,
+                memory_bytes=1,
+                max_rss_bytes=2,
+            ),
+        )
+
+
+def test_contracted_third_accepts_an_empty_carrier(
+    compiled: native.CompiledNativeSecondMoment,
+) -> None:
+    root = IndexedGraph(3, np.empty((0, 2), dtype=np.int64))
+    orbits = line_point_orbits_from_automorphisms(root, ())
+    result = native.evaluate_native_contracted_third_blocks(
+        root,
+        orbits,
+        compiled=compiled,
+        limits=native.NativeSecondMomentLimits(workers=1, channels=3),
+    )
+    assert result.orbit_blocks.shape == (0, 0, 3, 4)
+    assert result.joint_histogram_sketch == (0, 0, 0)
+    assert result.second_round.moments == (0,) * 12
+
+
+def test_selected_fingerprints_match_scalar_oracle_threads_and_memmap(
+    compiled: native.CompiledNativeSecondMoment,
+    tmp_path: Path,
+) -> None:
+    root = index_graph(
+        [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (1, 4)],
+        nodes=range(6),
+    )
+    orbits = line_point_orbits_from_automorphisms(root, ())
+    targets = np.asarray([0, 2, 5], dtype=np.int64)
+    expected = np.empty(
+        (orbits.orbit_count, targets.size, len(native.MODULI)),
+        dtype="<u4",
+    )
+    for orbit, representative in enumerate(orbits.representatives):
+        for selected, target in enumerate(targets):
+            signature = sparse_second_round_signature(
+                root,
+                int(representative),
+                int(target),
+            )
+            for channel, modulus in enumerate(native.MODULI):
+                expected[orbit, selected, channel] = second_signature_fingerprint(
+                    signature,
+                    modulus=modulus,
+                    channel=channel,
+                )
+
+    results = []
+    for workers in (1, 4):
+        output = np.memmap(
+            tmp_path / f"selected-{workers}.u32le",
+            mode="w+",
+            dtype="<u4",
+            shape=expected.shape,
+        )
+        result = native.evaluate_native_selected_fingerprints(
+            root,
+            orbits,
+            targets,
+            compiled=compiled,
+            limits=native.NativeSecondMomentLimits(workers=workers, channels=3),
+            output=output,
+        )
+        assert np.array_equal(result.fingerprints, expected)
+        assert np.array_equal(result.selected_targets, targets)
+        assert result.second_round.moments == _oracle(
+            root,
+            orbits,
+            moduli=native.MODULI,
+        )
+        results.append(result)
+
+    assert results[0].evidence_sha256 == results[1].evidence_sha256
+
+
+def test_selected_fingerprint_wrapper_fails_closed_before_output_allocation(
+    compiled: native.CompiledNativeSecondMoment,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = _root(44)
+    orbits = line_point_orbits_from_automorphisms(root, ())
+    targets = np.asarray([0, root.edge_count - 1], dtype=np.int64)
+    shape = (orbits.orbit_count, targets.size, len(native.MODULI))
+
+    with pytest.raises(ValueError, match="all public channels"):
+        native.evaluate_native_selected_fingerprints(
+            root,
+            orbits,
+            targets,
+            compiled=compiled,
+            limits=native.NativeSecondMomentLimits(workers=1, channels=1),
+        )
+    for malformed in (
+        np.asarray([], dtype=np.int64),
+        np.asarray([1, 1], dtype=np.int64),
+        np.asarray([1, 0], dtype=np.int64),
+        np.asarray([-1], dtype=np.int64),
+        np.asarray([root.edge_count], dtype=np.int64),
+        np.asarray([0.0]),
+    ):
+        with pytest.raises(ValueError, match="selected targets"):
+            native.evaluate_native_selected_fingerprints(
+                root,
+                orbits,
+                malformed,
+                compiled=compiled,
+                limits=native.NativeSecondMomentLimits(workers=1, channels=3),
+            )
+    with pytest.raises(native.NativeSecondMomentError, match="output"):
+        native.evaluate_native_selected_fingerprints(
+            root,
+            orbits,
+            targets,
+            compiled=compiled,
+            limits=native.NativeSecondMomentLimits(workers=1, channels=3),
+            output=np.empty(shape, dtype="<u8"),
+        )
+    with monkeypatch.context() as context:
+        context.setattr(native.sys, "byteorder", "big")
+        with pytest.raises(native.NativeSecondMomentError, match="little-endian"):
+            native.evaluate_native_selected_fingerprints(
+                root,
+                orbits,
+                targets,
+                compiled=compiled,
+                limits=native.NativeSecondMomentLimits(workers=1, channels=3),
+            )
+
+    original_empty = np.empty
+
+    def guarded_empty(value: object, *args: object, **kwargs: object) -> np.ndarray:
+        if value == shape:
+            raise AssertionError("selected output allocated before preflight")
+        return original_empty(value, *args, **kwargs)
+
+    monkeypatch.setattr(native.np, "empty", guarded_empty)
+    with pytest.raises(native.NativeSecondMomentError, match="cap"):
+        native.evaluate_native_selected_fingerprints(
+            root,
+            orbits,
+            targets,
+            compiled=compiled,
+            limits=native.NativeSecondMomentLimits(
+                workers=1,
+                channels=3,
+                memory_bytes=1,
+                max_rss_bytes=2,
+            ),
+        )
+
+
 def test_fused_channels_preserve_the_complete_first_channel_pushforward(
     compiled: native.CompiledNativeSecondMoment,
 ) -> None:
@@ -526,6 +844,51 @@ def test_c_abi_rejects_line_vertex_count_outside_exact_uint32_indexing(
     status = compiled.library.ilg_pair2_preflight(*arguments, ctypes.byref(plan))
     assert status != 0
     assert b"uint32 indexing" in compiled.library.ilg_pair2_last_error()
+
+
+def test_third_c_abi_rejects_zero_workers_without_dividing_by_zero(
+    compiled: native.CompiledNativeSecondMoment,
+) -> None:
+    root = _root(43)
+    orbits = line_point_orbits_from_automorphisms(root, ())
+    problem = native.NativeInput.from_problem(root, orbits)
+    limits = native.NativeSecondMomentLimits(workers=1, channels=3)
+    endpoint_digest = np.frombuffer(bytes.fromhex(problem.endpoint_sha256), dtype=np.uint8)
+    orbit_digest = np.frombuffer(bytes.fromhex(problem.orbit_sha256), dtype=np.uint8)
+    config_digest = np.arange(1, 33, dtype=np.uint8)
+    arguments = list(
+        _raw_arguments(problem, limits, endpoint_digest, orbit_digest, config_digest)
+    )
+    plan = native._CNativePlan()
+    assert compiled.library.ilg_pair2_preflight(*arguments, ctypes.byref(plan)) == 0
+    arguments[7] = 0
+    row_width = 12
+    moments = np.empty(row_width, dtype=np.uint32)
+    histogram = np.empty(native.MODULUS, dtype="<u8")
+    representative_ids = np.empty(orbits.orbit_count, dtype=np.uint32)
+    representative_moments = np.empty(
+        (orbits.orbit_count, row_width), dtype=np.uint32
+    )
+    metrics = np.empty(4, dtype=np.uint64)
+    blocks = np.empty(
+        (orbits.orbit_count, orbits.orbit_count, 3, 4), dtype="<u4"
+    )
+    sketch = np.empty(3, dtype=np.uint64)
+    status = compiled.library.ilg_pair2_evaluate_third_blocks(
+        *arguments,
+        ctypes.byref(plan),
+        native._pointer(moments),
+        native._pointer(histogram),
+        native._pointer(representative_ids),
+        native._pointer(representative_moments),
+        native._pointer(metrics),
+        native._pointer(blocks),
+        blocks.size,
+        native._pointer(sketch),
+        sketch.size,
+    )
+    assert status != 0
+    assert b"workers" in compiled.library.ilg_pair2_last_error()
 
 
 def test_cpp_result_comparator_rejects_incomparable_configuration(

@@ -327,13 +327,13 @@ def test_default_mode_and_strict_sub_gib_gate() -> None:
 def test_exact_pair_payload_inventory_for_one_and_three_channels() -> None:
     assert runner._expected_pair_payload_bytes(channels=1, workers=4) == (
         154_696_984,
-        9_781_420,
-        198_636_716,
+        11_381_860,
+        205_038_476,
     )
     assert runner._expected_pair_payload_bytes(channels=3, workers=4) == (
         241_846_088,
-        12_983_164,
-        298_592_796,
+        17_784_484,
+        317_798_076,
     )
 
 
