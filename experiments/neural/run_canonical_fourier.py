@@ -34,6 +34,7 @@ from experiments.brec.common import BREC_DEFAULT_PATH, load_brec_artifact, to_in
 from experiments.neural.run_canonical_ilg import atomic_json, score_embeddings
 from experiments.neural.training_checkpoint import load_training_progress, save_training_progress
 from ilg_tower.neural.backbones import G2N2Encoder, PPGNPlusPlusEncoder
+from ilg_tower.neural.cell_scale import adam_parameters, apply_cell_scale
 from ilg_tower.neural.fourier_backend import build_fourier_backend, cfi_root_generators
 from ilg_tower.neural.joint_ilg3 import JointILG3Encoder
 from ilg_tower.neural.layers import Sine
@@ -230,6 +231,7 @@ def canonical_protocol(config, cuda):
         cuda
         and config["relabelings"] == config["training_relabelings"] == 32
         and config["epochs"] == 20
+        and config.get("scale_reference_order") is None
     )
 
 
@@ -242,7 +244,12 @@ def profile(
     *,
     evaluation_row_chunk_size=None,
     evaluation_channel_chunk_size=1,
+    scale_reference_order=None,
 ):
+    if scale_reference_order is not None and (
+        type(scale_reference_order) is not int or scale_reference_order < 1
+    ):
+        raise ValueError("scale reference order must be a positive integer")
     selected = training_comparisons(relabelings, training_relabelings)
     evaluation_rows = (
         row_chunk_size if evaluation_row_chunk_size is None else evaluation_row_chunk_size
@@ -252,6 +259,7 @@ def profile(
     return dict(
         model=model,
         hidden_dim=16,
+        scale_reference_order=scale_reference_order,
         output_dim=16,
         layers=5,
         dtype="float64",
@@ -314,11 +322,19 @@ def evaluate_cohorts(model, views, config, progress=None):
     return embeddings, statistics, diagnostics
 
 
-def train_with_checkpoint(model, forward, *, binding, directory, stop_after_steps=None):
+def train_with_checkpoint(
+    model, forward, *, binding, directory, stop_after_steps=None, cell_scale=None
+):
     """One pair at a time; save only after complete logical optimizer batches."""
     config = binding["config"]
     selected = training_comparisons(config["relabelings"], config.get("training_relabelings"))
-    optimizer = torch.optim.Adam(model.parameters(), lr=1e-4, weight_decay=1e-4)
+    optimizer = torch.optim.Adam(
+        adam_parameters(model.encoder, cell_scale, learning_rate=1e-4)
+        if cell_scale is not None
+        else model.parameters(),
+        lr=1e-4,
+        weight_decay=1e-4,
+    )
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer)
     path = Path(directory) / "progress.pt"
     cursor = dict(
@@ -474,6 +490,12 @@ def main(argv=None):
         default=1,
         help="Evaluation-only channel tile; training remains at one channel",
     )
+    parser.add_argument(
+        "--scale-reference-order",
+        type=int,
+        default=None,
+        help="Optional fixed-cell parameter initialization and Adam learning-rate scaling",
+    )
     parser.add_argument("--hard-device-gb", type=float, default=80)
     parser.add_argument("--cpu-plan-gb", type=float, default=64)
     parser.add_argument("--allow-estimate-over-budget", action="store_true")
@@ -487,6 +509,7 @@ def main(argv=None):
         not args.pairs
         or len(set(args.pairs)) != len(args.pairs)
         or any(p not in R3_PAIRS for p in args.pairs)
+        or (args.scale_reference_order is not None and args.scale_reference_order < 1)
         or args.epochs < 1
         or not 2 <= args.relabelings <= 32
         or args.row_chunk_size < 1
@@ -523,6 +546,7 @@ def main(argv=None):
         args.training_relabelings,
         evaluation_row_chunk_size=args.evaluation_row_chunk_size,
         evaluation_channel_chunk_size=args.evaluation_channel_chunk_size,
+        scale_reference_order=args.scale_reference_order,
     )
     limits = MatrixBackendLimits(
         preferred_device_bytes=int(args.hard_device_gb * 1e9),
@@ -644,6 +668,15 @@ def main(argv=None):
         )
         if cuda and estimated > limits.hard_device_bytes and not args.allow_estimate_over_budget:
             raise MemoryError(f"estimated {estimated} bytes exceeds the allocator budget")
+        scale = (
+            apply_cell_scale(
+                encoder.double(),
+                carrier_order=max(receipt["base_carrier_orders"]),
+                reference_order=args.scale_reference_order,
+            )
+            if args.scale_reference_order is not None
+            else None
+        )
         model = StreamingEncoder(encoder, row_chunk_size=args.row_chunk_size, channel_chunk_size=1)
         model = model.to(device=device, dtype=torch.float64)
         preparation = time.monotonic() - started
@@ -655,6 +688,7 @@ def main(argv=None):
             binding=binding,
             directory=directory,
             stop_after_steps=args.stop_after_steps,
+            cell_scale=scale,
         )
         if not cursor["training_complete"]:
             print(
@@ -691,6 +725,7 @@ def main(argv=None):
             part="CFI",
             finite=True,
             carrier_order=receipt["base_carrier_orders"][0],
+            cell_scale=scale.as_dict() if scale else None,
             pair_states=receipt["base_pair_states"],
             epochs=cursor["epoch"],
             optimizer_steps=cursor["step_count"],

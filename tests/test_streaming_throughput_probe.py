@@ -17,6 +17,7 @@ from experiments.neural.probe_streaming_throughput import (
 )
 from experiments.neural.run_canonical_fourier import construct_encoder, predict
 from ilg_tower.graphs import index_graph
+from ilg_tower.neural.cell_scale import adam_parameters, apply_cell_scale
 from ilg_tower.neural.fourier_backend import build_fourier_backend
 from ilg_tower.neural.matrix_backend import build_line_backend
 from ilg_tower.neural.relabel_fourier import FourierRelabelFamily
@@ -169,3 +170,46 @@ def test_nonfinite_adam_parameter_state_is_rejected(monkeypatch):
             channels=1,
             device=torch.device("cpu"),
         )
+
+
+def test_scaled_probe_uses_scaled_adam_and_single_view_is_explicit():
+    views = small_views()
+    torch.manual_seed(712)
+    template = construct_encoder("g2n2", hidden_dim=4, layers=2).double()
+    scale = apply_cell_scale(template, carrier_order=2048, reference_order=1024)
+    reference = StreamingEncoder(deepcopy(template), row_chunk_size=7, channel_chunk_size=1)
+    optimizer = torch.optim.Adam(
+        adam_parameters(reference.encoder, scale, learning_rate=1e-4),
+        lr=1e-4,
+        weight_decay=1e-4,
+    )
+    predicted = [predict(reference, views[label], "g2n2") for label in ("main0", "main1")]
+    F.cosine_embedding_loss(
+        predicted[0][None], predicted[1][None], predicted[0].new_tensor([-1]), margin=0.0
+    ).backward()
+    optimizer.step()
+    _, payload = measure_case(
+        template,
+        views,
+        backbone="g2n2",
+        phase="train",
+        rows=7,
+        channels=1,
+        device=torch.device("cpu"),
+        cell_scale=scale,
+    )
+    for name, parameter in reference.encoder.state_dict().items():
+        torch.testing.assert_close(payload["final_state"][name], parameter, atol=0, rtol=0)
+    record, payload = measure_case(
+        template,
+        views,
+        backbone="g2n2",
+        phase="eval",
+        rows=7,
+        channels=1,
+        device=torch.device("cpu"),
+        cell_scale=scale,
+        evaluation_views=1,
+    )
+    assert record["view_labels"] == ["main0"]
+    assert payload["predictions"].shape == (1, 16)

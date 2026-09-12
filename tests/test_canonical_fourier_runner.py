@@ -124,6 +124,14 @@ def test_resume_at_optimizer_boundary_matches_uninterrupted(tmp_path):
         )
 
 
+def test_scaling_profile_is_explicitly_noncanonical():
+    cfg = profile("g2n2", scale_reference_order=1024)
+    assert cfg["scale_reference_order"] == 1024
+    assert not canonical_protocol(cfg, True)
+    with pytest.raises(ValueError, match="positive integer"):
+        profile("g2n2", scale_reference_order=0)
+
+
 @pytest.mark.parametrize("training", [None, 2, 4, 8, 16, 32])
 def test_training_subset_indices_keep_two_original_batches_and_full_evaluation(training):
     cfg = profile("jointilg3", training_relabelings=training)

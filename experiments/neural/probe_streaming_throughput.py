@@ -32,6 +32,7 @@ from experiments.neural.run_canonical_fourier import (
     prepare_views,
     worker_sources,
 )
+from ilg_tower.neural.cell_scale import adam_parameters, apply_cell_scale
 from ilg_tower.neural.matrix_backend import MatrixBackendLimits
 from ilg_tower.neural.streaming_executor import StreamingEncoder
 
@@ -83,13 +84,33 @@ def peaks(device):
     )
 
 
-def measure_case(template, views, *, backbone, phase, rows, channels, device, progress=None):
+def measure_case(
+    template,
+    views,
+    *,
+    backbone,
+    phase,
+    rows,
+    channels,
+    device,
+    progress=None,
+    cell_scale=None,
+    evaluation_views=4,
+):
     """No hidden warmup/repeat; every case begins with the supplied same weights."""
+    if evaluation_views not in (1, 4):
+        raise ValueError("performance evaluation supports 1 or 4 actual views")
     model = StreamingEncoder(deepcopy(template), row_chunk_size=rows, channel_chunk_size=channels)
     model = model.to(device=device, dtype=torch.float64)
     model.train(phase == "train")
     optimizer = (
-        torch.optim.Adam(model.parameters(), lr=1e-4, weight_decay=1e-4)
+        torch.optim.Adam(
+            adam_parameters(model.encoder, cell_scale, learning_rate=1e-4)
+            if cell_scale is not None
+            else model.parameters(),
+            lr=1e-4,
+            weight_decay=1e-4,
+        )
         if phase == "train"
         else None
     )
@@ -98,7 +119,7 @@ def measure_case(template, views, *, backbone, phase, rows, channels, device, pr
     labels = (
         ("main0", "main1")
         if phase == "train"
-        else ("main0", "main1", "reliability0", "reliability1")
+        else ("main0", "main1", "reliability0", "reliability1")[:evaluation_views]
     )
     synchronize(device)
     if device.type == "cuda":
@@ -212,11 +233,14 @@ def main(argv=None):
     parser.add_argument(
         "--reference", type=Path, help="Optional completed case JSON from identical weights/views"
     )
+    parser.add_argument("--evaluation-views", type=int, choices=(1, 4), default=4)
+    parser.add_argument("--scale-reference-order", type=int, default=None)
     parser.add_argument("--hard-device-gb", type=float, default=80.0)
     parser.add_argument("--cpu-plan-gb", type=float, default=64.0)
     args = parser.parse_args(argv)
     if (
-        any(row < 1 for row in args.row_tiles)
+        (args.scale_reference_order is not None and args.scale_reference_order < 1)
+        or any(row < 1 for row in args.row_tiles)
         or len(set(args.row_tiles)) != len(args.row_tiles)
         or len(set(args.channel_tiles)) != len(args.channel_tiles)
         or any(not math.isfinite(x) or x <= 0 for x in (args.hard_device_gb, args.cpu_plan_gb))
@@ -229,6 +253,8 @@ def main(argv=None):
     plan = dict(
         model=args.model,
         phase=args.phase,
+        evaluation_views=args.evaluation_views,
+        scale_reference_order=args.scale_reference_order,
         pair=args.pair,
         seed=args.seed,
         cases=[dict(rows=r, channels=c) for r in args.row_tiles for c in args.channel_tiles],
@@ -301,6 +327,15 @@ def main(argv=None):
     atomic_json(args.out / "cohorts.json", cohort_receipt)
     torch.manual_seed(args.seed)
     template = construct_encoder(args.model).double()
+    scale = (
+        apply_cell_scale(
+            template,
+            carrier_order=max(f.shared_backend.order for f in families),
+            reference_order=args.scale_reference_order,
+        )
+        if args.scale_reference_order is not None
+        else None
+    )
     # Fill shared structural caches once, outside timed model execution. Each
     # actual relabeling still performs its own atomic inputs and neural forward.
     prototype = torch.empty(0, dtype=torch.float64, device=device)
@@ -313,6 +348,7 @@ def main(argv=None):
         pair=args.pair,
         seed=args.seed,
         dtype="float64",
+        cell_scale=scale.as_dict() if scale else None,
         initial_state_sha256=state_digest(template.state_dict()),
         initialization="one construct_encoder after torch.manual_seed; performance only",
         data_sha256=OFFICIAL_SHA256,
@@ -351,6 +387,8 @@ def main(argv=None):
                 channels=case["channels"],
                 device=device,
                 progress=progress,
+                cell_scale=scale,
+                evaluation_views=args.evaluation_views,
             )
             record["binding"] = binding
             if (

@@ -129,3 +129,24 @@ sources need a new cache directory; worker-only evaluation options can reuse
 unchanged structural plans. Do not rewrite cache provenance to bypass validation.
 Full-cohort runs must also bound regenerable cache disk
 use while retaining all learned results and evidence.
+
+## Optional conditioning for large carriers
+
+`--scale-reference-order 1024` selects a separate initialization and optimization
+profile. For each trained cell, let N be the larger of the two carrier orders
+and fix s to the largest power of two at most min(1, 1024/N). The same s applies
+to both graphs and every main and own-control relabeling. Whole parameter
+tensors producing replacement sums/products are initialized at s times their
+ordinary value; the first graph-head weight is initialized at s² times its
+ordinary value. Their Adam learning rates receive the corresponding factors.
+Biases that contribute to replacement sums are included. The cell record lists
+every affected parameter and factor.
+
+These nonzero scalings retain the original network function class. They change
+the starting weights and training trajectory; they are not an exact executor
+optimization for the previous weights. Adam epsilon and weight decay retain
+their existing values. Scaling only gradients would not implement this rule.
+Carriers up to the reference order use the original initialization and single
+optimizer group without any tensor writes. Evaluation still executes all 128
+stored views. This profile is experimental until those reliability controls
+and the learned separation results have been measured.
