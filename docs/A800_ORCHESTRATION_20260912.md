@@ -55,6 +55,26 @@ peak measurements. Two large workers still cannot safely overlap on one
 80GB device. Retain two useful rentals and compare completed throughput,
 not instantaneous utilization alone.
 
+At19:20UTC the full root control was split into disjoint ranges:0-379 on
+46836, retaining its existing output and completed cells, and380-399 on
+50639 in `/root/autodl-tmp/native-root-tail-seed100`. Pair399 was first run
+as a22s bounded companion check, then reused. Its own control passed and
+its negative decision agrees with the depth certificate. The full native
+root worker was resumed with the reduced range and its original deadline;
+one unfinished cell may repeat. The r3 workers were not restarted by this
+scheduling change. A30s sample during the tail control measured71.9% mean
+PPGN++ GPU utilization and69.83GiB maximum device use. This is a short
+scheduling measurement, not a guaranteed sustained improvement.
+
+Collect and verify the root results from BOTH output directories. The union
+must contain exactly one completed record for each ID0-399, with matching
+source/configuration bindings and each pair's own control. Do not interpret
+the0-379 worker's termination alone as full400 completion. Back up the root
+directories separately before acknowledging their host's r3 archive: the
+r3 supervisor archives only its configured r3 output. All directories are
+on the documented persistent data disk; the finite root worker timeouts
+prevent indefinite companion runs.
+
 ## External supervisor
 
 Run `python -m experiments.neural.supervise_fourier CONFIG.json` from the
