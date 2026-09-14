@@ -1,5 +1,10 @@
 # Unscaled native ILG: finish the feasible V100 cohort
 
+**Final outcome, September 14:** all 37 V100 pairs completed and passed their
+own controls, with no skips. Together with A800 pairs 345 and 352, the unscaled
+native depth-three run is 39/39. See the
+[final evidence and reproduction note](NATIVE_UNSCALED_R3_FINAL_20260914.md).
+
 The original unscaled seed-100 run completed pairs 320–323 with valid main and
 own controls, then rejected pair 324's conservative 32.14 GB estimate against
 its 30 GB allocator budget. Its shell wrapper retried and unconditionally shut

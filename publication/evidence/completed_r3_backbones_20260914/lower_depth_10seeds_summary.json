@@ -1,0 +1,841 @@
+{
+  "status": "complete",
+  "completed": 13810,
+  "total": 13810,
+  "passed": 10800,
+  "valid_negative": 3010,
+  "percent": 100.0,
+  "models": {
+    "g2n2": {
+      "completed": 4900,
+      "passed": 3600,
+      "total": 4900,
+      "valid_negative": 1300
+    },
+    "jointilg3": {
+      "completed": 4010,
+      "passed": 3600,
+      "total": 4010,
+      "valid_negative": 410
+    },
+    "ppgnpp": {
+      "completed": 4900,
+      "passed": 3600,
+      "total": 4900,
+      "valid_negative": 1300
+    }
+  },
+  "own_control_issues": [],
+  "updated_unix": 1789284814.1351206,
+  "backup": {
+    "archive": "/root/autodl-tmp/ilg-untrained-lower-archives-20260912/ilg-untrained-lower-10seeds-20260912-1789284150692888230",
+    "files": 69298,
+    "manifest_sha256": "a512a1fe38cba4352a2c29dfc4d3d13388ef11490a2d034dbd9528e70f87db95"
+  },
+  "total_jobs": 80,
+  "evidence_type": "Final lower-depth supervisor summary; original per-cell artifacts are retained in the verified persistent archive, not embedded in this summary.",
+  "source_status_sha256": "d8cd0ee8cec145690b07ca28aac11853ac058cba84a67bc5d52415c8eeec926e",
+  "protocol_note": "Untrained 10 seeds 100..1000; PPGN++ and G2N2 r0 full400 plus r1 increment89 plus r2 increment1; native r1 full400 plus r2 increment1. Native reference-scaled initialization differs from the final unscaled r3 cohort.",
+  "groups": {
+    "g2n2/r0/seed100": {
+      "completed": 400,
+      "depth": 0,
+      "model": "g2n2",
+      "passed": 270,
+      "seed": 100,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "g2n2/r0/seed1000": {
+      "completed": 400,
+      "depth": 0,
+      "model": "g2n2",
+      "passed": 270,
+      "seed": 1000,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "g2n2/r0/seed200": {
+      "completed": 400,
+      "depth": 0,
+      "model": "g2n2",
+      "passed": 270,
+      "seed": 200,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "g2n2/r0/seed300": {
+      "completed": 400,
+      "depth": 0,
+      "model": "g2n2",
+      "passed": 270,
+      "seed": 300,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "g2n2/r0/seed400": {
+      "completed": 400,
+      "depth": 0,
+      "model": "g2n2",
+      "passed": 270,
+      "seed": 400,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "g2n2/r0/seed500": {
+      "completed": 400,
+      "depth": 0,
+      "model": "g2n2",
+      "passed": 270,
+      "seed": 500,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "g2n2/r0/seed600": {
+      "completed": 400,
+      "depth": 0,
+      "model": "g2n2",
+      "passed": 270,
+      "seed": 600,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "g2n2/r0/seed700": {
+      "completed": 400,
+      "depth": 0,
+      "model": "g2n2",
+      "passed": 270,
+      "seed": 700,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "g2n2/r0/seed800": {
+      "completed": 400,
+      "depth": 0,
+      "model": "g2n2",
+      "passed": 270,
+      "seed": 800,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "g2n2/r0/seed900": {
+      "completed": 400,
+      "depth": 0,
+      "model": "g2n2",
+      "passed": 270,
+      "seed": 900,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "g2n2/r1/seed100": {
+      "completed": 89,
+      "depth": 1,
+      "model": "g2n2",
+      "passed": 89,
+      "seed": 100,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "g2n2/r1/seed1000": {
+      "completed": 89,
+      "depth": 1,
+      "model": "g2n2",
+      "passed": 89,
+      "seed": 1000,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "g2n2/r1/seed200": {
+      "completed": 89,
+      "depth": 1,
+      "model": "g2n2",
+      "passed": 89,
+      "seed": 200,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "g2n2/r1/seed300": {
+      "completed": 89,
+      "depth": 1,
+      "model": "g2n2",
+      "passed": 89,
+      "seed": 300,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "g2n2/r1/seed400": {
+      "completed": 89,
+      "depth": 1,
+      "model": "g2n2",
+      "passed": 89,
+      "seed": 400,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "g2n2/r1/seed500": {
+      "completed": 89,
+      "depth": 1,
+      "model": "g2n2",
+      "passed": 89,
+      "seed": 500,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "g2n2/r1/seed600": {
+      "completed": 89,
+      "depth": 1,
+      "model": "g2n2",
+      "passed": 89,
+      "seed": 600,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "g2n2/r1/seed700": {
+      "completed": 89,
+      "depth": 1,
+      "model": "g2n2",
+      "passed": 89,
+      "seed": 700,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "g2n2/r1/seed800": {
+      "completed": 89,
+      "depth": 1,
+      "model": "g2n2",
+      "passed": 89,
+      "seed": 800,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "g2n2/r1/seed900": {
+      "completed": 89,
+      "depth": 1,
+      "model": "g2n2",
+      "passed": 89,
+      "seed": 900,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "g2n2/r2/seed100": {
+      "completed": 1,
+      "depth": 2,
+      "model": "g2n2",
+      "passed": 1,
+      "seed": 100,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "g2n2/r2/seed1000": {
+      "completed": 1,
+      "depth": 2,
+      "model": "g2n2",
+      "passed": 1,
+      "seed": 1000,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "g2n2/r2/seed200": {
+      "completed": 1,
+      "depth": 2,
+      "model": "g2n2",
+      "passed": 1,
+      "seed": 200,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "g2n2/r2/seed300": {
+      "completed": 1,
+      "depth": 2,
+      "model": "g2n2",
+      "passed": 1,
+      "seed": 300,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "g2n2/r2/seed400": {
+      "completed": 1,
+      "depth": 2,
+      "model": "g2n2",
+      "passed": 1,
+      "seed": 400,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "g2n2/r2/seed500": {
+      "completed": 1,
+      "depth": 2,
+      "model": "g2n2",
+      "passed": 1,
+      "seed": 500,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "g2n2/r2/seed600": {
+      "completed": 1,
+      "depth": 2,
+      "model": "g2n2",
+      "passed": 1,
+      "seed": 600,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "g2n2/r2/seed700": {
+      "completed": 1,
+      "depth": 2,
+      "model": "g2n2",
+      "passed": 1,
+      "seed": 700,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "g2n2/r2/seed800": {
+      "completed": 1,
+      "depth": 2,
+      "model": "g2n2",
+      "passed": 1,
+      "seed": 800,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "g2n2/r2/seed900": {
+      "completed": 1,
+      "depth": 2,
+      "model": "g2n2",
+      "passed": 1,
+      "seed": 900,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "jointilg3/r1/seed100": {
+      "completed": 400,
+      "depth": 1,
+      "model": "jointilg3",
+      "passed": 359,
+      "seed": 100,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 41
+    },
+    "jointilg3/r1/seed1000": {
+      "completed": 400,
+      "depth": 1,
+      "model": "jointilg3",
+      "passed": 359,
+      "seed": 1000,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 41
+    },
+    "jointilg3/r1/seed200": {
+      "completed": 400,
+      "depth": 1,
+      "model": "jointilg3",
+      "passed": 359,
+      "seed": 200,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 41
+    },
+    "jointilg3/r1/seed300": {
+      "completed": 400,
+      "depth": 1,
+      "model": "jointilg3",
+      "passed": 359,
+      "seed": 300,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 41
+    },
+    "jointilg3/r1/seed400": {
+      "completed": 400,
+      "depth": 1,
+      "model": "jointilg3",
+      "passed": 359,
+      "seed": 400,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 41
+    },
+    "jointilg3/r1/seed500": {
+      "completed": 400,
+      "depth": 1,
+      "model": "jointilg3",
+      "passed": 359,
+      "seed": 500,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 41
+    },
+    "jointilg3/r1/seed600": {
+      "completed": 400,
+      "depth": 1,
+      "model": "jointilg3",
+      "passed": 359,
+      "seed": 600,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 41
+    },
+    "jointilg3/r1/seed700": {
+      "completed": 400,
+      "depth": 1,
+      "model": "jointilg3",
+      "passed": 359,
+      "seed": 700,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 41
+    },
+    "jointilg3/r1/seed800": {
+      "completed": 400,
+      "depth": 1,
+      "model": "jointilg3",
+      "passed": 359,
+      "seed": 800,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 41
+    },
+    "jointilg3/r1/seed900": {
+      "completed": 400,
+      "depth": 1,
+      "model": "jointilg3",
+      "passed": 359,
+      "seed": 900,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 41
+    },
+    "jointilg3/r2/seed100": {
+      "completed": 1,
+      "depth": 2,
+      "model": "jointilg3",
+      "passed": 1,
+      "seed": 100,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "jointilg3/r2/seed1000": {
+      "completed": 1,
+      "depth": 2,
+      "model": "jointilg3",
+      "passed": 1,
+      "seed": 1000,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "jointilg3/r2/seed200": {
+      "completed": 1,
+      "depth": 2,
+      "model": "jointilg3",
+      "passed": 1,
+      "seed": 200,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "jointilg3/r2/seed300": {
+      "completed": 1,
+      "depth": 2,
+      "model": "jointilg3",
+      "passed": 1,
+      "seed": 300,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "jointilg3/r2/seed400": {
+      "completed": 1,
+      "depth": 2,
+      "model": "jointilg3",
+      "passed": 1,
+      "seed": 400,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "jointilg3/r2/seed500": {
+      "completed": 1,
+      "depth": 2,
+      "model": "jointilg3",
+      "passed": 1,
+      "seed": 500,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "jointilg3/r2/seed600": {
+      "completed": 1,
+      "depth": 2,
+      "model": "jointilg3",
+      "passed": 1,
+      "seed": 600,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "jointilg3/r2/seed700": {
+      "completed": 1,
+      "depth": 2,
+      "model": "jointilg3",
+      "passed": 1,
+      "seed": 700,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "jointilg3/r2/seed800": {
+      "completed": 1,
+      "depth": 2,
+      "model": "jointilg3",
+      "passed": 1,
+      "seed": 800,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "jointilg3/r2/seed900": {
+      "completed": 1,
+      "depth": 2,
+      "model": "jointilg3",
+      "passed": 1,
+      "seed": 900,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "ppgnpp/r0/seed100": {
+      "completed": 400,
+      "depth": 0,
+      "model": "ppgnpp",
+      "passed": 270,
+      "seed": 100,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "ppgnpp/r0/seed1000": {
+      "completed": 400,
+      "depth": 0,
+      "model": "ppgnpp",
+      "passed": 270,
+      "seed": 1000,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "ppgnpp/r0/seed200": {
+      "completed": 400,
+      "depth": 0,
+      "model": "ppgnpp",
+      "passed": 270,
+      "seed": 200,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "ppgnpp/r0/seed300": {
+      "completed": 400,
+      "depth": 0,
+      "model": "ppgnpp",
+      "passed": 270,
+      "seed": 300,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "ppgnpp/r0/seed400": {
+      "completed": 400,
+      "depth": 0,
+      "model": "ppgnpp",
+      "passed": 270,
+      "seed": 400,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "ppgnpp/r0/seed500": {
+      "completed": 400,
+      "depth": 0,
+      "model": "ppgnpp",
+      "passed": 270,
+      "seed": 500,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "ppgnpp/r0/seed600": {
+      "completed": 400,
+      "depth": 0,
+      "model": "ppgnpp",
+      "passed": 270,
+      "seed": 600,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "ppgnpp/r0/seed700": {
+      "completed": 400,
+      "depth": 0,
+      "model": "ppgnpp",
+      "passed": 270,
+      "seed": 700,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "ppgnpp/r0/seed800": {
+      "completed": 400,
+      "depth": 0,
+      "model": "ppgnpp",
+      "passed": 270,
+      "seed": 800,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "ppgnpp/r0/seed900": {
+      "completed": 400,
+      "depth": 0,
+      "model": "ppgnpp",
+      "passed": 270,
+      "seed": 900,
+      "status": "complete",
+      "total": 400,
+      "valid_negative": 130
+    },
+    "ppgnpp/r1/seed100": {
+      "completed": 89,
+      "depth": 1,
+      "model": "ppgnpp",
+      "passed": 89,
+      "seed": 100,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "ppgnpp/r1/seed1000": {
+      "completed": 89,
+      "depth": 1,
+      "model": "ppgnpp",
+      "passed": 89,
+      "seed": 1000,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "ppgnpp/r1/seed200": {
+      "completed": 89,
+      "depth": 1,
+      "model": "ppgnpp",
+      "passed": 89,
+      "seed": 200,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "ppgnpp/r1/seed300": {
+      "completed": 89,
+      "depth": 1,
+      "model": "ppgnpp",
+      "passed": 89,
+      "seed": 300,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "ppgnpp/r1/seed400": {
+      "completed": 89,
+      "depth": 1,
+      "model": "ppgnpp",
+      "passed": 89,
+      "seed": 400,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "ppgnpp/r1/seed500": {
+      "completed": 89,
+      "depth": 1,
+      "model": "ppgnpp",
+      "passed": 89,
+      "seed": 500,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "ppgnpp/r1/seed600": {
+      "completed": 89,
+      "depth": 1,
+      "model": "ppgnpp",
+      "passed": 89,
+      "seed": 600,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "ppgnpp/r1/seed700": {
+      "completed": 89,
+      "depth": 1,
+      "model": "ppgnpp",
+      "passed": 89,
+      "seed": 700,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "ppgnpp/r1/seed800": {
+      "completed": 89,
+      "depth": 1,
+      "model": "ppgnpp",
+      "passed": 89,
+      "seed": 800,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "ppgnpp/r1/seed900": {
+      "completed": 89,
+      "depth": 1,
+      "model": "ppgnpp",
+      "passed": 89,
+      "seed": 900,
+      "status": "complete",
+      "total": 89,
+      "valid_negative": 0
+    },
+    "ppgnpp/r2/seed100": {
+      "completed": 1,
+      "depth": 2,
+      "model": "ppgnpp",
+      "passed": 1,
+      "seed": 100,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "ppgnpp/r2/seed1000": {
+      "completed": 1,
+      "depth": 2,
+      "model": "ppgnpp",
+      "passed": 1,
+      "seed": 1000,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "ppgnpp/r2/seed200": {
+      "completed": 1,
+      "depth": 2,
+      "model": "ppgnpp",
+      "passed": 1,
+      "seed": 200,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "ppgnpp/r2/seed300": {
+      "completed": 1,
+      "depth": 2,
+      "model": "ppgnpp",
+      "passed": 1,
+      "seed": 300,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "ppgnpp/r2/seed400": {
+      "completed": 1,
+      "depth": 2,
+      "model": "ppgnpp",
+      "passed": 1,
+      "seed": 400,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "ppgnpp/r2/seed500": {
+      "completed": 1,
+      "depth": 2,
+      "model": "ppgnpp",
+      "passed": 1,
+      "seed": 500,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "ppgnpp/r2/seed600": {
+      "completed": 1,
+      "depth": 2,
+      "model": "ppgnpp",
+      "passed": 1,
+      "seed": 600,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "ppgnpp/r2/seed700": {
+      "completed": 1,
+      "depth": 2,
+      "model": "ppgnpp",
+      "passed": 1,
+      "seed": 700,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "ppgnpp/r2/seed800": {
+      "completed": 1,
+      "depth": 2,
+      "model": "ppgnpp",
+      "passed": 1,
+      "seed": 800,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    },
+    "ppgnpp/r2/seed900": {
+      "completed": 1,
+      "depth": 2,
+      "model": "ppgnpp",
+      "passed": 1,
+      "seed": 900,
+      "status": "complete",
+      "total": 1,
+      "valid_negative": 0
+    }
+  }
+}
