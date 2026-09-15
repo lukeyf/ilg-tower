@@ -69,7 +69,59 @@ counts those literal entries, including the old state inside each leaf; some
 can be factored out. The group count separately preserves the hierarchical
 multiset semantics. The reported persistent representation bound is not a
 claim that every collision-free implementation stores all transient signatures
-in that space. No Feng implementation or learned N2-GNN result is claimed.
+in that space. The census does not execute Feng refinement or a learned
+N2-GNN. A separate bounded exact `(2,2)` verifier is described below.
+
+## Opposing witnesses for ILG-3-WL and (2,2)-FWL
+
+```sh
+python experiments/complexity_tradeoff/run_feng22_witnesses.py
+```
+
+This small correctness check writes
+`publication/evidence/feng22_incomparability_v1.json`. It requires NumPy,
+NetworkX and this repository's source tree, but no other repository.
+The two graph pairs were constructed in Yang (2026)'s ILG-3-WL/4-WL
+comparison. Their constructors and the prior source digest are included.
+
+| Pair | Vertices / edges | ILG-3-WL at depth 1 | (2,2)-FWL |
+|---|---:|---|---|
+| Cyclic and Pasch-traded STS(13) incidence graphs | 39 / 78 | Stable, not separated | Separated in round 2 |
+| Compressed even/odd parity graphs over K5 | 40 / 320 | Separated in round 2 | Stable, not separated |
+
+The Feng verifier uses all six pair colors in each leaf. It aggregates
+first over `w1` for each fixed `w2`, then over `w2`. It never flattens the
+two nested multisets. Leaves are encoded by checked injective integer
+packing; complete rows determine color equality. Colors are shared between
+graphs, and retaining the old color makes an unchanged total number of
+colors a valid stability test. It rejects unsupported inputs and arithmetic
+overflow. Independent literal implementations check both `(2,2)` and the
+`t=1` ordinary 2-FWL case, including asymmetric color tables, isomorphic
+relabelings and graphs with fewer than three atomic colors.
+
+The script also reruns depth-one ILG using the repository's exact engine.
+On the STS pair, depth two separates in round 2 on 273 vertices. For the
+parity pair, `(2,3)` separates in one round because its ten atomic pair
+colors recognize five-cliques, whose counts are 64 and 0. The latter is a
+structural deduction supported by enumerated clique counts, **not** an
+executed `(2,3)` run. The artifact separately checks the STS block-graph
+four-clique counts, 468 and 463.
+
+At settings where both methods separate, the per-graph direct counts are:
+
+| Pair | Settings | ILG stored colors / Feng stored colors | ILG literal entries / Feng literal entries per update |
+|---|---|---:|---:|
+| STS(13) | `r=2`, `t=2` | 74,529 / 1,521 | 40,692,834 / 13,880,646 |
+| K5 parity | `r=1`, `t=3` | 102,400 / 1,600 | 65,536,000 / 1,024,000,000 |
+
+These are analytic operation and state counts, not measured speed or peak
+memory. ILG counts cover only the final graph. The general adapter's root
+state, graph construction, intermediate levels, old/new arrays, sorting,
+exact signatures and workspace require separate accounting. The literal
+Feng leaf includes the old color; factoring it out reduces `6n^4` to
+`5n^4+O(n^2)` at `t=2`. Different required refinement rounds also matter.
+The incomparability claim is for fixed `r=1` against fixed `t=2`, not for
+the unions over all depths or all aggregation arities.
 
 The insertion draft is `docs/COMPLEXITY_SECTION_DRAFT.tex`. It deliberately
 distinguishes the existing BREC-354 certified positive macro separator from
