@@ -1,8 +1,9 @@
 # Exact resource comparison
 
 This experiment separates persistent color-table slots, direct replacement
-work, and analytic carrier-size bounds. It is not a timing contest and does
-not identify a line depth with a root WL dimension or Feng aggregation arity.
+work, and analytic graph-size bounds. A separate local timing study measures
+the exact implementations on the STS(13) witness. Neither study identifies
+a line depth with a root WL dimension or Feng aggregation arity.
 
 From the repository root:
 
@@ -122,6 +123,63 @@ Feng leaf includes the old color; factoring it out reduces `6n^4` to
 `5n^4+O(n^2)` at `t=2`. Different required refinement rounds also matter.
 The incomparability claim is for fixed `r=1` against fixed `t=2`, not for
 the unions over all depths or all aggregation arities.
+
+## Local CPU measurements at sufficient parameters
+
+```sh
+python experiments/complexity_tradeoff/benchmark_sts_cost.py \
+  --cpu 'Apple M2' --ram-bytes 8589934592
+```
+
+Substitute the measured machine's CPU and physical RAM. The retained run in
+`publication/evidence/sts_local_cost_v1.json` used an Apple M2 with 8 GiB RAM,
+Python 3.12.14, NumPy 2.5.0 and NetworkX 3.6.1. No GPU was used. Six numerical
+library thread controls were set to one before imports. All measurements ran
+serially in fresh child processes, with one warmup per configuration and
+three measured independently relabeled versions of the same two STS graphs.
+The method order rotates between repetitions, and each method receives the
+same relabelings and vertex order. These are timing replicates, not neural
+seeds or different graph pairs.
+
+Every measured configuration separated in refinement round two. Four
+independent isomorphic controls (one per method/kernel) ran to stability
+without separation. The forced-multiset line implementation agrees with
+adaptive counting. Source digests, all 21 measurements, seven warmups and
+four controls are retained; no run timed out or failed.
+
+| Exact method | Known setting: median seconds | Peak MiB | Parameter search: median seconds | Peak MiB |
+|---|---:|---:|---:|---:|
+| Root 3-FWL (paper 4-WL) | 2.072 | 54.6 | 2.071 | 56.1 |
+| Root (2,2)-FWL | 1.377 | 198.2 | 1.388 | 199.8 |
+| ILG at depth 2, adaptive | 0.182 | 63.7 | 0.206 | 64.3 |
+| ILG at depth 2, sorted multisets | 0.530 | 57.0 | — | — |
+
+The timer includes root indexing, atomic initialization, exact refinement
+and decisions, and line-graph construction. It excludes imports, common
+witness generation/relabeling, postrun checks and serialization. Peak RSS
+is the largest **whole-process** peak across the three repetitions; it
+includes the interpreter, inputs and temporary workspace. The pre-timer
+high-water mark was 51.4–51.6 MiB and is recorded but never subtracted.
+
+The known-setting line test scans the root for lost components and builds
+the final pair relation from parent-edge endpoints, without intermediate
+WL tests or a final edge list. Parameter search instead tests depths 0, 1
+and 2 incrementally, including construction and failed earlier refinements.
+Both root searches first run the same 2-FWL baseline before increasing
+tuple size or aggregation size. All search times are measured end to end;
+the tiny difference between the root 3-FWL fixed and search medians is
+measurement variation, not a negative search cost.
+
+These results support a practical alternative on this witness, not a general
+speed ranking. The implementations use different exact kernels: generic
+sorted signatures for higher-arity FWL, vectorized nested multisets for
+Feng, and adaptive pair counting for ILG. Disabling adaptive counting still
+separates in 0.530 seconds. Feng's smaller persistent color table does not
+ensure smaller process memory: its materialized nested signatures dominate
+this implementation's peak. Streaming or improved kernels could change
+the comparison. The parity witness's `(2,3)` result remains a clique-counting
+deduction, not a timing measurement. No GPU or neural timing is inferred
+from this local exact test.
 
 The insertion draft is `docs/COMPLEXITY_SECTION_DRAFT.tex`. It deliberately
 distinguishes the existing BREC-354 certified positive macro separator from
