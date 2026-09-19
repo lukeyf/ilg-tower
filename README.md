@@ -1,13 +1,14 @@
-# Complete Graph Encoders via Iterated Line Graphs
+# 3-WL in Depth: Universal Graph Identification via Iterated Line Graph Transformation
 
 This repository contains the theory, exact evidence and graph-learning code for
-iterated line-graph adapters. The companion manuscript is in
+iterated line-graph adapters. The manuscript is in
 `../ilg-tower-iclr-paper`.
 
-Every non-isomorphic finite simple graph pair is separated by 3-WL at some
-finite line depth. No uniform finite depth suffices, and every additional depth
-strictly increases the root-plus-top encoder family's expressivity. Here 3-WL uses
-the companion paper's convention: joint ordered-pair refinement, or 2-FWL.
+For every non-isomorphic finite simple graph pair, combining 3-WL on the
+original graphs and on a sufficiently deep line iterate separates the pair.
+No uniform finite depth suffices, and every additional depth strictly
+increases the root-plus-top encoder family's expressivity. Here 3-WL follows
+Yang (2026)'s convention: joint ordered-pair refinement, or 2-FWL.
 
 The **universal adapter** applies an existing backbone to `G` and `L^r(G)` and
 concatenates their outputs. On connected graphs, the final output plus the
@@ -31,10 +32,17 @@ statements, not guarantees about every trained finite network.
 The exact cumulative BREC profile through depths 0–6 is
 **270, 359, 360, 399, 399, 399, 400**. The last pair's depth-six minimum uses
 lower and upper certificates; its billion-vertex sixth line graph was not
-directly refined. Full BREC neural scores remain **unmeasured**. Selected
-training and GPU cost probes are retained in the
-[evidence index](publication/evidence/README.md); no exact score is substituted
-for a trained model's result.
+directly refined. Completed **untrained** neural evaluations give cumulative
+coverage through depth three of **399/400 for PPGN++ and native ILG**, and
+**384/400 for G²N²**. Lower depths use ten seeds; depth three uses seed 100.
+Native initialization is reference-scaled through depth two and unscaled at
+depth three. Each counted separation passes its own isomorphic control.
+These are assigned-depth results, not all 400 pairs evaluated at every depth;
+no neural depth-six result is reported. The
+[experiment readiness record](docs/EXPERIMENT_EVIDENCE_READINESS_20260919.md)
+links the results, exact configurations, reproduction commands and archive
+status. Earlier training and GPU probes remain separate in the
+[evidence index](publication/evidence/README.md).
 
 The [exact executor design](docs/SPACE_EFFICIENT_EXECUTOR_DESIGN.md) formulates
 finite-round compression, sine-message matrix products and streamed reverse
@@ -43,7 +51,8 @@ execution for the three selected models. The
 models on bounded finite-round plans and compiles the first layer of all 800
 BREC graph sides analytically. A bounded regular two-round compiler avoids the
 top pair-color matrix. Efficient complete later-round preparation and full
-fixed-r3 feasibility remain open.
+fixed-r3 feasibility for all 400 pairs remain open. The first-required-depth
+experiment is complete through depth three, including the 39-pair CFI cohort.
 
 ```bash
 python -m pip install -e '.[dev,orbital]'

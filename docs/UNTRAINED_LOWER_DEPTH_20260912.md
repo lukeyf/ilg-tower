@@ -19,9 +19,12 @@ All models use width 16, five layers, 16 output coordinates, FP64 and sin(5x),
 with the existing r3 encoder construction. Native ILG has no hidden
 normalization and applies parameter-free output LayerNorm (epsilon 1e-5).
 PPGN++ and G²N² retain hidden LayerNorm and have no output normalization.
-Native initialization uses the same fixed carrier-order reference 1024 as r3;
-it leaves parameters unchanged when the carrier has at most 1024 vertices.
-External initialization remains unscaled.
+Native initialization uses the fixed carrier-order reference 1024 from the
+initial depth-three profile; it leaves parameters unchanged when the carrier
+has at most 1024 vertices. The final reported depth-three native cohort instead
+uses unscaled initialization, as documented in
+[the final result note](NATIVE_UNSCALED_R3_FINAL_20260914.md).
+External initialization remains unscaled at every depth.
 
 The line adaptor extracts only the depth-selected carrier. Native ILG uses the
 existing sine-factorized dense executor and ordinary sums; external models call

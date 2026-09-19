@@ -65,3 +65,40 @@ ILG has 359 → 360. This is a supervisor summary, not another export of all
 lower-depth embeddings. Its source-status hash and persistent archive manifest
 hash are retained. Native lower-depth initialization used reference scaling;
 the final depth-three native profile is unscaled.
+
+`lower_depth_all_cells.json` now also preserves every lower-depth main/control
+score, decision and runtime, with eight configuration templates and source
+manifests. It combines 13,802 logged cells with eight verified raw-record
+supplements. All 4,014 log/raw overlaps agree exactly; all 4,022 local raw
+result files and their 12,066 artifact hashes were verified. The remaining
+9,788 cells have complete score records but their raw embeddings/checkpoints
+still require retrieval from the recorded remote persistent archive. This
+distinction is retained in the export, not inferred from the aggregate scores.
+
+Run `python -m experiments.neural.audit_completed_evidence` from the code root
+to check every retained lower-depth decision and independently recompute the
+117 depth-three decisions (including native ILG) from embeddings on CPU.
+The [readiness record](../../../docs/EXPERIMENT_EVIDENCE_READINESS_20260919.md)
+summarizes the manuscript claims and remaining archive task.
+
+## Reproduce the external depth-three runs
+
+With the pinned data files and source versions from the binding, run PPGN++:
+
+```sh
+PYTHONPATH=src:. python -m experiments.neural.run_canonical_fourier \
+  --model ppgnpp --seed 100 --untrained --relabelings 32 \
+  --data /path/to/brec_v3.npy --artifact /path/to/brec_nonGNN.npy \
+  --out runs/ppgnpp-untrained-r3 --cache .cache/ppgnpp-untrained-r3 \
+  --row-chunk-size 524288 --evaluation-row-chunk-size 1048576 \
+  --evaluation-channel-chunk-size 4 \
+  --hard-device-gb 80 --cpu-plan-gb 64 --allow-estimate-over-budget
+```
+
+For G²N², use `--model g2n2`, `--evaluation-channel-chunk-size 1`, and separate
+output/cache directories. Leave initialization unscaled and all optional
+producer/atomic-layer caches disabled, as in the retained bindings. Omitting
+`--pairs` selects all 39 assigned pairs. Resuming uses the same output directory
+and unchanged binding. These commands reproduce the inference profile; the
+conservative training-memory estimate is bypassed while measured memory guards
+remain active.

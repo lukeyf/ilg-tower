@@ -8,7 +8,31 @@ the configuration and source manifest used by the runner.
 Each report is regenerated from a clean checkout before release.  The
 repository does not treat unretained development timings as evidence.
 
-Current retained records:
+## Completed manuscript experiments
+
+- [completed_r3_backbones_20260914/](completed_r3_backbones_20260914/README.md):
+  PPGN++ 39/39 and G²N² 24/39 at depth three, seed 100, with every main/control
+  embedding retained. Its lower-depth summary records 13,810 completed cells
+  across 80 model/depth/seed groups; it is a summary, not the complete raw
+  lower-depth archive.
+- [native_ilg_unscaled_r3_20260914/results.json](native_ilg_unscaled_r3_20260914/results.json):
+  the complete unscaled native ILG rerun, 39/39 at depth three, seed 100;
+  configuration and reproduction instructions are in the
+  [final native result note](../../docs/NATIVE_UNSCALED_R3_FINAL_20260914.md).
+- [feng22_incomparability_v1.json](feng22_incomparability_v1.json): the opposing
+  ILG/Feng witnesses, exact lower-parameter checks and clique-count certificate.
+- [sts_local_cost_v1.json](sts_local_cost_v1.json) and
+  [adverse_local_cost_v1.json](adverse_local_cost_v1.json): local timings and
+  memory for the three exact refinements, including cases favoring ILG and
+  cases favoring the root methods. See the
+  [cost experiment protocol](../../experiments/complexity_tradeoff/README.md).
+
+The [readiness record](../../docs/EXPERIMENT_EVIDENCE_READINESS_20260919.md)
+distinguishes Git evidence, locally retained artifacts and the outstanding
+lower-depth archive retrieval. It also records the scope of the independent
+CPU check of depth-three embeddings.
+
+## Earlier probes and exact certificates
 
 - `finite_round_cpu_v2/`: first-layer structural and sine5 forward/backward
   checks for all three models on all 800 BREC sides, plus complete CPU

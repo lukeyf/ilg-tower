@@ -1,8 +1,9 @@
 # Exact resource comparison
 
 This experiment separates persistent color-table slots, direct replacement
-work, and analytic graph-size bounds. A separate local timing study measures
-the exact implementations on the STS(13) witness. Neither study identifies
+work, and analytic graph-size bounds. Local timing studies measure
+the exact implementations on the STS(13) witness, its dense complement and
+the depth-three BREC333 witness. None of these studies identifies
 a line depth with a root WL dimension or Feng aggregation arity.
 
 From the repository root:
@@ -237,6 +238,9 @@ to density as well as required depth. Together the cases show different
 tradeoffs, not a benchmark-wide win rate or an intrinsic lower bound on
 any implementation.
 
-The insertion draft is `docs/COMPLEXITY_SECTION_DRAFT.tex`. It deliberately
-distinguishes the existing BREC-354 certified positive macro separator from
-full stable pair refinement or a general practical deep-line executor.
+The historical insertion draft is `docs/COMPLEXITY_SECTION_DRAFT.tex`.
+The authoritative current text is Section 7 of
+`../ilg-tower-iclr-paper/sections/main-learning.tex` and its appendix
+`../ilg-tower-iclr-paper/sections/complexity-details.tex`, relative to this
+repository's root. Both distinguish exact tests, analytic counts and measured
+implementation costs.
