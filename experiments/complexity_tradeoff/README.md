@@ -181,6 +181,62 @@ the comparison. The parity witness's `(2,3)` result remains a clique-counting
 deduction, not a timing measurement. No GPU or neural timing is inferred
 from this local exact test.
 
+## Counterexamples to a general ILG speed advantage
+
+The original timing study covered only one pair and favored ILG. We followed
+it with two deliberately selected cost counterexamples, rather than treating
+that result as a representative performance ranking:
+
+```sh
+python experiments/complexity_tradeoff/benchmark_adverse_cost.py
+```
+
+The retained run is `publication/evidence/adverse_local_cost_v1.json`, on the
+same Apple M2 and software environment. The runner records that hardware;
+update the metadata if reproducing on a different machine. BREC333 is
+extracted from the pinned dataset once in the parent. Workers receive only
+the selected graph edge lists, so loading all of BREC does not inflate
+their peak memory. Graph edges, graph and dataset hashes, source hashes,
+all controls and all timing replicates are retained.
+
+| Pair | First line depth | Root / final vertices | Exact method | Median seconds | Peak MiB |
+|---|---:|---:|---|---:|---:|
+| Complemented STS(13) | 1 | 39 / 663 | Root 3-FWL | 2.050 | 55.2 |
+| | | | Root (2,2)-FWL | 1.435 | 198.8 |
+| | | | ILG | 5.358 | 87.7 |
+| BREC333 | 3 | 46 / 364 | Root 3-FWL | 5.034 | 61.2 |
+| | | | Root (2,2)-FWL | 2.101 | 334.6 |
+| | | | ILG | 2.668 | 79.7 |
+
+The same protocol uses serial fresh processes, one warmup and three
+independent relabelings per configuration, common vertex ordering and
+one-thread numerical-library settings. Times include exact refinement and
+line construction. Peak MiB is the maximum whole-process RSS across the
+three measured runs, not persistent array size. All 18 measured runs and
+six warmups separated; six independently relabeled isomorphic controls
+stabilized equal. The complemented pair separates in round two for all
+methods. BREC333 separates in rounds three, two and four for root 3-FWL,
+Feng22 and ILG, respectively.
+
+Separate exact checks certify that root 2-FWL fails on both pairs, and that
+BREC333 also fails at line depths one and two. Thus depth three is required,
+not an unnecessarily expensive setting. These checks are retained but are
+not charged to the fixed-setting timing table. No parameter-search timings
+are reported for these two new cases. The direct-color-lookup preflight
+limit is disabled for core calls to permit the 663-vertex case; state and
+workspace guards remain, and every child has a 60-second timeout. No run
+failed or hit a limit.
+
+The dense example reverses the original time ranking: root 3-FWL is both
+faster and smaller than ILG, while Feng22 is faster but uses more memory.
+On the depth-three example, Feng22 is about 1.27 times faster but uses about
+4.20 times the peak memory. Complementing the roots leaves their order at
+39 while increasing their edge count from 78 to 663; these edges become
+vertices of the first line graph. This directly demonstrates sensitivity
+to density as well as required depth. Together the cases show different
+tradeoffs, not a benchmark-wide win rate or an intrinsic lower bound on
+any implementation.
+
 The insertion draft is `docs/COMPLEXITY_SECTION_DRAFT.tex`. It deliberately
 distinguishes the existing BREC-354 certified positive macro separator from
 full stable pair refinement or a general practical deep-line executor.
