@@ -88,10 +88,9 @@ lake exe cache get
 lake build --wfail
 ```
 
-[Lean documentation](lean/README.md) identifies the checked statements and
-explicit assumptions. Endpoint sufficiency, high-degree identification, and
-both graph-specific adapter guarantees are proved internally. Unrestricted
-completeness still assumes the cited growth and
-Whitney reconstruction theorems; full strictness and the CFI lower bound are not
-closed Lean proofs. The formalization does not verify floating-point execution
-or the success of an individual neural model.
+[Lean documentation](lean/README.md) maps the checked theory and complexity
+results to the paper. Published background results are explicit hypotheses;
+line-history coding, hard-prefix construction, strictness, and the cost
+consequences are checked deductions. Endpoint sufficiency and high-degree
+identification have no external graph-theoretic premises. The formalization
+does not verify floating-point execution or the success of an individual model.

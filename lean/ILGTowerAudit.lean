@@ -4,7 +4,7 @@ import ILGTower
 # Axiom checks for the paper theorems
 
 These checks constrain proof dependencies, not source contents. Explicit
-hypotheses (including Whitney, growth and hard-pair witnesses) remain visible
+hypotheses (including Whitney, growth, interpretation and root CFI hardness) remain visible
 in theorem signatures and are not discharged by checking axioms.
 -/
 
@@ -223,3 +223,101 @@ namespace ILGTower.Neural.GraphAdapter
 #guard_msgs (whitespace := lax) in
 #print axioms orderTop_iff_cumulative
 end ILGTower.Neural.GraphAdapter
+
+/-! History interpretation, hard prefixes, adapter consequences and complexity. -/
+
+/-- info: 'ILGTower.Counting.LineInterpretation.realizes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Counting.LineInterpretation.realizes
+
+/-- info: 'ILGTower.Counting.equivalent_tagged' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Counting.equivalent_tagged
+
+/-- info: 'ILGTower.Counting.OttoInterpretationTransfer.all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Counting.OttoInterpretationTransfer.all
+
+/-- info: 'ILGTower.Counting.graphEquivalent_complement_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Counting.graphEquivalent_complement_iff
+
+/-- info: 'ILGTower.HardPrefixes.counting_pullback' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.HardPrefixes.counting_pullback
+
+/-- info: 'ILGTower.HardPrefixes.cumulative_equivalent_of_counting' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.HardPrefixes.cumulative_equivalent_of_counting
+
+/-- info: 'ILGTower.HardPrefixes.exists_cubic_hard_prefix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.HardPrefixes.exists_cubic_hard_prefix
+
+/-- info: 'ILGTower.HardPrefixes.strict_hierarchy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.HardPrefixes.strict_hierarchy
+
+/-- info: 'ILGTower.ConnectedDepthHierarchy.level_equivalent_of_succ' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.ConnectedDepthHierarchy.level_equivalent_of_succ
+
+/-- info: 'ILGTower.ConnectedDepthHierarchy.strict_hierarchy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.ConnectedDepthHierarchy.strict_hierarchy
+
+/-- info: 'ILGTower.Neural.GraphAdapter.universal_identification' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Neural.GraphAdapter.universal_identification
+
+/-- info: 'ILGTower.Neural.GraphAdapter.strict_depth_improvement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Neural.GraphAdapter.strict_depth_improvement
+
+/-- info: 'ILGTower.Neural.GraphAdapter.connected_universal_identification' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Neural.GraphAdapter.connected_universal_identification
+
+/-- info: 'ILGTower.Neural.GraphAdapter.connected_strict_depth_improvement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Neural.GraphAdapter.connected_strict_depth_improvement
+
+/-- info: 'ILGTower.Complexity.regular_order_product' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Complexity.regular_order_product
+
+/-- info: 'ILGTower.Complexity.bounded_order_product' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Complexity.bounded_order_product
+
+/-- info: 'ILGTower.Complexity.regular_cumulative_cubic_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Complexity.regular_cumulative_cubic_bound
+
+/-- info: 'ILGTower.Complexity.lineOrder_two_mean_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Complexity.lineOrder_two_mean_variance
+
+/-- info: 'ILGTower.Complexity.lineOrder_three_of_same_degreeProfile' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Complexity.lineOrder_three_of_same_degreeProfile
+
+/-- info: 'ILGTower.Complexity.fwlReads_eq_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Complexity.fwlReads_eq_card
+
+/-- info: 'ILGTower.Complexity.fengReads_eq_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Complexity.fengReads_eq_card
+
+/-- info: 'ILGTower.Complexity.feng_full_arity_binary_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Complexity.feng_full_arity_binary_bound
+
+/-- info: 'ILGTower.Complexity.exists_unbounded_first_separation_cost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Complexity.exists_unbounded_first_separation_cost
+
+/-- info: 'ILGTower.Counting.threeWL_complement_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ILGTower.Counting.threeWL_complement_iff

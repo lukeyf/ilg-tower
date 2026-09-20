@@ -18,7 +18,11 @@ independent proof replay, run `bash scripts/leanchecker-sequential.sh`.
 - `ILGTower/Graph`, `Algebra`, `WL`, `Combinatorics`: graph constructions,
   coherent matrix operations, and refinement proofs.
 - `ILGTower/Theorem`: high-degree identification, endpoint sufficiency,
-  graph-component assembly, and hierarchy implications.
+  graph-component assembly, strict hierarchy, and hard prefixes.
+- `ILGTower/Logic`: finite-variable counting logic, tagged copies, and the
+  concrete line-history interpretation.
+- `ILGTower/Complexity`: degree growth, direct enumeration counts, and
+  worst-case size at the first separating depth.
 - `ILGTower/Neural`: adapter-family guarantees and exact weighted execution.
 - `ILGTower/Paper.lean`: paper-facing imports.
 - `ILGProof`: the published one-step ILG–WL proof foundation.
@@ -34,13 +38,21 @@ premises. The
 model theorem assumes that the encoder family is 3-WL-equivalent; it does not
 claim that every parameter choice separates every eligible pair.
 
-Unrestricted identification still takes Hartke–Higgins growth and Whitney
-reconstruction as explicit hypotheses. Strict hierarchy additionally needs
-finite-depth hard pairs; the counting-logic pullback and CFI construction are
-not formalized. On the connected regular domain, growth is proved internally,
-so only Whitney and the hard-pair witnesses remain external.
+Unrestricted identification takes Hartke–Higgins growth and Whitney
+reconstruction as explicit published inputs. Hard prefixes and strictness
+are proved from the published general interpretation theorem, the 3-WL/counting
+correspondence, and root CFI hardness. Line-history coding, finite tagged-copy
+preservation, empty-domain cases, and the deduction of line-depth hardness
+are proved internally. Strictness on regular graphs needs Whitney but no
+external growth premise.
 
-The formalization does not cover the full neural interpolation argument,
-Python or CUDA implementation, floating-point arithmetic, or the complexity
-comparisons. Coherent-term realization is noncomputable and supplies no
-algorithmic term-size bound. No custom axioms or proof placeholders are used.
+The cost proofs cover exact degree and order recurrences, degree moments,
+direct tuple/replacement counts, the counting-variable upper bound, and the
+worst-case literal size at first separation. These are mathematical counts,
+not wall-clock or GPU memory guarantees.
+
+Training, full neural interpolation, Fourier execution, Python/CUDA, and
+floating-point correctness are outside this verification scope. Coherent-term
+realization is noncomputable and supplies no algorithmic term-size bound.
+No custom axioms or proof placeholders are used. The theorem map distinguishes
+checked deductions from their explicit published inputs.

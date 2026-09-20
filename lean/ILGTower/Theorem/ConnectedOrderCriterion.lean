@@ -24,7 +24,7 @@ universe u v
 local instance (G : FiniteSimpleGraph.{u}) : DecidableEq G.Vertex := Classical.decEq _
 local instance (G : FiniteSimpleGraph.{u}) : DecidableRel G.graph.Adj := Classical.decRel _
 
-private theorem line_not_isomorphic_claw (G : FiniteSimpleGraph.{u}) :
+theorem line_not_isomorphic_claw (G : FiniteSimpleGraph.{u}) :
     ¬ Nonempty (G.lineGraph.graph ≃g clawGraph) := by
   rintro ⟨e⟩
   let f := e.symm
@@ -42,7 +42,7 @@ private theorem line_not_isomorphic_claw (G : FiniteSimpleGraph.{u}) :
   · exact (by decide : ¬ clawGraph.Adj 1 3) ((hAdj 1 3).mp h)
   · exact (by decide : ¬ clawGraph.Adj 2 3) ((hAdj 2 3).mp h)
 
-private theorem connected_backward
+theorem connected_backward
     (G : FiniteSimpleGraph.{u}) (H : FiniteSimpleGraph.{v})
     (hG : G.graph.Connected) (hH : H.graph.Connected)
     (hLine : ThreeWLEquivalent G.lineGraph H.lineGraph) :

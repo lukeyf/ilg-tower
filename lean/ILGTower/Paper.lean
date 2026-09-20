@@ -5,6 +5,13 @@ import ILGTower.Graph.ProlificGrowthReduction
 import ILGTower.Neural.GraphAdapter
 import ILGTower.Neural.FiniteQuotient
 import ILGTower.Neural.LayerNormalization
+import ILGTower.Theorem.ConnectedDepthHierarchy
+import ILGTower.Neural.Expressivity
+import ILGTower.Complexity.StructuralGrowth
+import ILGTower.Complexity.DegreeMoments
+import ILGTower.Complexity.DirectCounts
+import ILGTower.Complexity.IdentificationCost
+import ILGTower.Logic.Complement
 
 /-!
 # Paper-facing formalization

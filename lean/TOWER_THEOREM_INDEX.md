@@ -14,11 +14,14 @@ and proof dependencies with `#print axioms`.
 | Endpoint sufficiency | `EndpointSignatureCriterion.cumulativeThreeWLEquivalent_iff_root_and_top` | Unconditional, including disconnected graphs and disappearing paths. |
 | Connected order/top criterion | `ConnectedOrderCriterion.cumulativeThreeWLEquivalent_iff_order_and_top` | Unconditional for connected graphs, including paths, triangles, and claws. |
 | Top signature plus path/claw counts | `EndpointSignatureCriterion.cumulativeThreeWLEquivalent_iff_top_and_rootLossLedger` | Unconditional. |
-| Strict depth hierarchy | `RegularIdentification.strictHierarchy_of_whitney_survivors` | Conditional on Whitney reconstruction and nonisomorphic regular witnesses surviving each finite depth. No external growth premise. |
-| Arbitrarily long hard prefixes | No complete declaration | Counting-logic interpretation and CFI witnesses remain outside Lean. |
+| Strict depth hierarchy | `ConnectedDepthHierarchy.strict_hierarchy`, `HardPrefixes.strict_hierarchy` | Strict exact-depth and cumulative hierarchies; conditional on Whitney, the published interpretation theorem, 3-WL/counting correspondence, and root CFI hardness. Line-depth witnesses are proved internally; no external growth premise. |
+| Arbitrarily long hard prefixes | `HardPrefixes.exists_cubic_hard_prefix` | Derived from published root CFI hardness and general logic inputs; no line-depth survival hypothesis. |
+| Connected positive-depth preservation | `ConnectedDepthHierarchy.level_equivalent_of_succ` | Unconditional on connected nonpath roots; `root_equivalent_of_line_of_not_claw` covers the root step. |
+| Counting-variable upper bound | `HardPrefixes.counting_pullback`, `cumulative_equivalent_of_counting` | All finite graphs, including empty iterates; pullback for `q≥2`, using the published general interpretation theorem. |
 | Root/top line graph adapter | `Neural.GraphAdapter.rootTop_iff_cumulative` | Proved from family-level 3-WL equivalence; the graph endpoint theorem is supplied internally. |
 | Existence of separating parameters | `Neural.GraphAdapter.exists_separating_encoder_iff` | Proved; existential, not a guarantee for every network in the family. |
 | Connected order/top adapter | `Neural.GraphAdapter.orderTop_iff_cumulative` | Proved from family-level 3-WL equivalence and a nonempty parameter family; the connected graph criterion is supplied internally. |
+| Universal and strict adapter families | `Neural.GraphAdapter.universal_identification`, `strict_depth_improvement`, `connected_universal_identification`, `connected_strict_depth_improvement` | Deductions from the graph theorems and backbone-family equivalence, with the same published inputs. |
 | Weighted compressed execution | `Neural.FiniteQuotient.denseStep_eq_quotientStep`, `pairReadout_eq_weightedReadout` | Exact finite regrouping; not floating-point or implementation verification. |
 | Layer normalization | `Neural.LayerNormalization.decode_zero_anchor`, `decode_zero_one_anchors`, `decode_finite_code` | Algebraic decoder identities only; not the full finite-network interpolation theorem. |
 
@@ -50,7 +53,44 @@ Hartke–Higgins growth, or the CFI construction. The vendored backward-transfer
 result concludes WL equivalence, not root isomorphism, and cannot substitute
 for Whitney reconstruction.
 
+## Complexity and logic
+
+| Claim | Declaration |
+| --- | --- |
+| Concrete history quotient is the actual iterated line graph | `Counting.LineInterpretation.realizes` |
+| History support has at most `r+1` vertices | `OrientedLineHistory.card_support_leafTree_le` |
+| Finite tags preserve the variable budget | `Counting.equivalent_tagged` |
+| Empty interpreted domains are covered | `Counting.OttoInterpretationTransfer.all` |
+| Exact regular degree and order growth | `Complexity.regular_order_recurrence`, `regular_order_product` |
+| Bounded-degree order bound | `Complexity.bounded_order_product` |
+| Second- and third-depth degree formulas | `Complexity.lineOrder_two`, `lineOrder_three`, `lineOrder_three_degree_moments` |
+| Mean and variance of root degrees | `Complexity.lineOrder_two_mean_variance`, `lineOrder_two_variance_difference` |
+| Fixed degree profile and edge degree products | `Complexity.lineOrder_three_of_same_degreeProfile` |
+| Direct tuple and replacement counts | `Complexity.fwlStates_eq_card`, `fwlReads_eq_card`, `fengReads_eq_card` |
+| Regular line/Feng count ratios | `Complexity.regular_one_step_states`, `regular_one_step_reads` |
+| Total cubic work on regular prefixes | `Complexity.regular_cumulative_cubic_bound` |
+| Full-arity direct enumeration bound | `Complexity.full_arity_binary_bound`, `feng_full_arity_binary_bound` |
+| Complement preservation and edge counts | `Counting.threeWL_complement_iff`, `Complexity.order_lineGraph_add_complement` |
+| Literal size at first separation | `Complexity.exists_unbounded_first_separation_cost` |
+
+The last theorem produces unbounded cubic pairs with actual first separating
+depth `t`, `n≤3Ct`, and at least `2^(n²/(72C²))` vertices in each final line
+graph. It is a bound for literal representations, not compressed executors.
+The direct counts concern one refinement round and exclude sorting and the
+number of stabilization rounds.
+
+## Published inputs and limits
+
+`Counting.OttoInterpretationTransfer` states the general finite-variable
+interpretation result (Otto, 1997, Lemma 1.50). The concrete interpretation,
+its quotient decoder, finite-copy translation, and empty-domain handling are
+proved. `Counting.ThreeWLCharacterization` is the standard counting-logic/WL
+correspondence. `Counting.LinearCubicCFILowerBound` concerns only uncolored
+root graphs, using CFI (1992) and Chen–Flum–Liu (2025). Their deduction of
+arbitrarily long line prefixes is checked. These propositions are theorem
+arguments, not custom axioms. Axiom checks do not discharge theorem arguments.
+
 Coherent-term realization is noncomputable. The formalization gives no
-term-generation algorithm or term-size bound. The comparisons with higher
-WL dimensions and `(2,t)`-FWL, structural cost identities, and complementation
-results are paper proofs and computational evidence outside Lean.
+term-generation algorithm or term-size bound. Finite computational witnesses
+for the `(2,2)`-FWL comparison, measured runtimes, full neural interpolation,
+Fourier execution, and Python/CUDA behavior are outside the checked scope.
