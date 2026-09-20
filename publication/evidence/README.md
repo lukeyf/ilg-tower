@@ -28,8 +28,9 @@ repository does not treat unretained development timings as evidence.
   [cost experiment protocol](../../experiments/complexity_tradeoff/README.md).
 
 The [readiness record](../../docs/EXPERIMENT_EVIDENCE_READINESS_20260919.md)
-distinguishes Git evidence, locally retained artifacts and the outstanding
-lower-depth archive retrieval. It also records the scope of the independent
+distinguishes Git evidence, locally retained artifacts and optional
+lower-depth checkpoint retrieval. Reproduction uses the pinned runners,
+configurations and seed streams. It also records the scope of the independent
 CPU check of depth-three embeddings.
 
 ## Earlier probes and exact certificates

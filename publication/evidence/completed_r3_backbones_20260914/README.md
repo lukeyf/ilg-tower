@@ -72,8 +72,12 @@ manifests. It combines 13,802 logged cells with eight verified raw-record
 supplements. All 4,014 log/raw overlaps agree exactly; all 4,022 local raw
 result files and their 12,066 artifact hashes were verified. The remaining
 9,788 cells have complete score records but their raw embeddings/checkpoints
-still require retrieval from the recorded remote persistent archive. This
-distinction is retained in the export, not inferred from the aggregate scores.
+are not included in the local export. The recorded remote persistent archive
+was accessible and its manifest verified on September 20. The author elected
+to make checkpoint retention optional: the pinned untrained runners regenerate
+weights from the recorded seeds. The export retains the historical distinction
+between score records and raw artifacts; it is not a claim that every embedding
+can be rescored locally without rerunning inference.
 
 Run `python -m experiments.neural.audit_completed_evidence` from the code root
 to check every retained lower-depth decision and independently recompute the

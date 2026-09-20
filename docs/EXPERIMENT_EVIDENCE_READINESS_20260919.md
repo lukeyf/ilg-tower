@@ -2,10 +2,12 @@
 
 The manuscript's three-way refinement comparison and BREC results are recorded
 and consistent with the retained evidence. No new experiment is required for
-their current claims. One archival task remains: retrieve the complete raw
-lower-depth archive from persistent AutoDL storage. All lower-depth scores and
-controls are recoverable locally; the outstanding archive contains additional
-embeddings, checkpoints and cohort receipts, not uncompleted experiments.
+their current claims. All lower-depth scores, own-control results, source
+versions and configurations are retained. On September 20 the author confirmed
+that retaining every checkpoint is optional when the runners can regenerate
+the experiment. These runs are untrained, so their initialized weights can be
+regenerated from the recorded seed stream without a saved checkpoint. Full
+checkpoint retrieval is not a prerequisite for the final paper edit.
 
 ## Three refinement families
 
@@ -108,7 +110,7 @@ Reproduction instructions:
   [audit receipt](../publication/evidence/completed_brec_audit_v1.json) hashes
   its inputs. Original CUDA scores remain the reported experimental results.
 
-## Retention and remaining archive task
+## Retention and optional checkpoints
 
 All 117 depth-three main/control embedding pairs, complete configurations,
 runtime/source/data bindings and original artifact hashes are retained in Git.
@@ -127,9 +129,24 @@ and 12,066 associated artifact hashes verified. Raw embeddings/checkpoints/cohor
 cells have not been located locally. The final shutdown receipt identifies a
 complete persistent AutoDL backup with manifest SHA-256
 `a512a1fe38cba4352a2c29dfc4d3d13388ef11490a2d034dbd9528e70f87db95`.
-Retrieve and verify that backup before claiming a fully self-contained raw
-artifact release. Score-level evidence is complete; independent rescoring
-from all lower-depth embeddings is not yet possible locally.
+The backup was accessible again on September 20, and its manifest checksum
+matched exactly: 69,298 listed files, about 3.54 GB including the manifest.
+The download was stopped after the author confirmed that checkpoint retention
+is optional. No existing local or remote checkpoints were deleted.
+
+All runtime Python source files in the recorded lower-depth and depth-three
+manifests match the working Git source; the only absent entry is a macOS
+AppleDouble metadata sidecar, not imported Python code. Fifteen existing runner
+tests pass, including full-run/shard seed identity, resumed-cell behavior,
+all 128 independent forwards, and own-control assignment. Reproduction should
+use the recorded data hashes, seed-stream policy, configuration and software
+versions; changing the runtime or device need not preserve floating-point
+values bitwise. This source/runner check is not a fresh full GPU rerun.
+
+Score-level evidence is complete. Rescoring every lower-depth embedding without
+rerunning inference would still require the optional raw archive; we do not
+claim those 9,788 raw cells are already included in the local release. The
+September 19 JSON export retains its historical archive-status fields.
 
 The manuscript locations are Section 6/Table 1 and
 `sections/neural-protocol.tex`, `sections/brec-category-protocol.tex`, and
