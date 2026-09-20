@@ -1,8 +1,0 @@
-{
-  "schema": "ilg-tower-evidence-manifest-v1",
-  "sha256": {
-    "README.md": "157a1c4debc9e935c415b5f63fc1d1a36ec4094b3f34021126748c8f57fb5550",
-    "audit_regular_second_query.py": "0906c8a077ffce743ef035eec1ebf92aa5715e50c72446517b5569d058b0c667",
-    "cpu_receipt.json": "9fc781ce40c2978160e45a0a10e3558dee7791baeb8382aa783097a749b98b9c"
-  }
-}

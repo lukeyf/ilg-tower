@@ -204,8 +204,8 @@ def test_unsupported_actions_and_resource_guards():
 def test_actual_cfi_k4_action_dense_product(depth):
     import networkx as nx
 
-    from experiments.brec.audit_cfi_backbones import standard_cfi_with_coordinates
     from experiments.brec.audit_cfi_cycle_wht import cycle_basis_masks, root_cycle_permutation
+    from ilg_tower.symmetry.cfi import standard_cfi_with_coordinates
 
     generated, coordinates, edges = standard_cfi_with_coordinates(
         nx.complete_graph(4), twisted=False
@@ -237,15 +237,14 @@ def test_manifest_action_binding_without_isomorphism_search():
     import json
     from pathlib import Path
 
-    from experiments.brec.audit_cfi_backbones import standard_cfi_with_coordinates
-    from experiments.brec.audit_cfi_cycle_wht import CFI_BASE_GRAPH6, decode_graph6
+    from ilg_tower.symmetry.cfi import CFI_BASE_GRAPH6, decode_graph6, standard_cfi_with_coordinates
 
     manifest = (
         Path(__file__).resolve().parents[1]
-        / "publication/evidence/brec_cfi_backbone_manifest_v2.json"
+        / "src/ilg_tower/symmetry/cfi_coordinates.json"
     )
     entry = next(
-        e for e in json.loads(manifest.read_text())["result"]["entries"] if e["index"] == 320
+        e for e in json.loads(manifest.read_text())["entries"] if e["index"] == 320
     )
     for side in ("left", "right"):
         generated, _, _ = standard_cfi_with_coordinates(

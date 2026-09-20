@@ -552,7 +552,7 @@ theorem hasPerfectMatching_fixed_components_allDepth_of_all_eventual
     exact whitneyGeneral_iteratedLineGraph_of_eventually
       (componentGraph H L) (componentGraph_connected H L) (hEventuallyH L)
 
-/-- Exact `FinalTowerAssembly` relation in the all-prolific case.  The
+/-- Component-matching relation in the all-prolific case.  The
 conditional persistence clause is stronger here: the selected matching is
 all-depth equivalent without using either implication premise. -/
 theorem hasPerfectMatching_finalAssemblyRelation_of_all_eventual

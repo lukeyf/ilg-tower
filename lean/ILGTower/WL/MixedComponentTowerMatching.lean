@@ -398,7 +398,7 @@ theorem hasPerfectMatching_root_components_preserving_eventuality
         (componentGraph_connected G K) hCanonicalG
 
 /-- **Mixed prolific/nonprolific persistent component matching.**  This is
-the exact first premise of `FinalTowerAssembly`: root 3-WL holds on every
+the component-matching premise of `PartialFrameFinalAssembly`: root 3-WL holds on every
 matched component, while all-depth persistence is required only when both
 members enter the eventual high-degree branch. -/
 theorem hasPerfectMatching_finalAssemblyRelation
@@ -460,7 +460,7 @@ theorem hasPerfectMatching_finalAssemblyRelation
     exact ⟨(hRoot K).1, fun hG _hH ↦ (hEventually hG).elim⟩
 
 /-- Quantified spelling matching the first argument of
-`FinalTowerAssembly.lineWLTowerStatement_of_componentMatching_classification_compiler_whitney`.
+`PartialFrameFinalAssembly.isomorphic_of_componentMatching_growth_identification_whitney`.
 Thus the component-matching premise is no longer an independent gap once the
 two universe instances of the explicit growth implication are supplied. -/
 theorem prolificPersistentComponentMatching_of_growth

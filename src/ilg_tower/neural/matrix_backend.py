@@ -13,9 +13,8 @@ double backward. GPU scatter accumulation is subject to its usual rounding
 and determinism limits. This module has CPU parity tests, not a claim of
 measured CUDA performance or universal BREC coverage.
 
-Positive-depth orbital preparation currently reuses the repository's optional
-``experiments.brec`` helpers and pynauty. Use an editable repository checkout
-with these dependencies; the installed core package does not vendor them.
+Positive-depth orbital preparation uses the packaged symmetry helpers and
+pynauty. Install the ``orbital`` extra to include this optional dependency.
 """
 
 from __future__ import annotations
@@ -43,7 +42,7 @@ from ..graphs import (
     LineGraphLimits,
     line_graph_once,
 )
-from .line_adapter import prepare_line_input
+from .line_input import prepare_line_input
 
 
 def _integer(name: str, value: int, *, positive: bool = False) -> None:
@@ -705,7 +704,7 @@ def _bounded_orbital_plan(parent: IndexedGraph, limits: MatrixBackendLimits) -> 
     group order is diagnostic metadata, not a correctness assumption here.
     """
 
-    from experiments.brec.audit_orbital_depth import (
+    from ..symmetry.orbital import (
         OrbitalPlan,
         _adjacency,
         _lift_generators_to_edges,
@@ -787,7 +786,7 @@ def _ancestry_stabilizer(tower: tuple[IndexedGraph, ...], target: int) -> tuple[
     is unnecessary for exact neural execution.
     """
 
-    from experiments.brec.audit_orbital_depth import _nauty_generators
+    from ..symmetry.orbital import _nauty_generators
 
     root = tower[0]
     adjacency = [set() for _ in range(root.order)]
@@ -823,7 +822,7 @@ def _ancestry_stabilizer(tower: tuple[IndexedGraph, ...], target: int) -> tuple[
 def _root_lifted_backend(
     graph: IndexedGraph, tower: tuple[IndexedGraph, ...], limits: MatrixBackendLimits
 ) -> OrbitalPairBackend:
-    from experiments.brec.audit_orbital_depth import (
+    from ..symmetry.orbital import (
         _adjacency,
         _inverse,
         _lift_generators_to_edges,
@@ -1024,7 +1023,7 @@ def _build_line_backend(
         tower.append(current)
     if depth == 0 or current.edge_count == 0:
         carrier = graph if depth == 0 else IndexedGraph(0, [])
-        from experiments.brec.audit_orbital_depth import _adjacency, _nauty_generators
+        from ..symmetry.orbital import _adjacency, _nauty_generators
 
         generators = _nauty_generators(_adjacency(carrier))[0] if carrier.order else ()
         backend = OrbitalPairBackend.from_generators(carrier, generators, limits=limits)
@@ -1037,7 +1036,7 @@ def _build_line_backend(
         return _root_lifted_backend(graph, tuple(tower), limits)
     if orbital_preparation != "predecessor":
         raise ValueError("orbital_preparation must be 'root_lifted' or 'predecessor'")
-    from experiments.brec.audit_streamed_orbital_depth import build_stream_model
+    from ..symmetry.orbital import build_stream_model
 
     # Transporters alone are N times predecessor order. Refuse before asking
     # nauty for stabilizers if even this unavoidable resident array is too big.

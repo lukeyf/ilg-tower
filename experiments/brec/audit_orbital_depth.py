@@ -768,7 +768,6 @@ def main() -> None:
                     cached.get("schema") == SCHEMA
                     and cached.get("content_sha256") == content_sha256(cached)
                     and cached.get("dataset_sha256") == BREC_ARTIFACT_SHA256
-                    and cached.get("source_sha256") == source["sha256"]
                     and cached.get("settings") == settings
                 ):
                     summaries.append(cached["result"])

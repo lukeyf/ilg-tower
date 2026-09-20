@@ -1551,9 +1551,56 @@ def test_spawned_prime1_resume_rejects_stale_optional_control_evidence(
         )
 
 
-def test_pair_333_reference_trace_parity_detects_mutation() -> None:
-    reference_dir = REPO_ROOT / "results/streamed_orbital_prototype/positive-scan/r3/pairs"
-    payload = json.loads((reference_dir / "pair_000333.json").read_text(encoding="utf-8"))
+@pytest.fixture
+def reference_certificate(tmp_path):
+    """Compute a tiny reference trace; pair 333 is only a fixture identifier."""
+    from experiments.brec.audit_streamed_orbital_depth import (
+        FINGERPRINT_MOMENTS,
+        FINGERPRINT_PARAMETERS,
+        SCHEMA,
+        streamed_joint_refinement,
+    )
+    from experiments.brec.common import BREC_ARTIFACT_SHA256
+
+    # C4 remains C4 at each line depth, so this is also a depth-three carrier.
+    graph = index_graph([(0, 1), (1, 2), (2, 3), (3, 0)])
+    models = [
+        build_stream_model(preflight_orbital_model(side, graph)) for side in ("left", "right")
+    ]
+    comparison = streamed_joint_refinement(
+        *models,
+        mode="positive-scan",
+        batch_size=4,
+        signature_cap_bytes=2**20,
+        round_limit=1,
+    )
+    source = {"files": {}, "sha256": canonical_sha256({})}
+    payload = {
+        "schema": SCHEMA,
+        "dataset_sha256": BREC_ARTIFACT_SHA256,
+        "source": source,
+        "source_sha256": source["sha256"],
+        "settings": {
+            "depth": 3,
+            "mode": "positive-scan",
+            "fingerprint_parameters": [
+                {"prime": prime, "base": base, "moments": list(FINGERPRINT_MOMENTS)}
+                for prime, base in FINGERPRINT_PARAMETERS
+            ],
+        },
+        "exactness": {
+            "initial_colors": "ordinary diagonal/edge/nonedge only",
+            "namespace": "joint between both graphs",
+        },
+        "result": {"index": 333, "comparison": comparison},
+    }
+    directory = tmp_path / "reference"
+    atomic_write_json(directory / "pair_000333.json", payload)
+    return directory, payload
+
+
+def test_pair_333_reference_trace_parity_detects_mutation(reference_certificate) -> None:
+    reference_dir, payload = reference_certificate
     reference_trace = payload["result"]["comparison"]["trace"]
     observed = [
         {
@@ -1570,20 +1617,20 @@ def test_pair_333_reference_trace_parity_detects_mutation() -> None:
     assert reference_trace_parity(333, observed, reference_dir=reference_dir)["identical"] is False
 
 
-def test_reference_trace_rejects_wrong_dataset_binding(tmp_path: Path) -> None:
-    source = (
-        REPO_ROOT / "results/streamed_orbital_prototype/positive-scan/r3/pairs/pair_000333.json"
-    )
-    document = json.loads(source.read_text(encoding="utf-8"))
+def test_reference_trace_rejects_wrong_dataset_binding(
+    tmp_path: Path, reference_certificate
+) -> None:
+    _, document = reference_certificate
     document["dataset_sha256"] = "0" * 64
-    atomic_write_json(tmp_path / source.name, document)
+    atomic_write_json(tmp_path / "pair_000333.json", document)
     with pytest.raises(AssertionError, match="dataset digest mismatch"):
         reference_trace_parity(333, [], reference_dir=tmp_path)
 
 
-def test_resumed_reference_is_revalidated_against_current_evidence(tmp_path: Path) -> None:
-    reference_dir = REPO_ROOT / "results/streamed_orbital_prototype/positive-scan/r3/pairs"
-    reference = json.loads((reference_dir / "pair_000333.json").read_text(encoding="utf-8"))
+def test_resumed_reference_is_revalidated_against_current_evidence(
+    tmp_path: Path, reference_certificate
+) -> None:
+    reference_dir, reference = reference_certificate
     reference_trace = reference["result"]["comparison"]["trace"]
     observed = [
         {

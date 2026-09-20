@@ -1,7 +1,0 @@
-{
-  "schema": "ilg-bounded-probe-queue-v1",
-  "jobs": [],
-  "planned": 20,
-  "status": "superseded_before_launch",
-  "reason": "One complete training step for initial hard-case screening, repeat successful candidates later"
-}

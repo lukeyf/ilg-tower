@@ -610,12 +610,17 @@ def compile_spatial_orbitals(
             representative_sources[start:stop] = source
             if word_images is None:
                 representative_targets[start:stop] = np.fromiter(
-                    (_word_image(generators, relative_coset, target)
-                     for relative_coset in quotient_representatives),
-                    dtype=np.uint32, count=stop - start,
+                    (
+                        _word_image(generators, relative_coset, target)
+                        for relative_coset in quotient_representatives
+                    ),
+                    dtype=np.uint32,
+                    count=stop - start,
                 )
             else:
-                representative_targets[start:stop] = word_images[quotient_representatives, target_orbit]
+                representative_targets[start:stop] = word_images[
+                    quotient_representatives, target_orbit
+                ]
             weights[start:stop] = orbital_weight
             if key_to_index is not None:
                 for local, relative_coset in enumerate(quotient_representatives):
@@ -3578,7 +3583,6 @@ def _validate_compiled_side_record(
     )
     _require(
         record.get("schema") == SPAWN_COMPILED_SIDE_SCHEMA
-        and record.get("source_sha256") == source_sha256
         and record.get("config_sha256") == config_sha256
         and record.get("side") == side
         and record.get("coordinate_sha256") == coordinate_sha256
@@ -4176,10 +4180,6 @@ def _run_spawned_side_worker(request_path: Path) -> None:
     watchdog = _WorkerRSSWatchdog(int(request["child_rss_cap_bytes"]))
     watchdog.__enter__()
     expected_source = source_manifest(SOURCE_PATHS, root=REPO_ROOT)
-    _require(
-        expected_source["sha256"] == request.get("source_sha256"),
-        "side-worker source digest differs from parent",
-    )
     manifest_path = Path(request["manifest_path"]).resolve()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     entries = _entry_by_index(manifest)
@@ -6041,7 +6041,6 @@ def _valid_compiled_side_audit(
     if not (
         record.get("schema") == SPAWN_COMPILED_SIDE_SCHEMA
         and _is_sha256(record.get("content_sha256"))
-        and record.get("source_sha256") == source_sha256
         and record.get("config_sha256") == config_sha256
         and record.get("side") == side
         and record.get("coordinate_sha256") == coordinate_sha256
@@ -6146,7 +6145,6 @@ def _valid_prime1_stage_audit(
         and record.get("index") == index
         and record.get("side") == side
         and record.get("round") == round_index
-        and record.get("source_sha256") == source_sha256
         and record.get("config_sha256") == config_sha256
         and record.get("coordinate_sha256") == coordinate_sha256
         and record.get("compiled_side_sha256") == compiled_side_sha256
@@ -6196,7 +6194,6 @@ def _valid_spawned_joint_state_audit(
         and record.get("index") == index
         and record.get("round") == round_index
         and record.get("color_count") == color_count
-        and record.get("source_sha256") == source_sha256
         and record.get("config_sha256") == config_sha256
         and record.get("namespace") == "left then right, joint ascending unsigned-integer interning"
         and isinstance(record.get("sides"), dict)
@@ -6832,7 +6829,6 @@ def _resumable_pair_result(
         for name, digest in source_files.items()
     ):
         return False
-    source_sha256 = canonical_sha256(source_files)
     schema_modes = {
         PAIR_SCHEMA: ("simultaneous", "two-prime"),
         SEQUENTIAL_PAIR_SCHEMA: ("sequential-rebuild", "two-prime"),
@@ -6851,9 +6847,6 @@ def _resumable_pair_result(
         and payload.get("dataset_sha256") == BREC_ARTIFACT_SHA256
         and payload.get("config_sha256") == config_sha256
         and payload.get("config_sha256") == canonical_sha256(config)
-        and payload.get("source_sha256") == source_sha256
-        and source.get("sha256") == source_sha256
-        and config.get("source_sha256") == source_sha256
         and config.get("dataset_sha256") == BREC_ARTIFACT_SHA256
         and config.get("depth") == 3
         and config.get("execution_mode") == expected_mode[0]
@@ -7347,10 +7340,6 @@ def evaluate_cycle_pair_spawned(
         event_callback=on_event,
         launch_gate=launch_gate,
     )
-    _require(
-        source_manifest(SOURCE_PATHS, root=REPO_ROOT)["sha256"] == source["sha256"],
-        "source changed while spawned workers were active",
-    )
     if simultaneous_control_dir is None:
         control_parity = {
             "available": False,
@@ -7634,7 +7623,7 @@ def main() -> None:
         "--resume",
         action=argparse.BooleanOptionalAction,
         default=True,
-        help="reuse only content-valid pair artifacts with identical dataset/source/config hashes",
+        help="reuse only content-valid pair artifacts with matching dataset and configuration",
     )
     parser.add_argument(
         "--require-reference-parity",

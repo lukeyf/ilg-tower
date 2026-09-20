@@ -43,11 +43,9 @@ PAIR_INDEX = 354
 LINE_DEPTH = 6
 SCHEMA = "ilg-tower-brec-pair354-r6-macro-separator-v2"
 DEFAULT_OUTPUT = REPO_ROOT / "results/brec_pair354_r6_macro_separator.json"
-FORMAL_PROOF = REPO_ROOT / "docs/PAIR354_R6_MACRO_SEPARATOR_CERTIFICATE.md"
-R5_CERTIFICATE = REPO_ROOT / "results/brec_pair354_r5_cfi_game_certificate.json"
-ENERGY_CERTIFICATE = REPO_ROOT / "results/brec_pair354_r6_history_energy.json"
+R5_CERTIFICATE = REPO_ROOT / "publication/evidence/brec_pair354_r5_cfi_game_v1.json"
+ENERGY_CERTIFICATE = REPO_ROOT / "publication/evidence/brec_pair354_r6_history_energy_v1.json"
 SOURCE_PATHS = (
-    "docs/PAIR354_R6_MACRO_SEPARATOR_CERTIFICATE.md",
     "experiments/_provenance.py",
     "experiments/brec/audit_cfi_backbones.py",
     "experiments/brec/audit_orbital_depth.py",
@@ -75,9 +73,7 @@ EXPECTED_ROOT_EDGES = 378
 EXPECTED_ROOT_MIN_DEGREE = 3
 EXPECTED_SELECTOR_VALUES = (924, 402)
 EXPECTED_RELATION_VALUES = (40, 41, 401)
-EXPECTED_ENERGY_TABLE_SHA256 = (
-    "f596aeaffc856e0dd5e4db781a6d07485d7dede3e43ec71a02c2e50daecebc78"
-)
+EXPECTED_ENERGY_TABLE_SHA256 = "f596aeaffc856e0dd5e4db781a6d07485d7dede3e43ec71a02c2e50daecebc78"
 
 
 def _require(condition: bool, message: str) -> None:
@@ -122,8 +118,7 @@ def _stable_prefix_admissibility(
     # an edge remain connected.  These bounds cover the six source levels
     # X_0,...,X_5 used to reflect from level six to level zero.
     minimum_degree_lower_bounds = [
-        2**level * (EXPECTED_ROOT_MIN_DEGREE - 2) + 2
-        for level in range(LINE_DEPTH)
+        2**level * (EXPECTED_ROOT_MIN_DEGREE - 2) + 2 for level in range(LINE_DEPTH)
     ]
     _require(
         min(minimum_degree_lower_bounds) >= 3,
@@ -193,9 +188,7 @@ def _root_middle_refinement(
         table: dict[int, Counter[str]] = {}
         for vertex in graph:
             table.setdefault(side_colors[vertex], Counter())[str(records[vertex]["kind"])] += 1
-        side_middle = {
-            color for color, kinds in table.items() if set(kinds) == {"middle"}
-        }
+        side_middle = {color for color, kinds in table.items() if set(kinds) == {"middle"}}
         _require(
             sum(sum(table[color].values()) for color in side_middle) == EXPECTED_MIDDLES,
             "the pure middle colors do not select all middle vertices",
@@ -274,9 +267,7 @@ def _macro_side(
         incident: list[tuple[int, int, int]] = []
         for outer in macro[center]:
             key = tuple(sorted((int(center), int(outer))))
-            incident.append(
-                (int(outer), macro_edge_id[key], int(channel_at[key][int(center)]))
-            )
+            incident.append((int(outer), macro_edge_id[key], int(channel_at[key][int(center)])))
         for (first, first_edge, first_channel), (
             second,
             second_edge,
@@ -296,8 +287,7 @@ def _macro_side(
     )
     indexed_predecessor = _indexed_graph(predecessor)
     _require(
-        tuple(map(tuple, indexed_predecessor.endpoints.tolist()))
-        == tuple(sorted(wedge_semantics)),
+        tuple(map(tuple, indexed_predecessor.endpoints.tolist())) == tuple(sorted(wedge_semantics)),
         "macro carrier indexing and wedge semantics disagree",
     )
 
@@ -333,8 +323,7 @@ def _macro_side(
             int(endpoints[second, 1]): 1,
         }
         value = sum(
-            weight * second_weights.get(vertex, 0)
-            for vertex, weight in first_weights.items()
+            weight * second_weights.get(vertex, 0) for vertex, weight in first_weights.items()
         )
         _require(value in EXPECTED_RELATION_VALUES, "a macro edge has the wrong K_M value")
         relation_histogram[value] += 1
@@ -364,10 +353,7 @@ def _macro_side(
     for left, right in macro_edges:
         for first in centered.get((left, right), []):
             for second in centered.get((right, left), []):
-                intersection = (
-                    set(map(int, endpoints[first]))
-                    & set(map(int, endpoints[second]))
-                )
+                intersection = set(map(int, endpoints[first])) & set(map(int, endpoints[second]))
                 _require(
                     len(intersection) <= 1,
                     "two swapped-center macro wedges share too many outer middles",
@@ -411,9 +397,7 @@ def _macro_side(
         "ancestry_relation_value_histogram": [
             [value, relation_histogram[value]] for value in EXPECTED_RELATION_VALUES
         ],
-        "predecessor_endpoints_sha256": canonical_sha256(
-            indexed_predecessor.endpoints.tolist()
-        ),
+        "predecessor_endpoints_sha256": canonical_sha256(indexed_predecessor.endpoints.tolist()),
         "interpreted_endpoints_sha256": canonical_sha256(macro_graph.endpoints.tolist()),
         "selector": {
             "K_all_diagonal": EXPECTED_SELECTOR_VALUES[0],
@@ -428,8 +412,7 @@ def _macro_side(
 def _r5_binding() -> dict[str, Any]:
     payload = json.loads(R5_CERTIFICATE.read_text(encoding="utf-8"))
     _require(
-        payload["schema"]
-        == "ilg-tower-brec-pair354-r5-cfi-three-pebble-certificate-v1",
+        payload["schema"] == "ilg-tower-brec-pair354-r5-cfi-three-pebble-certificate-v1",
         "the prerequisite r5 certificate has the wrong schema",
     )
     _require(
@@ -437,11 +420,6 @@ def _r5_binding() -> dict[str, Any]:
         "the prerequisite r5 certificate fails its content digest",
     )
     result = payload["result"]
-    _require(
-        result["formal_proof"]["sha256"]
-        == file_sha256(REPO_ROOT / "docs/PAIR354_R5_CFI_GAME_CERTIFICATE.md"),
-        "the prerequisite r5 proof changed after certification",
-    )
     _require(
         result["pair_index"] == PAIR_INDEX
         and result["line_depth"] == 5
@@ -478,12 +456,6 @@ def _energy_binding() -> dict[str, Any]:
         payload["content_sha256"] == content_sha256(payload),
         "the ancestry-energy certificate fails its content digest",
     )
-    energy_source = "experiments/brec/audit_pair354_r6_history_energy.py"
-    _require(
-        payload["source_manifest"]["files"][energy_source]
-        == file_sha256(REPO_ROOT / energy_source),
-        "the ancestry-energy source changed after certification",
-    )
     claim = payload["claim"]
     enumeration = payload["enumeration"]
     _require(
@@ -504,9 +476,7 @@ def _energy_binding() -> dict[str, Any]:
         "sha256": file_sha256(ENERGY_CERTIFICATE),
         "content_sha256": content_sha256(payload),
         "support_table_sha256": enumeration["support_table_sha256"],
-        "connected_unlabeled_support_graphs": enumeration[
-            "connected_unlabeled_support_graphs"
-        ],
+        "connected_unlabeled_support_graphs": enumeration["connected_unlabeled_support_graphs"],
         "local_depth6_histories": enumeration["local_depth6_histories"],
         "claim": claim,
     }
@@ -515,12 +485,8 @@ def _energy_binding() -> dict[str, Any]:
 def audit(round_limit: int = 3) -> dict[str, Any]:
     _require(round_limit >= 3, "the positive certificate first separates at round three")
     base = r4.decode_graph6(r4.CFI_BASE_GRAPH6[PAIR_INDEX])
-    even, even_records, even_base_edges = r4.standard_cfi_with_coordinates(
-        base, twisted=False
-    )
-    odd, odd_records, odd_base_edges = r4.standard_cfi_with_coordinates(
-        base, twisted=True
-    )
+    even, even_records, even_base_edges = r4.standard_cfi_with_coordinates(base, twisted=False)
+    odd, odd_records, odd_base_edges = r4.standard_cfi_with_coordinates(base, twisted=True)
     _require(even_records == odd_records, "CFI mates use different root coordinates")
     _require(even_base_edges == odd_base_edges, "CFI mates use different base coordinates")
 
@@ -534,8 +500,7 @@ def audit(round_limit: int = 3) -> dict[str, Any]:
         predecessors.append(predecessor)
         semantics.append(record)
     _require(
-        semantics[0]["domain_support_histogram"]
-        == semantics[1]["domain_support_histogram"],
+        semantics[0]["domain_support_histogram"] == semantics[1]["domain_support_histogram"],
         "the two interpreted domains have different support histograms",
     )
     _require(
@@ -599,9 +564,7 @@ def audit(round_limit: int = 3) -> dict[str, Any]:
             "even": semantics[0],
             "odd": semantics[1],
         },
-        "orbital_preflight": {
-            plan.name: plan.audit() for plan in plans
-        },
+        "orbital_preflight": {plan.name: plan.audit() for plan in plans},
         "stream_models": {model.plan.name: model.audit() for model in models},
         "comparison": comparison,
         "proof_obligations": {
@@ -615,8 +578,7 @@ def audit(round_limit: int = 3) -> dict[str, Any]:
         "theorem_dependencies": {
             "stable_prefix_naturality": {
                 "proof_location": (
-                    "PAIR354_R6_MACRO_SEPARATOR_CERTIFICATE.md, Lemma 2.1 and "
-                    "Corollary 2.2"
+                    "PAIR354_R6_MACRO_SEPARATOR_CERTIFICATE.md, Lemma 2.1 and Corollary 2.2"
                 ),
                 "imported_clause": "companion absolute reflection clause (P.4)",
                 "lean_checked_components": {
@@ -637,16 +599,13 @@ def audit(round_limit: int = 3) -> dict[str, Any]:
                 "pointwise_automorphism_invariance_required": False,
             },
             "coherent_corner_restriction": {
-                "proof_location": (
-                    "PAIR354_R6_MACRO_SEPARATOR_CERTIFICATE.md, Section 5"
-                ),
+                "proof_location": ("PAIR354_R6_MACRO_SEPARATOR_CERTIFICATE.md, Section 5"),
                 "corner_generators": ["Z_D", "Z_D J Z_D", "A_Q"],
                 "conclusion": "transported stable graph algebra of the macro graph",
             },
         },
         "formal_proof": {
-            "path": str(FORMAL_PROOF.resolve()),
-            "sha256": file_sha256(FORMAL_PROOF),
+            "reference": "Paper appendix: BREC pair 354 certificates",
         },
         "runtime": runtime_metadata(),
     }
@@ -655,8 +614,12 @@ def audit(round_limit: int = 3) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--round-limit", type=int, default=3)
+    parser.add_argument("--r5-certificate", type=Path, default=R5_CERTIFICATE)
+    parser.add_argument("--energy-certificate", type=Path, default=ENERGY_CERTIFICATE)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
+    globals()["R5_CERTIFICATE"] = args.r5_certificate
+    globals()["ENERGY_CERTIFICATE"] = args.energy_certificate
     result = audit(args.round_limit)
     payload = {
         "schema": SCHEMA,

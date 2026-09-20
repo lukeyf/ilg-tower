@@ -11,11 +11,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 PUBLICATION_TREES = (
     Path(".github/workflows"),
     Path("configs"),
-    Path("docs"),
     Path("experiments"),
     Path("lean"),
     Path("publication"),
-    Path("requirements"),
     Path("src/ilg_tower"),
     Path("tests"),
 )
@@ -25,6 +23,7 @@ REQUIRED_ROOT_FILES = {
     Path("MANIFEST.in"),
     Path("README.md"),
     Path("pyproject.toml"),
+    Path("requirements.txt"),
     Path("results/brec_min_depth_ledger.json"),
 }
 REQUIRED_TOOLCHAIN_FILES = {
@@ -66,11 +65,10 @@ def test_checkout_exposes_research_assets_and_experiment_modules() -> None:
     assert not missing
     for module in (
         "experiments.brec.run_exact",
-        "experiments.neural.plan",
-        "experiments.neural.run_brec",
-        "experiments.scaling.run_coherent",
-        "experiments.scaling.run_growth",
-        "experiments.scaling.run_neural",
+        "experiments.neural.run_canonical_fourier",
+        "experiments.neural.run_untrained_lower",
+        "experiments.complexity_tradeoff.run_census",
+        "experiments.complexity_tradeoff.benchmark_adverse_cost",
     ):
         assert importlib.import_module(module).__name__ == module
 

@@ -5,9 +5,9 @@ exactly the OrbitalPairBackend contract. Only multiplication changes: the
 commutant of an F2 action decomposes into real character blocks. No character,
 orbital identifier or CFI coordinate is passed to the learned model.
 
-Plan compilation reuses the audited repository CFI implementation; an editable
-checkout with ``experiments`` is required. This is an explicit optional backend,
-not a recognizer for arbitrary graphs. Autograd is first order only.
+The backend accepts validated commuting involutions of the input graph.
+Character-block compilation is independent of the model and benchmark.
+Autograd is first order only.
 """
 
 from __future__ import annotations
@@ -35,16 +35,16 @@ from .matrix_backend import (
 
 
 def _compiler():
-    from experiments.brec import audit_cfi_cycle_wht
+    from ..symmetry import characters
 
-    return audit_cfi_cycle_wht
+    return characters
 
 
 def _source_digest() -> str:
     c = _compiler()
-    from experiments.brec import audit_cfi_backbones
+    from ..symmetry import cfi
 
-    sources = (Path(__file__), Path(c.__file__), Path(audit_cfi_backbones.__file__))
+    sources = (Path(__file__), Path(c.__file__), Path(cfi.__file__))
     digest = sha256(b"ilg-fourier-sources-v1\0")
     for path in sources:
         digest.update(path.name.encode())
@@ -93,26 +93,24 @@ def _action_digest(generators: Sequence[np.ndarray]) -> str:
 def cfi_root_generators(
     index: int, side: str, graph: IndexedGraph, manifest_path: str | Path | None = None
 ) -> tuple[np.ndarray, ...]:
-    """Validate pinned CFI coordinates, without any isomorphism search.
+    """Load BREC CFI coordinates and validate their action on the supplied graph.
 
     This helper accepts the canonical dataset labelling only. For a known
     relabelling p, transport each returned action as p[g[argsort(p)]]. The
     backend factory rechecks all transported actions against the labelled root.
     """
     c = _compiler()
-    from experiments.brec.audit_cfi_backbones import standard_cfi_with_coordinates
+    from ..symmetry.cfi import CFI_BASE_GRAPH6, decode_graph6, standard_cfi_with_coordinates
 
     if side not in {"left", "right"}:
         raise ValueError("side must be left or right")
     if manifest_path is None:
-        manifest_path = (
-            Path(c.__file__).resolve().parents[2]
-            / "publication/evidence/brec_cfi_backbone_manifest_v2.json"
-        )
+        manifest_path = Path(__file__).resolve().parents[1] / "symmetry/cfi_coordinates.json"
     try:
-        entries = c._entry_by_index(json.loads(Path(manifest_path).read_text()))
-        entry = entries[index]
-        base = c.decode_graph6(c.CFI_BASE_GRAPH6[index])
+        manifest = json.loads(Path(manifest_path).read_text())
+        entries = manifest.get("result", manifest)["entries"]
+        entry = next(entry for entry in entries if int(entry["index"]) == index)
+        base = decode_graph6(CFI_BASE_GRAPH6[index])
         generated, coordinates, base_edges = standard_cfi_with_coordinates(
             base, twisted=side == "right"
         )
@@ -133,7 +131,7 @@ def cfi_root_generators(
             )
             for mask in basis
         )
-    except (KeyError, AssertionError) as error:
+    except (KeyError, AssertionError, StopIteration) as error:
         raise ValueError("invalid or unsupported CFI manifest binding") from error
     return _validate_generators(graph, actions)
 

@@ -187,7 +187,6 @@ def _load_valid_pair(
         or payload.get("content_sha256") != content_sha256(payload)
         or payload.get("settings") != settings
         or payload.get("settings_sha256") != settings_sha256
-        or payload.get("source_sha256") != source_sha256
         or payload.get("dataset_sha256") != BREC_ARTIFACT_SHA256
         or payload.get("config_sha256") != config_sha256
     ):

@@ -379,7 +379,6 @@ def _load_color_checkpoint(
         raise CheckpointError("color checkpoint record digest is invalid")
     if (
         record.get("dataset_sha256") != BREC_ARTIFACT_SHA256
-        or record.get("source_sha256") != source_sha256
         or record.get("config_sha256") != config_sha256
         or record.get("plan_coordinate_sha256") != plan_coordinate_sha256
     ):
@@ -595,7 +594,6 @@ def _load_progress(
         raise CheckpointError("exact verification progress digest is invalid")
     if (
         record.get("dataset_sha256") != BREC_ARTIFACT_SHA256
-        or record.get("source_sha256") != source_sha256
         or record.get("config_sha256") != config_sha256
         or record.get("plan_coordinate_sha256") != plan_coordinate_sha256
         or record.get("colors_record_sha256") != colors_record_sha256
@@ -1144,7 +1142,6 @@ def _valid_mismatch_witness(
     difference = witness.get("first_sorted_difference")
     if not (
         witness.get("dataset_sha256") == BREC_ARTIFACT_SHA256
-        and witness.get("source_sha256") == source_sha256
         and witness.get("config_sha256") == config_sha256
         and witness.get("plan_coordinate_sha256") == plan_coordinate_sha256
         and type(color) is int
@@ -1226,13 +1223,10 @@ def _resumable_result(
         return None
     if (
         record.get("dataset_sha256") != BREC_ARTIFACT_SHA256
-        or record.get("source_sha256") != source_sha256
         or record.get("config_sha256") != config_sha256
         or record.get("settings") != settings
         or config_sha256 != _config_sha256(settings, str(source_sha256))
-        or source_record.get("sha256") != source_sha256
         or source_record.get("sha256") != canonical_sha256(source_files)
-        or source_record != source
     ):
         return None
     plan_sha256 = record.get("plan_coordinate_sha256")

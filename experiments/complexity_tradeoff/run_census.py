@@ -31,10 +31,7 @@ from experiments._provenance import (
     source_manifest,
 )
 from experiments.brec.common import load_brec_artifact
-from experiments.tower_endpoints.audit_cfi_endpoint_search import (
-    rook_graph_4_4,
-    shrikhande_graph,
-)
+from experiments.complexity_tradeoff.witnesses import rook_graph_4_4, shrikhande_graph
 from ilg_tower.coherent import PairKernelConfig
 from ilg_tower.exact import ResourceLimits, compare_paper_wl
 
@@ -349,7 +346,9 @@ def main() -> None:
         ],
         "sources": {
             "feng": {
-                "url": "https://papers.nips.cc/paper_files/paper/2023/file/1cac8326ce3fbe79171db9754211530c-Paper-Conference.pdf",
+                "url": (
+                    "https://papers.nips.cc/paper_files/paper/2023/file/1cac8326ce3fbe79171db9754211530c-Paper-Conference.pdf"
+                ),
                 "locations": "Definition A.2; equation (6); Prop. 3.1; Thm. 3.2; B.2 (p22)",
             },
             "optimized_wl": {
@@ -370,14 +369,14 @@ def main() -> None:
                 "src/ilg_tower/graphs.py",
                 "src/ilg_tower/growth.py",
                 "experiments/_provenance.py",
-                "experiments/tower_endpoints/audit_cfi_endpoint_search.py",
+                "experiments/complexity_tradeoff/witnesses.py",
                 "experiments/brec/common.py",
             ],
             root=ROOT,
         ),
     }
     atomic_write_json(args.output, record)
-    print(f"Wrote {args.output.relative_to(ROOT)}", flush=True)
+    print(f"Wrote {args.output.resolve()}", flush=True)
 
 
 if __name__ == "__main__":

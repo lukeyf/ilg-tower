@@ -23,7 +23,6 @@ from experiments._provenance import (
     atomic_write_json,
     canonical_sha256,
     content_sha256,
-    file_sha256,
     runtime_metadata,
     source_manifest,
 )
@@ -36,10 +35,7 @@ DEPTH = 5
 SCHEMA = "ilg-tower-brec-pair354-r5-cfi-three-pebble-certificate-v1"
 DEFAULT_BACKBONE_MANIFEST = REPO_ROOT / "results/brec_cfi_backbone_manifest.json"
 DEFAULT_OUTPUT = REPO_ROOT / "results/brec_pair354_r5_cfi_game_certificate.json"
-FORMAL_PROOF = REPO_ROOT / "docs/PAIR354_R5_CFI_GAME_CERTIFICATE.md"
 SOURCE_PATHS = (
-    "docs/PAIR354_R4_CFI_GAME_CERTIFICATE.md",
-    "docs/PAIR354_R5_CFI_GAME_CERTIFICATE.md",
     "experiments/_provenance.py",
     "experiments/brec/audit_cfi_backbones.py",
     "experiments/brec/audit_pair354_r4_cfi_game.py",
@@ -149,20 +145,14 @@ def _stream_l5_support(
         if start == stop:
             continue
         right = compact_l4.upper_neighbors[start:stop].astype(np.int64, copy=False)
-        support = np.bitwise_or(l4_support[left], l4_support[right]).astype(
-            np.uint8, copy=False
-        )
+        support = np.bitwise_or(l4_support[left], l4_support[right]).astype(np.uint8, copy=False)
         counts += np.bincount(support, minlength=len(counts))
         digest.update(np.ascontiguousarray(support).tobytes(order="C"))
         streamed += len(support)
 
     _require(streamed == compact_l4.edge_count, "the compact L4 edge stream is incomplete")
     _require(streamed == EXPECTED_L5_VERTICES, "the L5 carrier order changed")
-    observed = {
-        r4._vertices(mask): int(count)
-        for mask, count in enumerate(counts)
-        if count
-    }
+    observed = {r4._vertices(mask): int(count) for mask, count in enumerate(counts) if count}
     _require(observed == EXPECTED_SUPPORT_COUNTS, "the L5 support histogram changed")
     _require(
         all(_admissible_support(mask, base) for mask, count in enumerate(counts) if count),
@@ -205,9 +195,7 @@ def _mate_record(
         base=base,
         base_edges=base_edges,
     )
-    center_record = _center_envelope_record(
-        predecessors[-1], supports[-1], base=base
-    )
+    center_record = _center_envelope_record(predecessors[-1], supports[-1], base=base)
     compact_l4 = line_graph_once_compact(
         predecessors[-1],
         limits=LineGraphLimits(max_vertices=1_000_000, max_edges=30_000_000),
@@ -246,12 +234,8 @@ def audit(backbone_manifest: Path) -> dict[str, Any]:
     base_edges = tuple(sorted(tuple(sorted(edge)) for edge in base.edges()))
     _require(base_edges == r4.EXPECTED_BASE_EDGES, "pair354 base edge set changed")
 
-    even, even_records, even_base_edges = r4.standard_cfi_with_coordinates(
-        base, twisted=False
-    )
-    odd, odd_records, odd_base_edges = r4.standard_cfi_with_coordinates(
-        base, twisted=True
-    )
+    even, even_records, even_base_edges = r4.standard_cfi_with_coordinates(base, twisted=False)
+    odd, odd_records, odd_base_edges = r4.standard_cfi_with_coordinates(base, twisted=True)
     _require(even_records == odd_records, "the CFI mates use different coordinates")
     _require(even_base_edges == odd_base_edges == base_edges, "base coordinates changed")
     binding = r4._load_backbone_binding(backbone_manifest, even_records)
@@ -263,8 +247,7 @@ def audit(backbone_manifest: Path) -> dict[str, Any]:
         odd, odd_records, base=base, base_edges=base_edges
     )
     _require(
-        even_result["l5_support"]["support_classes"]
-        == odd_result["l5_support"]["support_classes"],
+        even_result["l5_support"]["support_classes"] == odd_result["l5_support"]["support_classes"],
         "the two L5 support histograms differ",
     )
 
@@ -305,7 +288,7 @@ def audit(backbone_manifest: Path) -> dict[str, Any]:
             "joint pair/2-FWL is C^3 / the bijective three-pebble game and is "
             "graph-equivalent to the triple-state presentation called paper-3-WL"
         ),
-        "formal_proof": {"path": str(FORMAL_PROOF.resolve()), "sha256": file_sha256(FORMAL_PROOF)},
+        "formal_proof": {"reference": "Paper appendix: BREC pair 354 certificates"},
         "backbone_binding": binding,
         "base": {
             "graph6": r4.CFI_BASE_GRAPH6[PAIR_INDEX],
@@ -331,9 +314,7 @@ def audit(backbone_manifest: Path) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--backbone-manifest", type=Path, default=DEFAULT_BACKBONE_MANIFEST
-    )
+    parser.add_argument("--backbone-manifest", type=Path, default=DEFAULT_BACKBONE_MANIFEST)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
     result = audit(args.backbone_manifest.resolve())

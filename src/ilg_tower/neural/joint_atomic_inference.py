@@ -128,8 +128,10 @@ class LineAtomicCounts:
                 if self.grandparents is not None:
                     p, q = table["grandparents"][x], table["grandparents"][y]
                     cross += (x != y) & (
-                        (p[:, 0] == q[:, 0]) | (p[:, 0] == q[:, 1])
-                        | (p[:, 1] == q[:, 0]) | (p[:, 1] == q[:, 1])
+                        (p[:, 0] == q[:, 0])
+                        | (p[:, 0] == q[:, 1])
+                        | (p[:, 1] == q[:, 0])
+                        | (p[:, 1] == q[:, 1])
                     )
                 elif len(self.edge_keys):
                     keys = torch.minimum(x, y) * self.parent_order + torch.maximum(x, y)
@@ -143,11 +145,20 @@ class LineAtomicCounts:
         )
         equal, adjacent = equal.long(), adjacent.long()
         other = 1 - equal - adjacent
-        counts = torch.stack((
-            equal, adjacent, other, adjacent, common, source_degree - adjacent - common,
-            other, target_degree - adjacent - common,
-            backend.order - 2 + equal - source_degree - target_degree + 2 * adjacent + common,
-        ), dim=-1)
+        counts = torch.stack(
+            (
+                equal,
+                adjacent,
+                other,
+                adjacent,
+                common,
+                source_degree - adjacent - common,
+                other,
+                target_degree - adjacent - common,
+                backend.order - 2 + equal - source_degree - target_degree + 2 * adjacent + common,
+            ),
+            dim=-1,
+        )
         return adjacent + 2 * other, counts
 
     def _parent_adjacent(self, source, target):
@@ -219,7 +230,8 @@ def atomic_first_layer(encoder, ops):
     readout = encoder.pair_readouts[0](initial) if summary is not None else None
     relation_cache = (
         torch.empty(ops.pair_state_count, dtype=torch.uint8, device=prototype.device)
-        if ops._cache_relation_codes else None
+        if ops._cache_relation_codes
+        else None
     )
     for start, stop in ops.rows():
         if prototype.device.type == "cuda":

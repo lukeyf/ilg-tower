@@ -84,7 +84,7 @@ theorem eventuallyConnectedMinDegreeThree_iff_exists_nonempty
       hDegreeS⟩
 
 /-- The published divergence statement supplies the precise growth interface
-used by `FinalTowerAssembly`, by specialization to degree three. -/
+used by the final assembly, by specialization to degree three. -/
 theorem eventuallyConnectedMinDegreeThree_of_minimumDegreeTendsToInfinity
     (K : FiniteSimpleGraph.{u}) (hConnected : K.graph.Connected)
     (hGrowth : MinimumDegreeTendsToInfinity K) :

@@ -9,17 +9,11 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from ilg_tower.graphs import GraphResourceError, LineGraphLimits, index_graph  # noqa: E402
 from ilg_tower.neural import (  # noqa: E402
-    BilinearPairLayer,
-    CumulativeILG3Model,
     FactoredJointPairLayer,
-    LevelInput,
     relation_codes_from_adjacency,
     relation_codes_from_endpoints,
-    uncolored_level_inputs,
 )
-from ilg_tower.neural.layers import estimated_dense_bytes  # noqa: E402
 
 
 def _naive_factored_layer(layer, states, features, codes):
@@ -81,92 +75,6 @@ def test_factored_layer_matches_unfactored_outputs_and_gradients() -> None:
     naive.square().sum().backward()
     assert torch.allclose(states_a.grad, states_b.grad, atol=1e-10, rtol=1e-10)
     assert torch.allclose(features_a.grad, features_b.grad, atol=1e-10, rtol=1e-10)
-
-
-def test_bilinear_layer_is_permutation_equivariant() -> None:
-    torch.manual_seed(11)
-    layer = BilinearPairLayer(3).double()
-    states = torch.randn(5, 5, 3, dtype=torch.float64)
-    permutation = torch.tensor([3, 0, 4, 1, 2])
-    expected = layer(states)[permutation][:, permutation]
-    observed = layer(states[permutation][:, permutation])
-    assert torch.allclose(observed, expected, atol=1e-11, rtol=1e-11)
-
-
-@pytest.mark.parametrize("backend", ["factored", "bilinear"])
-def test_cumulative_model_runs_all_depths(backend: str) -> None:
-    torch.manual_seed(13)
-    root_codes = torch.tensor([[0, 1, 2], [1, 0, 1], [2, 1, 0]])
-    line_codes = torch.tensor([[0, 1], [1, 0]])
-    levels = [
-        LevelInput(torch.ones(3, 1), root_codes),
-        LevelInput(torch.ones(2, 1), line_codes),
-    ]
-    model = CumulativeILG3Model(
-        1,
-        4,
-        2,
-        max_depth=1,
-        refinement_layers=2,
-        backend=backend,
-        pair_chunk_size=2,
-    )
-    output = model(levels)
-    assert output.shape == (2,)
-    assert bool(torch.isfinite(output).all())
-
-
-def test_uncolored_inputs_use_recursive_endpoint_relations() -> None:
-    graph = index_graph([(0, 1), (1, 2), (2, 3)], nodes=range(4))
-    levels = uncolored_level_inputs(graph, 2)
-    assert [level.object_features.shape[0] for level in levels] == [4, 3, 2]
-    assert torch.equal(levels[1].relation_codes, torch.tensor([[0, 1, 2], [1, 0, 1], [2, 1, 0]]))
-
-
-def test_neural_final_level_does_not_construct_unused_line_adjacency() -> None:
-    # L(K1,6) has six vertices but 15 edges.  The final neural level only needs
-    # the six root-edge parent rows, so a ten-edge construction cap is enough.
-    star = index_graph((0, leaf) for leaf in range(1, 7))
-    levels = uncolored_level_inputs(
-        star,
-        1,
-        limits=LineGraphLimits(max_vertices=10, max_edges=10),
-    )
-
-    assert [level.object_features.shape[0] for level in levels] == [7, 6]
-    assert levels[1].relation_codes.shape == (6, 6)
-
-
-def test_neural_pair_state_guard_runs_before_quadratic_input_allocation() -> None:
-    graph = index_graph([(0, 1), (1, 2), (2, 3)], nodes=range(4))
-    with pytest.raises(GraphResourceError, match="16 pair states"):
-        uncolored_level_inputs(graph, 1, max_pair_states=15)
-
-
-@pytest.mark.parametrize("bad_limit", [True, -1, 4.5])
-def test_neural_pair_state_limit_requires_a_nonnegative_integer(bad_limit: object) -> None:
-    with pytest.raises(ValueError, match="max_pair_states"):
-        uncolored_level_inputs(
-            index_graph([]),
-            0,
-            max_pair_states=bad_limit,  # type: ignore[arg-type]
-        )
-
-
-def test_dense_tensor_component_estimate_rejects_invalid_dimensions() -> None:
-    with pytest.raises(ValueError, match="pair_chunk_size"):
-        estimated_dense_bytes(4, 8, pair_chunk_size=0)
-    with pytest.raises(ValueError, match="message_dim"):
-        estimated_dense_bytes(4, 8, message_dim=-1)
-    with pytest.raises(ValueError, match="order"):
-        estimated_dense_bytes(4.0, 8)  # type: ignore[arg-type]
-
-
-def test_bilinear_layer_rejects_zero_widths() -> None:
-    with pytest.raises(ValueError, match="state_dim"):
-        BilinearPairLayer(0)
-    with pytest.raises(ValueError, match="message_dim"):
-        BilinearPairLayer(4, message_dim=0)
 
 
 def test_optional_neural_import_has_an_actionable_torch_error() -> None:

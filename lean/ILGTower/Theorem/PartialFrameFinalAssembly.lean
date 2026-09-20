@@ -1,4 +1,7 @@
-import ILGTower.Theorem.FinalTowerAssembly
+import ILGTower.Graph.ComponentIsoAssembly
+import ILGTower.Graph.NonprolificCanonicalPaths
+import ILGTower.Theorem.WhitneyDescent
+import ILGTower.WL.MixedComponentTowerMatching
 import ILGTower.Theorem.HighDegreePartialIdentification
 
 /-!

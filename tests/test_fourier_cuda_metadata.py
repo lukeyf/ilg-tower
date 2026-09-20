@@ -1,17 +1,14 @@
 """Fixed CUDA metadata contents, reuse, and two-graph memory accounting."""
 
 # ruff: noqa: E402
-from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
 
-from experiments.neural import train_brec as training
 from ilg_tower.graphs import index_graph
 from ilg_tower.neural.fourier_backend import build_fourier_backend
-from ilg_tower.neural.matrix_backend import MatrixBackendLimits
 from ilg_tower.neural.streaming_executor import streaming_memory_estimate
 
 
@@ -59,58 +56,16 @@ def test_cpu_path_stays_uncached_and_structural_cache_values_are_exact(dtype):
     # Normal CPU evaluation ignores the device cache and preserves its result.
     torch.testing.assert_close(backend.matmul(values, values), baseline, atol=0, rtol=0)
     estimate = streaming_memory_estimate(backend, 4, 2, dtype=dtype)
-    assert estimate["resident_metadata_bytes"] == backend.cuda_metadata_bytes(dtype)
+    assert estimate["resident_metadata_bytes"] == (
+        backend.cuda_metadata_bytes(dtype) + estimate["atomic_code_cache_reserve_bytes"]
+    )
     assert estimate["estimated_device_bytes"] == (
         estimate["activation_estimate_bytes"]
         + estimate["product_workspace_estimate_bytes"]
         + estimate["resident_metadata_bytes"]
     )
     ordinary = backend.memory_estimate(4, 2, dtype=dtype)
-    assert ordinary["resident_metadata_bytes"] == estimate["resident_metadata_bytes"]
-
-
-@pytest.mark.parametrize(
-    "execution,checkpoint,replay,expected",
-    [
-        ("streaming", False, False, 84),
-        ("streaming", False, True, 80),
-        ("canonical", True, False, 88),
-        ("canonical", True, True, 82),
-        ("canonical", False, False, 204),
-        ("canonical", False, True, 120),
-    ],
-)
-def test_pair_preflight_retains_both_structural_caches(
-    monkeypatch, execution, checkpoint, replay, expected
-):
-    config = training.BrecTrainingConfig(
-        adapter="general",
-        depth=3,
-        execution=execution,
-        checkpoint_layers=checkpoint,
-        pair_gradient_replay=replay,
-    )
-
-    def estimate(config, backend):
-        metadata = 11 + 2 * backend.graph if backend.depth else 0
-        return dict(
-            checkpoint_input_estimate_bytes=2,
-            readout_mask_estimate_bytes=1,
-            live_layer_reserve_bytes=30,
-            product_workspace_estimate_bytes=10,
-            resident_metadata_bytes=metadata,
-            estimated_device_bytes=42 + metadata,
-        )
-
-    monkeypatch.setattr(training, "_memory_estimate", estimate)
-    store = SimpleNamespace(
-        config=config,
-        limits=MatrixBackendLimits(),
-        load=lambda graph, depth: SimpleNamespace(graph=graph, depth=depth, cpu_plan_bytes=5),
-    )
-    result = training._preflight_pair(store, 0, 1, parameter_bytes=3)
-    assert result["resident_metadata_bytes"] == 24  # distinct 11-byte and 13-byte top caches
-    assert result["estimated_device_bytes"] == expected
+    assert ordinary["resident_metadata_bytes"] == backend.cuda_metadata_bytes(dtype)
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA unavailable")

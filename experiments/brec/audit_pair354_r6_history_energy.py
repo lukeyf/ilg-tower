@@ -54,12 +54,8 @@ EXPECTED_MAXIMUM_CARRIER = 136_500
 EXPECTED_EQUALITY_CASES = 1
 EXPECTED_NEXT_ENERGY = 926
 EXPECTED_EQUALITY_GRAPH6 = "FhCK?"
-EXPECTED_CATALOGUE_SHA256 = (
-    "90f8c53d963bc6d21a4f66f41c6bbf1a447f2eb7370b53f2a0fdb72b4ff0de4c"
-)
-EXPECTED_SUPPORT_TABLE_SHA256 = (
-    "f596aeaffc856e0dd5e4db781a6d07485d7dede3e43ec71a02c2e50daecebc78"
-)
+EXPECTED_CATALOGUE_SHA256 = "90f8c53d963bc6d21a4f66f41c6bbf1a447f2eb7370b53f2a0fdb72b4ff0de4c"
+EXPECTED_SUPPORT_TABLE_SHA256 = "f596aeaffc856e0dd5e4db781a6d07485d7dede3e43ec71a02c2e50daecebc78"
 
 
 def _require(condition: bool, message: str) -> None:
@@ -67,9 +63,7 @@ def _require(condition: bool, message: str) -> None:
         raise AssertionError(message)
 
 
-def _line_step(
-    graph: nx.Graph, ancestry: np.ndarray
-) -> tuple[nx.Graph, np.ndarray]:
+def _line_step(graph: nx.Graph, ancestry: np.ndarray) -> tuple[nx.Graph, np.ndarray]:
     """Take one literal line step and add the two exact ancestry columns."""
 
     edges = tuple(sorted(tuple(sorted(map(int, edge))) for edge in graph.edges()))
@@ -91,9 +85,7 @@ def _line_step(
     return line, next_ancestry
 
 
-def _is_path_equality_case(
-    graph: nx.Graph, ancestry: np.ndarray, history: int
-) -> bool:
+def _is_path_equality_case(graph: nx.Graph, ancestry: np.ndarray, history: int) -> bool:
     row = ancestry[history]
     support = np.flatnonzero(row)
     induced = graph.subgraph(map(int, support))
@@ -101,8 +93,7 @@ def _is_path_equality_case(
         len(support) == DEPTH + 1
         and induced.number_of_edges() == DEPTH
         and nx.is_connected(induced)
-        and tuple(sorted(dict(induced.degree()).values()))
-        == (1, 1, 2, 2, 2, 2, 2)
+        and tuple(sorted(dict(induced.degree()).values())) == (1, 1, 2, 2, 2, 2, 2)
         and tuple(sorted(map(int, row[support]))) == EXPECTED_PATH_WEIGHTS
     )
 

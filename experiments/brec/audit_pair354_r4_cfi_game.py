@@ -50,9 +50,7 @@ DEPTH = 4
 SCHEMA = "ilg-tower-brec-pair354-r4-cfi-three-pebble-certificate-v3"
 DEFAULT_BACKBONE_MANIFEST = REPO_ROOT / "results/brec_cfi_backbone_manifest.json"
 DEFAULT_OUTPUT = REPO_ROOT / "results/brec_pair354_r4_cfi_game_certificate.json"
-FORMAL_PROOF = REPO_ROOT / "docs/PAIR354_R4_CFI_GAME_CERTIFICATE.md"
 SOURCE_PATHS = (
-    "docs/PAIR354_R4_CFI_GAME_CERTIFICATE.md",
     "experiments/_provenance.py",
     "experiments/brec/audit_cfi_backbones.py",
     "experiments/brec/audit_pair354_r4_cfi_game.py",
@@ -759,8 +757,7 @@ def audit(backbone_manifest: Path) -> dict[str, Any]:
             },
         },
         "formal_proof": {
-            "path": str(FORMAL_PROOF.resolve()),
-            "sha256": file_sha256(FORMAL_PROOF),
+            "reference": "Paper appendix: BREC pair 354 certificates",
         },
         "backbone_binding": binding,
         "base": {

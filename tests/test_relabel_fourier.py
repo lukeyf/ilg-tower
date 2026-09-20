@@ -6,7 +6,6 @@ import numpy as np
 import pytest
 import torch
 
-from experiments.brec.audit_cfi_cycle_wht import spatial_orbital_indices
 from ilg_tower.graphs import GraphResourceError, IndexedGraph, index_graph
 from ilg_tower.neural.backbones import G2N2Encoder, PPGNPlusPlusEncoder
 from ilg_tower.neural.fourier_backend import build_fourier_backend
@@ -16,6 +15,7 @@ from ilg_tower.neural.matrix_backend import build_line_backend, root_graph_diges
 from ilg_tower.neural.relabel_fourier import FourierRelabelFamily
 from ilg_tower.neural.streaming_executor import execute_streaming
 from ilg_tower.neural.streaming_ops import PairStructure, product_forward, product_vjp
+from ilg_tower.symmetry.characters import spatial_orbital_indices
 
 
 def _fixture(depth=3):
@@ -227,66 +227,3 @@ def test_views_delegate_to_exactly_one_owner_cuda_cache(monkeypatch):
     assert view._cuda_metadata_for(value) is sentinel
     assert received == [value, value]
     assert view._cuda_metadata is None
-
-
-def test_train_cell_releases_cyclic_views_and_both_base_plans_before_return(monkeypatch, tmp_path):
-    import gc
-    import weakref
-
-    from experiments.neural.train_brec import BrecTrainingConfig, train_cell
-    from ilg_tower.neural import relabel_fourier
-
-    base_references = []
-    original_family = relabel_fourier.FourierRelabelFamily
-
-    class TrackedFamily(original_family):
-        def __init__(self, base_backend, original_root):
-            super().__init__(base_backend, original_root)
-            base_references.append(weakref.ref(base_backend))
-
-    monkeypatch.setattr(relabel_fourier, "FourierRelabelFamily", TrackedFamily)
-    first = index_graph(
-        [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3), (0, 4), (1, 4)],
-        nodes=range(6),
-    )
-    second = index_graph(
-        [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (0, 4), (1, 4)],
-        nodes=range(6),
-    )
-    actions = (np.array([1, 0, 2, 3, 4, 5]), np.array([0, 1, 3, 2, 4, 5]))
-    config = BrecTrainingConfig(
-        backbone="ppgnpp",
-        backend="fourier",
-        depth=1,
-        device="cpu",
-        dtype="float64",
-        loss_dtype="float64",
-        hidden_dim=3,
-        layers=1,
-        relabelings=2,
-        batch_graphs=4,
-        epochs=1,
-        execution="streaming",
-        activation_name="sine",
-        activation_frequency=5,
-        reuse_relabel_plans=True,
-    )
-    was_enabled = gc.isenabled()
-    gc.disable()  # Only train_cell's explicit collection may release its cycles.
-    try:
-        for cell in range(2):
-            result = train_cell(
-                first,
-                second,
-                pair_index=cell,
-                config=config,
-                cache_dir=tmp_path,
-                root_generators=(actions, actions),
-            )
-            assert result["status"] == "completed", result
-            assert result["resident_cpu_plan_bytes"] > 0
-            assert len(base_references) == 2 * (cell + 1)
-            assert all(reference() is None for reference in base_references)
-    finally:
-        if was_enabled:
-            gc.enable()

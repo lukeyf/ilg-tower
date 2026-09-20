@@ -1,1 +1,0 @@
-{'pair_index': 345, 'status': 'failed', 'error': 'cosine norm product overflow; use float64 or a declared normalization variant', 'probe_precision': 'fp32', 'cuda_peak_allocated_bytes': 24157010944, 'cuda_peak_reserved_bytes': 36809211904, 'elapsed_seconds': 150.86869774386287, 'median_seconds': None, 'raw_rpc': None, 'fp64_weight_audit': None}

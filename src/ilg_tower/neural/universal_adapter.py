@@ -4,7 +4,6 @@
 simple graphs. Root order distinguishes both the Whitney pair and short paths
 that disappear under iteration. ``general`` returns
 ``[encoder_root(G), encoder_top(L^r(G))]`` on arbitrary finite simple graphs.
-Neither mode needs the component ledger used by ``LineGraphAdapter``.
 ``root`` evaluates the unchanged encoder on ``G`` at depth zero, returning
 its native embedding without concatenation or an extra order coordinate.
 

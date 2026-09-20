@@ -3,7 +3,7 @@
 PPGN++ follows Puny et al. (ICML 2023), Equation (10), with explicit
 diagonal/off-diagonal MLPs. G2N2 follows Piquenot et al. (ICLR 2024),
 Equations (3)--(4). Neither encoder adds higher-degree polynomial features.
-See ``docs/BACKBONE_IMPLEMENTATIONS.md`` for source pins and guarantee scope.
+Their expressivity guarantees concern model families, not every parameter setting.
 """
 
 from __future__ import annotations
@@ -264,18 +264,6 @@ class PPGNPlusPlusEncoder(nn.Module):
         self.head = _mlp(readout_dim, hidden_dim, output_dim)
 
     def forward(self, backend: MatrixBackend) -> Tensor:
-        from .finite_line_backend import PreparedFiniteRoundBackend
-
-        if isinstance(backend, PreparedFiniteRoundBackend):
-            from .finite_round_executor import execute_finite_round
-
-            return execute_finite_round(
-                self,
-                backend.plan,
-                token_chunk_size=backend.token_chunk_size,
-                joint_execution=backend.joint_execution,
-                final_source=backend.final_source,
-            )
         parameter = next(self.parameters())
         pairs = backend.atomic_features(dtype=parameter.dtype, device=parameter.device)
         summaries = [_pair_summary(pairs, backend)] if self.readout_layers == "all" else []
@@ -340,18 +328,6 @@ class G2N2Encoder(nn.Module):
         self.head = _mlp(readout_dim, hidden_dim, output_dim)
 
     def forward(self, backend: MatrixBackend) -> Tensor:
-        from .finite_line_backend import PreparedFiniteRoundBackend
-
-        if isinstance(backend, PreparedFiniteRoundBackend):
-            from .finite_round_executor import execute_finite_round
-
-            return execute_finite_round(
-                self,
-                backend.plan,
-                token_chunk_size=backend.token_chunk_size,
-                joint_execution=backend.joint_execution,
-                final_source=backend.final_source,
-            )
         parameter = next(self.parameters())
         pairs = backend.atomic_features(dtype=parameter.dtype, device=parameter.device)[..., :2]
         nodes = backend.node_ones(1, dtype=parameter.dtype, device=parameter.device)

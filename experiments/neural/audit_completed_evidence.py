@@ -11,7 +11,6 @@ import torch
 
 from experiments._provenance import atomic_write_json, file_sha256
 
-
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "publication/evidence"
 PAIRS = set(range(320, 360)) - {354}
@@ -49,14 +48,22 @@ def audit() -> dict:
                 key = f"{model}/r{depth}/seed{seed}"
                 expected_groups.add(key)
                 row = lower["groups"][key]
-                total, passed = ((400, 359) if model == "jointilg3" and depth == 1
-                                 else {0: (400, 270), 1: (89, 89), 2: (1, 1)}[depth])
+                total, passed = (
+                    (400, 359)
+                    if model == "jointilg3" and depth == 1
+                    else {0: (400, 270), 1: (89, 89), 2: (1, 1)}[depth]
+                )
                 assert row["status"] == "complete"
                 assert (row["model"], row["seed"], row["depth"]) == (model, seed, depth)
                 assert row["completed"] == row["total"] == total
                 assert row["passed"] == passed and row["valid_negative"] == total - passed
-                pairs = (range(400) if total == 400 else (380,) if depth == 2
-                         else (*range(110, 160), *range(360, 380), *range(381, 400)))
+                pairs = (
+                    range(400)
+                    if total == 400
+                    else (380,)
+                    if depth == 2
+                    else (*range(110, 160), *range(360, 380), *range(381, 400))
+                )
                 expected_cells.update(f"{key}/pair{pair:03d}" for pair in pairs)
     assert set(lower["groups"]) == expected_groups
     assert sum(r["completed"] for r in lower["groups"].values()) == lower["completed"] == 13810
@@ -67,7 +74,10 @@ def audit() -> dict:
     assert len(cells) == len({r["cell_id"] for r in cells}) == 13810
     assert {r["cell_id"] for r in cells} == expected_cells
     for row in cells:
-        assert row["cell_id"] == f"{row['model']}/r{row['depth']}/seed{row['seed']}/pair{row['pair']:03d}"
+        assert (
+            row["cell_id"]
+            == f"{row['model']}/r{row['depth']}/seed{row['seed']}/pair{row['pair']:03d}"
+        )
         assert row["status"] == "complete" and row["reliable"] and row["t2_reliability"] < 72.34
         assert decision(row["t2_main"], row["t2_reliability"]) == row["passed"]
     for key in expected_groups:
@@ -90,14 +100,25 @@ def audit() -> dict:
             seen.add(pair)
             assert raw["status"] == "complete" and raw["finite"] and raw["reliable"]
             assert (raw["model"], raw["depth"], raw["seed"]) == (model, 3, 100)
-            assert raw["training_mode"] == "untrained" and raw["epochs"] == raw["optimizer_steps"] == 0
+            assert (
+                raw["training_mode"] == "untrained" and raw["epochs"] == raw["optimizer_steps"] == 0
+            )
             config = source["bindings"][record["binding_id"]]["config"]
-            expected = dict(model=model, hidden_dim=16, output_dim=16, layers=5,
-                            dtype="float64", activation="sine", frequency=5.0,
-                            relabelings=32, adapter="top-only", scale_reference_order=None,
-                            seed_policy="preceding-model-construction",
-                            hidden_norm="none" if model == "jointilg3" else "layernorm",
-                            output_layernorm=model == "jointilg3")
+            expected = dict(
+                model=model,
+                hidden_dim=16,
+                output_dim=16,
+                layers=5,
+                dtype="float64",
+                activation="sine",
+                frequency=5.0,
+                relabelings=32,
+                adapter="top-only",
+                scale_reference_order=None,
+                seed_policy="preceding-model-construction",
+                hidden_norm="none" if model == "jointilg3" else "layernorm",
+                output_layernorm=model == "jointilg3",
+            )
             assert all(config.get(k) == v for k, v in expected.items())
             main = statistic(record["embeddings"]["main"])
             own = statistic(record["embeddings"]["reliability"])
@@ -112,25 +133,41 @@ def audit() -> dict:
             assert sorted(passed) == sorted(source["passed_pairs"])
         categories = (sum(p < 340 for p in passed), sum(p >= 340 for p in passed))
         assert categories == ((15, 9) if model == "g2n2" else (20, 19))
-        results[model] = dict(completed=len(seen), passed=len(passed),
-                              own_controls_passed=len(seen),
-                              cfi_3wl_hard_passed=categories[0], cfi_4wl_hard_passed=categories[1],
-                              nonseparated_pairs=sorted(PAIRS - set(passed)),
-                              cumulative_through_depth_three=360 + len(passed),
-                              cpu_recomputed=rows)
+        results[model] = dict(
+            completed=len(seen),
+            passed=len(passed),
+            own_controls_passed=len(seen),
+            cfi_3wl_hard_passed=categories[0],
+            cfi_4wl_hard_passed=categories[1],
+            nonseparated_pairs=sorted(PAIRS - set(passed)),
+            cumulative_through_depth_three=360 + len(passed),
+            cpu_recomputed=rows,
+        )
 
     return dict(
         schema="ilg-completed-brec-audit-v1",
         inputs=inputs,
         source={str(Path(__file__).resolve().relative_to(ROOT)): file_sha256(__file__)},
         verification_runtime=dict(torch=torch.__version__, device="cpu", dtype="float64"),
-        lower_depth=dict(groups=len(expected_groups), completed=13810, passed=10800,
-                         own_controls_passed=13810, all_cell_decisions_checked=True,
-                         scope="All retained per-cell scores and groups checked; lower-depth embeddings are not recomputed.",
-                         archival_status=lower_cells["archival_status"]),
+        lower_depth=dict(
+            groups=len(expected_groups),
+            completed=13810,
+            passed=10800,
+            own_controls_passed=13810,
+            all_cell_decisions_checked=True,
+            scope=(
+                "All retained per-cell scores and groups checked; lower-depth "
+                "embeddings are not recomputed."
+            ),
+            archival_status=lower_cells["archival_status"],
+        ),
         depth_three=results,
         total_cells=13927,
-        scope="CPU recomputation of all 117 depth-three decisions; original CUDA statistics remain the reported results. No new neural experiment.",
+        scope=(
+            "CPU recomputation of all 117 depth-three decisions; original "
+            "CUDA statistics remain the reported results. No new neural "
+            "experiment."
+        ),
     )
 
 
@@ -140,10 +177,18 @@ def main() -> None:
     args = parser.parse_args()
     report = audit()
     atomic_write_json(args.output, report)
-    print(json.dumps({"lower_depth_cells": report["lower_depth"]["completed"],
-                      "depth_three": {k: {f: v[f] for f in ("completed", "passed", "own_controls_passed")}
-                                      for k, v in report["depth_three"].items()},
-                      "total_cells": report["total_cells"]}))
+    print(
+        json.dumps(
+            {
+                "lower_depth_cells": report["lower_depth"]["completed"],
+                "depth_three": {
+                    k: {f: v[f] for f in ("completed", "passed", "own_controls_passed")}
+                    for k, v in report["depth_three"].items()
+                },
+                "total_cells": report["total_cells"],
+            }
+        )
+    )
 
 
 if __name__ == "__main__":

@@ -1,9 +1,8 @@
 cff-version: 1.2.0
-title: "Complete Graph Encoders via Iterated Line Graphs"
+title: "3-WL in Depth: Universal Graph Identification via Iterated Line Graph Transformation"
 message: "If you use this software, please cite this repository."
 type: software
 version: 0.1.0
-date-released: 2026-08-09
 license: MIT
 repository-code: "https://github.com/lukeyf/ilg-tower"
 authors:

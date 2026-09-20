@@ -268,18 +268,6 @@ class JointILG3Encoder(nn.Module):
         return pooled(states)
 
     def forward(self, backend):
-        from .finite_line_backend import PreparedFiniteRoundBackend
-
-        if isinstance(backend, PreparedFiniteRoundBackend):
-            from .finite_round_executor import execute_finite_round
-
-            return execute_finite_round(
-                self,
-                backend.plan,
-                token_chunk_size=backend.token_chunk_size,
-                joint_execution=backend.joint_execution,
-                final_source=backend.final_source,
-            )
         prepared = prepare_joint_backend(
             backend,
             pair_chunk_size=self.pair_chunk_size,

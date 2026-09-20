@@ -3,8 +3,8 @@
 The encoder has its native 16-output top-only head. PPGN++ and G2N2 retain
 hidden LayerNorm; joint ILG uses no hidden normalization and parameter-free
 output LayerNorm. Fourier multiplication and multiplicity-weighted pooling
-preserve the real equations, but do not reproduce sorted dense reductions
-bitwise. This is a separately named numerical profile, never a sorted result.
+preserve the real equations; floating-point reductions may differ from
+dense execution.
 
 Actual stored relabelings and their own stored reliability graphs execute
 independently. Canonical labelling only recovers verified coordinate maps for
@@ -31,10 +31,14 @@ from torch.nn import functional as F
 
 from experiments._provenance import file_sha256, source_manifest
 from experiments.brec.common import BREC_DEFAULT_PATH, load_brec_artifact, to_indexed_graph
-from experiments.neural.run_canonical_ilg import atomic_json, score_embeddings
-from experiments.neural.training_checkpoint import load_training_progress, save_training_progress
+from experiments.neural.common import (
+    atomic_json,
+    checked_result,
+    compatible_binding,
+    score_embeddings,
+)
 from ilg_tower.neural.backbones import G2N2Encoder, PPGNPlusPlusEncoder
-from ilg_tower.neural.cell_scale import adam_parameters, apply_cell_scale
+from ilg_tower.neural.cell_scale import apply_cell_scale
 from ilg_tower.neural.fourier_backend import build_fourier_backend, cfi_root_generators
 from ilg_tower.neural.joint_ilg3 import JointILG3Encoder
 from ilg_tower.neural.layers import Sine
@@ -196,52 +200,20 @@ def worker_sources():
     return source_manifest(
         [
             Path(__file__),
-            "experiments/neural/run_canonical_ilg.py",
-            "experiments/neural/training_checkpoint.py",
+            "experiments/neural/common.py",
             "experiments/_provenance.py",
             "experiments/brec/common.py",
-            "experiments/brec/audit_cfi_backbones.py",
-            "experiments/brec/audit_cfi_cycle_wht.py",
-            "experiments/brec/audit_orbital_depth.py",
-            "experiments/brec/audit_streamed_orbital_depth.py",
-            "publication/evidence/brec_cfi_backbone_manifest_v2.json",
+            "src/ilg_tower/symmetry/cfi_coordinates.json",
             *sorted((ROOT / "src/ilg_tower").rglob("*.py")),
         ],
         root=ROOT,
     )
 
 
-def training_comparisons(relabelings, training_relabelings=None):
-    """Prespecified uniform subset; original logical batch boundaries remain."""
-    if training_relabelings is None or training_relabelings == relabelings:
-        return tuple(range(relabelings))
-    if (
-        training_relabelings not in (2, 4, 8, 16, 32)
-        or training_relabelings > relabelings
-        or relabelings % training_relabelings
-    ):
-        raise ValueError(
-            "training relabelings must be an even divisor of 32 and the evaluation count"
-        )
-    return tuple(range(0, relabelings, relabelings // training_relabelings))
-
-
-def canonical_protocol(config, cuda):
-    return bool(
-        cuda
-        and config.get("training_mode", "trained") == "trained"
-        and config["relabelings"] == config["training_relabelings"] == 32
-        and config["epochs"] == 20
-        and config.get("scale_reference_order") is None
-    )
-
-
 def profile(
     model,
-    epochs=20,
     relabelings=32,
     row_chunk_size=131_072,
-    training_relabelings=None,
     *,
     evaluation_row_chunk_size=None,
     evaluation_channel_chunk_size=1,
@@ -249,10 +221,7 @@ def profile(
     evaluation_cache_ppgn_producers=False,
     evaluation_atomic_first_layer=False,
     evaluation_cache_joint_operands=False,
-    untrained=False,
 ):
-    if type(untrained) is not bool:
-        raise ValueError("untrained must be Boolean")
     if type(evaluation_atomic_first_layer) is not bool or (
         evaluation_atomic_first_layer and model != "jointilg3"
     ):
@@ -261,8 +230,8 @@ def profile(
         evaluation_cache_joint_operands and model != "jointilg3"
     ):
         raise ValueError("cached joint operands require native ILG")
-    if untrained and (relabelings != 32 or training_relabelings is not None):
-        raise ValueError("untrained evaluation requires all 32 relabelings and no training subset")
+    if relabelings != 32:
+        raise ValueError("BREC evaluation requires all 32 relabelings")
     if scale_reference_order is not None and (
         type(scale_reference_order) is not int or scale_reference_order < 1
     ):
@@ -271,7 +240,6 @@ def profile(
         model != "ppgnpp" or evaluation_channel_chunk_size != 1
     ):
         raise ValueError("producer caching requires PPGN++ evaluation with channel tile1")
-    selected = () if untrained else training_comparisons(relabelings, training_relabelings)
     evaluation_rows = (
         row_chunk_size if evaluation_row_chunk_size is None else evaluation_row_chunk_size
     )
@@ -279,7 +247,7 @@ def profile(
         raise ValueError("evaluation requires positive row tiles and channel tiles of 1, 2 or 4")
     return dict(
         model=model,
-        training_mode="untrained" if untrained else "trained",
+        training_mode="untrained",
         hidden_dim=16,
         scale_reference_order=scale_reference_order,
         evaluation_cache_ppgn_producers=evaluation_cache_ppgn_producers,
@@ -304,17 +272,17 @@ def profile(
         fourier_transform_chunk_entries=4_194_304,
         fourier_product_channel_chunk=1,
         relabelings=relabelings,
-        training_relabelings=len(selected),
-        training_comparison_indices=list(selected),
-        batch_graphs=None if untrained else 32,
-        epochs=0 if untrained else epochs,
-        learning_rate=None if untrained else 1e-4,
-        weight_decay=None if untrained else 1e-4,
-        early_stop_loss=None if untrained else 0.2,
-        scheduler=None if untrained else "ReduceLROnPlateau-default",
+        training_relabelings=0,
+        training_comparison_indices=[],
+        batch_graphs=None,
+        epochs=0,
+        learning_rate=None,
+        weight_decay=None,
+        early_stop_loss=None,
+        scheduler=None,
         threshold=72.34,
         seed_policy="preceding-model-construction",
-        physical_micro_batch=1 if untrained else 2,
+        physical_micro_batch=1,
     )
 
 
@@ -350,147 +318,6 @@ def evaluate_cohorts(model, views, config, progress=None):
     return embeddings, statistics, diagnostics
 
 
-def train_with_checkpoint(
-    model, forward, *, binding, directory, stop_after_steps=None, cell_scale=None
-):
-    """Train at optimizer boundaries, or bypass all training in untrained mode."""
-    config = binding["config"]
-    if config.get("training_mode", "trained") == "untrained":
-        if stop_after_steps is not None:
-            raise ValueError("untrained mode has no optimizer steps to checkpoint")
-        if (Path(directory) / "progress.pt").exists():
-            raise ValueError("untrained output contains an incompatible training checkpoint")
-        return (
-            dict(
-                epoch=0,
-                next_offset=0,
-                epoch_loss=0.0,
-                epoch_losses=[],
-                step_count=0,
-                training_complete=True,
-            ),
-            0.0,
-            0,
-        )
-    selected = training_comparisons(config["relabelings"], config.get("training_relabelings"))
-    optimizer = torch.optim.Adam(
-        adam_parameters(model.encoder, cell_scale, learning_rate=1e-4)
-        if cell_scale is not None
-        else model.parameters(),
-        lr=1e-4,
-        weight_decay=1e-4,
-    )
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer)
-    path = Path(directory) / "progress.pt"
-    cursor = dict(
-        epoch=0,
-        next_offset=0,
-        epoch_loss=0.0,
-        epoch_losses=[],
-        step_count=0,
-        training_complete=False,
-    )
-    if path.exists():
-        cursor = load_training_progress(
-            path, binding=binding, model=model, optimizer=optimizer, scheduler=scheduler
-        )
-    initial_steps = cursor["step_count"]
-    started = time.monotonic()
-
-    def save():
-        save_training_progress(
-            path, binding=binding, model=model, optimizer=optimizer, scheduler=scheduler, **cursor
-        )
-        atomic_json(
-            Path(directory) / "live.json",
-            dict(
-                cursor,
-                updated_unix=time.time(),
-                phase="training_complete"
-                if cursor["training_complete"]
-                else "optimizer_checkpoint",
-                pair=binding.get("pair"),
-                model=config.get("model"),
-                depth=3,
-                elapsed_seconds=time.monotonic() - started,
-                resumed_optimizer_steps=initial_steps,
-            ),
-        )
-
-    model.train()
-    while not cursor["training_complete"]:
-        for offset in range(cursor["next_offset"], config["relabelings"], 16):
-            count = min(16, config["relabelings"] - offset)
-            selected_batch = tuple(i for i in selected if offset <= i < offset + count)
-            selected_count = len(selected_batch)
-            if not selected_count:
-                raise ValueError("a training subset must cover every original logical batch")
-            optimizer.zero_grad()
-            for comparison in selected_batch:
-                first, second = forward(2 * comparison), forward(2 * comparison + 1)
-                loss = F.cosine_embedding_loss(
-                    first[None], second[None], first.new_tensor([-1]), margin=0.0
-                )
-                if (
-                    not torch.isfinite(first).all()
-                    or not torch.isfinite(second).all()
-                    or not torch.isfinite(loss)
-                ):
-                    raise FloatingPointError("nonfinite training prediction or loss")
-                (loss / selected_count).backward()
-                contribution = float(loss.detach())
-                if selected_count != count:
-                    contribution *= count / selected_count
-                cursor["epoch_loss"] += contribution
-                del first, second, loss
-                atomic_json(
-                    Path(directory) / "live.json",
-                    dict(
-                        phase="training",
-                        pair=binding.get("pair"),
-                        model=config.get("model"),
-                        depth=3,
-                        epoch=cursor["epoch"] + 1,
-                        comparisons_completed=sum(i <= comparison for i in selected),
-                        comparisons_per_epoch=len(selected),
-                        official_comparison_index=comparison,
-                        last_checkpoint_optimizer_steps=cursor["step_count"],
-                        elapsed_seconds=time.monotonic() - started,
-                        updated_unix=time.time(),
-                    ),
-                )
-            if any(
-                p.grad is not None and not torch.isfinite(p.grad).all() for p in model.parameters()
-            ):
-                raise FloatingPointError("nonfinite gradient")
-            optimizer.step()
-            if any(not torch.isfinite(p).all() for p in model.parameters()):
-                raise FloatingPointError("nonfinite optimizer result")
-            cursor["step_count"] += 1
-            cursor["next_offset"] = offset + count
-            save()
-            if (
-                stop_after_steps is not None
-                and cursor["step_count"] - initial_steps >= stop_after_steps
-            ):
-                return cursor, time.monotonic() - started, initial_steps
-        mean_loss = cursor["epoch_loss"] / config["relabelings"]
-        cursor["epoch_losses"].append(mean_loss)
-        stop = mean_loss < config["early_stop_loss"]
-        if not stop:
-            scheduler.step(mean_loss)
-        cursor.update(epoch=cursor["epoch"] + 1, next_offset=0, epoch_loss=0.0)
-        cursor["training_complete"] = stop or cursor["epoch"] == config["epochs"]
-        save()
-        print(
-            json.dumps(
-                dict(epoch=cursor["epoch"], loss=mean_loss, optimizer_steps=cursor["step_count"])
-            ),
-            flush=True,
-        )
-    return cursor, time.monotonic() - started, initial_steps
-
-
 def _atomic_torch(path, payload):
     temporary = path.with_name(path.name + f".{os.getpid()}.tmp")
     with temporary.open("wb") as handle:
@@ -505,40 +332,30 @@ def main(argv=None):
     parser.add_argument("--model", choices=MODELS, required=True)
     parser.add_argument("--pairs", nargs="+", type=int, default=list(R3_PAIRS))
     parser.add_argument("--seed", type=int, required=True)
-    parser.add_argument(
-        "--data", type=Path, default=Path("/root/autodl-tmp/brec-canonical/data/brec_v3.npy")
-    )
+    parser.add_argument("--data", type=Path, default=Path(".cache/brec/brec_v3.npy"))
     parser.add_argument("--artifact", type=Path, default=BREC_DEFAULT_PATH)
     parser.add_argument("--cache", type=Path, default=Path(".cache/canonical-fourier"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--device", default="cuda")
-    parser.add_argument("--epochs", type=int, default=20)
     parser.add_argument(
         "--untrained",
         action="store_true",
         help="Evaluate initialized weights on all 128 stored views; no training or optimizer",
     )
     parser.add_argument("--relabelings", type=int, default=32)
-    parser.add_argument(
-        "--training-relabelings",
-        type=int,
-        choices=(2, 4, 8, 16, 32),
-        default=None,
-        help="Prespecified training subset (2/4/8/16/32); evaluation cohorts are unchanged",
-    )
     parser.add_argument("--row-chunk-size", type=int, default=131_072)
     parser.add_argument(
         "--evaluation-row-chunk-size",
         type=int,
         default=None,
-        help="Evaluation-only row tile; default uses the training row tile",
+        help="Evaluation-only row tile; default uses --row-chunk-size",
     )
     parser.add_argument(
         "--evaluation-channel-chunk-size",
         type=int,
         choices=(1, 2, 4),
         default=1,
-        help="Evaluation-only channel tile; training remains at one channel",
+        help="Number of channels evaluated in each tile",
     )
     parser.add_argument("--evaluation-cache-ppgn-producers", action="store_true")
     parser.add_argument("--evaluation-atomic-first-layer", action="store_true")
@@ -547,24 +364,12 @@ def main(argv=None):
         "--scale-reference-order",
         type=int,
         default=None,
-        help="Optional fixed-cell parameter initialization and Adam learning-rate scaling",
+        help="Optional carrier-order initialization scaling",
     )
     parser.add_argument("--hard-device-gb", type=float, default=80)
     parser.add_argument("--cpu-plan-gb", type=float, default=64)
     parser.add_argument("--allow-estimate-over-budget", action="store_true")
-    parser.add_argument(
-        "--stop-after-steps",
-        type=int,
-        help="Checkpointed interruption diagnostic; not a final result",
-    )
     args = parser.parse_args(argv)
-    if args.untrained and (
-        args.relabelings != 32
-        or args.training_relabelings is not None
-        or args.stop_after_steps is not None
-        or args.epochs != 20
-    ):
-        parser.error("--untrained requires all 32 relabelings and no training schedule options")
     if (
         not args.pairs
         or len(set(args.pairs)) != len(args.pairs)
@@ -576,19 +381,13 @@ def main(argv=None):
         )
         or (args.evaluation_atomic_first_layer and args.model != "jointilg3")
         or (args.evaluation_cache_joint_operands and args.model != "jointilg3")
-        or args.epochs < 1
-        or not 2 <= args.relabelings <= 32
+        or args.relabelings != 32
         or args.row_chunk_size < 1
         or (args.evaluation_row_chunk_size is not None and args.evaluation_row_chunk_size < 1)
         or args.hard_device_gb <= 0
         or args.cpu_plan_gb <= 0
-        or (args.stop_after_steps is not None and args.stop_after_steps < 1)
     ):
-        parser.error("invalid cohort, training schedule, tile or budget")
-    try:
-        training_comparisons(args.relabelings, args.training_relabelings)
-    except ValueError as error:
-        parser.error(str(error))
+        parser.error("invalid cohort, tile or budget")
     device = torch.device(args.device)
     cuda = device.type == "cuda"
     if cuda and not torch.cuda.is_available():
@@ -606,17 +405,14 @@ def main(argv=None):
     sources = worker_sources()
     config = profile(
         args.model,
-        args.epochs,
         args.relabelings,
         args.row_chunk_size,
-        args.training_relabelings,
         evaluation_row_chunk_size=args.evaluation_row_chunk_size,
         evaluation_channel_chunk_size=args.evaluation_channel_chunk_size,
         scale_reference_order=args.scale_reference_order,
         evaluation_cache_ppgn_producers=args.evaluation_cache_ppgn_producers,
         evaluation_atomic_first_layer=args.evaluation_atomic_first_layer,
         evaluation_cache_joint_operands=args.evaluation_cache_joint_operands,
-        untrained=args.untrained,
     )
     limits = MatrixBackendLimits(
         preferred_device_bytes=int(args.hard_device_gb * 1e9),
@@ -647,7 +443,7 @@ def main(argv=None):
     lock = (args.out / ".worker.lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     bp = args.out / "binding.json"
-    if bp.exists() and json.loads(bp.read_text()) != binding_base:
+    if bp.exists() and not compatible_binding(json.loads(bp.read_text()), binding_base):
         raise ValueError("incompatible worker output binding")
     atomic_json(bp, binding_base)
     random.seed(args.seed)
@@ -678,13 +474,7 @@ def main(argv=None):
         directory.mkdir(exist_ok=True)
         binding = dict(binding_base, pair=pair)
         final = directory / "result.json"
-        if final.exists():
-            record = json.loads(final.read_text())
-            if record.get("binding") != binding or record.get("status") != "complete":
-                raise ValueError("invalid completed cell")
-            for name, digest in record["artifacts"].items():
-                if file_sha256(directory / name) != digest:
-                    raise ValueError("completed artifact hash mismatch")
+        if checked_result(args.out, pair, binding_base) is not None:
             continue
         started = time.monotonic()
         atomic_json(
@@ -750,22 +540,6 @@ def main(argv=None):
         model = StreamingEncoder(encoder, row_chunk_size=args.row_chunk_size, channel_chunk_size=1)
         model = model.to(device=device, dtype=torch.float64)
         preparation = time.monotonic() - started
-        cursor, training_seconds, resumed = train_with_checkpoint(
-            model,
-            lambda index, model=model, selected=views["main"]: predict(
-                model, selected[index], args.model
-            ),
-            binding=binding,
-            directory=directory,
-            stop_after_steps=args.stop_after_steps,
-            cell_scale=scale,
-        )
-        if not cursor["training_complete"]:
-            print(
-                json.dumps(dict(status="paused", pair=pair, optimizer_steps=cursor["step_count"])),
-                flush=True,
-            )
-            return 0
         evaluation_started = time.monotonic()
         embeddings, statistics, diagnostics = evaluate_cohorts(model, views, config, progress)
         if cuda:
@@ -798,11 +572,11 @@ def main(argv=None):
             carrier_order=receipt["base_carrier_orders"][0],
             cell_scale=scale.as_dict() if scale else None,
             pair_states=receipt["base_pair_states"],
-            epochs=cursor["epoch"],
-            optimizer_steps=cursor["step_count"],
-            resumed_optimizer_steps=resumed,
-            loss_history=cursor["epoch_losses"],
-            last_loss=cursor["epoch_losses"][-1] if cursor["epoch_losses"] else None,
+            epochs=0,
+            optimizer_steps=0,
+            resumed_optimizer_steps=0,
+            loss_history=[],
+            last_loss=None,
             t2_main=float(first),
             t2_reliability=float(control),
             diagnostics=diagnostics,
@@ -810,7 +584,7 @@ def main(argv=None):
             reliable=reliable,
             passed=separated and reliable,
             preprocessing_seconds=preparation,
-            training_seconds=training_seconds,
+            training_seconds=0.0,
             evaluation_seconds=time.monotonic() - evaluation_started,
             seconds=time.monotonic() - started,
             timing_scope="current invocation only",
@@ -819,7 +593,7 @@ def main(argv=None):
             cuda_peak_reserved_bytes=torch.cuda.max_memory_reserved(device) if cuda else None,
             preflight_estimated_bytes=estimated,
             preflight_estimate_scope="training tiles; not a bound on wider inference tiles",
-            canonical_protocol=canonical_protocol(config, cuda),
+            canonical_protocol=False,
             completed_unix=time.time(),
             artifacts={
                 name: file_sha256(directory / name)

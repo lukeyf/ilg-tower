@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ilg-tower"
 version = "0.1.0"
-description = "Complete graph encoder families via iterated line graphs: theory, exact algorithms, and universal GNN adapters"
+description = "Line graph adapters for graph neural networks and exact Weisfeiler-Leman experiments"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -30,7 +30,7 @@ dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
 neural = ["torch>=2.2"]
-experiments = ["networkx>=3.2", "psutil>=5.9"]
+experiments = ["networkx>=3.2", "psutil>=5.9", "matplotlib>=3.8"]
 orbital = ["torch>=2.2", "networkx>=3.2", "pynauty>=2.8.8"]
 dev = [
   "build>=1.2",
@@ -39,7 +39,7 @@ dev = [
   "pytest-cov>=5.0",
   "ruff>=0.6",
 ]
-all = ["torch>=2.2", "networkx>=3.2", "pynauty>=2.8.8", "psutil>=5.9"]
+all = ["torch>=2.2", "networkx>=3.2", "pynauty>=2.8.8", "psutil>=5.9", "matplotlib>=3.8"]
 
 [project.urls]
 Repository = "https://github.com/lukeyf/ilg-tower"
@@ -49,6 +49,9 @@ ilg-tower = "ilg_tower.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"ilg_tower.symmetry" = ["*.json"]
 
 [tool.pytest.ini_options]
 addopts = "-ra"
@@ -61,12 +64,3 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
-
-[tool.ruff.format]
-# These archived certificate programs are content-pinned by retained execution
-# receipts. Keep their exact bytes; lint still applies to them.
-exclude = [
-  "experiments/brec/audit_pair354_r5_cfi_game.py",
-  "experiments/brec/audit_pair354_r6_history_energy.py",
-  "experiments/brec/audit_pair354_r6_macro_separator.py",
-]
