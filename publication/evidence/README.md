@@ -16,6 +16,8 @@ cohorts use the first sufficient exact depth; no untested neural pass is imputed
   backbones' complete depth-three scores/embeddings.
 - `native_ilg_unscaled_r3_20260914/results.json`: complete native depth-three
   results and embeddings under unscaled initialization.
+- `root_numerical_ablation_v1/`: trained root controls comparing activation
+  and precision, including the PPGN reproduction and five-pair factorial study.
 - `brec_min_depth_schedule_v1.json`: the 400-pair exact-depth assignment.
 - `brec_pair354_*.json`: the depth-five/six certificate and its inputs.
 - `brec_cfi_backbone_manifest_v2.json`: BREC-to-CFI coordinate maps.
