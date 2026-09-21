@@ -30,3 +30,15 @@ Individual entrypoints are `run_feng22_witnesses`, `run_census`,
 `benchmark_sts_cost`, and `benchmark_adverse_cost`. The recorded paper results are
 in `publication/evidence/{feng22_incomparability,complexity_tradeoff,sts_local_cost,adverse_local_cost}_v1.json`.
 BREC333 and the census require `.cache/brec/brec_nonGNN.npy`.
+
+Render the line-depth versus WL-dimension figure from saved evidence with:
+
+```sh
+python -m experiments.complexity_tradeoff.plot_line_depth_tradeoffs
+```
+
+The figure uses BREC graphs with fixed vertex and edge counts to show degree
+variation and representation growth, and the measured Steiner/complement
+timings to show costs at successful separating depths. It writes PDF and PNG
+files to `publication/figures/`. The count panels do not represent measured
+runtime or equal expressive power at equally numbered parameter steps.
