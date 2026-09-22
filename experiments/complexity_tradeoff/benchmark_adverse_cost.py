@@ -56,6 +56,7 @@ def worker(args):
         left_nodes=sorted(graphs[0], key=repr),
         right_nodes=sorted(graphs[1], key=repr),
         limits=ResourceLimits(max_color_lookups_per_round=None),
+        refinement_backend="shared-multiset",
     )
     baseline_peak = rss_bytes()
     started, cpu_started = time.perf_counter(), time.process_time()
@@ -120,12 +121,9 @@ def child(inputs, witness, method, seed, *, control=False, depth=None):
     if depth is not None:
         command += ["--depth", str(depth)]
     env = {**os.environ, **THREAD_ENV, "PYTHONHASHSEED": "0"}
-    try:
-        result = subprocess.run(
-            command, env=env, capture_output=True, text=True, timeout=60, check=False
-        )
-    except subprocess.TimeoutExpired:
-        return dict(witness=witness, method=method, seed=seed, status="timeout")
+    result = subprocess.run(
+        command, env=env, capture_output=True, text=True, check=False
+    )
     if result.returncode:
         return dict(
             witness=witness, method=method, seed=seed, status="error", error=result.stderr[-6000:]
@@ -240,7 +238,6 @@ def main(args):
             "measured_repetitions": 3,
             "fresh_child_per_cell": True,
             "serial_execution": True,
-            "timeout_seconds": 60,
             "gpu_used": False,
             "timed": (
                 "root indexing, atomic initialization, exact refinement and "
@@ -270,8 +267,8 @@ def main(args):
                 "core calls; other guards retained"
             ),
             "implementations": (
-                "FWL generic sorted signatures; "
-                "ILG exact adaptive counting"
+                "Shared batched atomic initialization and sorted-multiset refinement; "
+                "2-FWL for ILG and 3-FWL for root 4-WL; same workspace policy"
             ),
         },
         "inputs": payload,

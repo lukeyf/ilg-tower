@@ -26,6 +26,7 @@ cohorts use the first sufficient exact depth; no untested neural pass is imputed
   including root graph6 records, exact counts through line depth three, and complements.
 - `synthetic_cost_v1.json`: measured elapsed time on CPU and peak process memory across
   24 settings, five seeds and four methods, with all 480 runs completed.
+  Both FWL dimensions use the same batched sorted-multiset implementation.
   No per-process memory cap or time limit is imposed.
 - `sts_local_cost_v1.json`, `adverse_local_cost_v1.json`: CPU timings and memory.
 

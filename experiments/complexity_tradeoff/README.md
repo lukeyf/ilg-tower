@@ -13,15 +13,20 @@ construction, initialization and one exact refinement round on a graph and a
 relabelled copy. The runner records seconds, whole-process peak RSS, construction
 and refinement time. It resumes its saved output. The published run uses no
 memory cap or time limit. Ranges were selected in preliminary feasibility pilots,
-then fixed for the full sweep; every setting includes all four methods and five seeds.
-The three sweeps vary order 16–64 at mean degree four, mean degree 2–6 at
+then fixed for the full experiment; every setting includes all four methods and five seeds.
+The three experiments vary order 16–64 at mean degree four, mean degree 2–6 at
 order 24, and degree variance 0, 1, 4, 9 at order 32 and mean degree four.
+Root 3-WL and ILG use 2-FWL; root 4-WL uses 3-FWL. Both dimensions share
+batched atomic initialization, sorted-multiset refinement and the same workspace
+policy (`refinement_backend="shared-multiset"`). The separate production pair
+counting optimization is not used for these comparisons.
 
 Recorded measurements are in `publication/evidence/synthetic_cost_v1.json` and
 the paper figure is `publication/figures/synthetic_cost.pdf`. These are measured
 refinement costs for the included implementations, not full separation searches.
 The appendix's separate pair comparisons run until separation, including a
-Steiner incidence pair and its complement, where the runtime ranking reverses.
+Steiner incidence pair and its complement, showing how added edges affect cost
+at fixed root order.
 
 Reproduce the larger structural study in the appendix with:
 
@@ -55,8 +60,8 @@ Isomorphic controls run separately. Timed work includes indexing, initialization
 refinement, decisions and line construction; imports and witness generation are
 excluded. Peak RSS includes the interpreter and transient workspace.
 
-Different implementations use different exact kernels. These cases demonstrate
-tradeoffs, not a universal speed ranking. Persistent color-table size, transient
+All timings use the same refinement implementation across FWL dimensions. These
+cases demonstrate tradeoffs, not a universal speed ranking. Persistent color-table size, transient
 workspace and process memory are distinct quantities.
 
 Saved timings are in `publication/evidence/{sts_local_cost,adverse_local_cost}_v1.json`.

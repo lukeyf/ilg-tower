@@ -1,28 +1,27 @@
 {
-  "code_head": "d482955b42710b891af452dd7e152e219fa9479b",
   "controls": [
     {
       "backend": [
         "atomic",
-        "generic-multiset",
-        "generic-multiset",
-        "generic-multiset",
-        "generic-multiset",
-        "generic-multiset"
+        "shared-multiset",
+        "shared-multiset",
+        "shared-multiset",
+        "shared-multiset",
+        "shared-multiset"
       ],
       "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 5.103104,
+      "cpu_seconds": 0.630899,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": null,
       "isomorphic_control": true,
       "method": "fwl3",
       "mode": "fixed",
-      "pretimer_peak_rss_bytes": 54132736,
-      "process_peak_rss_bytes": 57245696,
+      "pretimer_peak_rss_bytes": 55164928,
+      "process_peak_rss_bytes": 63062016,
       "search_levels": null,
       "seed": 991,
       "status": "stable_equal",
@@ -34,30 +33,30 @@
         1539,
         1539
       ],
-      "wall_seconds": 5.1375011669588275
+      "wall_seconds": 0.6309125830302946
     },
     {
       "backend": [
         "atomic",
-        "count",
-        "count",
-        "multiset",
-        "multiset",
-        "multiset"
+        "shared-multiset",
+        "shared-multiset",
+        "shared-multiset",
+        "shared-multiset",
+        "shared-multiset"
       ],
       "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 1.395898,
+      "cpu_seconds": 3.7936739999999998,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": null,
       "isomorphic_control": true,
       "method": "ilg2",
       "mode": "fixed",
-      "pretimer_peak_rss_bytes": 53968896,
-      "process_peak_rss_bytes": 70500352,
+      "pretimer_peak_rss_bytes": 54984704,
+      "process_peak_rss_bytes": 85557248,
       "search_levels": null,
       "seed": 991,
       "status": "stable_equal",
@@ -69,45 +68,10 @@
         1911,
         1911
       ],
-      "wall_seconds": 1.484745458001271
-    },
-    {
-      "backend": [
-        "atomic",
-        "multiset",
-        "multiset",
-        "multiset",
-        "multiset",
-        "multiset"
-      ],
-      "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 1.7309519999999998,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": null,
-      "isomorphic_control": true,
-      "method": "ilg2_multiset",
-      "mode": "fixed",
-      "pretimer_peak_rss_bytes": 53952512,
-      "process_peak_rss_bytes": 63143936,
-      "search_levels": null,
-      "seed": 991,
-      "status": "stable_equal",
-      "terminal_color_trace": [
-        3,
-        7,
-        41,
-        1185,
-        1911,
-        1911
-      ],
-      "wall_seconds": 1.7413877499639057
+      "wall_seconds": 3.793726667005103
     }
   ],
-  "created_utc": "2026-09-16T12:10:02.052384+00:00",
+  "created_utc": "2026-09-22T23:15:28.767496+00:00",
   "hardware": {
     "cpu": "Apple M2",
     "machine": "arm64",
@@ -118,22 +82,22 @@
     {
       "backend": [
         "atomic",
-        "generic-multiset",
-        "generic-multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
       "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 2.078456,
+      "cpu_seconds": 0.245475,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "method": "fwl3",
       "mode": "fixed",
-      "pretimer_peak_rss_bytes": 53919744,
-      "process_peak_rss_bytes": 57081856,
+      "pretimer_peak_rss_bytes": 55885824,
+      "process_peak_rss_bytes": 59834368,
       "search_levels": null,
       "seed": 100,
       "status": "separated",
@@ -142,27 +106,27 @@
         67,
         101
       ],
-      "wall_seconds": 2.0869442080147564
+      "wall_seconds": 0.24547508294926956
     },
     {
       "backend": [
         "atomic",
-        "count",
-        "count"
+        "shared-multiset",
+        "shared-multiset"
       ],
       "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 0.18109000000000003,
+      "cpu_seconds": 1.047851,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "method": "ilg2",
       "mode": "fixed",
-      "pretimer_peak_rss_bytes": 54116352,
-      "process_peak_rss_bytes": 66764800,
+      "pretimer_peak_rss_bytes": 55459840,
+      "process_peak_rss_bytes": 68370432,
       "search_levels": null,
       "seed": 100,
       "status": "separated",
@@ -171,27 +135,27 @@
         7,
         41
       ],
-      "wall_seconds": 0.18181387498043478
+      "wall_seconds": 1.048610917001497
     },
     {
       "backend": [
         "atomic",
-        "generic-multiset",
-        "generic-multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
-      "baseline_refinement_seconds": 0.007184416987001896,
-      "cpu_seconds": 2.063132,
+      "baseline_refinement_seconds": 0.006436957977712154,
+      "cpu_seconds": 0.26310500000000003,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "method": "fwl3",
       "mode": "search",
-      "pretimer_peak_rss_bytes": 53854208,
-      "process_peak_rss_bytes": 58605568,
+      "pretimer_peak_rss_bytes": 56328192,
+      "process_peak_rss_bytes": 66748416,
       "search_levels": null,
       "seed": 100,
       "status": "separated",
@@ -200,32 +164,32 @@
         67,
         101
       ],
-      "wall_seconds": 2.071290499996394
+      "wall_seconds": 0.2632181670051068
     },
     {
       "backend": [
         "atomic",
-        "count",
-        "count"
+        "shared-multiset",
+        "shared-multiset"
       ],
       "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 0.209268,
+      "cpu_seconds": 1.10621,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "method": "ilg2",
       "mode": "search",
-      "pretimer_peak_rss_bytes": 53952512,
-      "process_peak_rss_bytes": 67469312,
+      "pretimer_peak_rss_bytes": 55951360,
+      "process_peak_rss_bytes": 68698112,
       "search_levels": [
         {
           "comparison": {
             "arity": 2,
-            "backend": "joint-exact-adaptive-fwl",
+            "backend": "joint-exact-shared-multiset-fwl",
             "distinguished": false,
             "exact": true,
             "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
@@ -285,18 +249,18 @@
               },
               {
                 "colors": 9,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 229320,
+                "estimated_pair_workspace_bytes": 1048272,
                 "incoming_colors": 3,
                 "left_histogram": [
                   [
                     0,
-                    26
+                    13
                   ],
                   [
                     1,
-                    13
+                    26
                   ],
                   [
                     2,
@@ -308,11 +272,11 @@
                   ],
                   [
                     4,
-                    260
+                    156
                   ],
                   [
                     5,
-                    260
+                    390
                   ],
                   [
                     6,
@@ -320,28 +284,28 @@
                   ],
                   [
                     7,
-                    390
+                    260
                   ],
                   [
                     8,
-                    156
+                    260
                   ]
                 ],
                 "left_histogram_classes": 9,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
+                "left_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
                 "left_state_count": 1521,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
-                    26
+                    13
                   ],
                   [
                     1,
-                    13
+                    26
                   ],
                   [
                     2,
@@ -353,11 +317,11 @@
                   ],
                   [
                     4,
-                    260
+                    156
                   ],
                   [
                     5,
-                    260
+                    390
                   ],
                   [
                     6,
@@ -365,34 +329,34 @@
                   ],
                   [
                     7,
-                    390
+                    260
                   ],
                   [
                     8,
-                    156
+                    260
                   ]
                 ],
                 "right_histogram_classes": 9,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
+                "right_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
                 "right_state_count": 1521,
                 "round": 1,
-                "unique_signature_bytes": 153
+                "unique_signature_bytes": 2880
               },
               {
                 "colors": 9,
                 "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 10296,
+                "estimated_pair_workspace_bytes": 1048272,
                 "incoming_colors": 9,
                 "left_histogram": [
                   [
                     0,
-                    26
+                    13
                   ],
                   [
                     1,
-                    13
+                    26
                   ],
                   [
                     2,
@@ -404,11 +368,11 @@
                   ],
                   [
                     4,
-                    260
+                    156
                   ],
                   [
                     5,
-                    260
+                    390
                   ],
                   [
                     6,
@@ -416,28 +380,28 @@
                   ],
                   [
                     7,
-                    390
+                    260
                   ],
                   [
                     8,
-                    156
+                    260
                   ]
                 ],
                 "left_histogram_classes": 9,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
+                "left_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
                 "left_state_count": 1521,
-                "pair_kernel": "multiset",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
-                    26
+                    13
                   ],
                   [
                     1,
-                    13
+                    26
                   ],
                   [
                     2,
@@ -449,11 +413,11 @@
                   ],
                   [
                     4,
-                    260
+                    156
                   ],
                   [
                     5,
-                    260
+                    390
                   ],
                   [
                     6,
@@ -461,19 +425,19 @@
                   ],
                   [
                     7,
-                    390
+                    260
                   ],
                   [
                     8,
-                    156
+                    260
                   ]
                 ],
                 "right_histogram_classes": 9,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
+                "right_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
                 "right_state_count": 1521,
                 "round": 2,
-                "unique_signature_bytes": 1476
+                "unique_signature_bytes": 2880
               }
             ],
             "rounds_executed": 2,
@@ -497,7 +461,7 @@
         {
           "comparison": {
             "arity": 2,
-            "backend": "joint-exact-adaptive-fwl",
+            "backend": "joint-exact-shared-multiset-fwl",
             "distinguished": false,
             "exact": true,
             "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
@@ -557,9 +521,9 @@
               },
               {
                 "colors": 5,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 531648,
+                "estimated_pair_workspace_bytes": 1048944,
                 "incoming_colors": 3,
                 "left_histogram": [
                   [
@@ -568,28 +532,28 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    3900
+                    1560
                   ],
                   [
                     4,
-                    1560
+                    3900
                   ]
                 ],
                 "left_histogram_classes": 5,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "1f931a499f6f9e6f971a265de64bd72a",
+                "left_histogram_digest": "895b4feea894d1f610ca669c4a7e7aca",
                 "left_state_count": 6084,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -597,33 +561,33 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    3900
+                    1560
                   ],
                   [
                     4,
-                    1560
+                    3900
                   ]
                 ],
                 "right_histogram_classes": 5,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "1f931a499f6f9e6f971a265de64bd72a",
+                "right_histogram_digest": "895b4feea894d1f610ca669c4a7e7aca",
                 "right_state_count": 6084,
                 "round": 1,
-                "unique_signature_bytes": 85
+                "unique_signature_bytes": 3160
               },
               {
                 "colors": 7,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 1430208,
+                "estimated_pair_workspace_bytes": 1048944,
                 "incoming_colors": 5,
                 "left_histogram": [
                   [
@@ -632,36 +596,36 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    1560
+                    780
                   ],
                   [
                     4,
-                    2340
+                    780
                   ],
                   [
                     5,
-                    780
+                    1560
                   ],
                   [
                     6,
-                    780
+                    2340
                   ]
                 ],
                 "left_histogram_classes": 7,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
+                "left_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
                 "left_state_count": 6084,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -669,41 +633,41 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    1560
+                    780
                   ],
                   [
                     4,
-                    2340
+                    780
                   ],
                   [
                     5,
-                    780
+                    1560
                   ],
                   [
                     6,
-                    780
+                    2340
                   ]
                 ],
                 "right_histogram_classes": 7,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
+                "right_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
                 "right_state_count": 6084,
                 "round": 2,
-                "unique_signature_bytes": 231
+                "unique_signature_bytes": 4424
               },
               {
                 "colors": 7,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 2109120,
+                "estimated_pair_workspace_bytes": 1048944,
                 "incoming_colors": 7,
                 "left_histogram": [
                   [
@@ -712,36 +676,36 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    1560
+                    780
                   ],
                   [
                     4,
-                    2340
+                    780
                   ],
                   [
                     5,
-                    780
+                    1560
                   ],
                   [
                     6,
-                    780
+                    2340
                   ]
                 ],
                 "left_histogram_classes": 7,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
+                "left_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
                 "left_state_count": 6084,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -749,35 +713,35 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    1560
+                    780
                   ],
                   [
                     4,
-                    2340
+                    780
                   ],
                   [
                     5,
-                    780
+                    1560
                   ],
                   [
                     6,
-                    780
+                    2340
                   ]
                 ],
                 "right_histogram_classes": 7,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
+                "right_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
                 "right_state_count": 6084,
                 "round": 3,
-                "unique_signature_bytes": 399
+                "unique_signature_bytes": 4424
               }
             ],
             "rounds_executed": 3,
@@ -801,7 +765,7 @@
         {
           "comparison": {
             "arity": 2,
-            "backend": "joint-exact-adaptive-fwl",
+            "backend": "joint-exact-shared-multiset-fwl",
             "distinguished": true,
             "exact": true,
             "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
@@ -861,9 +825,9 @@
               },
               {
                 "colors": 7,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 3217032,
+                "estimated_pair_workspace_bytes": 1044984,
                 "incoming_colors": 3,
                 "left_histogram": [
                   [
@@ -872,36 +836,36 @@
                   ],
                   [
                     1,
-                    1560
-                  ],
-                  [
-                    2,
                     1716
                   ],
                   [
+                    2,
+                    1560
+                  ],
+                  [
                     3,
-                    60450
+                    1170
                   ],
                   [
                     4,
-                    5460
-                  ],
-                  [
-                    5,
                     3900
                   ],
                   [
+                    5,
+                    5460
+                  ],
+                  [
                     6,
-                    1170
+                    60450
                   ]
                 ],
                 "left_histogram_classes": 7,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "3d90c9ba4ffa8e26642efea1a69c6f23",
+                "left_histogram_digest": "f139301a71357be9d89f46b1858d0e04",
                 "left_state_count": 74529,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -909,41 +873,41 @@
                   ],
                   [
                     1,
-                    1560
-                  ],
-                  [
-                    2,
                     1716
                   ],
                   [
+                    2,
+                    1560
+                  ],
+                  [
                     3,
-                    60450
+                    1170
                   ],
                   [
                     4,
-                    5460
-                  ],
-                  [
-                    5,
                     3900
                   ],
                   [
+                    5,
+                    5460
+                  ],
+                  [
                     6,
-                    1170
+                    60450
                   ]
                 ],
                 "right_histogram_classes": 7,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "3d90c9ba4ffa8e26642efea1a69c6f23",
+                "right_histogram_digest": "f139301a71357be9d89f46b1858d0e04",
                 "right_state_count": 74529,
                 "round": 1,
-                "unique_signature_bytes": 182
+                "unique_signature_bytes": 15344
               },
               {
                 "colors": 41,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": true,
-                "estimated_pair_workspace_bytes": 7017192,
+                "estimated_pair_workspace_bytes": 1044984,
                 "incoming_colors": 7,
                 "left_histogram": [
                   [
@@ -956,39 +920,39 @@
                   ],
                   [
                     2,
-                    780
-                  ],
-                  [
-                    3,
-                    780
-                  ],
-                  [
-                    4,
                     1560
                   ],
                   [
-                    5,
+                    3,
                     156
                   ],
                   [
-                    6,
+                    4,
                     780
+                  ],
+                  [
+                    5,
+                    780
+                  ],
+                  [
+                    6,
+                    1170
                   ],
                   [
                     7,
-                    2340
+                    1560
                   ],
                   [
                     8,
-                    4680
+                    390
                   ],
                   [
                     9,
-                    780
+                    390
                   ],
                   [
                     10,
-                    4680
+                    1560
                   ],
                   [
                     11,
@@ -996,15 +960,15 @@
                   ],
                   [
                     12,
-                    780
-                  ],
-                  [
-                    13,
                     2340
                   ],
                   [
+                    13,
+                    1560
+                  ],
+                  [
                     14,
-                    4680
+                    780
                   ],
                   [
                     15,
@@ -1012,27 +976,27 @@
                   ],
                   [
                     16,
-                    858
+                    780
                   ],
                   [
                     17,
-                    5928
+                    4680
                   ],
                   [
                     18,
-                    7488
+                    2340
                   ],
                   [
                     19,
-                    1248
+                    780
                   ],
                   [
                     20,
-                    78
+                    780
                   ],
                   [
                     21,
-                    2340
+                    4680
                   ],
                   [
                     22,
@@ -1044,7 +1008,7 @@
                   ],
                   [
                     24,
-                    780
+                    1560
                   ],
                   [
                     25,
@@ -1052,23 +1016,23 @@
                   ],
                   [
                     26,
-                    1560
+                    78
                   ],
                   [
                     27,
-                    780
+                    1248
                   ],
                   [
                     28,
-                    780
+                    7488
                   ],
                   [
                     29,
-                    2340
+                    5928
                   ],
                   [
                     30,
-                    2340
+                    858
                   ],
                   [
                     31,
@@ -1076,15 +1040,15 @@
                   ],
                   [
                     32,
-                    390
-                  ],
-                  [
-                    33,
                     2340
                   ],
                   [
+                    33,
+                    780
+                  ],
+                  [
                     34,
-                    1560
+                    780
                   ],
                   [
                     35,
@@ -1092,7 +1056,7 @@
                   ],
                   [
                     36,
-                    1560
+                    4680
                   ],
                   [
                     37,
@@ -1100,24 +1064,24 @@
                   ],
                   [
                     38,
-                    390
+                    2340
                   ],
                   [
                     39,
-                    1560
+                    2340
                   ],
                   [
                     40,
-                    1170
+                    2340
                   ]
                 ],
                 "left_histogram_classes": 41,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "b5510afa010718607c70706655b6b5d5",
+                "left_histogram_digest": "90353295546a93a0da379b19008035b9",
                 "left_state_count": 74529,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -1129,39 +1093,39 @@
                   ],
                   [
                     2,
-                    780
-                  ],
-                  [
-                    3,
-                    780
-                  ],
-                  [
-                    4,
                     1560
                   ],
                   [
-                    5,
+                    3,
                     156
                   ],
                   [
-                    6,
+                    4,
                     780
+                  ],
+                  [
+                    5,
+                    780
+                  ],
+                  [
+                    6,
+                    1170
                   ],
                   [
                     7,
-                    2340
+                    1560
                   ],
                   [
                     8,
-                    4680
+                    390
                   ],
                   [
                     9,
-                    780
+                    390
                   ],
                   [
                     10,
-                    4680
+                    1560
                   ],
                   [
                     11,
@@ -1169,15 +1133,15 @@
                   ],
                   [
                     12,
-                    780
-                  ],
-                  [
-                    13,
                     2340
                   ],
                   [
+                    13,
+                    1560
+                  ],
+                  [
                     14,
-                    4680
+                    780
                   ],
                   [
                     15,
@@ -1185,27 +1149,27 @@
                   ],
                   [
                     16,
-                    828
+                    780
                   ],
                   [
                     17,
-                    6048
+                    4680
                   ],
                   [
                     18,
-                    7308
+                    2340
                   ],
                   [
                     19,
-                    1368
+                    780
                   ],
                   [
                     20,
-                    48
+                    780
                   ],
                   [
                     21,
-                    2340
+                    4680
                   ],
                   [
                     22,
@@ -1217,7 +1181,7 @@
                   ],
                   [
                     24,
-                    780
+                    1560
                   ],
                   [
                     25,
@@ -1225,23 +1189,23 @@
                   ],
                   [
                     26,
-                    1560
+                    48
                   ],
                   [
                     27,
-                    780
+                    1368
                   ],
                   [
                     28,
-                    780
+                    7308
                   ],
                   [
                     29,
-                    2340
+                    6048
                   ],
                   [
                     30,
-                    2340
+                    828
                   ],
                   [
                     31,
@@ -1249,15 +1213,15 @@
                   ],
                   [
                     32,
-                    390
-                  ],
-                  [
-                    33,
                     2340
                   ],
                   [
+                    33,
+                    780
+                  ],
+                  [
                     34,
-                    1560
+                    780
                   ],
                   [
                     35,
@@ -1265,7 +1229,7 @@
                   ],
                   [
                     36,
-                    1560
+                    4680
                   ],
                   [
                     37,
@@ -1273,23 +1237,23 @@
                   ],
                   [
                     38,
-                    390
+                    2340
                   ],
                   [
                     39,
-                    1560
+                    2340
                   ],
                   [
                     40,
-                    1170
+                    2340
                   ]
                 ],
                 "right_histogram_classes": 41,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "db6dce6cd2a4304628a7dc03c7a9c74f",
+                "right_histogram_digest": "309bac4d4692861d23c8730e8ceaa98f",
                 "right_state_count": 74529,
                 "round": 2,
-                "unique_signature_bytes": 4346
+                "unique_signature_bytes": 89872
               }
             ],
             "rounds_executed": 2,
@@ -1318,56 +1282,27 @@
         7,
         41
       ],
-      "wall_seconds": 0.210874792013783
+      "wall_seconds": 1.1066487909993157
     },
     {
       "backend": [
         "atomic",
-        "multiset",
-        "multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
       "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 0.5323680000000001,
+      "cpu_seconds": 1.038412,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "ilg2_multiset",
-      "mode": "fixed",
-      "pretimer_peak_rss_bytes": 53968896,
-      "process_peak_rss_bytes": 59588608,
-      "search_levels": null,
-      "seed": 100,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        7,
-        41
-      ],
-      "wall_seconds": 0.534343707957305
-    },
-    {
-      "backend": [
-        "atomic",
-        "count",
-        "count"
-      ],
-      "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 0.179915,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "method": "ilg2",
       "mode": "fixed",
-      "pretimer_peak_rss_bytes": 54116352,
-      "process_peak_rss_bytes": 66666496,
+      "pretimer_peak_rss_bytes": 54706176,
+      "process_peak_rss_bytes": 68370432,
       "search_levels": null,
       "seed": 101,
       "status": "separated",
@@ -1376,27 +1311,27 @@
         7,
         41
       ],
-      "wall_seconds": 0.18050587497418746
+      "wall_seconds": 1.0385979170096107
     },
     {
       "backend": [
         "atomic",
-        "generic-multiset",
-        "generic-multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
-      "baseline_refinement_seconds": 0.0070350830210372806,
-      "cpu_seconds": 2.051411,
+      "baseline_refinement_seconds": 0.006169791042339057,
+      "cpu_seconds": 0.251702,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "method": "fwl3",
       "mode": "search",
-      "pretimer_peak_rss_bytes": 54050816,
-      "process_peak_rss_bytes": 58867712,
+      "pretimer_peak_rss_bytes": 54706176,
+      "process_peak_rss_bytes": 60506112,
       "search_levels": null,
       "seed": 101,
       "status": "separated",
@@ -1405,32 +1340,32 @@
         67,
         101
       ],
-      "wall_seconds": 2.058723333000671
+      "wall_seconds": 0.2517088330350816
     },
     {
       "backend": [
         "atomic",
-        "count",
-        "count"
+        "shared-multiset",
+        "shared-multiset"
       ],
       "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 0.20505199999999998,
+      "cpu_seconds": 1.103621,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "method": "ilg2",
       "mode": "search",
-      "pretimer_peak_rss_bytes": 54099968,
-      "process_peak_rss_bytes": 67174400,
+      "pretimer_peak_rss_bytes": 54722560,
+      "process_peak_rss_bytes": 65126400,
       "search_levels": [
         {
           "comparison": {
             "arity": 2,
-            "backend": "joint-exact-adaptive-fwl",
+            "backend": "joint-exact-shared-multiset-fwl",
             "distinguished": false,
             "exact": true,
             "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
@@ -1490,18 +1425,18 @@
               },
               {
                 "colors": 9,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 229320,
+                "estimated_pair_workspace_bytes": 1048272,
                 "incoming_colors": 3,
                 "left_histogram": [
                   [
                     0,
-                    26
+                    13
                   ],
                   [
                     1,
-                    13
+                    26
                   ],
                   [
                     2,
@@ -1513,11 +1448,11 @@
                   ],
                   [
                     4,
-                    260
+                    156
                   ],
                   [
                     5,
-                    260
+                    390
                   ],
                   [
                     6,
@@ -1525,28 +1460,28 @@
                   ],
                   [
                     7,
-                    390
+                    260
                   ],
                   [
                     8,
-                    156
+                    260
                   ]
                 ],
                 "left_histogram_classes": 9,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
+                "left_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
                 "left_state_count": 1521,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
-                    26
+                    13
                   ],
                   [
                     1,
-                    13
+                    26
                   ],
                   [
                     2,
@@ -1558,11 +1493,11 @@
                   ],
                   [
                     4,
-                    260
+                    156
                   ],
                   [
                     5,
-                    260
+                    390
                   ],
                   [
                     6,
@@ -1570,34 +1505,34 @@
                   ],
                   [
                     7,
-                    390
+                    260
                   ],
                   [
                     8,
-                    156
+                    260
                   ]
                 ],
                 "right_histogram_classes": 9,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
+                "right_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
                 "right_state_count": 1521,
                 "round": 1,
-                "unique_signature_bytes": 153
+                "unique_signature_bytes": 2880
               },
               {
                 "colors": 9,
                 "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 10296,
+                "estimated_pair_workspace_bytes": 1048272,
                 "incoming_colors": 9,
                 "left_histogram": [
                   [
                     0,
-                    26
+                    13
                   ],
                   [
                     1,
-                    13
+                    26
                   ],
                   [
                     2,
@@ -1609,11 +1544,11 @@
                   ],
                   [
                     4,
-                    260
+                    156
                   ],
                   [
                     5,
-                    260
+                    390
                   ],
                   [
                     6,
@@ -1621,28 +1556,28 @@
                   ],
                   [
                     7,
-                    390
+                    260
                   ],
                   [
                     8,
-                    156
+                    260
                   ]
                 ],
                 "left_histogram_classes": 9,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
+                "left_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
                 "left_state_count": 1521,
-                "pair_kernel": "multiset",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
-                    26
+                    13
                   ],
                   [
                     1,
-                    13
+                    26
                   ],
                   [
                     2,
@@ -1654,11 +1589,11 @@
                   ],
                   [
                     4,
-                    260
+                    156
                   ],
                   [
                     5,
-                    260
+                    390
                   ],
                   [
                     6,
@@ -1666,19 +1601,19 @@
                   ],
                   [
                     7,
-                    390
+                    260
                   ],
                   [
                     8,
-                    156
+                    260
                   ]
                 ],
                 "right_histogram_classes": 9,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
+                "right_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
                 "right_state_count": 1521,
                 "round": 2,
-                "unique_signature_bytes": 1476
+                "unique_signature_bytes": 2880
               }
             ],
             "rounds_executed": 2,
@@ -1702,7 +1637,7 @@
         {
           "comparison": {
             "arity": 2,
-            "backend": "joint-exact-adaptive-fwl",
+            "backend": "joint-exact-shared-multiset-fwl",
             "distinguished": false,
             "exact": true,
             "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
@@ -1762,9 +1697,9 @@
               },
               {
                 "colors": 5,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 531648,
+                "estimated_pair_workspace_bytes": 1048944,
                 "incoming_colors": 3,
                 "left_histogram": [
                   [
@@ -1773,28 +1708,28 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    3900
+                    1560
                   ],
                   [
                     4,
-                    1560
+                    3900
                   ]
                 ],
                 "left_histogram_classes": 5,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "1f931a499f6f9e6f971a265de64bd72a",
+                "left_histogram_digest": "895b4feea894d1f610ca669c4a7e7aca",
                 "left_state_count": 6084,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -1802,33 +1737,33 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    3900
+                    1560
                   ],
                   [
                     4,
-                    1560
+                    3900
                   ]
                 ],
                 "right_histogram_classes": 5,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "1f931a499f6f9e6f971a265de64bd72a",
+                "right_histogram_digest": "895b4feea894d1f610ca669c4a7e7aca",
                 "right_state_count": 6084,
                 "round": 1,
-                "unique_signature_bytes": 85
+                "unique_signature_bytes": 3160
               },
               {
                 "colors": 7,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 1430208,
+                "estimated_pair_workspace_bytes": 1048944,
                 "incoming_colors": 5,
                 "left_histogram": [
                   [
@@ -1837,36 +1772,36 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    1560
+                    780
                   ],
                   [
                     4,
-                    2340
+                    780
                   ],
                   [
                     5,
-                    780
+                    1560
                   ],
                   [
                     6,
-                    780
+                    2340
                   ]
                 ],
                 "left_histogram_classes": 7,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
+                "left_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
                 "left_state_count": 6084,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -1874,41 +1809,41 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    1560
+                    780
                   ],
                   [
                     4,
-                    2340
+                    780
                   ],
                   [
                     5,
-                    780
+                    1560
                   ],
                   [
                     6,
-                    780
+                    2340
                   ]
                 ],
                 "right_histogram_classes": 7,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
+                "right_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
                 "right_state_count": 6084,
                 "round": 2,
-                "unique_signature_bytes": 231
+                "unique_signature_bytes": 4424
               },
               {
                 "colors": 7,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 2109120,
+                "estimated_pair_workspace_bytes": 1048944,
                 "incoming_colors": 7,
                 "left_histogram": [
                   [
@@ -1917,36 +1852,36 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    1560
+                    780
                   ],
                   [
                     4,
-                    2340
+                    780
                   ],
                   [
                     5,
-                    780
+                    1560
                   ],
                   [
                     6,
-                    780
+                    2340
                   ]
                 ],
                 "left_histogram_classes": 7,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
+                "left_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
                 "left_state_count": 6084,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -1954,35 +1889,35 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    1560
+                    780
                   ],
                   [
                     4,
-                    2340
+                    780
                   ],
                   [
                     5,
-                    780
+                    1560
                   ],
                   [
                     6,
-                    780
+                    2340
                   ]
                 ],
                 "right_histogram_classes": 7,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
+                "right_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
                 "right_state_count": 6084,
                 "round": 3,
-                "unique_signature_bytes": 399
+                "unique_signature_bytes": 4424
               }
             ],
             "rounds_executed": 3,
@@ -2006,7 +1941,7 @@
         {
           "comparison": {
             "arity": 2,
-            "backend": "joint-exact-adaptive-fwl",
+            "backend": "joint-exact-shared-multiset-fwl",
             "distinguished": true,
             "exact": true,
             "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
@@ -2066,9 +2001,9 @@
               },
               {
                 "colors": 7,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 3217032,
+                "estimated_pair_workspace_bytes": 1044984,
                 "incoming_colors": 3,
                 "left_histogram": [
                   [
@@ -2077,36 +2012,36 @@
                   ],
                   [
                     1,
-                    1560
-                  ],
-                  [
-                    2,
                     1716
                   ],
                   [
+                    2,
+                    1560
+                  ],
+                  [
                     3,
-                    60450
+                    1170
                   ],
                   [
                     4,
-                    5460
-                  ],
-                  [
-                    5,
                     3900
                   ],
                   [
+                    5,
+                    5460
+                  ],
+                  [
                     6,
-                    1170
+                    60450
                   ]
                 ],
                 "left_histogram_classes": 7,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "3d90c9ba4ffa8e26642efea1a69c6f23",
+                "left_histogram_digest": "f139301a71357be9d89f46b1858d0e04",
                 "left_state_count": 74529,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -2114,41 +2049,41 @@
                   ],
                   [
                     1,
-                    1560
-                  ],
-                  [
-                    2,
                     1716
                   ],
                   [
+                    2,
+                    1560
+                  ],
+                  [
                     3,
-                    60450
+                    1170
                   ],
                   [
                     4,
-                    5460
-                  ],
-                  [
-                    5,
                     3900
                   ],
                   [
+                    5,
+                    5460
+                  ],
+                  [
                     6,
-                    1170
+                    60450
                   ]
                 ],
                 "right_histogram_classes": 7,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "3d90c9ba4ffa8e26642efea1a69c6f23",
+                "right_histogram_digest": "f139301a71357be9d89f46b1858d0e04",
                 "right_state_count": 74529,
                 "round": 1,
-                "unique_signature_bytes": 182
+                "unique_signature_bytes": 15344
               },
               {
                 "colors": 41,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": true,
-                "estimated_pair_workspace_bytes": 7017192,
+                "estimated_pair_workspace_bytes": 1044984,
                 "incoming_colors": 7,
                 "left_histogram": [
                   [
@@ -2161,39 +2096,39 @@
                   ],
                   [
                     2,
-                    780
-                  ],
-                  [
-                    3,
-                    780
-                  ],
-                  [
-                    4,
                     1560
                   ],
                   [
-                    5,
+                    3,
                     156
                   ],
                   [
-                    6,
+                    4,
                     780
+                  ],
+                  [
+                    5,
+                    780
+                  ],
+                  [
+                    6,
+                    1170
                   ],
                   [
                     7,
-                    2340
+                    1560
                   ],
                   [
                     8,
-                    4680
+                    390
                   ],
                   [
                     9,
-                    780
+                    390
                   ],
                   [
                     10,
-                    4680
+                    1560
                   ],
                   [
                     11,
@@ -2201,15 +2136,15 @@
                   ],
                   [
                     12,
-                    780
-                  ],
-                  [
-                    13,
                     2340
                   ],
                   [
+                    13,
+                    1560
+                  ],
+                  [
                     14,
-                    4680
+                    780
                   ],
                   [
                     15,
@@ -2217,27 +2152,27 @@
                   ],
                   [
                     16,
-                    858
+                    780
                   ],
                   [
                     17,
-                    5928
+                    4680
                   ],
                   [
                     18,
-                    7488
+                    2340
                   ],
                   [
                     19,
-                    1248
+                    780
                   ],
                   [
                     20,
-                    78
+                    780
                   ],
                   [
                     21,
-                    2340
+                    4680
                   ],
                   [
                     22,
@@ -2249,7 +2184,7 @@
                   ],
                   [
                     24,
-                    780
+                    1560
                   ],
                   [
                     25,
@@ -2257,23 +2192,23 @@
                   ],
                   [
                     26,
-                    1560
+                    78
                   ],
                   [
                     27,
-                    780
+                    1248
                   ],
                   [
                     28,
-                    780
+                    7488
                   ],
                   [
                     29,
-                    2340
+                    5928
                   ],
                   [
                     30,
-                    2340
+                    858
                   ],
                   [
                     31,
@@ -2281,15 +2216,15 @@
                   ],
                   [
                     32,
-                    390
-                  ],
-                  [
-                    33,
                     2340
                   ],
                   [
+                    33,
+                    780
+                  ],
+                  [
                     34,
-                    1560
+                    780
                   ],
                   [
                     35,
@@ -2297,7 +2232,7 @@
                   ],
                   [
                     36,
-                    1560
+                    4680
                   ],
                   [
                     37,
@@ -2305,24 +2240,24 @@
                   ],
                   [
                     38,
-                    390
+                    2340
                   ],
                   [
                     39,
-                    1560
+                    2340
                   ],
                   [
                     40,
-                    1170
+                    2340
                   ]
                 ],
                 "left_histogram_classes": 41,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "b5510afa010718607c70706655b6b5d5",
+                "left_histogram_digest": "90353295546a93a0da379b19008035b9",
                 "left_state_count": 74529,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -2334,39 +2269,39 @@
                   ],
                   [
                     2,
-                    780
-                  ],
-                  [
-                    3,
-                    780
-                  ],
-                  [
-                    4,
                     1560
                   ],
                   [
-                    5,
+                    3,
                     156
                   ],
                   [
-                    6,
+                    4,
                     780
+                  ],
+                  [
+                    5,
+                    780
+                  ],
+                  [
+                    6,
+                    1170
                   ],
                   [
                     7,
-                    2340
+                    1560
                   ],
                   [
                     8,
-                    4680
+                    390
                   ],
                   [
                     9,
-                    780
+                    390
                   ],
                   [
                     10,
-                    4680
+                    1560
                   ],
                   [
                     11,
@@ -2374,15 +2309,15 @@
                   ],
                   [
                     12,
-                    780
-                  ],
-                  [
-                    13,
                     2340
                   ],
                   [
+                    13,
+                    1560
+                  ],
+                  [
                     14,
-                    4680
+                    780
                   ],
                   [
                     15,
@@ -2390,27 +2325,27 @@
                   ],
                   [
                     16,
-                    828
+                    780
                   ],
                   [
                     17,
-                    6048
+                    4680
                   ],
                   [
                     18,
-                    7308
+                    2340
                   ],
                   [
                     19,
-                    1368
+                    780
                   ],
                   [
                     20,
-                    48
+                    780
                   ],
                   [
                     21,
-                    2340
+                    4680
                   ],
                   [
                     22,
@@ -2422,7 +2357,7 @@
                   ],
                   [
                     24,
-                    780
+                    1560
                   ],
                   [
                     25,
@@ -2430,23 +2365,23 @@
                   ],
                   [
                     26,
-                    1560
+                    48
                   ],
                   [
                     27,
-                    780
+                    1368
                   ],
                   [
                     28,
-                    780
+                    7308
                   ],
                   [
                     29,
-                    2340
+                    6048
                   ],
                   [
                     30,
-                    2340
+                    828
                   ],
                   [
                     31,
@@ -2454,15 +2389,15 @@
                   ],
                   [
                     32,
-                    390
-                  ],
-                  [
-                    33,
                     2340
                   ],
                   [
+                    33,
+                    780
+                  ],
+                  [
                     34,
-                    1560
+                    780
                   ],
                   [
                     35,
@@ -2470,7 +2405,7 @@
                   ],
                   [
                     36,
-                    1560
+                    4680
                   ],
                   [
                     37,
@@ -2478,23 +2413,23 @@
                   ],
                   [
                     38,
-                    390
+                    2340
                   ],
                   [
                     39,
-                    1560
+                    2340
                   ],
                   [
                     40,
-                    1170
+                    2340
                   ]
                 ],
                 "right_histogram_classes": 41,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "db6dce6cd2a4304628a7dc03c7a9c74f",
+                "right_histogram_digest": "309bac4d4692861d23c8730e8ceaa98f",
                 "right_state_count": 74529,
                 "round": 2,
-                "unique_signature_bytes": 4346
+                "unique_signature_bytes": 89872
               }
             ],
             "rounds_executed": 2,
@@ -2523,85 +2458,1232 @@
         7,
         41
       ],
-      "wall_seconds": 0.20579304097918794
+      "wall_seconds": 1.103675666032359
     },
     {
       "backend": [
         "atomic",
-        "multiset",
-        "multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
       "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 0.527887,
+      "cpu_seconds": 0.24658,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
-      "method": "ilg2_multiset",
+      "method": "fwl3",
       "mode": "fixed",
-      "pretimer_peak_rss_bytes": 54132736,
+      "pretimer_peak_rss_bytes": 54706176,
+      "process_peak_rss_bytes": 60178432,
+      "search_levels": null,
+      "seed": 101,
+      "status": "separated",
+      "terminal_color_trace": [
+        14,
+        67,
+        101
+      ],
+      "wall_seconds": 0.24658395803999156
+    },
+    {
+      "backend": [
+        "atomic",
+        "shared-multiset",
+        "shared-multiset"
+      ],
+      "baseline_refinement_seconds": 0.006118666031397879,
+      "cpu_seconds": 0.252529,
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.5.0",
+        "python": "3.12.4"
+      },
+      "first_separating_round": 2,
+      "isomorphic_control": false,
+      "method": "fwl3",
+      "mode": "search",
+      "pretimer_peak_rss_bytes": 56016896,
+      "process_peak_rss_bytes": 64028672,
+      "search_levels": null,
+      "seed": 102,
+      "status": "separated",
+      "terminal_color_trace": [
+        14,
+        67,
+        101
+      ],
+      "wall_seconds": 0.2526635410031304
+    },
+    {
+      "backend": [
+        "atomic",
+        "shared-multiset",
+        "shared-multiset"
+      ],
+      "baseline_refinement_seconds": 0.0,
+      "cpu_seconds": 1.1313710000000001,
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.5.0",
+        "python": "3.12.4"
+      },
+      "first_separating_round": 2,
+      "isomorphic_control": false,
+      "method": "ilg2",
+      "mode": "search",
+      "pretimer_peak_rss_bytes": 55246848,
+      "process_peak_rss_bytes": 66682880,
+      "search_levels": [
+        {
+          "comparison": {
+            "arity": 2,
+            "backend": "joint-exact-shared-multiset-fwl",
+            "distinguished": false,
+            "exact": true,
+            "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
+            "first_separating_round": null,
+            "left_order": 39,
+            "paper_k": 3,
+            "recorded_signatures_complete": true,
+            "right_order": 39,
+            "round_trace": [
+              {
+                "colors": 3,
+                "count_accumulator": null,
+                "distinguished": false,
+                "estimated_pair_workspace_bytes": 0,
+                "incoming_colors": null,
+                "left_histogram": [
+                  [
+                    0,
+                    39
+                  ],
+                  [
+                    1,
+                    156
+                  ],
+                  [
+                    2,
+                    1326
+                  ]
+                ],
+                "left_histogram_classes": 3,
+                "left_histogram_complete": true,
+                "left_histogram_digest": "dbc922c234f69ff01a10fc9645d5d2fc",
+                "left_state_count": 1521,
+                "pair_kernel": "atomic",
+                "pair_route_reason": "atomic",
+                "pair_row_chunk_size": null,
+                "right_histogram": [
+                  [
+                    0,
+                    39
+                  ],
+                  [
+                    1,
+                    156
+                  ],
+                  [
+                    2,
+                    1326
+                  ]
+                ],
+                "right_histogram_classes": 3,
+                "right_histogram_complete": true,
+                "right_histogram_digest": "dbc922c234f69ff01a10fc9645d5d2fc",
+                "right_state_count": 1521,
+                "round": 0,
+                "unique_signature_bytes": 0
+              },
+              {
+                "colors": 9,
+                "count_accumulator": null,
+                "distinguished": false,
+                "estimated_pair_workspace_bytes": 1048272,
+                "incoming_colors": 3,
+                "left_histogram": [
+                  [
+                    0,
+                    13
+                  ],
+                  [
+                    1,
+                    26
+                  ],
+                  [
+                    2,
+                    78
+                  ],
+                  [
+                    3,
+                    78
+                  ],
+                  [
+                    4,
+                    156
+                  ],
+                  [
+                    5,
+                    390
+                  ],
+                  [
+                    6,
+                    260
+                  ],
+                  [
+                    7,
+                    260
+                  ],
+                  [
+                    8,
+                    260
+                  ]
+                ],
+                "left_histogram_classes": 9,
+                "left_histogram_complete": true,
+                "left_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
+                "left_state_count": 1521,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
+                "right_histogram": [
+                  [
+                    0,
+                    13
+                  ],
+                  [
+                    1,
+                    26
+                  ],
+                  [
+                    2,
+                    78
+                  ],
+                  [
+                    3,
+                    78
+                  ],
+                  [
+                    4,
+                    156
+                  ],
+                  [
+                    5,
+                    390
+                  ],
+                  [
+                    6,
+                    260
+                  ],
+                  [
+                    7,
+                    260
+                  ],
+                  [
+                    8,
+                    260
+                  ]
+                ],
+                "right_histogram_classes": 9,
+                "right_histogram_complete": true,
+                "right_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
+                "right_state_count": 1521,
+                "round": 1,
+                "unique_signature_bytes": 2880
+              },
+              {
+                "colors": 9,
+                "count_accumulator": null,
+                "distinguished": false,
+                "estimated_pair_workspace_bytes": 1048272,
+                "incoming_colors": 9,
+                "left_histogram": [
+                  [
+                    0,
+                    13
+                  ],
+                  [
+                    1,
+                    26
+                  ],
+                  [
+                    2,
+                    78
+                  ],
+                  [
+                    3,
+                    78
+                  ],
+                  [
+                    4,
+                    156
+                  ],
+                  [
+                    5,
+                    390
+                  ],
+                  [
+                    6,
+                    260
+                  ],
+                  [
+                    7,
+                    260
+                  ],
+                  [
+                    8,
+                    260
+                  ]
+                ],
+                "left_histogram_classes": 9,
+                "left_histogram_complete": true,
+                "left_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
+                "left_state_count": 1521,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
+                "right_histogram": [
+                  [
+                    0,
+                    13
+                  ],
+                  [
+                    1,
+                    26
+                  ],
+                  [
+                    2,
+                    78
+                  ],
+                  [
+                    3,
+                    78
+                  ],
+                  [
+                    4,
+                    156
+                  ],
+                  [
+                    5,
+                    390
+                  ],
+                  [
+                    6,
+                    260
+                  ],
+                  [
+                    7,
+                    260
+                  ],
+                  [
+                    8,
+                    260
+                  ]
+                ],
+                "right_histogram_classes": 9,
+                "right_histogram_complete": true,
+                "right_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
+                "right_state_count": 1521,
+                "round": 2,
+                "unique_signature_bytes": 2880
+              }
+            ],
+            "rounds_executed": 2,
+            "stable": true,
+            "stop_reason": "stable"
+          },
+          "depth": 0,
+          "left_stats": {
+            "depth": 0,
+            "edges": 78,
+            "max_degree": 6,
+            "vertices": 39
+          },
+          "right_stats": {
+            "depth": 0,
+            "edges": 78,
+            "max_degree": 6,
+            "vertices": 39
+          }
+        },
+        {
+          "comparison": {
+            "arity": 2,
+            "backend": "joint-exact-shared-multiset-fwl",
+            "distinguished": false,
+            "exact": true,
+            "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
+            "first_separating_round": null,
+            "left_order": 78,
+            "paper_k": 3,
+            "recorded_signatures_complete": true,
+            "right_order": 78,
+            "round_trace": [
+              {
+                "colors": 3,
+                "count_accumulator": null,
+                "distinguished": false,
+                "estimated_pair_workspace_bytes": 0,
+                "incoming_colors": null,
+                "left_histogram": [
+                  [
+                    0,
+                    78
+                  ],
+                  [
+                    1,
+                    546
+                  ],
+                  [
+                    2,
+                    5460
+                  ]
+                ],
+                "left_histogram_classes": 3,
+                "left_histogram_complete": true,
+                "left_histogram_digest": "6fe1e2891ce606ee39270ffd7fb48856",
+                "left_state_count": 6084,
+                "pair_kernel": "atomic",
+                "pair_route_reason": "atomic",
+                "pair_row_chunk_size": null,
+                "right_histogram": [
+                  [
+                    0,
+                    78
+                  ],
+                  [
+                    1,
+                    546
+                  ],
+                  [
+                    2,
+                    5460
+                  ]
+                ],
+                "right_histogram_classes": 3,
+                "right_histogram_complete": true,
+                "right_histogram_digest": "6fe1e2891ce606ee39270ffd7fb48856",
+                "right_state_count": 6084,
+                "round": 0,
+                "unique_signature_bytes": 0
+              },
+              {
+                "colors": 5,
+                "count_accumulator": null,
+                "distinguished": false,
+                "estimated_pair_workspace_bytes": 1048944,
+                "incoming_colors": 3,
+                "left_histogram": [
+                  [
+                    0,
+                    78
+                  ],
+                  [
+                    1,
+                    390
+                  ],
+                  [
+                    2,
+                    156
+                  ],
+                  [
+                    3,
+                    1560
+                  ],
+                  [
+                    4,
+                    3900
+                  ]
+                ],
+                "left_histogram_classes": 5,
+                "left_histogram_complete": true,
+                "left_histogram_digest": "895b4feea894d1f610ca669c4a7e7aca",
+                "left_state_count": 6084,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
+                "right_histogram": [
+                  [
+                    0,
+                    78
+                  ],
+                  [
+                    1,
+                    390
+                  ],
+                  [
+                    2,
+                    156
+                  ],
+                  [
+                    3,
+                    1560
+                  ],
+                  [
+                    4,
+                    3900
+                  ]
+                ],
+                "right_histogram_classes": 5,
+                "right_histogram_complete": true,
+                "right_histogram_digest": "895b4feea894d1f610ca669c4a7e7aca",
+                "right_state_count": 6084,
+                "round": 1,
+                "unique_signature_bytes": 3160
+              },
+              {
+                "colors": 7,
+                "count_accumulator": null,
+                "distinguished": false,
+                "estimated_pair_workspace_bytes": 1048944,
+                "incoming_colors": 5,
+                "left_histogram": [
+                  [
+                    0,
+                    78
+                  ],
+                  [
+                    1,
+                    390
+                  ],
+                  [
+                    2,
+                    156
+                  ],
+                  [
+                    3,
+                    780
+                  ],
+                  [
+                    4,
+                    780
+                  ],
+                  [
+                    5,
+                    1560
+                  ],
+                  [
+                    6,
+                    2340
+                  ]
+                ],
+                "left_histogram_classes": 7,
+                "left_histogram_complete": true,
+                "left_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
+                "left_state_count": 6084,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
+                "right_histogram": [
+                  [
+                    0,
+                    78
+                  ],
+                  [
+                    1,
+                    390
+                  ],
+                  [
+                    2,
+                    156
+                  ],
+                  [
+                    3,
+                    780
+                  ],
+                  [
+                    4,
+                    780
+                  ],
+                  [
+                    5,
+                    1560
+                  ],
+                  [
+                    6,
+                    2340
+                  ]
+                ],
+                "right_histogram_classes": 7,
+                "right_histogram_complete": true,
+                "right_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
+                "right_state_count": 6084,
+                "round": 2,
+                "unique_signature_bytes": 4424
+              },
+              {
+                "colors": 7,
+                "count_accumulator": null,
+                "distinguished": false,
+                "estimated_pair_workspace_bytes": 1048944,
+                "incoming_colors": 7,
+                "left_histogram": [
+                  [
+                    0,
+                    78
+                  ],
+                  [
+                    1,
+                    390
+                  ],
+                  [
+                    2,
+                    156
+                  ],
+                  [
+                    3,
+                    780
+                  ],
+                  [
+                    4,
+                    780
+                  ],
+                  [
+                    5,
+                    1560
+                  ],
+                  [
+                    6,
+                    2340
+                  ]
+                ],
+                "left_histogram_classes": 7,
+                "left_histogram_complete": true,
+                "left_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
+                "left_state_count": 6084,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
+                "right_histogram": [
+                  [
+                    0,
+                    78
+                  ],
+                  [
+                    1,
+                    390
+                  ],
+                  [
+                    2,
+                    156
+                  ],
+                  [
+                    3,
+                    780
+                  ],
+                  [
+                    4,
+                    780
+                  ],
+                  [
+                    5,
+                    1560
+                  ],
+                  [
+                    6,
+                    2340
+                  ]
+                ],
+                "right_histogram_classes": 7,
+                "right_histogram_complete": true,
+                "right_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
+                "right_state_count": 6084,
+                "round": 3,
+                "unique_signature_bytes": 4424
+              }
+            ],
+            "rounds_executed": 3,
+            "stable": true,
+            "stop_reason": "stable"
+          },
+          "depth": 1,
+          "left_stats": {
+            "depth": 1,
+            "edges": 273,
+            "max_degree": 7,
+            "vertices": 78
+          },
+          "right_stats": {
+            "depth": 1,
+            "edges": 273,
+            "max_degree": 7,
+            "vertices": 78
+          }
+        },
+        {
+          "comparison": {
+            "arity": 2,
+            "backend": "joint-exact-shared-multiset-fwl",
+            "distinguished": true,
+            "exact": true,
+            "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
+            "first_separating_round": 2,
+            "left_order": 273,
+            "paper_k": 3,
+            "recorded_signatures_complete": true,
+            "right_order": 273,
+            "round_trace": [
+              {
+                "colors": 3,
+                "count_accumulator": null,
+                "distinguished": false,
+                "estimated_pair_workspace_bytes": 0,
+                "incoming_colors": null,
+                "left_histogram": [
+                  [
+                    0,
+                    273
+                  ],
+                  [
+                    1,
+                    3276
+                  ],
+                  [
+                    2,
+                    70980
+                  ]
+                ],
+                "left_histogram_classes": 3,
+                "left_histogram_complete": true,
+                "left_histogram_digest": "1075cabd0619a1ec364437eb3a88de70",
+                "left_state_count": 74529,
+                "pair_kernel": "atomic",
+                "pair_route_reason": "atomic",
+                "pair_row_chunk_size": null,
+                "right_histogram": [
+                  [
+                    0,
+                    273
+                  ],
+                  [
+                    1,
+                    3276
+                  ],
+                  [
+                    2,
+                    70980
+                  ]
+                ],
+                "right_histogram_classes": 3,
+                "right_histogram_complete": true,
+                "right_histogram_digest": "1075cabd0619a1ec364437eb3a88de70",
+                "right_state_count": 74529,
+                "round": 0,
+                "unique_signature_bytes": 0
+              },
+              {
+                "colors": 7,
+                "count_accumulator": null,
+                "distinguished": false,
+                "estimated_pair_workspace_bytes": 1044984,
+                "incoming_colors": 3,
+                "left_histogram": [
+                  [
+                    0,
+                    273
+                  ],
+                  [
+                    1,
+                    1716
+                  ],
+                  [
+                    2,
+                    1560
+                  ],
+                  [
+                    3,
+                    1170
+                  ],
+                  [
+                    4,
+                    3900
+                  ],
+                  [
+                    5,
+                    5460
+                  ],
+                  [
+                    6,
+                    60450
+                  ]
+                ],
+                "left_histogram_classes": 7,
+                "left_histogram_complete": true,
+                "left_histogram_digest": "f139301a71357be9d89f46b1858d0e04",
+                "left_state_count": 74529,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
+                "right_histogram": [
+                  [
+                    0,
+                    273
+                  ],
+                  [
+                    1,
+                    1716
+                  ],
+                  [
+                    2,
+                    1560
+                  ],
+                  [
+                    3,
+                    1170
+                  ],
+                  [
+                    4,
+                    3900
+                  ],
+                  [
+                    5,
+                    5460
+                  ],
+                  [
+                    6,
+                    60450
+                  ]
+                ],
+                "right_histogram_classes": 7,
+                "right_histogram_complete": true,
+                "right_histogram_digest": "f139301a71357be9d89f46b1858d0e04",
+                "right_state_count": 74529,
+                "round": 1,
+                "unique_signature_bytes": 15344
+              },
+              {
+                "colors": 41,
+                "count_accumulator": null,
+                "distinguished": true,
+                "estimated_pair_workspace_bytes": 1044984,
+                "incoming_colors": 7,
+                "left_histogram": [
+                  [
+                    0,
+                    195
+                  ],
+                  [
+                    1,
+                    78
+                  ],
+                  [
+                    2,
+                    1560
+                  ],
+                  [
+                    3,
+                    156
+                  ],
+                  [
+                    4,
+                    780
+                  ],
+                  [
+                    5,
+                    780
+                  ],
+                  [
+                    6,
+                    1170
+                  ],
+                  [
+                    7,
+                    1560
+                  ],
+                  [
+                    8,
+                    390
+                  ],
+                  [
+                    9,
+                    390
+                  ],
+                  [
+                    10,
+                    1560
+                  ],
+                  [
+                    11,
+                    1560
+                  ],
+                  [
+                    12,
+                    2340
+                  ],
+                  [
+                    13,
+                    1560
+                  ],
+                  [
+                    14,
+                    780
+                  ],
+                  [
+                    15,
+                    780
+                  ],
+                  [
+                    16,
+                    780
+                  ],
+                  [
+                    17,
+                    4680
+                  ],
+                  [
+                    18,
+                    2340
+                  ],
+                  [
+                    19,
+                    780
+                  ],
+                  [
+                    20,
+                    780
+                  ],
+                  [
+                    21,
+                    4680
+                  ],
+                  [
+                    22,
+                    2340
+                  ],
+                  [
+                    23,
+                    780
+                  ],
+                  [
+                    24,
+                    1560
+                  ],
+                  [
+                    25,
+                    4680
+                  ],
+                  [
+                    26,
+                    78
+                  ],
+                  [
+                    27,
+                    1248
+                  ],
+                  [
+                    28,
+                    7488
+                  ],
+                  [
+                    29,
+                    5928
+                  ],
+                  [
+                    30,
+                    858
+                  ],
+                  [
+                    31,
+                    2340
+                  ],
+                  [
+                    32,
+                    2340
+                  ],
+                  [
+                    33,
+                    780
+                  ],
+                  [
+                    34,
+                    780
+                  ],
+                  [
+                    35,
+                    1560
+                  ],
+                  [
+                    36,
+                    4680
+                  ],
+                  [
+                    37,
+                    390
+                  ],
+                  [
+                    38,
+                    2340
+                  ],
+                  [
+                    39,
+                    2340
+                  ],
+                  [
+                    40,
+                    2340
+                  ]
+                ],
+                "left_histogram_classes": 41,
+                "left_histogram_complete": true,
+                "left_histogram_digest": "90353295546a93a0da379b19008035b9",
+                "left_state_count": 74529,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
+                "right_histogram": [
+                  [
+                    0,
+                    195
+                  ],
+                  [
+                    1,
+                    78
+                  ],
+                  [
+                    2,
+                    1560
+                  ],
+                  [
+                    3,
+                    156
+                  ],
+                  [
+                    4,
+                    780
+                  ],
+                  [
+                    5,
+                    780
+                  ],
+                  [
+                    6,
+                    1170
+                  ],
+                  [
+                    7,
+                    1560
+                  ],
+                  [
+                    8,
+                    390
+                  ],
+                  [
+                    9,
+                    390
+                  ],
+                  [
+                    10,
+                    1560
+                  ],
+                  [
+                    11,
+                    1560
+                  ],
+                  [
+                    12,
+                    2340
+                  ],
+                  [
+                    13,
+                    1560
+                  ],
+                  [
+                    14,
+                    780
+                  ],
+                  [
+                    15,
+                    780
+                  ],
+                  [
+                    16,
+                    780
+                  ],
+                  [
+                    17,
+                    4680
+                  ],
+                  [
+                    18,
+                    2340
+                  ],
+                  [
+                    19,
+                    780
+                  ],
+                  [
+                    20,
+                    780
+                  ],
+                  [
+                    21,
+                    4680
+                  ],
+                  [
+                    22,
+                    2340
+                  ],
+                  [
+                    23,
+                    780
+                  ],
+                  [
+                    24,
+                    1560
+                  ],
+                  [
+                    25,
+                    4680
+                  ],
+                  [
+                    26,
+                    48
+                  ],
+                  [
+                    27,
+                    1368
+                  ],
+                  [
+                    28,
+                    7308
+                  ],
+                  [
+                    29,
+                    6048
+                  ],
+                  [
+                    30,
+                    828
+                  ],
+                  [
+                    31,
+                    2340
+                  ],
+                  [
+                    32,
+                    2340
+                  ],
+                  [
+                    33,
+                    780
+                  ],
+                  [
+                    34,
+                    780
+                  ],
+                  [
+                    35,
+                    1560
+                  ],
+                  [
+                    36,
+                    4680
+                  ],
+                  [
+                    37,
+                    390
+                  ],
+                  [
+                    38,
+                    2340
+                  ],
+                  [
+                    39,
+                    2340
+                  ],
+                  [
+                    40,
+                    2340
+                  ]
+                ],
+                "right_histogram_classes": 41,
+                "right_histogram_complete": true,
+                "right_histogram_digest": "309bac4d4692861d23c8730e8ceaa98f",
+                "right_state_count": 74529,
+                "round": 2,
+                "unique_signature_bytes": 89872
+              }
+            ],
+            "rounds_executed": 2,
+            "stable": false,
+            "stop_reason": "distinguished"
+          },
+          "depth": 2,
+          "left_stats": {
+            "depth": 2,
+            "edges": 1638,
+            "max_degree": 12,
+            "vertices": 273
+          },
+          "right_stats": {
+            "depth": 2,
+            "edges": 1638,
+            "max_degree": 12,
+            "vertices": 273
+          }
+        }
+      ],
+      "seed": 102,
+      "status": "separated",
+      "terminal_color_trace": [
+        3,
+        7,
+        41
+      ],
+      "wall_seconds": 1.1332640000036918
+    },
+    {
+      "backend": [
+        "atomic",
+        "shared-multiset",
+        "shared-multiset"
+      ],
+      "baseline_refinement_seconds": 0.0,
+      "cpu_seconds": 0.244851,
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.5.0",
+        "python": "3.12.4"
+      },
+      "first_separating_round": 2,
+      "isomorphic_control": false,
+      "method": "fwl3",
+      "mode": "fixed",
+      "pretimer_peak_rss_bytes": 55640064,
       "process_peak_rss_bytes": 59785216,
       "search_levels": null,
-      "seed": 101,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        7,
-        41
-      ],
-      "wall_seconds": 0.5299394159810618
-    },
-    {
-      "backend": [
-        "atomic",
-        "generic-multiset",
-        "generic-multiset"
-      ],
-      "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 2.063901,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "fwl3",
-      "mode": "fixed",
-      "pretimer_peak_rss_bytes": 53968896,
-      "process_peak_rss_bytes": 57114624,
-      "search_levels": null,
-      "seed": 101,
+      "seed": 102,
       "status": "separated",
       "terminal_color_trace": [
         14,
         67,
         101
       ],
-      "wall_seconds": 2.0718266670010053
+      "wall_seconds": 0.244851291005034
     },
     {
       "backend": [
         "atomic",
-        "count",
-        "count"
+        "shared-multiset",
+        "shared-multiset"
       ],
       "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 0.18456899999999998,
+      "cpu_seconds": 1.049269,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "method": "ilg2",
       "mode": "fixed",
-      "pretimer_peak_rss_bytes": 53903360,
-      "process_peak_rss_bytes": 66486272,
+      "pretimer_peak_rss_bytes": 55377920,
+      "process_peak_rss_bytes": 68812800,
       "search_levels": null,
       "seed": 102,
       "status": "separated",
@@ -2610,1220 +3692,15 @@
         7,
         41
       ],
-      "wall_seconds": 0.1853214169968851
-    },
-    {
-      "backend": [
-        "atomic",
-        "generic-multiset",
-        "generic-multiset"
-      ],
-      "baseline_refinement_seconds": 0.007440166955348104,
-      "cpu_seconds": 2.071178,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "fwl3",
-      "mode": "search",
-      "pretimer_peak_rss_bytes": 53886976,
-      "process_peak_rss_bytes": 58687488,
-      "search_levels": null,
-      "seed": 102,
-      "status": "separated",
-      "terminal_color_trace": [
-        14,
-        67,
-        101
-      ],
-      "wall_seconds": 2.160880166979041
-    },
-    {
-      "backend": [
-        "atomic",
-        "count",
-        "count"
-      ],
-      "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 0.203339,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "ilg2",
-      "mode": "search",
-      "pretimer_peak_rss_bytes": 54067200,
-      "process_peak_rss_bytes": 67207168,
-      "search_levels": [
-        {
-          "comparison": {
-            "arity": 2,
-            "backend": "joint-exact-adaptive-fwl",
-            "distinguished": false,
-            "exact": true,
-            "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
-            "first_separating_round": null,
-            "left_order": 39,
-            "paper_k": 3,
-            "recorded_signatures_complete": true,
-            "right_order": 39,
-            "round_trace": [
-              {
-                "colors": 3,
-                "count_accumulator": null,
-                "distinguished": false,
-                "estimated_pair_workspace_bytes": 0,
-                "incoming_colors": null,
-                "left_histogram": [
-                  [
-                    0,
-                    39
-                  ],
-                  [
-                    1,
-                    156
-                  ],
-                  [
-                    2,
-                    1326
-                  ]
-                ],
-                "left_histogram_classes": 3,
-                "left_histogram_complete": true,
-                "left_histogram_digest": "dbc922c234f69ff01a10fc9645d5d2fc",
-                "left_state_count": 1521,
-                "pair_kernel": "atomic",
-                "pair_route_reason": "atomic",
-                "pair_row_chunk_size": null,
-                "right_histogram": [
-                  [
-                    0,
-                    39
-                  ],
-                  [
-                    1,
-                    156
-                  ],
-                  [
-                    2,
-                    1326
-                  ]
-                ],
-                "right_histogram_classes": 3,
-                "right_histogram_complete": true,
-                "right_histogram_digest": "dbc922c234f69ff01a10fc9645d5d2fc",
-                "right_state_count": 1521,
-                "round": 0,
-                "unique_signature_bytes": 0
-              },
-              {
-                "colors": 9,
-                "count_accumulator": "float64",
-                "distinguished": false,
-                "estimated_pair_workspace_bytes": 229320,
-                "incoming_colors": 3,
-                "left_histogram": [
-                  [
-                    0,
-                    26
-                  ],
-                  [
-                    1,
-                    13
-                  ],
-                  [
-                    2,
-                    78
-                  ],
-                  [
-                    3,
-                    78
-                  ],
-                  [
-                    4,
-                    260
-                  ],
-                  [
-                    5,
-                    260
-                  ],
-                  [
-                    6,
-                    260
-                  ],
-                  [
-                    7,
-                    390
-                  ],
-                  [
-                    8,
-                    156
-                  ]
-                ],
-                "left_histogram_classes": 9,
-                "left_histogram_complete": true,
-                "left_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
-                "left_state_count": 1521,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
-                "right_histogram": [
-                  [
-                    0,
-                    26
-                  ],
-                  [
-                    1,
-                    13
-                  ],
-                  [
-                    2,
-                    78
-                  ],
-                  [
-                    3,
-                    78
-                  ],
-                  [
-                    4,
-                    260
-                  ],
-                  [
-                    5,
-                    260
-                  ],
-                  [
-                    6,
-                    260
-                  ],
-                  [
-                    7,
-                    390
-                  ],
-                  [
-                    8,
-                    156
-                  ]
-                ],
-                "right_histogram_classes": 9,
-                "right_histogram_complete": true,
-                "right_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
-                "right_state_count": 1521,
-                "round": 1,
-                "unique_signature_bytes": 153
-              },
-              {
-                "colors": 9,
-                "count_accumulator": null,
-                "distinguished": false,
-                "estimated_pair_workspace_bytes": 10296,
-                "incoming_colors": 9,
-                "left_histogram": [
-                  [
-                    0,
-                    26
-                  ],
-                  [
-                    1,
-                    13
-                  ],
-                  [
-                    2,
-                    78
-                  ],
-                  [
-                    3,
-                    78
-                  ],
-                  [
-                    4,
-                    260
-                  ],
-                  [
-                    5,
-                    260
-                  ],
-                  [
-                    6,
-                    260
-                  ],
-                  [
-                    7,
-                    390
-                  ],
-                  [
-                    8,
-                    156
-                  ]
-                ],
-                "left_histogram_classes": 9,
-                "left_histogram_complete": true,
-                "left_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
-                "left_state_count": 1521,
-                "pair_kernel": "multiset",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
-                "right_histogram": [
-                  [
-                    0,
-                    26
-                  ],
-                  [
-                    1,
-                    13
-                  ],
-                  [
-                    2,
-                    78
-                  ],
-                  [
-                    3,
-                    78
-                  ],
-                  [
-                    4,
-                    260
-                  ],
-                  [
-                    5,
-                    260
-                  ],
-                  [
-                    6,
-                    260
-                  ],
-                  [
-                    7,
-                    390
-                  ],
-                  [
-                    8,
-                    156
-                  ]
-                ],
-                "right_histogram_classes": 9,
-                "right_histogram_complete": true,
-                "right_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
-                "right_state_count": 1521,
-                "round": 2,
-                "unique_signature_bytes": 1476
-              }
-            ],
-            "rounds_executed": 2,
-            "stable": true,
-            "stop_reason": "stable"
-          },
-          "depth": 0,
-          "left_stats": {
-            "depth": 0,
-            "edges": 78,
-            "max_degree": 6,
-            "vertices": 39
-          },
-          "right_stats": {
-            "depth": 0,
-            "edges": 78,
-            "max_degree": 6,
-            "vertices": 39
-          }
-        },
-        {
-          "comparison": {
-            "arity": 2,
-            "backend": "joint-exact-adaptive-fwl",
-            "distinguished": false,
-            "exact": true,
-            "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
-            "first_separating_round": null,
-            "left_order": 78,
-            "paper_k": 3,
-            "recorded_signatures_complete": true,
-            "right_order": 78,
-            "round_trace": [
-              {
-                "colors": 3,
-                "count_accumulator": null,
-                "distinguished": false,
-                "estimated_pair_workspace_bytes": 0,
-                "incoming_colors": null,
-                "left_histogram": [
-                  [
-                    0,
-                    78
-                  ],
-                  [
-                    1,
-                    546
-                  ],
-                  [
-                    2,
-                    5460
-                  ]
-                ],
-                "left_histogram_classes": 3,
-                "left_histogram_complete": true,
-                "left_histogram_digest": "6fe1e2891ce606ee39270ffd7fb48856",
-                "left_state_count": 6084,
-                "pair_kernel": "atomic",
-                "pair_route_reason": "atomic",
-                "pair_row_chunk_size": null,
-                "right_histogram": [
-                  [
-                    0,
-                    78
-                  ],
-                  [
-                    1,
-                    546
-                  ],
-                  [
-                    2,
-                    5460
-                  ]
-                ],
-                "right_histogram_classes": 3,
-                "right_histogram_complete": true,
-                "right_histogram_digest": "6fe1e2891ce606ee39270ffd7fb48856",
-                "right_state_count": 6084,
-                "round": 0,
-                "unique_signature_bytes": 0
-              },
-              {
-                "colors": 5,
-                "count_accumulator": "float64",
-                "distinguished": false,
-                "estimated_pair_workspace_bytes": 531648,
-                "incoming_colors": 3,
-                "left_histogram": [
-                  [
-                    0,
-                    78
-                  ],
-                  [
-                    1,
-                    156
-                  ],
-                  [
-                    2,
-                    390
-                  ],
-                  [
-                    3,
-                    3900
-                  ],
-                  [
-                    4,
-                    1560
-                  ]
-                ],
-                "left_histogram_classes": 5,
-                "left_histogram_complete": true,
-                "left_histogram_digest": "1f931a499f6f9e6f971a265de64bd72a",
-                "left_state_count": 6084,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
-                "right_histogram": [
-                  [
-                    0,
-                    78
-                  ],
-                  [
-                    1,
-                    156
-                  ],
-                  [
-                    2,
-                    390
-                  ],
-                  [
-                    3,
-                    3900
-                  ],
-                  [
-                    4,
-                    1560
-                  ]
-                ],
-                "right_histogram_classes": 5,
-                "right_histogram_complete": true,
-                "right_histogram_digest": "1f931a499f6f9e6f971a265de64bd72a",
-                "right_state_count": 6084,
-                "round": 1,
-                "unique_signature_bytes": 85
-              },
-              {
-                "colors": 7,
-                "count_accumulator": "float64",
-                "distinguished": false,
-                "estimated_pair_workspace_bytes": 1430208,
-                "incoming_colors": 5,
-                "left_histogram": [
-                  [
-                    0,
-                    78
-                  ],
-                  [
-                    1,
-                    156
-                  ],
-                  [
-                    2,
-                    390
-                  ],
-                  [
-                    3,
-                    1560
-                  ],
-                  [
-                    4,
-                    2340
-                  ],
-                  [
-                    5,
-                    780
-                  ],
-                  [
-                    6,
-                    780
-                  ]
-                ],
-                "left_histogram_classes": 7,
-                "left_histogram_complete": true,
-                "left_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
-                "left_state_count": 6084,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
-                "right_histogram": [
-                  [
-                    0,
-                    78
-                  ],
-                  [
-                    1,
-                    156
-                  ],
-                  [
-                    2,
-                    390
-                  ],
-                  [
-                    3,
-                    1560
-                  ],
-                  [
-                    4,
-                    2340
-                  ],
-                  [
-                    5,
-                    780
-                  ],
-                  [
-                    6,
-                    780
-                  ]
-                ],
-                "right_histogram_classes": 7,
-                "right_histogram_complete": true,
-                "right_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
-                "right_state_count": 6084,
-                "round": 2,
-                "unique_signature_bytes": 231
-              },
-              {
-                "colors": 7,
-                "count_accumulator": "float64",
-                "distinguished": false,
-                "estimated_pair_workspace_bytes": 2109120,
-                "incoming_colors": 7,
-                "left_histogram": [
-                  [
-                    0,
-                    78
-                  ],
-                  [
-                    1,
-                    156
-                  ],
-                  [
-                    2,
-                    390
-                  ],
-                  [
-                    3,
-                    1560
-                  ],
-                  [
-                    4,
-                    2340
-                  ],
-                  [
-                    5,
-                    780
-                  ],
-                  [
-                    6,
-                    780
-                  ]
-                ],
-                "left_histogram_classes": 7,
-                "left_histogram_complete": true,
-                "left_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
-                "left_state_count": 6084,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
-                "right_histogram": [
-                  [
-                    0,
-                    78
-                  ],
-                  [
-                    1,
-                    156
-                  ],
-                  [
-                    2,
-                    390
-                  ],
-                  [
-                    3,
-                    1560
-                  ],
-                  [
-                    4,
-                    2340
-                  ],
-                  [
-                    5,
-                    780
-                  ],
-                  [
-                    6,
-                    780
-                  ]
-                ],
-                "right_histogram_classes": 7,
-                "right_histogram_complete": true,
-                "right_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
-                "right_state_count": 6084,
-                "round": 3,
-                "unique_signature_bytes": 399
-              }
-            ],
-            "rounds_executed": 3,
-            "stable": true,
-            "stop_reason": "stable"
-          },
-          "depth": 1,
-          "left_stats": {
-            "depth": 1,
-            "edges": 273,
-            "max_degree": 7,
-            "vertices": 78
-          },
-          "right_stats": {
-            "depth": 1,
-            "edges": 273,
-            "max_degree": 7,
-            "vertices": 78
-          }
-        },
-        {
-          "comparison": {
-            "arity": 2,
-            "backend": "joint-exact-adaptive-fwl",
-            "distinguished": true,
-            "exact": true,
-            "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
-            "first_separating_round": 2,
-            "left_order": 273,
-            "paper_k": 3,
-            "recorded_signatures_complete": true,
-            "right_order": 273,
-            "round_trace": [
-              {
-                "colors": 3,
-                "count_accumulator": null,
-                "distinguished": false,
-                "estimated_pair_workspace_bytes": 0,
-                "incoming_colors": null,
-                "left_histogram": [
-                  [
-                    0,
-                    273
-                  ],
-                  [
-                    1,
-                    3276
-                  ],
-                  [
-                    2,
-                    70980
-                  ]
-                ],
-                "left_histogram_classes": 3,
-                "left_histogram_complete": true,
-                "left_histogram_digest": "1075cabd0619a1ec364437eb3a88de70",
-                "left_state_count": 74529,
-                "pair_kernel": "atomic",
-                "pair_route_reason": "atomic",
-                "pair_row_chunk_size": null,
-                "right_histogram": [
-                  [
-                    0,
-                    273
-                  ],
-                  [
-                    1,
-                    3276
-                  ],
-                  [
-                    2,
-                    70980
-                  ]
-                ],
-                "right_histogram_classes": 3,
-                "right_histogram_complete": true,
-                "right_histogram_digest": "1075cabd0619a1ec364437eb3a88de70",
-                "right_state_count": 74529,
-                "round": 0,
-                "unique_signature_bytes": 0
-              },
-              {
-                "colors": 7,
-                "count_accumulator": "float64",
-                "distinguished": false,
-                "estimated_pair_workspace_bytes": 3217032,
-                "incoming_colors": 3,
-                "left_histogram": [
-                  [
-                    0,
-                    273
-                  ],
-                  [
-                    1,
-                    1560
-                  ],
-                  [
-                    2,
-                    1716
-                  ],
-                  [
-                    3,
-                    60450
-                  ],
-                  [
-                    4,
-                    5460
-                  ],
-                  [
-                    5,
-                    3900
-                  ],
-                  [
-                    6,
-                    1170
-                  ]
-                ],
-                "left_histogram_classes": 7,
-                "left_histogram_complete": true,
-                "left_histogram_digest": "3d90c9ba4ffa8e26642efea1a69c6f23",
-                "left_state_count": 74529,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
-                "right_histogram": [
-                  [
-                    0,
-                    273
-                  ],
-                  [
-                    1,
-                    1560
-                  ],
-                  [
-                    2,
-                    1716
-                  ],
-                  [
-                    3,
-                    60450
-                  ],
-                  [
-                    4,
-                    5460
-                  ],
-                  [
-                    5,
-                    3900
-                  ],
-                  [
-                    6,
-                    1170
-                  ]
-                ],
-                "right_histogram_classes": 7,
-                "right_histogram_complete": true,
-                "right_histogram_digest": "3d90c9ba4ffa8e26642efea1a69c6f23",
-                "right_state_count": 74529,
-                "round": 1,
-                "unique_signature_bytes": 182
-              },
-              {
-                "colors": 41,
-                "count_accumulator": "float64",
-                "distinguished": true,
-                "estimated_pair_workspace_bytes": 7017192,
-                "incoming_colors": 7,
-                "left_histogram": [
-                  [
-                    0,
-                    195
-                  ],
-                  [
-                    1,
-                    78
-                  ],
-                  [
-                    2,
-                    780
-                  ],
-                  [
-                    3,
-                    780
-                  ],
-                  [
-                    4,
-                    1560
-                  ],
-                  [
-                    5,
-                    156
-                  ],
-                  [
-                    6,
-                    780
-                  ],
-                  [
-                    7,
-                    2340
-                  ],
-                  [
-                    8,
-                    4680
-                  ],
-                  [
-                    9,
-                    780
-                  ],
-                  [
-                    10,
-                    4680
-                  ],
-                  [
-                    11,
-                    1560
-                  ],
-                  [
-                    12,
-                    780
-                  ],
-                  [
-                    13,
-                    2340
-                  ],
-                  [
-                    14,
-                    4680
-                  ],
-                  [
-                    15,
-                    780
-                  ],
-                  [
-                    16,
-                    858
-                  ],
-                  [
-                    17,
-                    5928
-                  ],
-                  [
-                    18,
-                    7488
-                  ],
-                  [
-                    19,
-                    1248
-                  ],
-                  [
-                    20,
-                    78
-                  ],
-                  [
-                    21,
-                    2340
-                  ],
-                  [
-                    22,
-                    2340
-                  ],
-                  [
-                    23,
-                    780
-                  ],
-                  [
-                    24,
-                    780
-                  ],
-                  [
-                    25,
-                    4680
-                  ],
-                  [
-                    26,
-                    1560
-                  ],
-                  [
-                    27,
-                    780
-                  ],
-                  [
-                    28,
-                    780
-                  ],
-                  [
-                    29,
-                    2340
-                  ],
-                  [
-                    30,
-                    2340
-                  ],
-                  [
-                    31,
-                    2340
-                  ],
-                  [
-                    32,
-                    390
-                  ],
-                  [
-                    33,
-                    2340
-                  ],
-                  [
-                    34,
-                    1560
-                  ],
-                  [
-                    35,
-                    1560
-                  ],
-                  [
-                    36,
-                    1560
-                  ],
-                  [
-                    37,
-                    390
-                  ],
-                  [
-                    38,
-                    390
-                  ],
-                  [
-                    39,
-                    1560
-                  ],
-                  [
-                    40,
-                    1170
-                  ]
-                ],
-                "left_histogram_classes": 41,
-                "left_histogram_complete": true,
-                "left_histogram_digest": "b5510afa010718607c70706655b6b5d5",
-                "left_state_count": 74529,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
-                "right_histogram": [
-                  [
-                    0,
-                    195
-                  ],
-                  [
-                    1,
-                    78
-                  ],
-                  [
-                    2,
-                    780
-                  ],
-                  [
-                    3,
-                    780
-                  ],
-                  [
-                    4,
-                    1560
-                  ],
-                  [
-                    5,
-                    156
-                  ],
-                  [
-                    6,
-                    780
-                  ],
-                  [
-                    7,
-                    2340
-                  ],
-                  [
-                    8,
-                    4680
-                  ],
-                  [
-                    9,
-                    780
-                  ],
-                  [
-                    10,
-                    4680
-                  ],
-                  [
-                    11,
-                    1560
-                  ],
-                  [
-                    12,
-                    780
-                  ],
-                  [
-                    13,
-                    2340
-                  ],
-                  [
-                    14,
-                    4680
-                  ],
-                  [
-                    15,
-                    780
-                  ],
-                  [
-                    16,
-                    828
-                  ],
-                  [
-                    17,
-                    6048
-                  ],
-                  [
-                    18,
-                    7308
-                  ],
-                  [
-                    19,
-                    1368
-                  ],
-                  [
-                    20,
-                    48
-                  ],
-                  [
-                    21,
-                    2340
-                  ],
-                  [
-                    22,
-                    2340
-                  ],
-                  [
-                    23,
-                    780
-                  ],
-                  [
-                    24,
-                    780
-                  ],
-                  [
-                    25,
-                    4680
-                  ],
-                  [
-                    26,
-                    1560
-                  ],
-                  [
-                    27,
-                    780
-                  ],
-                  [
-                    28,
-                    780
-                  ],
-                  [
-                    29,
-                    2340
-                  ],
-                  [
-                    30,
-                    2340
-                  ],
-                  [
-                    31,
-                    2340
-                  ],
-                  [
-                    32,
-                    390
-                  ],
-                  [
-                    33,
-                    2340
-                  ],
-                  [
-                    34,
-                    1560
-                  ],
-                  [
-                    35,
-                    1560
-                  ],
-                  [
-                    36,
-                    1560
-                  ],
-                  [
-                    37,
-                    390
-                  ],
-                  [
-                    38,
-                    390
-                  ],
-                  [
-                    39,
-                    1560
-                  ],
-                  [
-                    40,
-                    1170
-                  ]
-                ],
-                "right_histogram_classes": 41,
-                "right_histogram_complete": true,
-                "right_histogram_digest": "db6dce6cd2a4304628a7dc03c7a9c74f",
-                "right_state_count": 74529,
-                "round": 2,
-                "unique_signature_bytes": 4346
-              }
-            ],
-            "rounds_executed": 2,
-            "stable": false,
-            "stop_reason": "distinguished"
-          },
-          "depth": 2,
-          "left_stats": {
-            "depth": 2,
-            "edges": 1638,
-            "max_degree": 12,
-            "vertices": 273
-          },
-          "right_stats": {
-            "depth": 2,
-            "edges": 1638,
-            "max_degree": 12,
-            "vertices": 273
-          }
-        }
-      ],
-      "seed": 102,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        7,
-        41
-      ],
-      "wall_seconds": 0.2040165420039557
-    },
-    {
-      "backend": [
-        "atomic",
-        "multiset",
-        "multiset"
-      ],
-      "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 0.528225,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "ilg2_multiset",
-      "mode": "fixed",
-      "pretimer_peak_rss_bytes": 53886976,
-      "process_peak_rss_bytes": 59588608,
-      "search_levels": null,
-      "seed": 102,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        7,
-        41
-      ],
-      "wall_seconds": 0.5298285829485394
-    },
-    {
-      "backend": [
-        "atomic",
-        "generic-multiset",
-        "generic-multiset"
-      ],
-      "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 2.051486,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "fwl3",
-      "mode": "fixed",
-      "pretimer_peak_rss_bytes": 54067200,
-      "process_peak_rss_bytes": 57212928,
-      "search_levels": null,
-      "seed": 102,
-      "status": "separated",
-      "terminal_color_trace": [
-        14,
-        67,
-        101
-      ],
-      "wall_seconds": 2.059057042002678
+      "wall_seconds": 1.049739292007871
     }
   ],
   "protocol": {
     "excluded": "imports, common witness generation/relabeling, correctness assertions, serialization",
-    "fixed": "known sufficient k=3 or r=2; ILG uses production endpoint executor",
+    "fixed": "known sufficient root3FWL or ILG r=2; ILG uses endpoint executor",
     "fresh_child_per_cell": true,
     "gpu_used": false,
-    "implementations": "FWL generic sorted signatures; ILG exact adaptive count kernels; multiset sensitivity separate",
+    "implementations": "Shared batched atomic initialization and sorted-multiset refinement; 2-FWL for root 3-WL and ILG, 3-FWL for root 4-WL; same workspace policy",
     "measured_repetitions": 3,
     "pythonhashseed": "0",
     "rss": "whole-process peak from getrusage; includes interpreter/imports/input; never subtract baseline",
@@ -3836,77 +3713,67 @@
       "OPENBLAS_NUM_THREADS": "1",
       "VECLIB_MAXIMUM_THREADS": "1"
     },
-    "timed": "root indexing, atomics, exact refinement and decisions, ILG construction",
-    "timeout_seconds": 60
+    "timed": "root indexing, atomics, exact refinement and decisions, ILG construction"
   },
   "schema": "ilg-tower.sts-local-cost.v1",
   "summary": [
     {
       "completed": 3,
-      "max_peak_rss_bytes": 57212928,
-      "median_cpu_seconds": 2.063901,
-      "median_peak_rss_bytes": 57114624,
-      "median_wall_seconds": 2.0718266670010053,
+      "max_peak_rss_bytes": 60178432,
+      "median_cpu_seconds": 0.245475,
+      "median_peak_rss_bytes": 59834368,
+      "median_wall_seconds": 0.24547508294926956,
       "method": "fwl3",
       "mode": "fixed"
     },
     {
       "completed": 3,
-      "max_peak_rss_bytes": 66764800,
-      "median_cpu_seconds": 0.18109000000000003,
-      "median_peak_rss_bytes": 66666496,
-      "median_wall_seconds": 0.18181387498043478,
+      "max_peak_rss_bytes": 68812800,
+      "median_cpu_seconds": 1.047851,
+      "median_peak_rss_bytes": 68370432,
+      "median_wall_seconds": 1.048610917001497,
       "method": "ilg2",
       "mode": "fixed"
     },
     {
       "completed": 3,
-      "max_peak_rss_bytes": 58867712,
-      "median_cpu_seconds": 2.063132,
-      "median_peak_rss_bytes": 58687488,
-      "median_wall_seconds": 2.071290499996394,
+      "max_peak_rss_bytes": 66748416,
+      "median_cpu_seconds": 0.252529,
+      "median_peak_rss_bytes": 64028672,
+      "median_wall_seconds": 0.2526635410031304,
       "method": "fwl3",
       "mode": "search"
     },
     {
       "completed": 3,
-      "max_peak_rss_bytes": 67469312,
-      "median_cpu_seconds": 0.20505199999999998,
-      "median_peak_rss_bytes": 67207168,
-      "median_wall_seconds": 0.20579304097918794,
+      "max_peak_rss_bytes": 68698112,
+      "median_cpu_seconds": 1.10621,
+      "median_peak_rss_bytes": 66682880,
+      "median_wall_seconds": 1.1066487909993157,
       "method": "ilg2",
       "mode": "search"
-    },
-    {
-      "completed": 3,
-      "max_peak_rss_bytes": 59785216,
-      "median_cpu_seconds": 0.528225,
-      "median_peak_rss_bytes": 59588608,
-      "median_wall_seconds": 0.5299394159810618,
-      "method": "ilg2_multiset",
-      "mode": "fixed"
     }
   ],
   "warmup": [
     {
       "backend": [
         "atomic",
-        "generic-multiset",
-        "generic-multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
       "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 2.047054,
+      "cpu_seconds": 0.245414,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "method": "fwl3",
       "mode": "fixed",
-      "pretimer_peak_rss_bytes": 54116352,
-      "process_peak_rss_bytes": 57245696,
+      "pretimer_peak_rss_bytes": 55099392,
+      "process_peak_rss_bytes": 59113472,
       "search_levels": null,
       "seed": 990,
       "status": "separated",
@@ -3915,27 +3782,27 @@
         67,
         101
       ],
-      "wall_seconds": 2.0557510830112733
+      "wall_seconds": 0.24541487504029647
     },
     {
       "backend": [
         "atomic",
-        "count",
-        "count"
+        "shared-multiset",
+        "shared-multiset"
       ],
       "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 0.18147800000000003,
+      "cpu_seconds": 1.032207,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "method": "ilg2",
       "mode": "fixed",
-      "pretimer_peak_rss_bytes": 53968896,
-      "process_peak_rss_bytes": 66535424,
+      "pretimer_peak_rss_bytes": 54706176,
+      "process_peak_rss_bytes": 67518464,
       "search_levels": null,
       "seed": 990,
       "status": "separated",
@@ -3944,27 +3811,27 @@
         7,
         41
       ],
-      "wall_seconds": 0.18308795901248232
+      "wall_seconds": 1.0322243749978952
     },
     {
       "backend": [
         "atomic",
-        "generic-multiset",
-        "generic-multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
-      "baseline_refinement_seconds": 0.007118874986190349,
-      "cpu_seconds": 2.0485819999999997,
+      "baseline_refinement_seconds": 0.006161707977298647,
+      "cpu_seconds": 0.250956,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "method": "fwl3",
       "mode": "search",
-      "pretimer_peak_rss_bytes": 53886976,
-      "process_peak_rss_bytes": 58769408,
+      "pretimer_peak_rss_bytes": 54706176,
+      "process_peak_rss_bytes": 58621952,
       "search_levels": null,
       "seed": 990,
       "status": "separated",
@@ -3973,32 +3840,32 @@
         67,
         101
       ],
-      "wall_seconds": 2.0561290829791687
+      "wall_seconds": 0.25095633300952613
     },
     {
       "backend": [
         "atomic",
-        "count",
-        "count"
+        "shared-multiset",
+        "shared-multiset"
       ],
       "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 0.20341299999999998,
+      "cpu_seconds": 1.1122299999999998,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "method": "ilg2",
       "mode": "search",
-      "pretimer_peak_rss_bytes": 54099968,
-      "process_peak_rss_bytes": 67420160,
+      "pretimer_peak_rss_bytes": 54706176,
+      "process_peak_rss_bytes": 63553536,
       "search_levels": [
         {
           "comparison": {
             "arity": 2,
-            "backend": "joint-exact-adaptive-fwl",
+            "backend": "joint-exact-shared-multiset-fwl",
             "distinguished": false,
             "exact": true,
             "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
@@ -4058,18 +3925,18 @@
               },
               {
                 "colors": 9,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 229320,
+                "estimated_pair_workspace_bytes": 1048272,
                 "incoming_colors": 3,
                 "left_histogram": [
                   [
                     0,
-                    26
+                    13
                   ],
                   [
                     1,
-                    13
+                    26
                   ],
                   [
                     2,
@@ -4081,11 +3948,11 @@
                   ],
                   [
                     4,
-                    260
+                    156
                   ],
                   [
                     5,
-                    260
+                    390
                   ],
                   [
                     6,
@@ -4093,28 +3960,28 @@
                   ],
                   [
                     7,
-                    390
+                    260
                   ],
                   [
                     8,
-                    156
+                    260
                   ]
                 ],
                 "left_histogram_classes": 9,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
+                "left_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
                 "left_state_count": 1521,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
-                    26
+                    13
                   ],
                   [
                     1,
-                    13
+                    26
                   ],
                   [
                     2,
@@ -4126,11 +3993,11 @@
                   ],
                   [
                     4,
-                    260
+                    156
                   ],
                   [
                     5,
-                    260
+                    390
                   ],
                   [
                     6,
@@ -4138,34 +4005,34 @@
                   ],
                   [
                     7,
-                    390
+                    260
                   ],
                   [
                     8,
-                    156
+                    260
                   ]
                 ],
                 "right_histogram_classes": 9,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
+                "right_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
                 "right_state_count": 1521,
                 "round": 1,
-                "unique_signature_bytes": 153
+                "unique_signature_bytes": 2880
               },
               {
                 "colors": 9,
                 "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 10296,
+                "estimated_pair_workspace_bytes": 1048272,
                 "incoming_colors": 9,
                 "left_histogram": [
                   [
                     0,
-                    26
+                    13
                   ],
                   [
                     1,
-                    13
+                    26
                   ],
                   [
                     2,
@@ -4177,11 +4044,11 @@
                   ],
                   [
                     4,
-                    260
+                    156
                   ],
                   [
                     5,
-                    260
+                    390
                   ],
                   [
                     6,
@@ -4189,28 +4056,28 @@
                   ],
                   [
                     7,
-                    390
+                    260
                   ],
                   [
                     8,
-                    156
+                    260
                   ]
                 ],
                 "left_histogram_classes": 9,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
+                "left_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
                 "left_state_count": 1521,
-                "pair_kernel": "multiset",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
-                    26
+                    13
                   ],
                   [
                     1,
-                    13
+                    26
                   ],
                   [
                     2,
@@ -4222,11 +4089,11 @@
                   ],
                   [
                     4,
-                    260
+                    156
                   ],
                   [
                     5,
-                    260
+                    390
                   ],
                   [
                     6,
@@ -4234,19 +4101,19 @@
                   ],
                   [
                     7,
-                    390
+                    260
                   ],
                   [
                     8,
-                    156
+                    260
                   ]
                 ],
                 "right_histogram_classes": 9,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "e57404672cd4c086feaf630c033e74c1",
+                "right_histogram_digest": "64a3881eb7142a09914a4dee66a1eb8f",
                 "right_state_count": 1521,
                 "round": 2,
-                "unique_signature_bytes": 1476
+                "unique_signature_bytes": 2880
               }
             ],
             "rounds_executed": 2,
@@ -4270,7 +4137,7 @@
         {
           "comparison": {
             "arity": 2,
-            "backend": "joint-exact-adaptive-fwl",
+            "backend": "joint-exact-shared-multiset-fwl",
             "distinguished": false,
             "exact": true,
             "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
@@ -4330,9 +4197,9 @@
               },
               {
                 "colors": 5,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 531648,
+                "estimated_pair_workspace_bytes": 1048944,
                 "incoming_colors": 3,
                 "left_histogram": [
                   [
@@ -4341,28 +4208,28 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    3900
+                    1560
                   ],
                   [
                     4,
-                    1560
+                    3900
                   ]
                 ],
                 "left_histogram_classes": 5,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "1f931a499f6f9e6f971a265de64bd72a",
+                "left_histogram_digest": "895b4feea894d1f610ca669c4a7e7aca",
                 "left_state_count": 6084,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -4370,33 +4237,33 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    3900
+                    1560
                   ],
                   [
                     4,
-                    1560
+                    3900
                   ]
                 ],
                 "right_histogram_classes": 5,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "1f931a499f6f9e6f971a265de64bd72a",
+                "right_histogram_digest": "895b4feea894d1f610ca669c4a7e7aca",
                 "right_state_count": 6084,
                 "round": 1,
-                "unique_signature_bytes": 85
+                "unique_signature_bytes": 3160
               },
               {
                 "colors": 7,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 1430208,
+                "estimated_pair_workspace_bytes": 1048944,
                 "incoming_colors": 5,
                 "left_histogram": [
                   [
@@ -4405,36 +4272,36 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    1560
+                    780
                   ],
                   [
                     4,
-                    2340
+                    780
                   ],
                   [
                     5,
-                    780
+                    1560
                   ],
                   [
                     6,
-                    780
+                    2340
                   ]
                 ],
                 "left_histogram_classes": 7,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
+                "left_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
                 "left_state_count": 6084,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -4442,41 +4309,41 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    1560
+                    780
                   ],
                   [
                     4,
-                    2340
+                    780
                   ],
                   [
                     5,
-                    780
+                    1560
                   ],
                   [
                     6,
-                    780
+                    2340
                   ]
                 ],
                 "right_histogram_classes": 7,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
+                "right_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
                 "right_state_count": 6084,
                 "round": 2,
-                "unique_signature_bytes": 231
+                "unique_signature_bytes": 4424
               },
               {
                 "colors": 7,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 2109120,
+                "estimated_pair_workspace_bytes": 1048944,
                 "incoming_colors": 7,
                 "left_histogram": [
                   [
@@ -4485,36 +4352,36 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    1560
+                    780
                   ],
                   [
                     4,
-                    2340
+                    780
                   ],
                   [
                     5,
-                    780
+                    1560
                   ],
                   [
                     6,
-                    780
+                    2340
                   ]
                 ],
                 "left_histogram_classes": 7,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
+                "left_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
                 "left_state_count": 6084,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -4522,35 +4389,35 @@
                   ],
                   [
                     1,
-                    156
-                  ],
-                  [
-                    2,
                     390
                   ],
                   [
+                    2,
+                    156
+                  ],
+                  [
                     3,
-                    1560
+                    780
                   ],
                   [
                     4,
-                    2340
+                    780
                   ],
                   [
                     5,
-                    780
+                    1560
                   ],
                   [
                     6,
-                    780
+                    2340
                   ]
                 ],
                 "right_histogram_classes": 7,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "73a286892d815ca5e4dccf060dcc2abd",
+                "right_histogram_digest": "96954acf286d7adaffb4018a854d2a5d",
                 "right_state_count": 6084,
                 "round": 3,
-                "unique_signature_bytes": 399
+                "unique_signature_bytes": 4424
               }
             ],
             "rounds_executed": 3,
@@ -4574,7 +4441,7 @@
         {
           "comparison": {
             "arity": 2,
-            "backend": "joint-exact-adaptive-fwl",
+            "backend": "joint-exact-shared-multiset-fwl",
             "distinguished": true,
             "exact": true,
             "exactness": "exact joint count tables or exact sorted multisets with full byte-key equality; unequal signatures never merge on hash collision",
@@ -4634,9 +4501,9 @@
               },
               {
                 "colors": 7,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": false,
-                "estimated_pair_workspace_bytes": 3217032,
+                "estimated_pair_workspace_bytes": 1044984,
                 "incoming_colors": 3,
                 "left_histogram": [
                   [
@@ -4645,36 +4512,36 @@
                   ],
                   [
                     1,
-                    1560
-                  ],
-                  [
-                    2,
                     1716
                   ],
                   [
+                    2,
+                    1560
+                  ],
+                  [
                     3,
-                    60450
+                    1170
                   ],
                   [
                     4,
-                    5460
-                  ],
-                  [
-                    5,
                     3900
                   ],
                   [
+                    5,
+                    5460
+                  ],
+                  [
                     6,
-                    1170
+                    60450
                   ]
                 ],
                 "left_histogram_classes": 7,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "3d90c9ba4ffa8e26642efea1a69c6f23",
+                "left_histogram_digest": "f139301a71357be9d89f46b1858d0e04",
                 "left_state_count": 74529,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -4682,41 +4549,41 @@
                   ],
                   [
                     1,
-                    1560
-                  ],
-                  [
-                    2,
                     1716
                   ],
                   [
+                    2,
+                    1560
+                  ],
+                  [
                     3,
-                    60450
+                    1170
                   ],
                   [
                     4,
-                    5460
-                  ],
-                  [
-                    5,
                     3900
                   ],
                   [
+                    5,
+                    5460
+                  ],
+                  [
                     6,
-                    1170
+                    60450
                   ]
                 ],
                 "right_histogram_classes": 7,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "3d90c9ba4ffa8e26642efea1a69c6f23",
+                "right_histogram_digest": "f139301a71357be9d89f46b1858d0e04",
                 "right_state_count": 74529,
                 "round": 1,
-                "unique_signature_bytes": 182
+                "unique_signature_bytes": 15344
               },
               {
                 "colors": 41,
-                "count_accumulator": "float64",
+                "count_accumulator": null,
                 "distinguished": true,
-                "estimated_pair_workspace_bytes": 7017192,
+                "estimated_pair_workspace_bytes": 1044984,
                 "incoming_colors": 7,
                 "left_histogram": [
                   [
@@ -4729,39 +4596,39 @@
                   ],
                   [
                     2,
-                    780
-                  ],
-                  [
-                    3,
-                    780
-                  ],
-                  [
-                    4,
                     1560
                   ],
                   [
-                    5,
+                    3,
                     156
                   ],
                   [
-                    6,
+                    4,
                     780
+                  ],
+                  [
+                    5,
+                    780
+                  ],
+                  [
+                    6,
+                    1170
                   ],
                   [
                     7,
-                    2340
+                    1560
                   ],
                   [
                     8,
-                    4680
+                    390
                   ],
                   [
                     9,
-                    780
+                    390
                   ],
                   [
                     10,
-                    4680
+                    1560
                   ],
                   [
                     11,
@@ -4769,15 +4636,15 @@
                   ],
                   [
                     12,
-                    780
-                  ],
-                  [
-                    13,
                     2340
                   ],
                   [
+                    13,
+                    1560
+                  ],
+                  [
                     14,
-                    4680
+                    780
                   ],
                   [
                     15,
@@ -4785,27 +4652,27 @@
                   ],
                   [
                     16,
-                    858
+                    780
                   ],
                   [
                     17,
-                    5928
+                    4680
                   ],
                   [
                     18,
-                    7488
+                    2340
                   ],
                   [
                     19,
-                    1248
+                    780
                   ],
                   [
                     20,
-                    78
+                    780
                   ],
                   [
                     21,
-                    2340
+                    4680
                   ],
                   [
                     22,
@@ -4817,7 +4684,7 @@
                   ],
                   [
                     24,
-                    780
+                    1560
                   ],
                   [
                     25,
@@ -4825,23 +4692,23 @@
                   ],
                   [
                     26,
-                    1560
+                    78
                   ],
                   [
                     27,
-                    780
+                    1248
                   ],
                   [
                     28,
-                    780
+                    7488
                   ],
                   [
                     29,
-                    2340
+                    5928
                   ],
                   [
                     30,
-                    2340
+                    858
                   ],
                   [
                     31,
@@ -4849,15 +4716,15 @@
                   ],
                   [
                     32,
-                    390
-                  ],
-                  [
-                    33,
                     2340
                   ],
                   [
+                    33,
+                    780
+                  ],
+                  [
                     34,
-                    1560
+                    780
                   ],
                   [
                     35,
@@ -4865,7 +4732,7 @@
                   ],
                   [
                     36,
-                    1560
+                    4680
                   ],
                   [
                     37,
@@ -4873,24 +4740,24 @@
                   ],
                   [
                     38,
-                    390
+                    2340
                   ],
                   [
                     39,
-                    1560
+                    2340
                   ],
                   [
                     40,
-                    1170
+                    2340
                   ]
                 ],
                 "left_histogram_classes": 41,
                 "left_histogram_complete": true,
-                "left_histogram_digest": "b5510afa010718607c70706655b6b5d5",
+                "left_histogram_digest": "90353295546a93a0da379b19008035b9",
                 "left_state_count": 74529,
-                "pair_kernel": "count",
-                "pair_route_reason": "palette",
-                "pair_row_chunk_size": 32,
+                "pair_kernel": "shared-multiset",
+                "pair_route_reason": "shared across tuple arities",
+                "pair_row_chunk_size": null,
                 "right_histogram": [
                   [
                     0,
@@ -4902,39 +4769,39 @@
                   ],
                   [
                     2,
-                    780
-                  ],
-                  [
-                    3,
-                    780
-                  ],
-                  [
-                    4,
                     1560
                   ],
                   [
-                    5,
+                    3,
                     156
                   ],
                   [
-                    6,
+                    4,
                     780
+                  ],
+                  [
+                    5,
+                    780
+                  ],
+                  [
+                    6,
+                    1170
                   ],
                   [
                     7,
-                    2340
+                    1560
                   ],
                   [
                     8,
-                    4680
+                    390
                   ],
                   [
                     9,
-                    780
+                    390
                   ],
                   [
                     10,
-                    4680
+                    1560
                   ],
                   [
                     11,
@@ -4942,15 +4809,15 @@
                   ],
                   [
                     12,
-                    780
-                  ],
-                  [
-                    13,
                     2340
                   ],
                   [
+                    13,
+                    1560
+                  ],
+                  [
                     14,
-                    4680
+                    780
                   ],
                   [
                     15,
@@ -4958,27 +4825,27 @@
                   ],
                   [
                     16,
-                    828
+                    780
                   ],
                   [
                     17,
-                    6048
+                    4680
                   ],
                   [
                     18,
-                    7308
+                    2340
                   ],
                   [
                     19,
-                    1368
+                    780
                   ],
                   [
                     20,
-                    48
+                    780
                   ],
                   [
                     21,
-                    2340
+                    4680
                   ],
                   [
                     22,
@@ -4990,7 +4857,7 @@
                   ],
                   [
                     24,
-                    780
+                    1560
                   ],
                   [
                     25,
@@ -4998,23 +4865,23 @@
                   ],
                   [
                     26,
-                    1560
+                    48
                   ],
                   [
                     27,
-                    780
+                    1368
                   ],
                   [
                     28,
-                    780
+                    7308
                   ],
                   [
                     29,
-                    2340
+                    6048
                   ],
                   [
                     30,
-                    2340
+                    828
                   ],
                   [
                     31,
@@ -5022,15 +4889,15 @@
                   ],
                   [
                     32,
-                    390
-                  ],
-                  [
-                    33,
                     2340
                   ],
                   [
+                    33,
+                    780
+                  ],
+                  [
                     34,
-                    1560
+                    780
                   ],
                   [
                     35,
@@ -5038,7 +4905,7 @@
                   ],
                   [
                     36,
-                    1560
+                    4680
                   ],
                   [
                     37,
@@ -5046,23 +4913,23 @@
                   ],
                   [
                     38,
-                    390
+                    2340
                   ],
                   [
                     39,
-                    1560
+                    2340
                   ],
                   [
                     40,
-                    1170
+                    2340
                   ]
                 ],
                 "right_histogram_classes": 41,
                 "right_histogram_complete": true,
-                "right_histogram_digest": "db6dce6cd2a4304628a7dc03c7a9c74f",
+                "right_histogram_digest": "309bac4d4692861d23c8730e8ceaa98f",
                 "right_state_count": 74529,
                 "round": 2,
-                "unique_signature_bytes": 4346
+                "unique_signature_bytes": 89872
               }
             ],
             "rounds_executed": 2,
@@ -5091,36 +4958,7 @@
         7,
         41
       ],
-      "wall_seconds": 0.2040815000073053
-    },
-    {
-      "backend": [
-        "atomic",
-        "multiset",
-        "multiset"
-      ],
-      "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 0.53043,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "ilg2_multiset",
-      "mode": "fixed",
-      "pretimer_peak_rss_bytes": 54132736,
-      "process_peak_rss_bytes": 59768832,
-      "search_levels": null,
-      "seed": 990,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        7,
-        41
-      ],
-      "wall_seconds": 0.5326871250290424
+      "wall_seconds": 1.11228400003165
     }
   ]
 }

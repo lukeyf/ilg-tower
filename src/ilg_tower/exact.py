@@ -18,6 +18,7 @@ import struct
 from collections.abc import Hashable, Iterable, Sequence
 from dataclasses import dataclass, replace
 from hashlib import blake2b
+from typing import Literal
 
 import numpy as np
 
@@ -43,6 +44,8 @@ from .growth import FWLResourceEstimate, estimate_fwl_resources
 
 UINT64_MAX = int(np.iinfo(np.uint64).max)
 BACKEND = "joint-exact-adaptive-fwl"
+RefinementBackend = Literal["production", "shared-multiset"]
+_SHARED_TILE_BYTES = 1024 * 1024
 EXACTNESS = (
     "exact joint count tables or exact sorted multisets with full byte-key "
     "equality; unequal signatures never merge on hash collision"
@@ -709,6 +712,75 @@ def _initial_colors(
     return matrices, len(namespace), stride_tables
 
 
+def _initial_colors_shared(
+    graphs: Sequence[IndexedGraph],
+    arity: int,
+    *,
+    pair_vertex_endpoints: Sequence[np.ndarray | None] | None = None,
+) -> tuple[list[np.ndarray], int, list[tuple[int, ...]]]:
+    """Initialize every tuple arity using the same blocked relation lookup.
+
+    Atomic types are byte vectors of equality/adjacency/nonadjacency codes.
+    Their complete bytes, rather than hashes, determine the joint colors.
+    """
+
+    if pair_vertex_endpoints is not None:
+        if arity != 2:
+            raise ValueError("line-vertex endpoints require paper-3 WL")
+        if len(pair_vertex_endpoints) != len(graphs):
+            raise ValueError("one line-vertex endpoint entry is required per graph")
+    relation_count = arity * (arity - 1) // 2
+    block_states = max(1, _SHARED_TILE_BYTES // (16 * arity + 2 * relation_count))
+    namespace: dict[bytes, int] = {}
+    tables: list[np.ndarray] = []
+    stride_tables: list[tuple[int, ...]] = []
+    for graph_index, graph in enumerate(graphs):
+        order = graph.order
+        strides = tuple(order ** (arity - coordinate - 1) for coordinate in range(arity))
+        stride_tables.append(strides)
+        endpoints = (
+            None if pair_vertex_endpoints is None else pair_vertex_endpoints[graph_index]
+        )
+        if endpoints is None:
+            relations = np.full((order, order), 2, dtype=np.uint8)
+            np.fill_diagonal(relations, 0)
+            if graph.edge_count:
+                left, right = graph.endpoints.T
+                relations[left, right] = 1
+                relations[right, left] = 1
+        else:
+            relations = _line_atomic_matrix(endpoints)
+            if relations.shape != (order, order):
+                raise ValueError("line-vertex endpoints have the wrong carrier order")
+        table = np.empty(order**arity, dtype=np.uint64)
+        for start in range(0, table.size, block_states):
+            stop = min(start + block_states, table.size)
+            states = np.arange(start, stop, dtype=np.int64)
+            coordinates = [(states // stride) % order for stride in strides]
+            keys = np.empty((stop - start, relation_count), dtype=np.uint8)
+            position = 0
+            for left in range(arity):
+                for right in range(left + 1, arity):
+                    keys[:, position] = relations[coordinates[left], coordinates[right]]
+                    position += 1
+            unique, inverse = np.unique(
+                keys.view(np.dtype(f"V{relation_count}")).reshape(-1),
+                return_inverse=True,
+            )
+            local_colors = np.empty(unique.size, dtype=np.uint64)
+            for index, key in enumerate(unique):
+                encoded = key.tobytes()
+                if encoded not in namespace:
+                    namespace[encoded] = len(namespace)
+                local_colors[index] = namespace[encoded]
+            table[start:stop] = local_colors[inverse]
+        tables.append(table.reshape(order, order) if arity == 2 else table)
+    remap = np.empty(len(namespace), dtype=np.uint64)
+    for color, key in enumerate(sorted(namespace)):
+        remap[namespace[key]] = color
+    return [remap[table] for table in tables], len(namespace), stride_tables
+
+
 def _packed_round_signature_pair(
     colors: np.ndarray,
     state_index: int,
@@ -823,6 +895,90 @@ def _one_exact_round(
         len(namespace),
         signature_bytes,
     )
+
+
+def _shared_block_states(order: int, arity: int) -> int:
+    # Three [states, replacement] arrays cover messages, selectors, and a
+    # gathered color plane. The remaining terms cover target-state vectors.
+    return max(1, _SHARED_TILE_BYTES // (24 * order + 8 * (arity + 4)))
+
+
+def _shared_workspace_bytes(orders: Sequence[int], arity: int) -> int:
+    return max(
+        (
+            min(order**arity, _shared_block_states(order, arity))
+            * (24 * order + 8 * (arity + 4))
+            + 8 * order
+            for order in orders
+        ),
+        default=0,
+    )
+
+
+def _one_shared_multiset_round(
+    matrices: Sequence[np.ndarray],
+    stride_tables: Sequence[tuple[int, ...] | None],
+    orders: Sequence[int],
+    arity: int,
+    color_count: int,
+    *,
+    max_signature_bytes: int | None,
+) -> tuple[list[np.ndarray], int, int]:
+    """Exact FWL with one blocked sorted-multiset kernel for every arity.
+
+    The same gathers, integer packing, sorting, and joint color assignment
+    are used for pair and higher-dimensional states. Only the tuple arity
+    and graph order change. Packing is used only when it is injective in
+    uint64; the scalar exact implementation handles larger palettes.
+    """
+
+    if _capped_power(color_count, arity, UINT64_MAX) > UINT64_MAX:
+        return _one_exact_round(
+            matrices, stride_tables, orders, arity, color_count,
+            max_signature_bytes=max_signature_bytes,
+        )
+    namespace: dict[bytes, int] = {}
+    outputs = [np.empty(matrix.shape, dtype=np.uint64) for matrix in matrices]
+    signature_bytes = 0
+    for matrix, output, order in zip(matrices, outputs, orders, strict=True):
+        colors, target = matrix.reshape(-1), output.reshape(-1)
+        strides = tuple(order ** (arity - coordinate - 1) for coordinate in range(arity))
+        replacements = np.arange(order, dtype=np.int64)
+        block_states = _shared_block_states(order, arity)
+        for start in range(0, colors.size, block_states):
+            stop = min(start + block_states, colors.size)
+            states = np.arange(start, stop, dtype=np.int64)
+            messages = np.zeros((stop - start, order), dtype="<u8")
+            for stride in strides:
+                coordinates = (states // stride) % order
+                selectors = replacements[None, :] - coordinates[:, None]
+                selectors *= stride
+                selectors += states[:, None]
+                messages *= np.uint64(color_count)
+                messages += colors[selectors]
+            messages.sort(axis=1)
+            for offset, row in enumerate(messages):
+                state = start + offset
+                signature = struct.pack("<Q", int(colors[state])) + row.tobytes()
+                assigned = namespace.get(signature)
+                if assigned is None:
+                    assigned = len(namespace) + 1
+                    namespace[signature] = assigned
+                    signature_bytes += len(signature)
+                    if (
+                        max_signature_bytes is not None
+                        and signature_bytes > max_signature_bytes
+                    ):
+                        raise ResourceLimitError(
+                            "unique round signatures need more than "
+                            f"{max_signature_bytes / 2**20:.1f} MiB"
+                        )
+                target[state] = assigned
+    remap = np.empty(len(namespace) + 1, dtype=np.uint64)
+    remap[0] = 0
+    for color, signature in enumerate(sorted(namespace)):
+        remap[namespace[signature]] = color
+    return [remap[output] for output in outputs], len(namespace), signature_bytes
 
 
 def _one_adaptive_pair_round(
@@ -977,13 +1133,39 @@ def _joint_fwl(
     limits: ResourceLimits,
     pair_kernel: PairKernelConfig | None = None,
     pair_vertex_endpoints: Sequence[np.ndarray | None] | None = None,
+    refinement_backend: RefinementBackend = "production",
 ) -> WLComparisonResult:
     if len(graphs) != 2:
         raise ValueError("exact comparison requires exactly two graphs")
+    if refinement_backend not in {"production", "shared-multiset"}:
+        raise ValueError("refinement_backend must be 'production' or 'shared-multiset'")
+    shared = refinement_backend == "shared-multiset"
     pair_kernel = pair_kernel or PairKernelConfig()
-    arity = _validate_wl_request(graphs, paper_k, rounds, limits, pair_kernel)
-    backend_name = BACKEND if arity == 2 else "joint-exact-generic-fwl"
-    matrices, color_count, strides = _initial_colors(
+    arity = _validate_wl_request(
+        graphs, paper_k, rounds, limits,
+        PairKernelConfig(backend="multiset") if shared else pair_kernel,
+    )
+    backend_name = (
+        "joint-exact-shared-multiset-fwl" if shared
+        else BACKEND if arity == 2 else "joint-exact-generic-fwl"
+    )
+    orders = tuple(graph.order for graph in graphs)
+    shared_signature_limit = limits.max_signature_bytes
+    shared_workspace = _shared_workspace_bytes(orders, arity) if shared else 0
+    if shared and limits.memory_budget_mb is not None:
+        core_bytes = sum(
+            estimate_fwl_resources(order, paper_k=paper_k).estimated_core_bytes
+            for order in orders
+        )
+        available = limits.memory_budget_mb * 2**20 - core_bytes - shared_workspace
+        if available < 0:
+            raise ResourceLimitError("shared-multiset core/workspace exceeds the memory limit")
+        shared_signature_limit = (
+            available if shared_signature_limit is None
+            else min(available, shared_signature_limit)
+        )
+    initializer = _initial_colors_shared if shared else _initial_colors
+    matrices, color_count, strides = initializer(
         graphs,
         arity,
         pair_vertex_endpoints=pair_vertex_endpoints,
@@ -1071,7 +1253,17 @@ def _joint_fwl(
     while rounds is None or step < rounds:
         previous_count = color_count
         incoming_colors = color_count
-        if arity == 2:
+        if shared:
+            matrices, color_count, unique_signature_bytes = _one_shared_multiset_round(
+                matrices, strides, orders, arity, color_count,
+                max_signature_bytes=shared_signature_limit,
+            )
+            pair_kernel_name = "shared-multiset"
+            count_accumulator = None
+            pair_row_chunk_size = None
+            estimated_pair_workspace_bytes = shared_workspace
+            pair_route_reason = "shared across tuple arities"
+        elif arity == 2:
             pair_result = _one_adaptive_pair_round(
                 matrices,
                 color_count,
@@ -1296,6 +1488,7 @@ def compare_ilg_endpoint(
     max_depth: int = 0,
     limits: ResourceLimits | None = None,
     pair_kernel: PairKernelConfig | None = None,
+    refinement_backend: RefinementBackend = "production",
 ) -> EndpointComparisonResult:
     """Compare the theorem-equivalent endpoint invariant ``(D_R, T_R)``.
 
@@ -1362,6 +1555,7 @@ def compare_ilg_endpoint(
             left_top_vertex_endpoints,
             right_top_vertex_endpoints,
         ),
+        refinement_backend=refinement_backend,
     )
     return EndpointComparisonResult(
         paper_k=3,
@@ -1385,12 +1579,14 @@ def compare_paper_wl(
     rounds: int | None = None,
     limits: ResourceLimits | None = None,
     pair_kernel: PairKernelConfig | None = None,
+    refinement_backend: RefinementBackend = "production",
 ) -> WLComparisonResult:
     """Run exact joint paper-``k`` WL on two root graphs.
 
-    ``pair_kernel`` controls only the paper-3 pair-state hot path.  Every
-    available route is exact; higher paper dimensions retain the generic
-    sorted-multiset implementation.
+    ``refinement_backend='shared-multiset'`` uses the same blocked FWL
+    implementation across tuple arities, including atomic initialization.
+    The default production route uses ``pair_kernel`` for paper-3 WL and
+    generic sorted multisets for higher dimensions. Every route is exact.
     """
 
     _require_int("paper_k", paper_k, minimum=3)
@@ -1405,6 +1601,7 @@ def compare_paper_wl(
         rounds=rounds,
         limits=limits,
         pair_kernel=pair_kernel,
+        refinement_backend=refinement_backend,
     )
 
 
@@ -1419,6 +1616,7 @@ def compare_ilg_wl(
     rounds: int | None = None,
     limits: ResourceLimits | None = None,
     pair_kernel: PairKernelConfig | None = None,
+    refinement_backend: RefinementBackend = "production",
 ) -> ILGComparisonResult:
     """Compare the exact level ``L^line_depth`` (not the cumulative tower)."""
 
@@ -1437,6 +1635,7 @@ def compare_ilg_wl(
         rounds=rounds,
         limits=limits,
         pair_kernel=pair_kernel,
+        refinement_backend=refinement_backend,
     )
     return ILGComparisonResult(
         paper_k=paper_k,
@@ -1459,6 +1658,7 @@ def compare_ilg_tower(
     early_stop: bool = True,
     limits: ResourceLimits | None = None,
     pair_kernel: PairKernelConfig | None = None,
+    refinement_backend: RefinementBackend = "production",
 ) -> TowerComparisonResult:
     """Compare cumulative signatures at depths ``0, ..., max_depth``.
 
@@ -1485,6 +1685,7 @@ def compare_ilg_tower(
             rounds=rounds,
             limits=limits,
             pair_kernel=pair_kernel,
+            refinement_backend=refinement_backend,
         )
         left_stats = GraphStats(
             depth,

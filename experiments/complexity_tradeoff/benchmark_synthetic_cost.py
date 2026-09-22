@@ -57,7 +57,6 @@ def rss_peak() -> int:
 def worker(input_path: Path, output_path: Path, method: str) -> None:
     import networkx as nx
     import psutil
-    from ilg_tower.coherent import PairKernelConfig
     from ilg_tower.exact import (ResourceLimits, _joint_fwl,
                                 _stream_line_top, root_loss_ledger)
     from ilg_tower.graphs import index_graph
@@ -98,7 +97,7 @@ def worker(input_path: Path, output_path: Path, method: str) -> None:
         assert indexed[0].order == indexed[1].order
         phase, phase_start = "refinement", time.perf_counter()
         comparison = _joint_fwl(indexed, paper_k=paper_k, rounds=1, limits=limits,
-                                pair_kernel=PairKernelConfig(),
+                                refinement_backend="shared-multiset",
                                 pair_vertex_endpoints=endpoints)
         end, cpu_end, measured_peak = time.perf_counter(), time.process_time(), rss_peak()
         result["refinement_seconds"] = end - phase_start
@@ -176,6 +175,8 @@ def main() -> None:
         return
     if args.seeds < 1:
         parser.error("Seeds must be positive")
+    if len(args.methods) != len(set(args.methods)):
+        parser.error("Each method must be listed only once")
     import networkx as nx
     import numpy as np
     import psutil
@@ -183,8 +184,8 @@ def main() -> None:
 
     grid = settings()
     seeds = list(range(args.seeds))
-    protocol = dict(version=3, settings=grid, seeds=seeds, methods=args.methods,
-                    design="Ranges selected using preliminary feasibility pilots, then fixed before the full sweep; all seeds and methods retained",
+    protocol = dict(version=4, settings=grid, seeds=seeds, methods=args.methods,
+                    design="Ranges fixed before measurement; all settings, seeds and methods retained",
                     rounds=1,
                     comparison="Graph and independently relabelled copy; no false separation allowed",
                     timing="Indexing, root loss ledger, line construction, initial colors, and one refinement round; generation, imports, and relabelling excluded",
@@ -193,7 +194,9 @@ def main() -> None:
                     execution="Fresh process per cell, sequential, one numerical-library thread; method order rotated by setting and seed",
                     warmup="One discarded fresh-process cycle-8 run per method per invocation; measured workers have no local warmup",
                     scope="Fixed-round execution costs; not separation thresholds or stable-refinement times",
-                    pair_kernel="Production adaptive defaults; root4 uses generic tuple refinement")
+                    refinement_backend="shared-multiset",
+                    wl_convention="Root 3-WL and ILG use 2-FWL; root 4-WL uses 3-FWL",
+                    implementation="Shared batched atomic initialization and sorted-multiset refinement with the same workspace policy for both FWL dimensions")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     journal = args.output.with_suffix(".jsonl")
     previous = json.loads(args.output.read_text()) if args.output.exists() else None
@@ -203,9 +206,14 @@ def main() -> None:
                if journal.exists() else (previous["records"] if previous else []))
     if records and not previous:
         parser.error("Checkpoint journal has no protocol summary; choose a new output path")
-    if records and not journal.exists():
-        journal.write_text("".join(json.dumps(row) + "\n" for row in records))
+    records = [row for row in records if row["status"] == "completed"]
     done = {(row["setting_index"], row["seed"], row["method"]) for row in records}
+    expected = {(index, seed, method) for index in range(len(grid))
+                for seed in seeds for method in args.methods}
+    if len(done) != len(records):
+        parser.error("Checkpoint contains duplicate completed cells")
+    if not done <= expected:
+        parser.error("Checkpoint contains completed cells outside the requested grid")
     payload = dict(schema_version=1, protocol=protocol,
                    hardware=dict(platform=platform.platform(), machine=platform.machine(),
                                  processor=platform.processor(), cpu_model=args.cpu_model,
@@ -215,6 +223,9 @@ def main() -> None:
                                  psutil=psutil.__version__), records=records)
     if previous and any(previous[field] != payload[field] for field in ("hardware", "software")):
         parser.error("Output uses different hardware or software metadata; choose a new output path")
+    journal_temporary = journal.with_suffix(".jsonl.tmp")
+    journal_temporary.write_text("".join(json.dumps(row) + "\n" for row in records))
+    journal_temporary.replace(journal)
     payload["status_counts"] = dict(Counter(row["status"] for row in records))
     atomic_json(args.output, payload)
     warmup = dict(graph6=nx.to_graph6_bytes(nx.cycle_graph(8), header=False).decode().strip(), seed=0)
@@ -243,6 +254,10 @@ def main() -> None:
                       f"{result['status']} process={result['process_elapsed_seconds']:.2f}s", flush=True)
                 if result["status"] == "error":
                     raise RuntimeError(f"Benchmark error: {result.get('reason')}")
+    completed = {(row["setting_index"], row["seed"], row["method"])
+                 for row in records if row["status"] == "completed"}
+    if completed != expected or len(records) != len(expected):
+        raise RuntimeError("Benchmark finished without exactly one completed result per cell")
     journal.unlink(missing_ok=True)
     print(f"Wrote {len(records)} cells to {args.output}")
 

@@ -1,27 +1,26 @@
 {
-  "code_head": "02c6c0fab0c08e2dd1eb6ae101896aaf5e2ac4fc",
   "controls": [
     {
       "backend": [
         "atomic",
-        "generic-multiset",
-        "generic-multiset",
-        "generic-multiset",
-        "generic-multiset",
-        "generic-multiset"
+        "shared-multiset",
+        "shared-multiset",
+        "shared-multiset",
+        "shared-multiset",
+        "shared-multiset"
       ],
-      "cpu_seconds": 4.96218,
+      "cpu_seconds": 0.650546,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": null,
       "isomorphic_control": true,
       "line_depth": null,
       "method": "fwl3",
-      "pretimer_peak_rss_bytes": 54624256,
-      "process_peak_rss_bytes": 59146240,
+      "pretimer_peak_rss_bytes": 56442880,
+      "process_peak_rss_bytes": 70139904,
       "resource_limits": {
         "max_atomic_checks": 10000000,
         "max_color_lookups_per_round": null,
@@ -42,30 +41,30 @@
         1539,
         1539
       ],
-      "wall_seconds": 5.032625625026412,
+      "wall_seconds": 0.6510694160242565,
       "witness": "sts_complement"
     },
     {
       "backend": [
         "atomic",
-        "count",
-        "multiset",
-        "multiset",
-        "multiset",
-        "multiset"
+        "shared-multiset",
+        "shared-multiset",
+        "shared-multiset",
+        "shared-multiset",
+        "shared-multiset"
       ],
-      "cpu_seconds": 22.510679,
+      "cpu_seconds": 60.655665,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": null,
       "isomorphic_control": true,
       "line_depth": 1,
       "method": "ilg",
-      "pretimer_peak_rss_bytes": 54804480,
-      "process_peak_rss_bytes": 125009920,
+      "pretimer_peak_rss_bytes": 56770560,
+      "process_peak_rss_bytes": 167264256,
       "resource_limits": {
         "max_atomic_checks": 10000000,
         "max_color_lookups_per_round": null,
@@ -86,11 +85,11 @@
         11277,
         11277
       ],
-      "wall_seconds": 22.56279875000473,
+      "wall_seconds": 60.994296208024025,
       "witness": "sts_complement"
     }
   ],
-  "created_utc": "2026-09-16T12:37:36.126608+00:00",
+  "created_utc": "2026-09-22T23:17:40.880539+00:00",
   "hardware": {
     "cpu": "Apple M2",
     "machine": "arm64",
@@ -5424,21 +5423,21 @@
     {
       "backend": [
         "atomic",
-        "count",
-        "multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
-      "cpu_seconds": 0.008280999999999983,
+      "cpu_seconds": 0.006939000000000001,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": null,
       "isomorphic_control": false,
       "line_depth": 0,
       "method": "ilg",
-      "pretimer_peak_rss_bytes": 54575104,
-      "process_peak_rss_bytes": 56492032,
+      "pretimer_peak_rss_bytes": 56606720,
+      "process_peak_rss_bytes": 58785792,
       "resource_limits": {
         "max_atomic_checks": 10000000,
         "max_color_lookups_per_round": null,
@@ -5456,7 +5455,7 @@
         9,
         9
       ],
-      "wall_seconds": 0.008280207985080779,
+      "wall_seconds": 0.0069376250030472875,
       "witness": "sts_complement"
     }
   ],
@@ -5464,21 +5463,21 @@
     {
       "backend": [
         "atomic",
-        "generic-multiset",
-        "generic-multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
-      "cpu_seconds": 2.0500559999999997,
+      "cpu_seconds": 0.258406,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "line_depth": null,
       "method": "fwl3",
-      "pretimer_peak_rss_bytes": 54657024,
-      "process_peak_rss_bytes": 57901056,
+      "pretimer_peak_rss_bytes": 56082432,
+      "process_peak_rss_bytes": 65060864,
       "resource_limits": {
         "max_atomic_checks": 10000000,
         "max_color_lookups_per_round": null,
@@ -5496,27 +5495,27 @@
         67,
         101
       ],
-      "wall_seconds": 2.050305666984059,
+      "wall_seconds": 0.2588608330115676,
       "witness": "sts_complement"
     },
     {
       "backend": [
         "atomic",
-        "count",
-        "multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
-      "cpu_seconds": 5.353454,
+      "cpu_seconds": 16.623355,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "line_depth": 1,
       "method": "ilg",
-      "pretimer_peak_rss_bytes": 54575104,
-      "process_peak_rss_bytes": 91815936,
+      "pretimer_peak_rss_bytes": 56524800,
+      "process_peak_rss_bytes": 91406336,
       "resource_limits": {
         "max_atomic_checks": 10000000,
         "max_color_lookups_per_round": null,
@@ -5534,27 +5533,27 @@
         40,
         176
       ],
-      "wall_seconds": 5.354320665996056,
+      "wall_seconds": 16.662375333020464,
       "witness": "sts_complement"
     },
     {
       "backend": [
         "atomic",
-        "count",
-        "multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
-      "cpu_seconds": 5.357105000000001,
+      "cpu_seconds": 17.140237,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "line_depth": 1,
       "method": "ilg",
-      "pretimer_peak_rss_bytes": 54657024,
-      "process_peak_rss_bytes": 91963392,
+      "pretimer_peak_rss_bytes": 56426496,
+      "process_peak_rss_bytes": 87703552,
       "resource_limits": {
         "max_atomic_checks": 10000000,
         "max_color_lookups_per_round": null,
@@ -5572,27 +5571,27 @@
         40,
         176
       ],
-      "wall_seconds": 5.357952332997229,
+      "wall_seconds": 17.505742457986344,
       "witness": "sts_complement"
     },
     {
       "backend": [
         "atomic",
-        "generic-multiset",
-        "generic-multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
-      "cpu_seconds": 2.04459,
+      "cpu_seconds": 0.260219,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "line_depth": null,
       "method": "fwl3",
-      "pretimer_peak_rss_bytes": 54607872,
-      "process_peak_rss_bytes": 57884672,
+      "pretimer_peak_rss_bytes": 56131584,
+      "process_peak_rss_bytes": 67403776,
       "resource_limits": {
         "max_atomic_checks": 10000000,
         "max_color_lookups_per_round": null,
@@ -5610,65 +5609,27 @@
         67,
         101
       ],
-      "wall_seconds": 2.044771166983992,
+      "wall_seconds": 0.260517249989789,
       "witness": "sts_complement"
     },
     {
       "backend": [
         "atomic",
-        "count",
-        "multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
-      "cpu_seconds": 5.371667,
+      "cpu_seconds": 0.259806,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "line_depth": 1,
-      "method": "ilg",
-      "pretimer_peak_rss_bytes": 54624256,
-      "process_peak_rss_bytes": 91799552,
-      "resource_limits": {
-        "max_atomic_checks": 10000000,
-        "max_color_lookups_per_round": null,
-        "max_edges": 8000000,
-        "max_recorded_histogram_entries": 4096,
-        "max_signature_bytes": 536870912,
-        "max_states": 5000000,
-        "max_vertices": 250000,
-        "memory_budget_mb": 2048
-      },
-      "seed": 102,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        40,
-        176
-      ],
-      "wall_seconds": 5.400804165983573,
-      "witness": "sts_complement"
-    },
-    {
-      "backend": [
-        "atomic",
-        "generic-multiset",
-        "generic-multiset"
-      ],
-      "cpu_seconds": 2.0515809999999997,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "line_depth": null,
       "method": "fwl3",
-      "pretimer_peak_rss_bytes": 54640640,
-      "process_peak_rss_bytes": 57884672,
+      "pretimer_peak_rss_bytes": 56770560,
+      "process_peak_rss_bytes": 68059136,
       "resource_limits": {
         "max_atomic_checks": 10000000,
         "max_color_lookups_per_round": null,
@@ -5686,7 +5647,45 @@
         67,
         101
       ],
-      "wall_seconds": 2.051794750033878,
+      "wall_seconds": 0.26060645800316706,
+      "witness": "sts_complement"
+    },
+    {
+      "backend": [
+        "atomic",
+        "shared-multiset",
+        "shared-multiset"
+      ],
+      "cpu_seconds": 17.015211,
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.5.0",
+        "python": "3.12.4"
+      },
+      "first_separating_round": 2,
+      "isomorphic_control": false,
+      "line_depth": 1,
+      "method": "ilg",
+      "pretimer_peak_rss_bytes": 57032704,
+      "process_peak_rss_bytes": 97828864,
+      "resource_limits": {
+        "max_atomic_checks": 10000000,
+        "max_color_lookups_per_round": null,
+        "max_edges": 8000000,
+        "max_recorded_histogram_entries": 4096,
+        "max_signature_bytes": 536870912,
+        "max_states": 5000000,
+        "max_vertices": 250000,
+        "memory_budget_mb": 2048
+      },
+      "seed": 102,
+      "status": "separated",
+      "terminal_color_trace": [
+        3,
+        40,
+        176
+      ],
+      "wall_seconds": 17.122480833961163,
       "witness": "sts_complement"
     }
   ],
@@ -5695,7 +5694,7 @@
     "fixed_parameters": "root3FWL and ILG endpoint r1 for complemented STS",
     "fresh_child_per_cell": true,
     "gpu_used": false,
-    "implementations": "FWL generic sorted signatures; ILG exact adaptive counting",
+    "implementations": "Shared batched atomic initialization and sorted-multiset refinement; 2-FWL for ILG and 3-FWL for root 4-WL; same workspace policy",
     "input_preparation": "parent constructs the complemented Steiner pair; workers load its graph edge lists",
     "limits": "same ResourceLimits(max_color_lookups_per_round=None) for all core calls; other guards retained",
     "measured_repetitions": 3,
@@ -5711,26 +5710,25 @@
       "OPENBLAS_NUM_THREADS": "1",
       "VECLIB_MAXIMUM_THREADS": "1"
     },
-    "timed": "root indexing, atomic initialization, exact refinement and decisions, ILG construction",
-    "timeout_seconds": 60
+    "timed": "root indexing, atomic initialization, exact refinement and decisions, ILG construction"
   },
   "schema": "ilg-tower.adverse-local-cost.v1",
   "summary": [
     {
       "completed": 3,
-      "max_peak_rss_bytes": 57901056,
-      "median_cpu_seconds": 2.0500559999999997,
-      "median_peak_rss_bytes": 57884672,
-      "median_wall_seconds": 2.050305666984059,
+      "max_peak_rss_bytes": 68059136,
+      "median_cpu_seconds": 0.259806,
+      "median_peak_rss_bytes": 67403776,
+      "median_wall_seconds": 0.260517249989789,
       "method": "fwl3",
       "witness": "sts_complement"
     },
     {
       "completed": 3,
-      "max_peak_rss_bytes": 91963392,
-      "median_cpu_seconds": 5.357105000000001,
-      "median_peak_rss_bytes": 91815936,
-      "median_wall_seconds": 5.357952332997229,
+      "max_peak_rss_bytes": 97828864,
+      "median_cpu_seconds": 17.015211,
+      "median_peak_rss_bytes": 91406336,
+      "median_wall_seconds": 17.122480833961163,
       "method": "ilg",
       "witness": "sts_complement"
     }
@@ -5739,21 +5737,21 @@
     {
       "backend": [
         "atomic",
-        "generic-multiset",
-        "generic-multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
-      "cpu_seconds": 2.0507880000000003,
+      "cpu_seconds": 0.260113,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "line_depth": null,
       "method": "fwl3",
-      "pretimer_peak_rss_bytes": 54706176,
-      "process_peak_rss_bytes": 57933824,
+      "pretimer_peak_rss_bytes": 56426496,
+      "process_peak_rss_bytes": 68026368,
       "resource_limits": {
         "max_atomic_checks": 10000000,
         "max_color_lookups_per_round": null,
@@ -5771,27 +5769,27 @@
         67,
         101
       ],
-      "wall_seconds": 2.0545861669816077,
+      "wall_seconds": 0.2606364160310477,
       "witness": "sts_complement"
     },
     {
       "backend": [
         "atomic",
-        "count",
-        "multiset"
+        "shared-multiset",
+        "shared-multiset"
       ],
-      "cpu_seconds": 5.426551,
+      "cpu_seconds": 16.926877,
       "dependencies": {
         "networkx": "3.6.1",
         "numpy": "2.5.0",
-        "python": "3.12.14"
+        "python": "3.12.4"
       },
       "first_separating_round": 2,
       "isomorphic_control": false,
       "line_depth": 1,
       "method": "ilg",
-      "pretimer_peak_rss_bytes": 54525952,
-      "process_peak_rss_bytes": 92127232,
+      "pretimer_peak_rss_bytes": 56311808,
+      "process_peak_rss_bytes": 107954176,
       "resource_limits": {
         "max_atomic_checks": 10000000,
         "max_color_lookups_per_round": null,
@@ -5809,7 +5807,7 @@
         40,
         176
       ],
-      "wall_seconds": 5.453373415977694,
+      "wall_seconds": 17.012214665999636,
       "witness": "sts_complement"
     }
   ]

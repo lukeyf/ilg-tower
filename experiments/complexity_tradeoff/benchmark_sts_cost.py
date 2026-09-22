@@ -33,7 +33,6 @@ THREAD_ENV = {
     )
 }
 CASES = [(method, mode) for mode in ("fixed", "search") for method in ("fwl3", "ilg2")]
-CASES.append(("ilg2_multiset", "fixed"))
 
 
 def rss_bytes():
@@ -48,7 +47,6 @@ def worker(method, mode, seed, control):
     import numpy as np
 
     from experiments.complexity_tradeoff.steiner import sts_pair
-    from ilg_tower.coherent import PairKernelConfig
     from ilg_tower.exact import compare_ilg_endpoint, compare_ilg_tower, compare_paper_wl
 
     graphs = sts_pair()
@@ -62,7 +60,8 @@ def worker(method, mode, seed, control):
         for g in graphs
     )
     # NetworkX insertion order would otherwise undo the relabeling.
-    kwargs = dict(left_nodes=sorted(graphs[0], key=repr), right_nodes=sorted(graphs[1], key=repr))
+    kwargs = dict(left_nodes=sorted(graphs[0], key=repr), right_nodes=sorted(graphs[1], key=repr),
+                  refinement_backend="shared-multiset")
     edges = (graphs[0].edges(), graphs[1].edges())
     baseline_peak = rss_bytes()
     started, cpu_started = time.perf_counter(), time.process_time()
@@ -77,8 +76,7 @@ def worker(method, mode, seed, control):
         raw = compare_ilg_tower(*edges, max_depth=2, **kwargs)
         terminal = raw.levels[-1].comparison
     else:
-        kernel = PairKernelConfig(backend="multiset" if method.endswith("multiset") else "adaptive")
-        raw = compare_ilg_endpoint(*edges, max_depth=2, pair_kernel=kernel, **kwargs)
+        raw = compare_ilg_endpoint(*edges, max_depth=2, **kwargs)
         terminal = raw.top_comparison
     wall, cpu = time.perf_counter() - started, time.process_time() - cpu_started
     peak = rss_bytes()
@@ -121,7 +119,7 @@ def worker(method, mode, seed, control):
     }
 
 
-def child(method, mode, seed, *, control=False, timeout=60):
+def child(method, mode, seed, *, control=False):
     env = {**os.environ, **THREAD_ENV, "PYTHONHASHSEED": "0"}
     command = [
         sys.executable,
@@ -136,12 +134,9 @@ def child(method, mode, seed, *, control=False, timeout=60):
     ]
     if control:
         command.append("--control")
-    try:
-        output = subprocess.run(
-            command, env=env, capture_output=True, text=True, timeout=timeout, check=False
-        )
-    except subprocess.TimeoutExpired:
-        return dict(method=method, mode=mode, seed=seed, status="timeout")
+    output = subprocess.run(
+        command, env=env, capture_output=True, text=True, check=False
+    )
     if output.returncode:
         return dict(
             method=method, mode=mode, seed=seed, status="error", error=output.stderr[-6000:]
@@ -156,7 +151,7 @@ def main(args):
     rows = []
     controls = [
         child(method, "fixed", 991, control=True)
-        for method in ("fwl3", "ilg2", "ilg2_multiset")
+        for method in ("fwl3", "ilg2")
     ]
     assert all(x["status"] == "stable_equal" for x in controls), controls
     warmup = [child(method, mode, 990) for method, mode in CASES]
@@ -224,10 +219,9 @@ def main(args):
                 "includes common root2FWL and lower settings; ILG incrementally tests depths0,1,2"
             ),
             "implementations": (
-                "FWL generic sorted signatures; "
-                "ILG exact adaptive count kernels; multiset sensitivity separate"
+                "Shared batched atomic initialization and sorted-multiset refinement; "
+                "2-FWL for root 3-WL and ILG, 3-FWL for root 4-WL; same workspace policy"
             ),
-            "timeout_seconds": 60,
             "gpu_used": False,
         },
         "controls": controls,
@@ -244,7 +238,7 @@ def main(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worker", action="store_true")
-    parser.add_argument("--method", choices=["fwl3", "ilg2", "ilg2_multiset"])
+    parser.add_argument("--method", choices=["fwl3", "ilg2"])
     parser.add_argument("--mode", choices=["fixed", "search"], default="fixed")
     parser.add_argument("--seed", type=int, default=100)
     parser.add_argument("--control", action="store_true")

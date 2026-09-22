@@ -106,7 +106,8 @@ def draw(data: dict, output: Path, *, order: int, mean_degree: int) -> None:
                 ax.set_ylabel(ylabel)
 
     handles = [Line2D([0], [0], color=c, lw=1.6, marker=MARKERS[r - 1],
-                      markersize=4, label=rf"ILG, $r={r}$")
+                      markersize=4,
+                      label="ILG-$3$-WL" if r == 1 else "ILG$^2$-$3$-WL")
                for r, c in enumerate(COLORS, start=1)]
     handles += [Line2D([0], [0], color=ROOT_COLOR, linestyle=(0, (5, 3)), label=r"Root $4$-WL")]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.54, 0.993),
