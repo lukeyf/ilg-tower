@@ -18,9 +18,9 @@ from matplotlib.ticker import LogLocator, NullLocator
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-COLORS = ["#0077BB", "#EE7733"]
+COLORS = ["#2B3A55", "#8C4A4A"]
 MARKERS = ["^", "s"]
-ROOT_COLOR = "#AA3377"
+ROOT_COLOR = "#4F7C78"
 
 
 def draw(data: dict, output: Path, *, order: int, mean_degree: int) -> None:
