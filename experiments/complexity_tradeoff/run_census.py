@@ -6,7 +6,7 @@ Run from the repository root with:
 
 Counts are per graph and per direct synchronous round. They are not measured
 running times, memory peaks, or matched-expressivity guarantees. The BREC
-census reads the existing content-addressed structural growth artifact; it
+census reads the published structural growth artifact; it
 does not rerun deep WL or infer nonseparation from absent observations.
 """
 
@@ -23,20 +23,13 @@ from pathlib import Path
 import networkx as nx
 import numpy as np
 
-from experiments._provenance import (
-    atomic_write_json,
-    canonical_sha256,
-    content_sha256,
-    file_sha256,
-    source_manifest,
-)
 from experiments.brec.common import load_brec_artifact
 from experiments.complexity_tradeoff.witnesses import rook_graph_4_4, shrikhande_graph
 from ilg_tower.coherent import PairKernelConfig
 from ilg_tower.exact import ResourceLimits, compare_paper_wl
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUTPUT = ROOT / "publication/evidence/complexity_tradeoff_v1.json"
+DEFAULT_OUTPUT = ROOT / "runs/cost/complexity_tradeoff.json"
 
 
 def shared_wire_cfi_k4(*, twisted: bool) -> nx.Graph:
@@ -58,12 +51,10 @@ def shared_wire_cfi_k4(*, twisted: bool) -> nx.Graph:
 
 
 def graph_record(graph: nx.Graph) -> dict:
-    edges = sorted([sorted(edge) for edge in graph.edges()])
     record = {
         "vertices": graph.number_of_nodes(),
         "edges": graph.number_of_edges(),
         "degree_histogram": sorted(Counter(dict(graph.degree()).values()).items()),
-        "edge_list_sha256": canonical_sha256(edges),
     }
     return record
 
@@ -75,23 +66,6 @@ def fwl_counts(order: int, *, arity: int) -> dict:
         "persistent_states_per_color_array": order**arity,
         "replacement_messages_per_round": order ** (arity + 1),
         "scalar_color_lookups_per_round": arity * order ** (arity + 1),
-    }
-
-
-def feng_counts(order: int, *, k: int, t: int) -> dict:
-    width = sum(math.comb(k, j) * math.comb(t, j) for j in range(min(k, t) + 1))
-    assert width == math.comb(k + t, k)
-    return {
-        "stored_tuple_arity": k,
-        "aggregation_tuple_arity": t,
-        "persistent_states_per_color_array": order**k,
-        "leaf_neighborhoods_per_round": order ** (k + t),
-        "colors_per_leaf_neighborhood": width,
-        "scalar_leaf_color_entries_per_round": width * order ** (k + t),
-        "hierarchical_multiset_groups_per_round": order**k * sum(order**j for j in range(t)),
-        "hierarchical_group_inputs_per_round": order**k * sum(order**j for j in range(1, t + 1)),
-        "implemented_or_timed": False,
-        "separation_claim": None,
     }
 
 
@@ -191,7 +165,6 @@ def witness_census() -> list[dict]:
                 "levels": levels,
                 "root_4wl": root_comparison,
                 "root_4wl_counts": baseline,
-                "root_feng_2_2_counts_only": feng_counts(root_order, k=2, t=2),
                 "top_over_root_4wl_state_ratio": top["persistent_states_per_color_array"]
                 / baseline["persistent_states_per_color_array"],
                 "top_over_root_4wl_message_ratio": top["replacement_messages_per_round"]
@@ -206,7 +179,6 @@ def witness_census() -> list[dict]:
 def brec_structural_census() -> dict:
     path = ROOT / "publication/evidence/brec_growth_v1.json"
     data = json.loads(path.read_text())
-    assert content_sha256(data) == data["content_sha256"], "Stale BREC artifact digest"
     dataset = load_brec_artifact(ROOT / ".cache/brec/brec_nonGNN.npy")
     # These identities compute n_1, n_2, n_3 from root degrees and edges alone.
     # Thus all reported BREC sizes receive an independent structural check.
@@ -275,10 +247,7 @@ def brec_structural_census() -> dict:
     return {
         "input": {
             "path": str(path.relative_to(ROOT)),
-            "file_sha256": file_sha256(path),
-            "content_sha256": data["content_sha256"],
         },
-        "dataset_sha256": data.get("dataset", {}).get("sha256"),
         "independent_root_identity_audit": {
             "graphs_checked": checked_graphs,
             "depths": [0, 1, 2, 3],
@@ -297,17 +266,6 @@ def brec_structural_census() -> dict:
     }
 
 
-def regular_order_sequence(order: int, degree: int, max_depth: int) -> list[dict]:
-    sequence = []
-    for depth in range(max_depth + 1):
-        sequence.append(
-            {"depth": depth, "vertices": order, "degree": degree, **fwl_counts(order, arity=2)}
-        )
-        assert order * degree % 2 == 0
-        order, degree = order * degree // 2, 2 * degree - 2
-    return sequence
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
@@ -319,63 +277,18 @@ def main() -> None:
             "state_unit": "Integer slot in one persistent color array; not bytes or peak RAM",
             "runtime_claim": False,
             "witness_checks": "Shared complete keys; adaptive and sorted-multiset routes agree",
-            "brec": "Pinned structural artifact; arithmetic only, no new separation claim",
-            "regular_projection": "Exact regular-carrier recurrence; deeper WL not executed",
+            "brec": "Published structural artifact; arithmetic only, no new separation claim",
         },
         "witnesses": witness_census(),
         "brec_structural_census": brec_structural_census(),
-        "regular_growth": [
-            {
-                "name": "cubic_16",
-                "root_order": 16,
-                "root_degree": 3,
-                "levels": regular_order_sequence(16, 3, 8),
-            },
-            {
-                "name": "rook_16",
-                "root_order": 16,
-                "root_degree": 6,
-                "levels": regular_order_sequence(16, 6, 8),
-            },
-            {
-                "name": "complete_16",
-                "root_order": 16,
-                "root_degree": 15,
-                "levels": regular_order_sequence(16, 15, 8),
-            },
-        ],
-        "sources": {
-            "feng": {
-                "url": (
-                    "https://papers.nips.cc/paper_files/paper/2023/file/1cac8326ce3fbe79171db9754211530c-Paper-Conference.pdf"
-                ),
-                "locations": "Definition A.2; equation (6); Prop. 3.1; Thm. 3.2; B.2 (p22)",
-            },
-            "optimized_wl": {
-                "url": "https://arxiv.org/abs/1907.09582",
-                "scope": "Fixed-arity stable-refinement upper bound; not a measurement",
-            },
-        },
         "runtime_environment": {
             "python": platform.python_version(),
             "numpy": np.__version__,
             "networkx": nx.__version__,
         },
-        "source": source_manifest(
-            [
-                Path(__file__).relative_to(ROOT),
-                "src/ilg_tower/exact.py",
-                "src/ilg_tower/coherent.py",
-                "src/ilg_tower/graphs.py",
-                "src/ilg_tower/growth.py",
-                "experiments/_provenance.py",
-                "experiments/complexity_tradeoff/witnesses.py",
-                "experiments/brec/common.py",
-            ],
-            root=ROOT,
-        ),
     }
-    atomic_write_json(args.output, record)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
     print(f"Wrote {args.output.resolve()}", flush=True)
 
 

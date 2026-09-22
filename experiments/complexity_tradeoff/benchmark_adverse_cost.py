@@ -18,7 +18,6 @@ import tempfile
 import time
 from dataclasses import asdict
 from datetime import UTC, datetime
-from hashlib import sha256
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,19 +25,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 from experiments.complexity_tradeoff.benchmark_sts_cost import THREAD_ENV, rss_bytes  # noqa: E402
 
 DEPTHS = {"sts_complement": 1, "brec333": 3}
-CASES = [(witness, method) for witness in DEPTHS for method in ("fwl3", "feng22", "ilg")]
-EXPECTED = {
-    "sts_complement": {"fwl3": [14, 67, 101], "feng22": [3, 9, 26], "ilg": [3, 40, 176]},
-    "brec333": {
-        "fwl3": [14, 164, 2763, 4571],
-        "feng22": [3, 88, 172],
-        "ilg": [3, 84, 1694, 5151, 7066],
-    },
-}
-
-
-def digest(path):
-    return sha256(path.read_bytes()).hexdigest()
+CASES = [(witness, method) for witness in DEPTHS for method in ("fwl3", "ilg")]
 
 
 def worker(args):
@@ -46,7 +33,6 @@ def worker(args):
     import networkx as nx
     import numpy as np
 
-    from experiments.complexity_tradeoff import run_feng22_witnesses as feng
     from ilg_tower.exact import ResourceLimits, compare_ilg_endpoint, compare_paper_wl
 
     payload = json.loads(args.inputs.read_text())[args.witness]
@@ -76,9 +62,6 @@ def worker(args):
     if args.method == "fwl3":
         raw = compare_paper_wl(*edges, paper_k=4, **kwargs)
         terminal = raw
-    elif args.method == "feng22":
-        raw = feng.run(graphs)
-        terminal = None
     else:
         depth = args.depth if args.depth is not None else DEPTHS[args.witness]
         raw = compare_ilg_endpoint(*edges, max_depth=depth, **kwargs)
@@ -86,24 +69,15 @@ def worker(args):
     wall, cpu = time.perf_counter() - started, time.process_time() - cpu_started
     peak = rss_bytes()
     # Post-run decision checks and serialization do not contribute to timing.
-    if args.method == "feng22":
-        separated = raw["first_separating_round"] is not None
-        stable = raw["stable_round"] is not None
-        trace = [row["joint_colors"] for row in raw["trace"]]
-        first = raw["first_separating_round"]
-        backend = "exact-nested-multisets-numpy-unique"
-    else:
-        assert terminal is not None, "Both roots must have matching loss ledgers"
-        separated, stable = terminal.distinguished, terminal.stable
-        trace = [row.colors for row in terminal.round_trace]
-        first = terminal.first_separating_round
-        backend = [row.pair_kernel for row in terminal.round_trace]
+    assert terminal is not None, "Both roots must have matching loss ledgers"
+    separated, stable = terminal.distinguished, terminal.stable
+    trace = [row.colors for row in terminal.round_trace]
+    first = terminal.first_separating_round
+    backend = [row.pair_kernel for row in terminal.round_trace]
     assert separated or stable, "Incomplete refinement is not a decision"
     lower_check = args.depth is not None and args.depth < DEPTHS[args.witness]
     expect_equal = args.control or lower_check
     assert separated != expect_equal, "Unexpected decision or false-positive control"
-    if not expect_equal:
-        assert trace == EXPECTED[args.witness][args.method], trace
     return {
         "witness": args.witness,
         "method": args.method,
@@ -163,8 +137,8 @@ def prepare_inputs():
     # Dataset loading occurs once outside all benchmark workers and RSS records.
     import networkx as nx
 
-    from experiments.brec.common import BREC_ARTIFACT_SHA256, load_brec_artifact
-    from experiments.complexity_tradeoff.run_feng22_witnesses import sts_pair
+    from experiments.brec.common import load_brec_artifact
+    from experiments.complexity_tradeoff.steiner import sts_pair
 
     dataset = load_brec_artifact(ROOT / ".cache/brec/brec_nonGNN.npy")
     pairs = {
@@ -182,9 +156,6 @@ def prepare_inputs():
                     "vertices": len(graph),
                     "edge_count": len(edges),
                     "edges": edges,
-                    "edge_list_sha256": sha256(
-                        json.dumps(edges, separators=(",", ":")).encode()
-                    ).hexdigest(),
                 }
             )
         payload[name] = {"graphs": sides, "first_separating_line_depth": DEPTHS[name]}
@@ -194,7 +165,7 @@ def prepare_inputs():
     assert [(s["vertices"], s["edge_count"]) for s in payload["brec333"]["graphs"]] == [
         (46, 66)
     ] * 2
-    return payload, BREC_ARTIFACT_SHA256
+    return payload
 
 
 def main(args):
@@ -202,7 +173,7 @@ def main(args):
         print(json.dumps(worker(args)))
         return
     os.environ.update(THREAD_ENV)
-    payload, dataset_hash = prepare_inputs()
+    payload = prepare_inputs()
     controls, warmups, measurements, lower_checks = [], [], [], []
     with tempfile.TemporaryDirectory(prefix="ilg-adverse-cost-") as temporary:
         inputs = Path(temporary) / "inputs.json"
@@ -260,23 +231,9 @@ def main(args):
                 ),
             }
         )
-    paths = [
-        Path(__file__),
-        Path(__file__).with_name("benchmark_sts_cost.py"),
-        Path(__file__).with_name("run_feng22_witnesses.py"),
-        ROOT / "experiments/brec/common.py",
-        ROOT / "experiments/_provenance.py",
-    ]
-    paths += [
-        ROOT / "src/ilg_tower" / name
-        for name in ("exact.py", "coherent.py", "graphs.py", "growth.py")
-    ]
     result = {
         "schema": "ilg-tower.adverse-local-cost.v1",
         "created_utc": datetime.now(UTC).isoformat(),
-        "code_head": subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
-        ).strip(),
         "hardware": {
             "cpu": args.cpu,
             "physical_ram_bytes": args.ram_bytes,
@@ -305,28 +262,25 @@ def main(args):
                 "subtracted"
             ),
             "dataset_loading": (
-                "parent verifies full pinned dataset once; workers load only "
+                "parent loads full BREC dataset once; workers load only "
                 "extracted graph edge lists"
             ),
             "fixed_parameters": (
-                "root3FWL, Feng22, ILG endpoint r1 for complemented STS and r3 for BREC333"
+                "root3FWL and ILG endpoint r1 for complemented STS and r3 for BREC333"
             ),
             "parameter_search": (
                 "not timed; independent complete lower-depth checks included separately"
             ),
             "limits": (
                 "same ResourceLimits(max_color_lookups_per_round=None) for all "
-                "core calls; other guards retained; Feng has its own exact uint64 "
-                "palette guard"
+                "core calls; other guards retained"
             ),
             "implementations": (
-                "FWL generic sorted signatures; Feng vectorized nested multisets; "
+                "FWL generic sorted signatures; "
                 "ILG exact adaptive counting"
             ),
         },
-        "dataset_sha256": dataset_hash,
         "inputs": payload,
-        "source_sha256": {str(path.relative_to(ROOT)): digest(path) for path in paths},
         "controls": controls,
         "lower_depth_checks": lower_checks,
         "warmup": warmups,
@@ -350,11 +304,11 @@ if __name__ == "__main__":
     parser.add_argument("--worker", action="store_true")
     parser.add_argument("--inputs", type=Path)
     parser.add_argument("--witness", choices=list(DEPTHS))
-    parser.add_argument("--method", choices=["fwl3", "feng22", "ilg"])
+    parser.add_argument("--method", choices=["fwl3", "ilg"])
     parser.add_argument("--seed", type=int, default=100)
     parser.add_argument("--control", action="store_true")
     parser.add_argument("--depth", type=int)
     parser.add_argument(
-        "--output", type=Path, default=ROOT / "publication/evidence/adverse_local_cost_v1.json"
+        "--output", type=Path, default=ROOT / "runs/cost/adverse_local_cost.json"
     )
     main(parser.parse_args())

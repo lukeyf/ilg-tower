@@ -188,19 +188,14 @@
     ],
     "design": "Ranges selected using preliminary feasibility pilots, then fixed before the full sweep; all seeds and methods retained",
     "rounds": 1,
-    "wall_seconds": null,
-    "rss_mib": null,
-    "signature_limit_mib": null,
-    "core_array_budget_mib": null,
-    "mandatory_array_guard": "Disabled by default; with an explicit RSS cap, skip only if the two required uint64 color arrays alone exceed it",
     "comparison": "Graph and independently relabelled copy; no false separation allowed",
     "timing": "Indexing, root loss ledger, line construction, initial colors, and one refinement round; generation, imports, and relabelling excluded",
-    "process_limits": "No process-time or RSS caps by default; explicit limits include interpreter and imports",
+    "process_limits": "No process-time or memory limits",
     "memory": "Absolute process RSS peak, including interpreter; baseline RSS also recorded; sampled every 20 ms",
     "execution": "Fresh process per cell, sequential, one numerical-library thread; method order rotated by setting and seed",
     "warmup": "One discarded fresh-process cycle-8 run per method per invocation; measured workers have no local warmup",
     "scope": "Fixed-round execution costs; not separation thresholds or stable-refinement times",
-    "pair_kernel": "Production adaptive defaults; root4/root5 use generic tuple refinement"
+    "pair_kernel": "Production adaptive defaults; root4 uses generic tuple refinement"
   },
   "hardware": {
     "platform": "macOS-26.6.2-arm64-arm-64bit",
@@ -266,7 +261,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004889042000286281,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 4096,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -348,7 +342,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.06484487501438707,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -434,7 +427,6 @@
         32
       ],
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -521,7 +513,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -609,7 +600,6 @@
         480
       ],
       "carrier_order": 480,
-      "minimum_color_array_bytes": 3686400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -691,7 +681,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.06432845897506922,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -777,7 +766,6 @@
         32
       ],
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -864,7 +852,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -952,7 +939,6 @@
         480
       ],
       "carrier_order": 480,
-      "minimum_color_array_bytes": 3686400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -1034,7 +1020,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0036065829917788506,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 4096,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -1120,7 +1105,6 @@
         32
       ],
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -1207,7 +1191,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -1295,7 +1278,6 @@
         480
       ],
       "carrier_order": 480,
-      "minimum_color_array_bytes": 3686400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -1377,7 +1359,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.003660875023342669,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 4096,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -1459,7 +1440,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0641482500359416,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -1546,7 +1526,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -1634,7 +1613,6 @@
         480
       ],
       "carrier_order": 480,
-      "minimum_color_array_bytes": 3686400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -1716,7 +1694,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0035320830065757036,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 4096,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -1798,7 +1775,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.06486891600070521,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -1884,7 +1860,6 @@
         32
       ],
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -1972,7 +1947,6 @@
         480
       ],
       "carrier_order": 480,
-      "minimum_color_array_bytes": 3686400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -2054,7 +2028,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.003672792052384466,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 4096,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -2136,7 +2109,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.06558166595641524,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -2222,7 +2194,6 @@
         32
       ],
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -2309,7 +2280,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -2391,7 +2361,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.06745362497167662,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -2477,7 +2446,6 @@
         32
       ],
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -2564,7 +2532,6 @@
         112
       ],
       "carrier_order": 112,
-      "minimum_color_array_bytes": 200704,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -2652,7 +2619,6 @@
         730
       ],
       "carrier_order": 730,
-      "minimum_color_array_bytes": 8526400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -2734,7 +2700,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.003704792005009949,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 4096,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -2820,7 +2785,6 @@
         32
       ],
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -2907,7 +2871,6 @@
         124
       ],
       "carrier_order": 124,
-      "minimum_color_array_bytes": 246016,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -2995,7 +2958,6 @@
         918
       ],
       "carrier_order": 918,
-      "minimum_color_array_bytes": 13483584,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -3077,7 +3039,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.003691124962642789,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 4096,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -3159,7 +3120,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.06888241699198261,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -3246,7 +3206,6 @@
         109
       ],
       "carrier_order": 109,
-      "minimum_color_array_bytes": 190096,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -3334,7 +3293,6 @@
         668
       ],
       "carrier_order": 668,
-      "minimum_color_array_bytes": 7139584,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -3416,7 +3374,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0036282919463701546,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 4096,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -3498,7 +3455,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.06677662499714643,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -3584,7 +3540,6 @@
         32
       ],
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -3672,7 +3627,6 @@
         682
       ],
       "carrier_order": 682,
-      "minimum_color_array_bytes": 7441984,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -3754,7 +3708,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0037029170198366046,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 4096,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -3836,7 +3789,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.06845529098063707,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -3922,7 +3874,6 @@
         32
       ],
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -4009,7 +3960,6 @@
         110
       ],
       "carrier_order": 110,
-      "minimum_color_array_bytes": 193600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -4091,7 +4041,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.003683333983644843,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 4096,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -4173,7 +4122,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.06698616698849946,
       "carrier_order": 16,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -4259,7 +4207,6 @@
         32
       ],
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -4346,7 +4293,6 @@
         108
       ],
       "carrier_order": 108,
-      "minimum_color_array_bytes": 186624,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -4434,7 +4380,6 @@
         674
       ],
       "carrier_order": 674,
-      "minimum_color_array_bytes": 7268416,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -4520,7 +4465,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -4607,7 +4551,6 @@
         144
       ],
       "carrier_order": 144,
-      "minimum_color_array_bytes": 331776,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -4695,7 +4638,6 @@
         720
       ],
       "carrier_order": 720,
-      "minimum_color_array_bytes": 8294400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -4777,7 +4719,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.00419891596538946,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -4859,7 +4800,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22975687496364117,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -4946,7 +4886,6 @@
         144
       ],
       "carrier_order": 144,
-      "minimum_color_array_bytes": 331776,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -5034,7 +4973,6 @@
         720
       ],
       "carrier_order": 720,
-      "minimum_color_array_bytes": 8294400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -5116,7 +5054,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0038922090316191316,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -5198,7 +5135,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.2280546249821782,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -5284,7 +5220,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -5372,7 +5307,6 @@
         720
       ],
       "carrier_order": 720,
-      "minimum_color_array_bytes": 8294400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -5454,7 +5388,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004118458018638194,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -5536,7 +5469,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.2248289159615524,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -5622,7 +5554,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -5709,7 +5640,6 @@
         144
       ],
       "carrier_order": 144,
-      "minimum_color_array_bytes": 331776,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -5791,7 +5721,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0041686249896883965,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -5873,7 +5802,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22614487499231473,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -5959,7 +5887,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -6046,7 +5973,6 @@
         144
       ],
       "carrier_order": 144,
-      "minimum_color_array_bytes": 331776,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -6134,7 +6060,6 @@
         720
       ],
       "carrier_order": 720,
-      "minimum_color_array_bytes": 8294400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -6216,7 +6141,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22929975000442937,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -6302,7 +6226,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -6389,7 +6312,6 @@
         144
       ],
       "carrier_order": 144,
-      "minimum_color_array_bytes": 331776,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -6477,7 +6399,6 @@
         720
       ],
       "carrier_order": 720,
-      "minimum_color_array_bytes": 8294400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -6559,7 +6480,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004296166996937245,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -6646,7 +6566,6 @@
         184
       ],
       "carrier_order": 184,
-      "minimum_color_array_bytes": 541696,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -6734,7 +6653,6 @@
         1410
       ],
       "carrier_order": 1410,
-      "minimum_color_array_bytes": 31809600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -6816,7 +6734,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004012457968201488,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -6898,7 +6815,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23467133298981935,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -6984,7 +6900,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -7072,7 +6987,6 @@
         1193
       ],
       "carrier_order": 1193,
-      "minimum_color_array_bytes": 22771984,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -7154,7 +7068,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.003992124984506518,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -7236,7 +7149,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23614491702755913,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -7322,7 +7234,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -7409,7 +7320,6 @@
         176
       ],
       "carrier_order": 176,
-      "minimum_color_array_bytes": 495616,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -7491,7 +7401,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004092124989256263,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -7573,7 +7482,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23265991697553545,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -7659,7 +7567,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -7746,7 +7653,6 @@
         200
       ],
       "carrier_order": 200,
-      "minimum_color_array_bytes": 640000,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -7834,7 +7740,6 @@
         1648
       ],
       "carrier_order": 1648,
-      "minimum_color_array_bytes": 43454464,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -7916,7 +7821,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23632574995281175,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -8002,7 +7906,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -8089,7 +7992,6 @@
         182
       ],
       "carrier_order": 182,
-      "minimum_color_array_bytes": 529984,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -8177,7 +8079,6 @@
         1332
       ],
       "carrier_order": 1332,
-      "minimum_color_array_bytes": 28387584,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -8259,7 +8160,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.00401279196375981,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -8345,7 +8245,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -8432,7 +8331,6 @@
         181
       ],
       "carrier_order": 181,
-      "minimum_color_array_bytes": 524176,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -8520,7 +8418,6 @@
         1363
       ],
       "carrier_order": 1363,
-      "minimum_color_array_bytes": 29724304,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -8602,7 +8499,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.00413804198615253,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -8684,7 +8580,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23120783304329962,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -8772,7 +8667,6 @@
         960
       ],
       "carrier_order": 960,
-      "minimum_color_array_bytes": 14745600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -8854,7 +8748,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0043666249839589,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -8936,7 +8829,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5366693750256673,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -9022,7 +8914,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -9109,7 +9000,6 @@
         192
       ],
       "carrier_order": 192,
-      "minimum_color_array_bytes": 589824,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -9191,7 +9081,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004296207975130528,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -9273,7 +9162,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5442468749824911,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -9359,7 +9247,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -9446,7 +9333,6 @@
         192
       ],
       "carrier_order": 192,
-      "minimum_color_array_bytes": 589824,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -9534,7 +9420,6 @@
         960
       ],
       "carrier_order": 960,
-      "minimum_color_array_bytes": 14745600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -9616,7 +9501,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5501129159820266,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -9702,7 +9586,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -9789,7 +9672,6 @@
         192
       ],
       "carrier_order": 192,
-      "minimum_color_array_bytes": 589824,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -9877,7 +9759,6 @@
         960
       ],
       "carrier_order": 960,
-      "minimum_color_array_bytes": 14745600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -9959,7 +9840,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004297707986552268,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -10045,7 +9925,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -10132,7 +10011,6 @@
         192
       ],
       "carrier_order": 192,
-      "minimum_color_array_bytes": 589824,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -10220,7 +10098,6 @@
         960
       ],
       "carrier_order": 960,
-      "minimum_color_array_bytes": 14745600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -10302,7 +10179,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004331833973992616,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -10384,7 +10260,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5447363749844953,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -10471,7 +10346,6 @@
         192
       ],
       "carrier_order": 192,
-      "minimum_color_array_bytes": 589824,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -10559,7 +10433,6 @@
         960
       ],
       "carrier_order": 960,
-      "minimum_color_array_bytes": 14745600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -10641,7 +10514,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004511583014391363,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -10723,7 +10595,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5371882499894127,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -10809,7 +10680,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -10891,7 +10761,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0045317080221138895,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -10973,7 +10842,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5531427080277354,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -11059,7 +10927,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -11146,7 +11013,6 @@
         226
       ],
       "carrier_order": 226,
-      "minimum_color_array_bytes": 817216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -11234,7 +11100,6 @@
         1470
       ],
       "carrier_order": 1470,
-      "minimum_color_array_bytes": 34574400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -11316,7 +11181,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.552574208995793,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -11402,7 +11266,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -11489,7 +11352,6 @@
         239
       ],
       "carrier_order": 239,
-      "minimum_color_array_bytes": 913936,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -11577,7 +11439,6 @@
         1758
       ],
       "carrier_order": 1758,
-      "minimum_color_array_bytes": 49449024,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -11659,7 +11520,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004447999992407858,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -11745,7 +11605,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -11832,7 +11691,6 @@
         238
       ],
       "carrier_order": 238,
-      "minimum_color_array_bytes": 906304,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -11920,7 +11778,6 @@
         1756
       ],
       "carrier_order": 1756,
-      "minimum_color_array_bytes": 49336576,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -12002,7 +11859,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004571917001157999,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -12084,7 +11940,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5484642090159468,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -12171,7 +12026,6 @@
         249
       ],
       "carrier_order": 249,
-      "minimum_color_array_bytes": 992016,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -12259,7 +12113,6 @@
         1865
       ],
       "carrier_order": 1865,
-      "minimum_color_array_bytes": 55651600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -12341,7 +12194,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004385915992315859,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -12423,7 +12275,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5593324999790639,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -12509,7 +12360,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -12597,7 +12447,6 @@
         1627
       ],
       "carrier_order": 1627,
-      "minimum_color_array_bytes": 42354064,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -12679,7 +12528,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004433833004441112,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -12761,7 +12609,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5668979999609292,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -12847,7 +12694,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -12934,7 +12780,6 @@
         235
       ],
       "carrier_order": 235,
-      "minimum_color_array_bytes": 883600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -13016,7 +12861,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 1.877558832988143,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 1769472,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -13102,7 +12946,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -13189,7 +13032,6 @@
         288
       ],
       "carrier_order": 288,
-      "minimum_color_array_bytes": 1327104,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -13277,7 +13119,6 @@
         1440
       ],
       "carrier_order": 1440,
-      "minimum_color_array_bytes": 33177600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -13359,7 +13200,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.005632915999740362,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -13445,7 +13285,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -13532,7 +13371,6 @@
         288
       ],
       "carrier_order": 288,
-      "minimum_color_array_bytes": 1327104,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -13620,7 +13458,6 @@
         1440
       ],
       "carrier_order": 1440,
-      "minimum_color_array_bytes": 33177600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -13702,7 +13539,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.005543500010389835,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -13784,7 +13620,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 1.8545107500394806,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 1769472,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -13871,7 +13706,6 @@
         288
       ],
       "carrier_order": 288,
-      "minimum_color_array_bytes": 1327104,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -13959,7 +13793,6 @@
         1440
       ],
       "carrier_order": 1440,
-      "minimum_color_array_bytes": 33177600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -14041,7 +13874,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.005781417014077306,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -14123,7 +13955,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 1.8589552080375142,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 1769472,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -14209,7 +14040,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -14297,7 +14127,6 @@
         1440
       ],
       "carrier_order": 1440,
-      "minimum_color_array_bytes": 33177600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -14379,7 +14208,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.005529374990146607,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -14461,7 +14289,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 1.851996416982729,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 1769472,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -14547,7 +14374,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -14634,7 +14460,6 @@
         288
       ],
       "carrier_order": 288,
-      "minimum_color_array_bytes": 1327104,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -14716,7 +14541,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.005962125025689602,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -14798,7 +14622,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 1.8692162500228733,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 1769472,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -14884,7 +14707,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -14971,7 +14793,6 @@
         288
       ],
       "carrier_order": 288,
-      "minimum_color_array_bytes": 1327104,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -15059,7 +14880,6 @@
         1440
       ],
       "carrier_order": 1440,
-      "minimum_color_array_bytes": 33177600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -15145,7 +14965,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -15232,7 +15051,6 @@
         353
       ],
       "carrier_order": 353,
-      "minimum_color_array_bytes": 1993744,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -15320,7 +15138,6 @@
         2434
       ],
       "carrier_order": 2434,
-      "minimum_color_array_bytes": 94789696,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -15402,7 +15219,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0057518749963492155,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -15484,7 +15300,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 1.8974695000215434,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 1769472,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -15571,7 +15386,6 @@
         351
       ],
       "carrier_order": 351,
-      "minimum_color_array_bytes": 1971216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -15659,7 +15473,6 @@
         2462
       ],
       "carrier_order": 2462,
-      "minimum_color_array_bytes": 96983104,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -15741,7 +15554,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.006007542018778622,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -15823,7 +15635,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 1.8981065839761868,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 1769472,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -15909,7 +15720,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -15997,7 +15807,6 @@
         2705
       ],
       "carrier_order": 2705,
-      "minimum_color_array_bytes": 117072400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -16079,7 +15888,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.006752500019501895,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -16161,7 +15969,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 1.918063999968581,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 1769472,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -16247,7 +16054,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -16334,7 +16140,6 @@
         364
       ],
       "carrier_order": 364,
-      "minimum_color_array_bytes": 2119936,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -16416,7 +16221,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.006254916021134704,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -16498,7 +16302,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 1.9430856249528006,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 1769472,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -16584,7 +16387,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -16671,7 +16473,6 @@
         371
       ],
       "carrier_order": 371,
-      "minimum_color_array_bytes": 2202256,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -16759,7 +16560,6 @@
         2855
       ],
       "carrier_order": 2855,
-      "minimum_color_array_bytes": 130416400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -16841,7 +16641,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 1.8830439579905942,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 1769472,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -16927,7 +16726,6 @@
         96
       ],
       "carrier_order": 96,
-      "minimum_color_array_bytes": 147456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -17014,7 +16812,6 @@
         382
       ],
       "carrier_order": 382,
-      "minimum_color_array_bytes": 2334784,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -17102,7 +16899,6 @@
         3175
       ],
       "carrier_order": 3175,
-      "minimum_color_array_bytes": 161290000,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -17184,7 +16980,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.006672625022474676,
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -17271,7 +17066,6 @@
         384
       ],
       "carrier_order": 384,
-      "minimum_color_array_bytes": 2359296,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -17359,7 +17153,6 @@
         1920
       ],
       "carrier_order": 1920,
-      "minimum_color_array_bytes": 58982400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -17441,7 +17234,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.007677874993532896,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -17523,7 +17315,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 4.588639374997001,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 4194304,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -17609,7 +17400,6 @@
         128
       ],
       "carrier_order": 128,
-      "minimum_color_array_bytes": 262144,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -17697,7 +17487,6 @@
         1920
       ],
       "carrier_order": 1920,
-      "minimum_color_array_bytes": 58982400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -17779,7 +17568,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.007933624961879104,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -17861,7 +17649,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 4.773830333026126,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 4194304,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -17947,7 +17734,6 @@
         128
       ],
       "carrier_order": 128,
-      "minimum_color_array_bytes": 262144,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -18034,7 +17820,6 @@
         384
       ],
       "carrier_order": 384,
-      "minimum_color_array_bytes": 2359296,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -18116,7 +17901,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.007448457996360958,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -18198,7 +17982,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 4.534092457965016,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 4194304,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -18284,7 +18067,6 @@
         128
       ],
       "carrier_order": 128,
-      "minimum_color_array_bytes": 262144,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -18371,7 +18153,6 @@
         384
       ],
       "carrier_order": 384,
-      "minimum_color_array_bytes": 2359296,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -18459,7 +18240,6 @@
         1920
       ],
       "carrier_order": 1920,
-      "minimum_color_array_bytes": 58982400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -18541,7 +18321,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 4.563741708989255,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 4194304,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -18627,7 +18406,6 @@
         128
       ],
       "carrier_order": 128,
-      "minimum_color_array_bytes": 262144,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -18714,7 +18492,6 @@
         384
       ],
       "carrier_order": 384,
-      "minimum_color_array_bytes": 2359296,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -18802,7 +18579,6 @@
         1920
       ],
       "carrier_order": 1920,
-      "minimum_color_array_bytes": 58982400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -18884,7 +18660,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.007603042002301663,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -18970,7 +18745,6 @@
         128
       ],
       "carrier_order": 128,
-      "minimum_color_array_bytes": 262144,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -19057,7 +18831,6 @@
         384
       ],
       "carrier_order": 384,
-      "minimum_color_array_bytes": 2359296,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -19145,7 +18918,6 @@
         1920
       ],
       "carrier_order": 1920,
-      "minimum_color_array_bytes": 58982400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -19227,7 +18999,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.007584375038277358,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -19309,7 +19080,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 4.611873832996935,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 4194304,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -19397,7 +19167,6 @@
         3701
       ],
       "carrier_order": 3701,
-      "minimum_color_array_bytes": 219158416,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -19479,7 +19248,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0086698749801144,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -19561,7 +19329,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 4.606302917003632,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 4194304,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -19647,7 +19414,6 @@
         128
       ],
       "carrier_order": 128,
-      "minimum_color_array_bytes": 262144,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -19734,7 +19500,6 @@
         494
       ],
       "carrier_order": 494,
-      "minimum_color_array_bytes": 3904576,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -19816,7 +19581,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.008053041994571686,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -19898,7 +19662,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 4.682979125005659,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 4194304,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -19984,7 +19747,6 @@
         128
       ],
       "carrier_order": 128,
-      "minimum_color_array_bytes": 262144,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -20071,7 +19833,6 @@
         503
       ],
       "carrier_order": 503,
-      "minimum_color_array_bytes": 4048144,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -20159,7 +19920,6 @@
         3915
       ],
       "carrier_order": 3915,
-      "minimum_color_array_bytes": 245235600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -20241,7 +20001,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 4.619715583976358,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 4194304,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -20327,7 +20086,6 @@
         128
       ],
       "carrier_order": 128,
-      "minimum_color_array_bytes": 262144,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -20414,7 +20172,6 @@
         522
       ],
       "carrier_order": 522,
-      "minimum_color_array_bytes": 4359744,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -20502,7 +20259,6 @@
         4339
       ],
       "carrier_order": 4339,
-      "minimum_color_array_bytes": 301230736,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -20584,7 +20340,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.008656708989292383,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -20670,7 +20425,6 @@
         128
       ],
       "carrier_order": 128,
-      "minimum_color_array_bytes": 262144,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -20757,7 +20511,6 @@
         517
       ],
       "carrier_order": 517,
-      "minimum_color_array_bytes": 4276624,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -20845,7 +20598,6 @@
         4193
       ],
       "carrier_order": 4193,
-      "minimum_color_array_bytes": 281299984,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -20927,7 +20679,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.008259917027316988,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -21009,7 +20760,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 4.59680916700745,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 4194304,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -21096,7 +20846,6 @@
         470
       ],
       "carrier_order": 470,
-      "minimum_color_array_bytes": 3534400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -21184,7 +20933,6 @@
         3274
       ],
       "carrier_order": 3274,
-      "minimum_color_array_bytes": 171505216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -21266,7 +21014,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.008600707980804145,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -21348,7 +21095,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 4.596211916999891,
       "carrier_order": 64,
-      "minimum_color_array_bytes": 4194304,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -21434,7 +21180,6 @@
         128
       ],
       "carrier_order": 128,
-      "minimum_color_array_bytes": 262144,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -21516,7 +21261,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0038762910407967865,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -21598,7 +21342,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22385191702051088,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -21684,7 +21427,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -21771,7 +21513,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -21859,7 +21600,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -21941,7 +21681,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22849737497745082,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -22027,7 +21766,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -22114,7 +21852,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -22202,7 +21939,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -22284,7 +22020,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004135959025006741,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -22370,7 +22105,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -22457,7 +22191,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -22545,7 +22278,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -22627,7 +22359,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0043536670273169875,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -22709,7 +22440,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23181329102953896,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -22796,7 +22526,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -22884,7 +22613,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -22966,7 +22694,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0038433329900726676,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -23048,7 +22775,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22686304204398766,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -23134,7 +22860,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -23222,7 +22947,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -23304,7 +23028,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0038959169760346413,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -23386,7 +23109,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22391954198246822,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -23472,7 +23194,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -23559,7 +23280,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -23641,7 +23361,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23126241698628291,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -23727,7 +23446,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -23814,7 +23532,6 @@
         36
       ],
       "carrier_order": 36,
-      "minimum_color_array_bytes": 20736,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -23902,7 +23619,6 @@
         90
       ],
       "carrier_order": 90,
-      "minimum_color_array_bytes": 129600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -23984,7 +23700,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.00396662502316758,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -24070,7 +23785,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -24157,7 +23871,6 @@
         47
       ],
       "carrier_order": 47,
-      "minimum_color_array_bytes": 35344,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -24245,7 +23958,6 @@
         173
       ],
       "carrier_order": 173,
-      "minimum_color_array_bytes": 478864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -24327,7 +24039,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0040036250138655305,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -24409,7 +24120,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22961799998302013,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -24496,7 +24206,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -24584,7 +24293,6 @@
         207
       ],
       "carrier_order": 207,
-      "minimum_color_array_bytes": 685584,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -24666,7 +24374,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.003972916980274022,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -24748,7 +24455,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22913866600720212,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -24834,7 +24540,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -24922,7 +24627,6 @@
         125
       ],
       "carrier_order": 125,
-      "minimum_color_array_bytes": 250000,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -25004,7 +24708,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.003971499972976744,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -25086,7 +24789,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22704620799049735,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -25172,7 +24874,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -25259,7 +24960,6 @@
         41
       ],
       "carrier_order": 41,
-      "minimum_color_array_bytes": 26896,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -25341,7 +25041,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.003912915999535471,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -25423,7 +25122,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22838724998291582,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -25509,7 +25207,6 @@
         24
       ],
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -25596,7 +25293,6 @@
         49
       ],
       "carrier_order": 49,
-      "minimum_color_array_bytes": 38416,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -25684,7 +25380,6 @@
         185
       ],
       "carrier_order": 185,
-      "minimum_color_array_bytes": 547600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -25770,7 +25465,6 @@
         36
       ],
       "carrier_order": 36,
-      "minimum_color_array_bytes": 20736,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -25857,7 +25551,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -25945,7 +25638,6 @@
         216
       ],
       "carrier_order": 216,
-      "minimum_color_array_bytes": 746496,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -26027,7 +25719,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0038886250113137066,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -26109,7 +25800,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22966654098127037,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -26196,7 +25886,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -26284,7 +25973,6 @@
         216
       ],
       "carrier_order": 216,
-      "minimum_color_array_bytes": 746496,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -26366,7 +26054,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0038585420115850866,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -26448,7 +26135,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.2244256249978207,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -26534,7 +26220,6 @@
         36
       ],
       "carrier_order": 36,
-      "minimum_color_array_bytes": 20736,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -26622,7 +26307,6 @@
         216
       ],
       "carrier_order": 216,
-      "minimum_color_array_bytes": 746496,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -26704,7 +26388,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0038870000280439854,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -26786,7 +26469,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23090475000208244,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -26872,7 +26554,6 @@
         36
       ],
       "carrier_order": 36,
-      "minimum_color_array_bytes": 20736,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -26959,7 +26640,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -27041,7 +26721,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004251834005117416,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -27123,7 +26802,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.2313679590006359,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -27209,7 +26887,6 @@
         36
       ],
       "carrier_order": 36,
-      "minimum_color_array_bytes": 20736,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -27296,7 +26973,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -27384,7 +27060,6 @@
         216
       ],
       "carrier_order": 216,
-      "minimum_color_array_bytes": 746496,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -27466,7 +27141,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22763933398528025,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -27552,7 +27226,6 @@
         36
       ],
       "carrier_order": 36,
-      "minimum_color_array_bytes": 20736,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -27639,7 +27312,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -27727,7 +27399,6 @@
         216
       ],
       "carrier_order": 216,
-      "minimum_color_array_bytes": 746496,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -27809,7 +27480,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004095082986168563,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -27896,7 +27566,6 @@
         97
       ],
       "carrier_order": 97,
-      "minimum_color_array_bytes": 150544,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -27984,7 +27653,6 @@
         516
       ],
       "carrier_order": 516,
-      "minimum_color_array_bytes": 4260096,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -28066,7 +27734,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0041755830170586705,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -28148,7 +27815,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.2286972909932956,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -28234,7 +27900,6 @@
         36
       ],
       "carrier_order": 36,
-      "minimum_color_array_bytes": 20736,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -28322,7 +27987,6 @@
         519
       ],
       "carrier_order": 519,
-      "minimum_color_array_bytes": 4309776,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -28404,7 +28068,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.003930333012249321,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -28486,7 +28149,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23197999998228624,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -28572,7 +28234,6 @@
         36
       ],
       "carrier_order": 36,
-      "minimum_color_array_bytes": 20736,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -28659,7 +28320,6 @@
         102
       ],
       "carrier_order": 102,
-      "minimum_color_array_bytes": 166464,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -28741,7 +28401,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004003832989837974,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -28823,7 +28482,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23477058298885822,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -28909,7 +28567,6 @@
         36
       ],
       "carrier_order": 36,
-      "minimum_color_array_bytes": 20736,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -28996,7 +28653,6 @@
         112
       ],
       "carrier_order": 112,
-      "minimum_color_array_bytes": 200704,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -29084,7 +28740,6 @@
         709
       ],
       "carrier_order": 709,
-      "minimum_color_array_bytes": 8042896,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -29166,7 +28821,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23088229197310284,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -29252,7 +28906,6 @@
         36
       ],
       "carrier_order": 36,
-      "minimum_color_array_bytes": 20736,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -29339,7 +28992,6 @@
         93
       ],
       "carrier_order": 93,
-      "minimum_color_array_bytes": 138384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -29427,7 +29079,6 @@
         442
       ],
       "carrier_order": 442,
-      "minimum_color_array_bytes": 3125824,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -29509,7 +29160,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.003979625005740672,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -29595,7 +29245,6 @@
         36
       ],
       "carrier_order": 36,
-      "minimum_color_array_bytes": 20736,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -29682,7 +29331,6 @@
         110
       ],
       "carrier_order": 110,
-      "minimum_color_array_bytes": 193600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -29770,7 +29418,6 @@
         718
       ],
       "carrier_order": 718,
-      "minimum_color_array_bytes": 8248384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -29852,7 +29499,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004011874960269779,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -29934,7 +29580,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22984854102833197,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -30022,7 +29667,6 @@
         720
       ],
       "carrier_order": 720,
-      "minimum_color_array_bytes": 8294400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -30104,7 +29748,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0040999590419232845,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -30186,7 +29829,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.2331852909992449,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -30272,7 +29914,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -30359,7 +30000,6 @@
         144
       ],
       "carrier_order": 144,
-      "minimum_color_array_bytes": 331776,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -30441,7 +30081,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.053237583953887224,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -30523,7 +30162,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23033574997680262,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -30609,7 +30247,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -30696,7 +30333,6 @@
         144
       ],
       "carrier_order": 144,
-      "minimum_color_array_bytes": 331776,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -30784,7 +30420,6 @@
         720
       ],
       "carrier_order": 720,
-      "minimum_color_array_bytes": 8294400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -30866,7 +30501,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.2311340409796685,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -30952,7 +30586,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -31039,7 +30672,6 @@
         144
       ],
       "carrier_order": 144,
-      "minimum_color_array_bytes": 331776,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -31127,7 +30759,6 @@
         720
       ],
       "carrier_order": 720,
-      "minimum_color_array_bytes": 8294400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -31209,7 +30840,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004136000003200024,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -31295,7 +30925,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -31382,7 +31011,6 @@
         144
       ],
       "carrier_order": 144,
-      "minimum_color_array_bytes": 331776,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -31470,7 +31098,6 @@
         720
       ],
       "carrier_order": 720,
-      "minimum_color_array_bytes": 8294400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -31552,7 +31179,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0039623750490136445,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -31634,7 +31260,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22463041701121256,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -31721,7 +31346,6 @@
         144
       ],
       "carrier_order": 144,
-      "minimum_color_array_bytes": 331776,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -31809,7 +31433,6 @@
         720
       ],
       "carrier_order": 720,
-      "minimum_color_array_bytes": 8294400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -31891,7 +31514,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0039746249676682055,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -31973,7 +31595,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.2280819169827737,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -32059,7 +31680,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -32141,7 +31761,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0040448749787174165,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -32223,7 +31842,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23412941704737023,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -32309,7 +31927,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -32396,7 +32013,6 @@
         184
       ],
       "carrier_order": 184,
-      "minimum_color_array_bytes": 541696,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -32484,7 +32100,6 @@
         1410
       ],
       "carrier_order": 1410,
-      "minimum_color_array_bytes": 31809600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -32566,7 +32181,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23314537503756583,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -32652,7 +32266,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -32739,7 +32352,6 @@
         176
       ],
       "carrier_order": 176,
-      "minimum_color_array_bytes": 495616,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -32827,7 +32439,6 @@
         1193
       ],
       "carrier_order": 1193,
-      "minimum_color_array_bytes": 22771984,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -32909,7 +32520,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004190333012957126,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -32995,7 +32605,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -33082,7 +32691,6 @@
         200
       ],
       "carrier_order": 200,
-      "minimum_color_array_bytes": 640000,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -33170,7 +32778,6 @@
         1648
       ],
       "carrier_order": 1648,
-      "minimum_color_array_bytes": 43454464,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -33252,7 +32859,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004312457982450724,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -33334,7 +32940,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.2360130000161007,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -33421,7 +33026,6 @@
         182
       ],
       "carrier_order": 182,
-      "minimum_color_array_bytes": 529984,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -33509,7 +33113,6 @@
         1332
       ],
       "carrier_order": 1332,
-      "minimum_color_array_bytes": 28387584,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -33591,7 +33194,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004242957977112383,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -33673,7 +33275,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23356600000988692,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -33759,7 +33360,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -33847,7 +33447,6 @@
         1363
       ],
       "carrier_order": 1363,
-      "minimum_color_array_bytes": 29724304,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -33929,7 +33528,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0040611670119687915,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -34011,7 +33609,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23058570898137987,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -34097,7 +33694,6 @@
         48
       ],
       "carrier_order": 48,
-      "minimum_color_array_bytes": 36864,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -34184,7 +33780,6 @@
         181
       ],
       "carrier_order": 181,
-      "minimum_color_array_bytes": 524176,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -34266,7 +33861,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22801254101796076,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -34352,7 +33946,6 @@
         60
       ],
       "carrier_order": 60,
-      "minimum_color_array_bytes": 57600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -34439,7 +34032,6 @@
         240
       ],
       "carrier_order": 240,
-      "minimum_color_array_bytes": 921600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -34527,7 +34119,6 @@
         1680
       ],
       "carrier_order": 1680,
-      "minimum_color_array_bytes": 45158400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -34609,7 +34200,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.003953083010856062,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -34695,7 +34285,6 @@
         60
       ],
       "carrier_order": 60,
-      "minimum_color_array_bytes": 57600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -34782,7 +34371,6 @@
         240
       ],
       "carrier_order": 240,
-      "minimum_color_array_bytes": 921600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -34870,7 +34458,6 @@
         1680
       ],
       "carrier_order": 1680,
-      "minimum_color_array_bytes": 45158400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -34952,7 +34539,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0039710410055704415,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -35034,7 +34620,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22724654199555516,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -35121,7 +34706,6 @@
         240
       ],
       "carrier_order": 240,
-      "minimum_color_array_bytes": 921600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -35209,7 +34793,6 @@
         1680
       ],
       "carrier_order": 1680,
-      "minimum_color_array_bytes": 45158400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -35291,7 +34874,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004010916978586465,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -35373,7 +34955,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22727579198544845,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -35459,7 +35040,6 @@
         60
       ],
       "carrier_order": 60,
-      "minimum_color_array_bytes": 57600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -35547,7 +35127,6 @@
         1680
       ],
       "carrier_order": 1680,
-      "minimum_color_array_bytes": 45158400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -35629,7 +35208,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004003958951216191,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -35711,7 +35289,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22768441698281094,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -35797,7 +35374,6 @@
         60
       ],
       "carrier_order": 60,
-      "minimum_color_array_bytes": 57600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -35884,7 +35460,6 @@
         240
       ],
       "carrier_order": 240,
-      "minimum_color_array_bytes": 921600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -35966,7 +35541,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.003915500012226403,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -36048,7 +35622,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22526112501509488,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -36134,7 +35707,6 @@
         60
       ],
       "carrier_order": 60,
-      "minimum_color_array_bytes": 57600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -36221,7 +35793,6 @@
         240
       ],
       "carrier_order": 240,
-      "minimum_color_array_bytes": 921600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -36309,7 +35880,6 @@
         1680
       ],
       "carrier_order": 1680,
-      "minimum_color_array_bytes": 45158400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -36395,7 +35965,6 @@
         60
       ],
       "carrier_order": 60,
-      "minimum_color_array_bytes": 57600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -36482,7 +36051,6 @@
         283
       ],
       "carrier_order": 283,
-      "minimum_color_array_bytes": 1281424,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -36570,7 +36138,6 @@
         2566
       ],
       "carrier_order": 2566,
-      "minimum_color_array_bytes": 105349696,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -36652,7 +36219,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0040622500237077475,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -36734,7 +36300,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23252987494925037,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -36821,7 +36386,6 @@
         282
       ],
       "carrier_order": 282,
-      "minimum_color_array_bytes": 1272384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -36909,7 +36473,6 @@
         2533
       ],
       "carrier_order": 2533,
-      "minimum_color_array_bytes": 102657424,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -36991,7 +36554,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004418874974362552,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -37073,7 +36635,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23514970898395404,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -37159,7 +36720,6 @@
         60
       ],
       "carrier_order": 60,
-      "minimum_color_array_bytes": 57600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -37247,7 +36807,6 @@
         2800
       ],
       "carrier_order": 2800,
-      "minimum_color_array_bytes": 125440000,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -37329,7 +36888,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0040658339858055115,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -37411,7 +36969,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23424654203699902,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -37497,7 +37054,6 @@
         60
       ],
       "carrier_order": 60,
-      "minimum_color_array_bytes": 57600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -37584,7 +37140,6 @@
         294
       ],
       "carrier_order": 294,
-      "minimum_color_array_bytes": 1382976,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -37666,7 +37221,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004442957986611873,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -37748,7 +37302,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23447416600538418,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -37834,7 +37387,6 @@
         60
       ],
       "carrier_order": 60,
-      "minimum_color_array_bytes": 57600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -37921,7 +37473,6 @@
         289
       ],
       "carrier_order": 289,
-      "minimum_color_array_bytes": 1336336,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -38009,7 +37560,6 @@
         2658
       ],
       "carrier_order": 2658,
-      "minimum_color_array_bytes": 113039424,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -38091,7 +37641,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23380166699644178,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -38177,7 +37726,6 @@
         60
       ],
       "carrier_order": 60,
-      "minimum_color_array_bytes": 57600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -38264,7 +37812,6 @@
         286
       ],
       "carrier_order": 286,
-      "minimum_color_array_bytes": 1308736,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -38352,7 +37899,6 @@
         2745
       ],
       "carrier_order": 2745,
-      "minimum_color_array_bytes": 120560400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -38434,7 +37980,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0040582079673185945,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -38521,7 +38066,6 @@
         360
       ],
       "carrier_order": 360,
-      "minimum_color_array_bytes": 2073600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -38609,7 +38153,6 @@
         3240
       ],
       "carrier_order": 3240,
-      "minimum_color_array_bytes": 167961600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -38691,7 +38234,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004591959004756063,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -38773,7 +38315,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.2299421249772422,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -38859,7 +38400,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -38947,7 +38487,6 @@
         3240
       ],
       "carrier_order": 3240,
-      "minimum_color_array_bytes": 167961600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -39029,7 +38568,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0049406669568270445,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -39111,7 +38649,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.2272682919865474,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -39197,7 +38734,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -39284,7 +38820,6 @@
         360
       ],
       "carrier_order": 360,
-      "minimum_color_array_bytes": 2073600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -39366,7 +38901,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004299582971725613,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -39448,7 +38982,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22915458300849423,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -39534,7 +39067,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -39621,7 +39153,6 @@
         360
       ],
       "carrier_order": 360,
-      "minimum_color_array_bytes": 2073600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -39709,7 +39240,6 @@
         3240
       ],
       "carrier_order": 3240,
-      "minimum_color_array_bytes": 167961600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -39791,7 +39321,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.22727999999187887,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -39877,7 +39406,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -39964,7 +39492,6 @@
         360
       ],
       "carrier_order": 360,
-      "minimum_color_array_bytes": 2073600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -40052,7 +39579,6 @@
         3240
       ],
       "carrier_order": 3240,
-      "minimum_color_array_bytes": 167961600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -40134,7 +39660,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004547250049654394,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -40220,7 +39745,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -40307,7 +39831,6 @@
         360
       ],
       "carrier_order": 360,
-      "minimum_color_array_bytes": 2073600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -40395,7 +39918,6 @@
         3240
       ],
       "carrier_order": 3240,
-      "minimum_color_array_bytes": 167961600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -40477,7 +39999,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004531166981905699,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -40559,7 +40080,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.2249404579633847,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -40647,7 +40167,6 @@
         4240
       ],
       "carrier_order": 4240,
-      "minimum_color_array_bytes": 287641600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -40729,7 +40248,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.005122500006109476,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -40811,7 +40329,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23367470799712464,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -40897,7 +40414,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -40984,7 +40500,6 @@
         399
       ],
       "carrier_order": 399,
-      "minimum_color_array_bytes": 2547216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -41066,7 +40581,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004390500020235777,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -41148,7 +40662,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.23044862499227747,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -41234,7 +40747,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -41321,7 +40833,6 @@
         409
       ],
       "carrier_order": 409,
-      "minimum_color_array_bytes": 2676496,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -41409,7 +40920,6 @@
         4462
       ],
       "carrier_order": 4462,
-      "minimum_color_array_bytes": 318551104,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -41491,7 +41001,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.2356635420001112,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -41577,7 +41086,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -41664,7 +41172,6 @@
         420
       ],
       "carrier_order": 420,
-      "minimum_color_array_bytes": 2822400,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -41752,7 +41259,6 @@
         4797
       ],
       "carrier_order": 4797,
-      "minimum_color_array_bytes": 368179344,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -41834,7 +41340,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0063560420530848205,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -41920,7 +41425,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -42007,7 +41511,6 @@
         422
       ],
       "carrier_order": 422,
-      "minimum_color_array_bytes": 2849344,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -42095,7 +41598,6 @@
         4763
       ],
       "carrier_order": 4763,
-      "minimum_color_array_bytes": 362978704,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -42177,7 +41679,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.00620495795737952,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -42259,7 +41760,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.2870760830119252,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -42346,7 +41846,6 @@
         407
       ],
       "carrier_order": 407,
-      "minimum_color_array_bytes": 2650384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -42434,7 +41933,6 @@
         4529
       ],
       "carrier_order": 4529,
-      "minimum_color_array_bytes": 328189456,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -42516,7 +42014,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.005749915959313512,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 9216,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -42598,7 +42095,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.25304945796960965,
       "carrier_order": 24,
-      "minimum_color_array_bytes": 221184,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -42684,7 +42180,6 @@
         72
       ],
       "carrier_order": 72,
-      "minimum_color_array_bytes": 82944,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -42766,7 +42261,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.006329375028144568,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -42848,7 +42342,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5840477499878034,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -42934,7 +42427,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -43021,7 +42513,6 @@
         192
       ],
       "carrier_order": 192,
-      "minimum_color_array_bytes": 589824,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -43109,7 +42600,6 @@
         960
       ],
       "carrier_order": 960,
-      "minimum_color_array_bytes": 14745600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -43191,7 +42681,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5924624580075033,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -43277,7 +42766,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -43364,7 +42852,6 @@
         192
       ],
       "carrier_order": 192,
-      "minimum_color_array_bytes": 589824,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -43452,7 +42939,6 @@
         960
       ],
       "carrier_order": 960,
-      "minimum_color_array_bytes": 14745600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -43534,7 +43020,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004746125021483749,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -43620,7 +43105,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -43707,7 +43191,6 @@
         192
       ],
       "carrier_order": 192,
-      "minimum_color_array_bytes": 589824,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -43795,7 +43278,6 @@
         960
       ],
       "carrier_order": 960,
-      "minimum_color_array_bytes": 14745600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -43877,7 +43359,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0045277500175870955,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -43959,7 +43440,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5872742499923334,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -44046,7 +43526,6 @@
         192
       ],
       "carrier_order": 192,
-      "minimum_color_array_bytes": 589824,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -44134,7 +43613,6 @@
         960
       ],
       "carrier_order": 960,
-      "minimum_color_array_bytes": 14745600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -44216,7 +43694,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.00452570803463459,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -44298,7 +43775,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5750154579873197,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -44384,7 +43860,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -44472,7 +43947,6 @@
         960
       ],
       "carrier_order": 960,
-      "minimum_color_array_bytes": 14745600,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -44554,7 +44028,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004644875007215887,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -44636,7 +44109,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5769425840117037,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -44722,7 +44194,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -44809,7 +44280,6 @@
         192
       ],
       "carrier_order": 192,
-      "minimum_color_array_bytes": 589824,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -44891,7 +44361,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5766242090030573,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -44977,7 +44446,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -45064,7 +44532,6 @@
         208
       ],
       "carrier_order": 208,
-      "minimum_color_array_bytes": 692224,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -45152,7 +44619,6 @@
         1204
       ],
       "carrier_order": 1204,
-      "minimum_color_array_bytes": 23193856,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -45234,7 +44700,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0046790000051259995,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -45320,7 +44785,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -45407,7 +44871,6 @@
         208
       ],
       "carrier_order": 208,
-      "minimum_color_array_bytes": 692224,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -45495,7 +44958,6 @@
         1204
       ],
       "carrier_order": 1204,
-      "minimum_color_array_bytes": 23193856,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -45577,7 +45039,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004622457956429571,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -45659,7 +45120,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5738972909748554,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -45746,7 +45206,6 @@
         208
       ],
       "carrier_order": 208,
-      "minimum_color_array_bytes": 692224,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -45834,7 +45293,6 @@
         1208
       ],
       "carrier_order": 1208,
-      "minimum_color_array_bytes": 23348224,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -45916,7 +45374,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004563499998766929,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -45998,7 +45455,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5723959170281887,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -46084,7 +45540,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -46172,7 +45627,6 @@
         1196
       ],
       "carrier_order": 1196,
-      "minimum_color_array_bytes": 22886656,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -46254,7 +45708,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.00458608299959451,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -46336,7 +45789,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5714032499818131,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -46422,7 +45874,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -46509,7 +45960,6 @@
         208
       ],
       "carrier_order": 208,
-      "minimum_color_array_bytes": 692224,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -46591,7 +46041,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.00442324997857213,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -46673,7 +46122,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5663162089767866,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -46759,7 +46207,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -46846,7 +46293,6 @@
         208
       ],
       "carrier_order": 208,
-      "minimum_color_array_bytes": 692224,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -46934,7 +46380,6 @@
         1204
       ],
       "carrier_order": 1204,
-      "minimum_color_array_bytes": 23193856,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -47020,7 +46465,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -47107,7 +46551,6 @@
         256
       ],
       "carrier_order": 256,
-      "minimum_color_array_bytes": 1048576,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -47195,7 +46638,6 @@
         1968
       ],
       "carrier_order": 1968,
-      "minimum_color_array_bytes": 61968384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -47277,7 +46719,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004745999991428107,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -47359,7 +46800,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5806507920497097,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -47446,7 +46886,6 @@
         256
       ],
       "carrier_order": 256,
-      "minimum_color_array_bytes": 1048576,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -47534,7 +46973,6 @@
         2032
       ],
       "carrier_order": 2032,
-      "minimum_color_array_bytes": 66064384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -47616,7 +47054,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004519250011071563,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -47698,7 +47135,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5507480000378564,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -47784,7 +47220,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -47872,7 +47307,6 @@
         2000
       ],
       "carrier_order": 2000,
-      "minimum_color_array_bytes": 64000000,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -47954,7 +47388,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004485041950829327,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -48036,7 +47469,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5619293749914505,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -48122,7 +47554,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -48209,7 +47640,6 @@
         256
       ],
       "carrier_order": 256,
-      "minimum_color_array_bytes": 1048576,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -48291,7 +47721,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004867625015322119,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -48373,7 +47802,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5632984160329215,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -48459,7 +47887,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -48546,7 +47973,6 @@
         256
       ],
       "carrier_order": 256,
-      "minimum_color_array_bytes": 1048576,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -48634,7 +48060,6 @@
         1984
       ],
       "carrier_order": 1984,
-      "minimum_color_array_bytes": 62980096,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -48716,7 +48141,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5568574159988202,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -48802,7 +48226,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -48889,7 +48312,6 @@
         256
       ],
       "carrier_order": 256,
-      "minimum_color_array_bytes": 1048576,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -48977,7 +48399,6 @@
         1968
       ],
       "carrier_order": 1968,
-      "minimum_color_array_bytes": 61968384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -49059,7 +48480,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.004448209016118199,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -49146,7 +48566,6 @@
         336
       ],
       "carrier_order": 336,
-      "minimum_color_array_bytes": 1806336,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -49234,7 +48653,6 @@
         3408
       ],
       "carrier_order": 3408,
-      "minimum_color_array_bytes": 185831424,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -49316,7 +48734,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.005142083973623812,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -49398,7 +48815,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5462106250342913,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -49484,7 +48900,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -49572,7 +48987,6 @@
         3444
       ],
       "carrier_order": 3444,
-      "minimum_color_array_bytes": 189778176,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -49654,7 +49068,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.005092999956104904,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -49736,7 +49149,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.546453625021968,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -49822,7 +49234,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -49909,7 +49320,6 @@
         336
       ],
       "carrier_order": 336,
-      "minimum_color_array_bytes": 1806336,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -49991,7 +49401,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.0043076250003650784,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -50073,7 +49482,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5539143329951912,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -50159,7 +49567,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -50246,7 +49653,6 @@
         336
       ],
       "carrier_order": 336,
-      "minimum_color_array_bytes": 1806336,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -50334,7 +49740,6 @@
         3408
       ],
       "carrier_order": 3408,
-      "minimum_color_array_bytes": 185831424,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -50416,7 +49821,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5770420000189915,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",
@@ -50502,7 +49906,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -50589,7 +49992,6 @@
         336
       ],
       "carrier_order": 336,
-      "minimum_color_array_bytes": 1806336,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -50677,7 +50079,6 @@
         3408
       ],
       "carrier_order": 3408,
-      "minimum_color_array_bytes": 185831424,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -50759,7 +50160,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.005163374997209758,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -50845,7 +50245,6 @@
         64
       ],
       "carrier_order": 64,
-      "minimum_color_array_bytes": 65536,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -50932,7 +50331,6 @@
         336
       ],
       "carrier_order": 336,
-      "minimum_color_array_bytes": 1806336,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -51020,7 +50418,6 @@
         3408
       ],
       "carrier_order": 3408,
-      "minimum_color_array_bytes": 185831424,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -51102,7 +50499,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.005247708992101252,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 16384,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-adaptive-fwl",
@@ -51184,7 +50580,6 @@
       "construction_seconds": 0.0,
       "refinement_seconds": 0.5514525000471622,
       "carrier_order": 32,
-      "minimum_color_array_bytes": 524288,
       "rounds": 1,
       "distinguished": false,
       "backend": "joint-exact-generic-fwl",

@@ -1,7 +1,6 @@
 {
   "brec_structural_census": {
     "comparison": "Strict arithmetic thresholds only; no matched expressivity or timing claim",
-    "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
     "independent_root_identity_audit": {
       "depths": [
         0,
@@ -19,8 +18,6 @@
       "line_graphs_materialized": false
     },
     "input": {
-      "content_sha256": "df225524fa481c18195a744f5f4a0e3e1537b869b2ed7224b1efdb1b80198eb0",
-      "file_sha256": "a1c479d217d346fffc48952f0267af1ff2d7e73f29f148b9b01d0d984e1e9095",
       "path": "publication/evidence/brec_growth_v1.json"
     },
     "pairs": [
@@ -19397,310 +19394,19 @@
       }
     ]
   },
-  "content_sha256": "202be9596487accd0d71fb22ca57967c02cd5a0bea547a9776ac218dad089bb4",
   "methodology": {
-    "brec": "Pinned structural artifact; arithmetic only, no new separation claim",
+    "brec": "Published structural artifact; arithmetic only, no new separation claim",
     "counts": "Per graph, per direct synchronous round, excluding interning and sorting",
-    "regular_projection": "Exact regular-carrier recurrence; deeper WL not executed",
     "runtime_claim": false,
     "state_unit": "Integer slot in one persistent color array; not bytes or peak RAM",
     "witness_checks": "Shared complete keys; adaptive and sorted-multiset routes agree"
   },
-  "regular_growth": [
-    {
-      "levels": [
-        {
-          "degree": 3,
-          "depth": 0,
-          "persistent_states_per_color_array": 256,
-          "replacement_messages_per_round": 4096,
-          "scalar_color_lookups_per_round": 8192,
-          "tuple_arity": 2,
-          "vertices": 16
-        },
-        {
-          "degree": 4,
-          "depth": 1,
-          "persistent_states_per_color_array": 576,
-          "replacement_messages_per_round": 13824,
-          "scalar_color_lookups_per_round": 27648,
-          "tuple_arity": 2,
-          "vertices": 24
-        },
-        {
-          "degree": 6,
-          "depth": 2,
-          "persistent_states_per_color_array": 2304,
-          "replacement_messages_per_round": 110592,
-          "scalar_color_lookups_per_round": 221184,
-          "tuple_arity": 2,
-          "vertices": 48
-        },
-        {
-          "degree": 10,
-          "depth": 3,
-          "persistent_states_per_color_array": 20736,
-          "replacement_messages_per_round": 2985984,
-          "scalar_color_lookups_per_round": 5971968,
-          "tuple_arity": 2,
-          "vertices": 144
-        },
-        {
-          "degree": 18,
-          "depth": 4,
-          "persistent_states_per_color_array": 518400,
-          "replacement_messages_per_round": 373248000,
-          "scalar_color_lookups_per_round": 746496000,
-          "tuple_arity": 2,
-          "vertices": 720
-        },
-        {
-          "degree": 34,
-          "depth": 5,
-          "persistent_states_per_color_array": 41990400,
-          "replacement_messages_per_round": 272097792000,
-          "scalar_color_lookups_per_round": 544195584000,
-          "tuple_arity": 2,
-          "vertices": 6480
-        },
-        {
-          "degree": 66,
-          "depth": 6,
-          "persistent_states_per_color_array": 12135225600,
-          "replacement_messages_per_round": 1336816452096000,
-          "scalar_color_lookups_per_round": 2673632904192000,
-          "tuple_arity": 2,
-          "vertices": 110160
-        },
-        {
-          "degree": 130,
-          "depth": 7,
-          "persistent_states_per_color_array": 13215260678400,
-          "replacement_messages_per_round": 48041172838973952000,
-          "scalar_color_lookups_per_round": 96082345677947904000,
-          "tuple_arity": 2,
-          "vertices": 3635280
-        },
-        {
-          "degree": 258,
-          "depth": 8,
-          "persistent_states_per_color_array": 55834476366240000,
-          "replacement_messages_per_round": 13193307090903221568000000,
-          "scalar_color_lookups_per_round": 26386614181806443136000000,
-          "tuple_arity": 2,
-          "vertices": 236293200
-        }
-      ],
-      "name": "cubic_16",
-      "root_degree": 3,
-      "root_order": 16
-    },
-    {
-      "levels": [
-        {
-          "degree": 6,
-          "depth": 0,
-          "persistent_states_per_color_array": 256,
-          "replacement_messages_per_round": 4096,
-          "scalar_color_lookups_per_round": 8192,
-          "tuple_arity": 2,
-          "vertices": 16
-        },
-        {
-          "degree": 10,
-          "depth": 1,
-          "persistent_states_per_color_array": 2304,
-          "replacement_messages_per_round": 110592,
-          "scalar_color_lookups_per_round": 221184,
-          "tuple_arity": 2,
-          "vertices": 48
-        },
-        {
-          "degree": 18,
-          "depth": 2,
-          "persistent_states_per_color_array": 57600,
-          "replacement_messages_per_round": 13824000,
-          "scalar_color_lookups_per_round": 27648000,
-          "tuple_arity": 2,
-          "vertices": 240
-        },
-        {
-          "degree": 34,
-          "depth": 3,
-          "persistent_states_per_color_array": 4665600,
-          "replacement_messages_per_round": 10077696000,
-          "scalar_color_lookups_per_round": 20155392000,
-          "tuple_arity": 2,
-          "vertices": 2160
-        },
-        {
-          "degree": 66,
-          "depth": 4,
-          "persistent_states_per_color_array": 1348358400,
-          "replacement_messages_per_round": 49511720448000,
-          "scalar_color_lookups_per_round": 99023440896000,
-          "tuple_arity": 2,
-          "vertices": 36720
-        },
-        {
-          "degree": 130,
-          "depth": 5,
-          "persistent_states_per_color_array": 1468362297600,
-          "replacement_messages_per_round": 1779302697739776000,
-          "scalar_color_lookups_per_round": 3558605395479552000,
-          "tuple_arity": 2,
-          "vertices": 1211760
-        },
-        {
-          "degree": 258,
-          "depth": 6,
-          "persistent_states_per_color_array": 6203830707360000,
-          "replacement_messages_per_round": 488641003366785984000000,
-          "scalar_color_lookups_per_round": 977282006733571968000000,
-          "tuple_arity": 2,
-          "vertices": 78764400
-        },
-        {
-          "degree": 514,
-          "depth": 7,
-          "persistent_states_per_color_array": 103237946801177760000,
-          "replacement_messages_per_round": 1048960266876442437206976000000,
-          "scalar_color_lookups_per_round": 2097920533752884874413952000000,
-          "tuple_arity": 2,
-          "vertices": 10160607600
-        },
-        {
-          "degree": 1026,
-          "depth": 8,
-          "persistent_states_per_color_array": 6818763148270989870240000,
-          "replacement_messages_per_round": 17805673603398991659516474360768000000,
-          "scalar_color_lookups_per_round": 35611347206797983319032948721536000000,
-          "tuple_arity": 2,
-          "vertices": 2611276153200
-        }
-      ],
-      "name": "rook_16",
-      "root_degree": 6,
-      "root_order": 16
-    },
-    {
-      "levels": [
-        {
-          "degree": 15,
-          "depth": 0,
-          "persistent_states_per_color_array": 256,
-          "replacement_messages_per_round": 4096,
-          "scalar_color_lookups_per_round": 8192,
-          "tuple_arity": 2,
-          "vertices": 16
-        },
-        {
-          "degree": 28,
-          "depth": 1,
-          "persistent_states_per_color_array": 14400,
-          "replacement_messages_per_round": 1728000,
-          "scalar_color_lookups_per_round": 3456000,
-          "tuple_arity": 2,
-          "vertices": 120
-        },
-        {
-          "degree": 54,
-          "depth": 2,
-          "persistent_states_per_color_array": 2822400,
-          "replacement_messages_per_round": 4741632000,
-          "scalar_color_lookups_per_round": 9483264000,
-          "tuple_arity": 2,
-          "vertices": 1680
-        },
-        {
-          "degree": 106,
-          "depth": 3,
-          "persistent_states_per_color_array": 2057529600,
-          "replacement_messages_per_round": 93329542656000,
-          "scalar_color_lookups_per_round": 186659085312000,
-          "tuple_arity": 2,
-          "vertices": 45360
-        },
-        {
-          "degree": 210,
-          "depth": 4,
-          "persistent_states_per_color_array": 5779600646400,
-          "replacement_messages_per_round": 13894622321997312000,
-          "scalar_color_lookups_per_round": 27789244643994624000,
-          "tuple_arity": 2,
-          "vertices": 2404080
-        },
-        {
-          "degree": 418,
-          "depth": 5,
-          "persistent_states_per_color_array": 63720097126560000,
-          "replacement_messages_per_round": 16084762165502138304000000,
-          "scalar_color_lookups_per_round": 32169524331004276608000000,
-          "tuple_arity": 2,
-          "vertices": 252428400
-        },
-        {
-          "degree": 834,
-          "depth": 6,
-          "persistent_states_per_color_array": 2783357562585267360000,
-          "replacement_messages_per_round": 146843085695621470780718016000000,
-          "scalar_color_lookups_per_round": 293686171391242941561436032000000,
-          "tuple_arity": 2,
-          "vertices": 52757535600
-        },
-        {
-          "degree": 1666,
-          "depth": 7,
-          "persistent_states_per_color_array": 483995263200389555963040000,
-          "replacement_messages_per_round": 10647843685995309445889310710121408000000,
-          "scalar_color_lookups_per_round": 21295687371990618891778621420242816000000,
-          "tuple_arity": 2,
-          "vertices": 21999892345200
-        },
-        {
-          "degree": 3330,
-          "depth": 8,
-          "persistent_states_per_color_array": 335838989186855108597637862560000,
-          "replacement_messages_per_round": 6154555198990522196990207036806416251868096000000,
-          "scalar_color_lookups_per_round": 12309110397981044393980414073612832503736192000000,
-          "tuple_arity": 2,
-          "vertices": 18325910323551600
-        }
-      ],
-      "name": "complete_16",
-      "root_degree": 15,
-      "root_order": 16
-    }
-  ],
   "runtime_environment": {
     "networkx": "3.6.1",
     "numpy": "2.5.0",
     "python": "3.12.4"
   },
   "schema": "ilg-tower-complexity-tradeoff-v1",
-  "source": {
-    "files": {
-      "experiments/_provenance.py": "3114e5235d97cf1fde8321c8bfc34476f8adfdd12eb532396017f907f9cd0b73",
-      "experiments/brec/common.py": "f3d39fe796c5d2b6eaddf5748868052c0c0d320a0aa31eec34bd4fd2b84a99e5",
-      "experiments/complexity_tradeoff/run_census.py": "748253851ebc1ebb2ba8a5df158d6613bc93ad3c12f17f1776b9bd6a76231f06",
-      "experiments/tower_endpoints/audit_cfi_endpoint_search.py": "8765dd47da08e556a52dabbd5294d1fae3417eb454d8b1d63757ce95ae407ab6",
-      "src/ilg_tower/coherent.py": "8db26b9bcdb14349b0b45a388fb580d9f29d411693a91f44d6f3e428a0db7caa",
-      "src/ilg_tower/exact.py": "0617b6e88afaee48883fda1e9e84d2af8373c3e525c798854a132d15572c4075",
-      "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be",
-      "src/ilg_tower/growth.py": "8598b2a22729aaa655b7253ecfdb6fc0913ad930d09b15dfd3cc6a357d29885f"
-    },
-    "sha256": "a2465cde32ecba3fc4ed417f6248e7ff88eb5d0875e68009608bd8aade4f375a"
-  },
-  "sources": {
-    "feng": {
-      "locations": "Definition A.2; equation (6); Prop. 3.1; Thm. 3.2; B.2 (p22)",
-      "url": "https://papers.nips.cc/paper_files/paper/2023/file/1cac8326ce3fbe79171db9754211530c-Paper-Conference.pdf"
-    },
-    "optimized_wl": {
-      "scope": "Fixed-arity stable-refinement upper bound; not a measurement",
-      "url": "https://arxiv.org/abs/1907.09582"
-    }
-  },
   "witnesses": [
     {
       "first_separating_line_depth": 1,
@@ -19800,7 +19506,6 @@
                 16
               ]
             ],
-            "edge_list_sha256": "82432c2dc6f931f86bdcce89a035ff1684c34b922138c2121d527a869123ab7a",
             "edges": 48,
             "vertices": 16
           },
@@ -19817,7 +19522,6 @@
                 16
               ]
             ],
-            "edge_list_sha256": "36e68d9a2df9be959936df8f6667d4a24e90254d12a7b1132071672746fe60d9",
             "edges": 48,
             "vertices": 16
           }
@@ -19981,7 +19685,6 @@
                 48
               ]
             ],
-            "edge_list_sha256": "21f5cb9b35c43fad56fe4d15f9d073726c2bc34d39f3cdff64bb2651e72a691d",
             "edges": 240,
             "vertices": 48
           },
@@ -19998,7 +19701,6 @@
                 48
               ]
             ],
-            "edge_list_sha256": "f69d384305dc250e121c9db9931e26dfece4ed8b81039598a8223153a399d4e7",
             "edges": 240,
             "vertices": 48
           }
@@ -20568,18 +20270,6 @@
           ]
         ]
       ],
-      "root_feng_2_2_counts_only": {
-        "aggregation_tuple_arity": 2,
-        "colors_per_leaf_neighborhood": 6,
-        "hierarchical_group_inputs_per_round": 69632,
-        "hierarchical_multiset_groups_per_round": 4352,
-        "implemented_or_timed": false,
-        "leaf_neighborhoods_per_round": 65536,
-        "persistent_states_per_color_array": 256,
-        "scalar_leaf_color_entries_per_round": 393216,
-        "separation_claim": null,
-        "stored_tuple_arity": 2
-      },
       "root_order": 16,
       "top_over_root_4wl_lookup_ratio": 1.125,
       "top_over_root_4wl_message_ratio": 1.6875,
@@ -20801,7 +20491,6 @@
                 12
               ]
             ],
-            "edge_list_sha256": "70e21c30e5e569470869872dc37b9d8b3b2efa28783e7c259994d0a9f85fb771",
             "edges": 48,
             "vertices": 28
           },
@@ -20822,7 +20511,6 @@
                 12
               ]
             ],
-            "edge_list_sha256": "549257ccdc8373b2f02cc1eb2cd2f161ba52f1f7eda69644f284aec87ef896d2",
             "edges": 48,
             "vertices": 28
           }
@@ -21022,7 +20710,6 @@
                 48
               ]
             ],
-            "edge_list_sha256": "05094d2b7c4842382fee7765ea27f33387b804e41891300d816247354c80d3a7",
             "edges": 120,
             "vertices": 48
           },
@@ -21039,7 +20726,6 @@
                 48
               ]
             ],
-            "edge_list_sha256": "dec5a74fa03a7a3699c9fceb46726c8d24784b98e3b7e854d114ee6297d338f7",
             "edges": 120,
             "vertices": 48
           }
@@ -21829,7 +21515,6 @@
                 120
               ]
             ],
-            "edge_list_sha256": "ec5f553e284352708c2018df73c48bb1445e03edfbed199835f565189a3236af",
             "edges": 480,
             "vertices": 120
           },
@@ -21846,7 +21531,6 @@
                 120
               ]
             ],
-            "edge_list_sha256": "6884c2edbdebf943f5a53fd47fff01d2155d6a8067b4539c1960fa1c305ff894",
             "edges": 480,
             "vertices": 120
           }
@@ -23069,18 +22753,6 @@
           ]
         ]
       ],
-      "root_feng_2_2_counts_only": {
-        "aggregation_tuple_arity": 2,
-        "colors_per_leaf_neighborhood": 6,
-        "hierarchical_group_inputs_per_round": 636608,
-        "hierarchical_multiset_groups_per_round": 22736,
-        "implemented_or_timed": false,
-        "leaf_neighborhoods_per_round": 614656,
-        "persistent_states_per_color_array": 784,
-        "scalar_leaf_color_entries_per_round": 3687936,
-        "separation_claim": null,
-        "stored_tuple_arity": 2
-      },
       "root_order": 28,
       "top_over_root_4wl_lookup_ratio": 1.8742190753852561,
       "top_over_root_4wl_message_ratio": 2.811328613077884,

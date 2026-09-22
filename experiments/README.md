@@ -91,7 +91,7 @@ python -m experiments.brec.run_certificates
 python -m experiments.complexity_tradeoff.benchmark_synthetic_cost --cpu-model 'YOUR CPU' --output runs/cost/synthetic_cost.json
 python -m experiments.complexity_tradeoff.plot_synthetic_cost --input runs/cost/synthetic_cost.json
 python -m experiments.complexity_tradeoff.synthetic_growth
-python -m experiments.complexity_tradeoff.plot_synthetic_growth
+python -m experiments.complexity_tradeoff.plot_synthetic_growth --input runs/cost/synthetic_growth.json
 ```
 
 Exact stages can be selected with `--stage lower`, `r3`, or `pair354`. The lower

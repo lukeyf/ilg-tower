@@ -19,7 +19,7 @@ import networkx as nx
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUTPUT = ROOT / "publication/evidence/synthetic_growth_v1.json"
+DEFAULT_OUTPUT = ROOT / "runs/cost/synthetic_growth.json"
 SEEDS = tuple(range(20))
 
 

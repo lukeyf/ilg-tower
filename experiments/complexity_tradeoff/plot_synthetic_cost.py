@@ -21,7 +21,6 @@ ROOT = Path(__file__).resolve().parents[2]
 METHODS = [
     ("root3", "Root $3$-WL", "#AAAAAA"),
     ("root4", "Root $4$-WL", "#333333"),
-    ("root5", "Root $5$-WL", "#8A8A55"),
     ("ilg1", "ILG, $r=1$", "#2B3A55"),
     ("ilg2", "ILG, $r=2$", "#477C91"),
     ("ilg3", "ILG, $r=3$", "#9A5548"),

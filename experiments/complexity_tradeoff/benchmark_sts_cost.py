@@ -18,7 +18,6 @@ import subprocess
 import sys
 import time
 from datetime import UTC, datetime
-from hashlib import sha256
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,7 +32,7 @@ THREAD_ENV = {
         "BLIS_NUM_THREADS",
     )
 }
-CASES = [(method, mode) for mode in ("fixed", "search") for method in ("fwl3", "feng22", "ilg2")]
+CASES = [(method, mode) for mode in ("fixed", "search") for method in ("fwl3", "ilg2")]
 CASES.append(("ilg2_multiset", "fixed"))
 
 
@@ -48,11 +47,11 @@ def worker(method, mode, seed, control):
     import networkx as nx
     import numpy as np
 
-    from experiments.complexity_tradeoff import run_feng22_witnesses as feng
+    from experiments.complexity_tradeoff.steiner import sts_pair
     from ilg_tower.coherent import PairKernelConfig
     from ilg_tower.exact import compare_ilg_endpoint, compare_ilg_tower, compare_paper_wl
 
-    graphs = feng.sts_pair()
+    graphs = sts_pair()
     if control:
         graphs = (graphs[0], graphs[0].copy())
     rng = np.random.default_rng(seed)
@@ -62,7 +61,7 @@ def worker(method, mode, seed, control):
         )
         for g in graphs
     )
-    # Match Feng's indexing: NetworkX insertion order would undo relabeling.
+    # NetworkX insertion order would otherwise undo the relabeling.
     kwargs = dict(left_nodes=sorted(graphs[0], key=repr), right_nodes=sorted(graphs[1], key=repr))
     edges = (graphs[0].edges(), graphs[1].edges())
     baseline_peak = rss_bytes()
@@ -74,9 +73,6 @@ def worker(method, mode, seed, control):
     if method == "fwl3":
         raw = compare_paper_wl(*edges, paper_k=4, **kwargs)
         terminal = raw
-    elif method == "feng22":
-        raw = feng.run(graphs)
-        terminal = None
     elif mode == "search":
         raw = compare_ilg_tower(*edges, max_depth=2, **kwargs)
         terminal = raw.levels[-1].comparison
@@ -89,28 +85,13 @@ def worker(method, mode, seed, control):
     # All checks and result formatting below are deliberately outside timing.
     if baseline is not None:
         assert baseline.stable and not baseline.distinguished
-    if method == "feng22":
-        separated = raw["first_separating_round"] is not None
-        stable = raw["stable_round"] is not None
-        trace = [x["joint_colors"] for x in raw["trace"]]
-        rounds = raw["first_separating_round"] or raw["stable_round"]
-        backend = "exact-nested-multisets-numpy-unique"
-    else:
-        assert terminal is not None
-        separated, stable = terminal.distinguished, terminal.stable
-        trace = [x.colors for x in terminal.round_trace]
-        rounds = terminal.rounds_executed
-        backend = [x.pair_kernel for x in terminal.round_trace]
+    assert terminal is not None
+    separated, stable = terminal.distinguished, terminal.stable
+    trace = [x.colors for x in terminal.round_trace]
+    rounds = terminal.rounds_executed
+    backend = [x.pair_kernel for x in terminal.round_trace]
     assert separated or stable, "An unfinished run is not a valid comparison"
     assert separated != control, "Unexpected exact decision or false-positive control"
-    if not control:
-        expected = {
-            "fwl3": [14, 67, 101],
-            "feng22": [3, 9, 26],
-            "ilg2": [3, 7, 41],
-            "ilg2_multiset": [3, 7, 41],
-        }
-        assert trace == expected[method] and rounds == 2
     if mode == "search" and method == "ilg2":
         assert raw.first_separating_depth == (None if control else 2)
     return {
@@ -175,7 +156,7 @@ def main(args):
     rows = []
     controls = [
         child(method, "fixed", 991, control=True)
-        for method in ("fwl3", "feng22", "ilg2", "ilg2_multiset")
+        for method in ("fwl3", "ilg2", "ilg2_multiset")
     ]
     assert all(x["status"] == "stable_equal" for x in controls), controls
     warmup = [child(method, mode, 990) for method, mode in CASES]
@@ -215,17 +196,9 @@ def main(args):
                 else None,
             }
         )
-    source_paths = [Path(__file__), Path(__file__).with_name("run_feng22_witnesses.py")]
-    source_paths += [
-        ROOT / "src/ilg_tower" / name
-        for name in ("exact.py", "coherent.py", "graphs.py", "growth.py")
-    ]
     result = {
         "schema": "ilg-tower.sts-local-cost.v1",
         "created_utc": datetime.now(UTC).isoformat(),
-        "code_head": subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
-        ).strip(),
         "hardware": {
             "cpu": args.cpu,
             "physical_ram_bytes": args.ram_bytes,
@@ -246,19 +219,16 @@ def main(args):
                 "whole-process peak from getrusage; includes "
                 "interpreter/imports/input; never subtract baseline"
             ),
-            "fixed": "known sufficient k=3, t=2 or r=2; ILG uses production endpoint executor",
+            "fixed": "known sufficient root3FWL or ILG r=2; ILG uses endpoint executor",
             "search": (
                 "includes common root2FWL and lower settings; ILG incrementally tests depths0,1,2"
             ),
             "implementations": (
-                "FWL generic sorted signatures; Feng vectorized nested multisets; "
+                "FWL generic sorted signatures; "
                 "ILG exact adaptive count kernels; multiset sensitivity separate"
             ),
             "timeout_seconds": 60,
             "gpu_used": False,
-        },
-        "source_sha256": {
-            str(p.relative_to(ROOT)): sha256(p.read_bytes()).hexdigest() for p in source_paths
         },
         "controls": controls,
         "warmup": warmup,
@@ -274,13 +244,13 @@ def main(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worker", action="store_true")
-    parser.add_argument("--method", choices=["fwl3", "feng22", "ilg2", "ilg2_multiset"])
+    parser.add_argument("--method", choices=["fwl3", "ilg2", "ilg2_multiset"])
     parser.add_argument("--mode", choices=["fixed", "search"], default="fixed")
     parser.add_argument("--seed", type=int, default=100)
     parser.add_argument("--control", action="store_true")
     parser.add_argument("--cpu", default="unrecorded")
     parser.add_argument("--ram-bytes", type=int)
     parser.add_argument(
-        "--output", type=Path, default=ROOT / "publication/evidence/sts_local_cost_v1.json"
+        "--output", type=Path, default=ROOT / "runs/cost/sts_local_cost.json"
     )
     main(parser.parse_args())

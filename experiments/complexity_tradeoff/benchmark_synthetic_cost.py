@@ -58,9 +58,9 @@ def worker(input_path: Path, output_path: Path, method: str) -> None:
     import networkx as nx
     import psutil
     from ilg_tower.coherent import PairKernelConfig
-    from ilg_tower.exact import (ResourceLimitError, ResourceLimits, _joint_fwl,
+    from ilg_tower.exact import (ResourceLimits, _joint_fwl,
                                 _stream_line_top, root_loss_ledger)
-    from ilg_tower.graphs import GraphResourceError, index_graph
+    from ilg_tower.graphs import index_graph
 
     case = json.loads(input_path.read_text())
     graph = nx.from_graph6_bytes(case["graph6"].encode("ascii"))
@@ -96,14 +96,6 @@ def worker(input_path: Path, output_path: Path, method: str) -> None:
             paper_k, endpoints = int(method[4:]), None
         result["carrier_order"] = indexed[0].order
         assert indexed[0].order == indexed[1].order
-        # Both graph color arrays are uint64 in this executor. This is a
-        # necessary allocation, not an estimated workspace or runtime cost.
-        minimum_bytes = 2 * indexed[0].order ** (paper_k - 1) * 8
-        result["minimum_color_array_bytes"] = minimum_bytes
-        if case["rss_mib"] is not None and minimum_bytes > case["rss_mib"] * 2**20:
-            result.update(status="array_lower_bound",
-                          reason="Two required uint64 color arrays alone exceed the RSS budget")
-            return
         phase, phase_start = "refinement", time.perf_counter()
         comparison = _joint_fwl(indexed, paper_k=paper_k, rounds=1, limits=limits,
                                 pair_kernel=PairKernelConfig(),
@@ -124,8 +116,6 @@ def worker(input_path: Path, output_path: Path, method: str) -> None:
                                   unique_signature_bytes=row.unique_signature_bytes,
                                   route_reason=row.pair_route_reason)
                              for row in comparison.round_trace])
-    except (ResourceLimitError, GraphResourceError) as error:
-        result.update(status="resource_guard", reason=str(error), phase=phase)
     except Exception as error:
         result.update(status="error", reason=f"{type(error).__name__}: {error}", phase=phase)
     finally:
@@ -138,17 +128,17 @@ def worker(input_path: Path, output_path: Path, method: str) -> None:
         atomic_json(output_path, result)
 
 
-def run_cell(case: dict, method: str, wall: float | None, rss_mib: int | None) -> dict:
+def run_cell(case: dict, method: str) -> dict:
     import psutil
 
     with tempfile.TemporaryDirectory(prefix="ilg-cost-") as directory:
         folder = Path(directory)
         input_path, output_path = folder / "input.json", folder / "result.json"
-        input_path.write_text(json.dumps({**case, "rss_mib": rss_mib}))
+        input_path.write_text(json.dumps(case))
         command = [sys.executable, "-m", "experiments.complexity_tradeoff.benchmark_synthetic_cost",
                    "--worker", str(input_path), "--worker-output", str(output_path),
                    "--method", method]
-        start, peak, stopped = time.perf_counter(), 0, None
+        start, peak = time.perf_counter(), 0
         with (folder / "stderr.txt").open("w+") as errors:
             process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=errors)
             monitor = psutil.Process(process.pid)
@@ -157,24 +147,10 @@ def run_cell(case: dict, method: str, wall: float | None, rss_mib: int | None) -
                     peak = max(peak, monitor.memory_info().rss)
                 except psutil.NoSuchProcess:
                     break
-                if rss_mib is not None and peak > rss_mib * 2**20:
-                    stopped = "rss_limit"
-                elif wall is not None and time.perf_counter() - start > wall:
-                    stopped = "time_limit"
-                if stopped:
-                    process.terminate()
-                    try:
-                        process.wait(timeout=1)
-                    except subprocess.TimeoutExpired:
-                        process.kill()
-                    break
                 time.sleep(0.02)
             process.wait()
             elapsed = time.perf_counter() - start
-            if stopped:
-                result = dict(status=stopped, total_seconds=None, cpu_seconds=None,
-                              peak_rss_bytes=None, rounds=None)
-            elif output_path.exists():
+            if output_path.exists():
                 result = json.loads(output_path.read_text())
             else:
                 errors.seek(0)
@@ -189,43 +165,35 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "runs/cost/synthetic_cost.json")
     parser.add_argument("--seeds", type=int, default=5)
-    parser.add_argument("--methods", nargs="+", choices=(*METHODS, "root5"), default=list(METHODS))
-    parser.add_argument("--wall-seconds", type=float, help="Optional process-time limit; disabled by default")
-    parser.add_argument("--rss-mib", type=int, help="Optional process-memory limit; disabled by default")
+    parser.add_argument("--methods", nargs="+", choices=METHODS, default=list(METHODS))
     parser.add_argument("--cpu-model", default=platform.processor(), help="Verified CPU model for metadata")
-    parser.add_argument("--pilot", action="store_true")
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--worker-output", type=Path, help=argparse.SUPPRESS)
-    parser.add_argument("--method", choices=(*METHODS, "root5"), help=argparse.SUPPRESS)
+    parser.add_argument("--method", choices=METHODS, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.worker:
         worker(args.worker, args.worker_output, args.method)
         return
-    if args.seeds < 1 or (args.wall_seconds is not None and args.wall_seconds <= 0) or (args.rss_mib is not None and args.rss_mib <= 0):
-        parser.error("Seeds and any explicit limits must be positive")
+    if args.seeds < 1:
+        parser.error("Seeds must be positive")
     import networkx as nx
     import numpy as np
     import psutil
     from experiments.complexity_tradeoff.synthetic_growth import counts, generate
 
     grid = settings()
-    if args.pilot:
-        grid = [row for row in grid if (row["sweep"] == "size" and row["n"] in (16, 32))
-                or (row["sweep"] == "density" and row["d"] == 6)]
-    seeds = [0] if args.pilot else list(range(args.seeds))
+    seeds = list(range(args.seeds))
     protocol = dict(version=3, settings=grid, seeds=seeds, methods=args.methods,
                     design="Ranges selected using preliminary feasibility pilots, then fixed before the full sweep; all seeds and methods retained",
-                    rounds=1, wall_seconds=args.wall_seconds, rss_mib=args.rss_mib,
-                    signature_limit_mib=None, core_array_budget_mib=None,
-                    mandatory_array_guard="Disabled by default; with an explicit RSS cap, skip only if the two required uint64 color arrays alone exceed it",
+                    rounds=1,
                     comparison="Graph and independently relabelled copy; no false separation allowed",
                     timing="Indexing, root loss ledger, line construction, initial colors, and one refinement round; generation, imports, and relabelling excluded",
-                    process_limits="No process-time or RSS caps by default; explicit limits include interpreter and imports",
+                    process_limits="No process-time or memory limits",
                     memory="Absolute process RSS peak, including interpreter; baseline RSS also recorded; sampled every 20 ms",
                     execution="Fresh process per cell, sequential, one numerical-library thread; method order rotated by setting and seed",
                     warmup="One discarded fresh-process cycle-8 run per method per invocation; measured workers have no local warmup",
                     scope="Fixed-round execution costs; not separation thresholds or stable-refinement times",
-                    pair_kernel="Production adaptive defaults; root4/root5 use generic tuple refinement")
+                    pair_kernel="Production adaptive defaults; root4 uses generic tuple refinement")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     journal = args.output.with_suffix(".jsonl")
     previous = json.loads(args.output.read_text()) if args.output.exists() else None
@@ -251,7 +219,7 @@ def main() -> None:
     atomic_json(args.output, payload)
     warmup = dict(graph6=nx.to_graph6_bytes(nx.cycle_graph(8), header=False).decode().strip(), seed=0)
     for method in args.methods:
-        result = run_cell(warmup, method, args.wall_seconds, args.rss_mib)
+        result = run_cell(warmup, method)
         if result["status"] != "completed":
             raise RuntimeError(f"Warmup failed for {method}: {result}")
     total = len(grid) * len(seeds) * len(args.methods)
@@ -265,7 +233,7 @@ def main() -> None:
             for method in args.methods[offset:] + args.methods[:offset]:
                 if (index, seed, method) in done:
                     continue
-                result = {**case, **run_cell(case, method, args.wall_seconds, args.rss_mib)}
+                result = {**case, **run_cell(case, method)}
                 with journal.open("a") as stream:
                     stream.write(json.dumps(result) + "\n")
                 records.append(result)

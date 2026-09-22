@@ -27,7 +27,7 @@ Reproduce the larger structural study in the appendix with:
 
 ```sh
 python -m experiments.complexity_tradeoff.synthetic_growth
-python -m experiments.complexity_tradeoff.plot_synthetic_growth
+python -m experiments.complexity_tradeoff.plot_synthetic_growth --input runs/cost/synthetic_growth.json
 ```
 
 The fixed grid contains 70 settings and 20 seeds each. It varies graph order,
@@ -61,3 +61,14 @@ workspace and process memory are distinct quantities.
 
 Saved timings are in `publication/evidence/{sts_local_cost,adverse_local_cost}_v1.json`.
 The adverse-cost runner requires `.cache/brec/brec_nonGNN.npy` for BREC333.
+
+Reproduce the appendix's exact small witnesses and BREC size census with:
+
+```sh
+python -m experiments.complexity_tradeoff.run_census
+```
+
+This also requires the BREC file above. Its published counts and exact decisions
+are in `publication/evidence/complexity_tradeoff_v1.json`.
+Runners write new results under `runs/cost/`; `publication/` contains the paper's
+recorded results and figures.

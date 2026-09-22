@@ -46,42 +46,6 @@
       "witness": "sts_complement"
     },
     {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "cpu_seconds": 2.2831729999999997,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": null,
-      "isomorphic_control": true,
-      "line_depth": null,
-      "method": "feng22",
-      "pretimer_peak_rss_bytes": 54542336,
-      "process_peak_rss_bytes": 208846848,
-      "resource_limits": {
-        "max_atomic_checks": 10000000,
-        "max_color_lookups_per_round": null,
-        "max_edges": 8000000,
-        "max_recorded_histogram_entries": 4096,
-        "max_signature_bytes": 536870912,
-        "max_states": 5000000,
-        "max_vertices": 250000,
-        "memory_budget_mb": 2048
-      },
-      "seed": 991,
-      "status": "stable_equal",
-      "terminal_color_trace": [
-        3,
-        9,
-        17,
-        45,
-        45
-      ],
-      "wall_seconds": 2.297207499970682,
-      "witness": "sts_complement"
-    },
-    {
       "backend": [
         "atomic",
         "count",
@@ -170,41 +134,6 @@
       "witness": "brec333"
     },
     {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "cpu_seconds": 2.812681,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": null,
-      "isomorphic_control": true,
-      "line_depth": null,
-      "method": "feng22",
-      "pretimer_peak_rss_bytes": 54149120,
-      "process_peak_rss_bytes": 331120640,
-      "resource_limits": {
-        "max_atomic_checks": 10000000,
-        "max_color_lookups_per_round": null,
-        "max_edges": 8000000,
-        "max_recorded_histogram_entries": 4096,
-        "max_signature_bytes": 536870912,
-        "max_states": 5000000,
-        "max_vertices": 250000,
-        "memory_budget_mb": 2048
-      },
-      "seed": 991,
-      "status": "stable_equal",
-      "terminal_color_trace": [
-        3,
-        88,
-        158,
-        158
-      ],
-      "wall_seconds": 2.8875963339814916,
-      "witness": "brec333"
-    },
-    {
       "backend": [
         "atomic",
         "count",
@@ -250,7 +179,6 @@
     }
   ],
   "created_utc": "2026-09-16T12:37:36.126608+00:00",
-  "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
   "hardware": {
     "cpu": "Apple M2",
     "machine": "arm64",
@@ -263,7 +191,6 @@
       "graphs": [
         {
           "edge_count": 66,
-          "edge_list_sha256": "7e585c82bdbe3bd87482ce947a0df11d1da96bffcfd3602ea7d6ab0827838d8d",
           "edges": [
             [
               0,
@@ -534,7 +461,6 @@
         },
         {
           "edge_count": 66,
-          "edge_list_sha256": "d4f5ea8cf2c58b12d7d02a146d7f96b7e65cd689c26354fc6df6ab4ecf361a13",
           "edges": [
             [
               0,
@@ -810,7 +736,6 @@
       "graphs": [
         {
           "edge_count": 663,
-          "edge_list_sha256": "06dd46f8a2e02ddf66ffa00ba3a8ed0b0b68d7b2b05d3c76ab5fe4f922f0c225",
           "edges": [
             [
               0,
@@ -3469,7 +3394,6 @@
         },
         {
           "edge_count": 663,
-          "edge_list_sha256": "910141d3cb24bb1f07396e475b99b2eeff745e20551a6a35002397ddd3bfdbc6",
           "edges": [
             [
               0,
@@ -6335,40 +6259,6 @@
       "witness": "sts_complement"
     },
     {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "cpu_seconds": 1.473627,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "line_depth": null,
-      "method": "feng22",
-      "pretimer_peak_rss_bytes": 54558720,
-      "process_peak_rss_bytes": 208437248,
-      "resource_limits": {
-        "max_atomic_checks": 10000000,
-        "max_color_lookups_per_round": null,
-        "max_edges": 8000000,
-        "max_recorded_histogram_entries": 4096,
-        "max_signature_bytes": 536870912,
-        "max_states": 5000000,
-        "max_vertices": 250000,
-        "memory_budget_mb": 2048
-      },
-      "seed": 100,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        9,
-        26
-      ],
-      "wall_seconds": 1.4737264579744078,
-      "witness": "sts_complement"
-    },
-    {
       "backend": [
         "atomic",
         "count",
@@ -6447,40 +6337,6 @@
       "witness": "brec333"
     },
     {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "cpu_seconds": 2.0732030000000004,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "line_depth": null,
-      "method": "feng22",
-      "pretimer_peak_rss_bytes": 54263808,
-      "process_peak_rss_bytes": 350830592,
-      "resource_limits": {
-        "max_atomic_checks": 10000000,
-        "max_color_lookups_per_round": null,
-        "max_edges": 8000000,
-        "max_recorded_histogram_entries": 4096,
-        "max_signature_bytes": 536870912,
-        "max_states": 5000000,
-        "max_vertices": 250000,
-        "memory_budget_mb": 2048
-      },
-      "seed": 100,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        88,
-        172
-      ],
-      "wall_seconds": 2.0792145829764195,
-      "witness": "brec333"
-    },
-    {
       "backend": [
         "atomic",
         "count",
@@ -6521,40 +6377,6 @@
       ],
       "wall_seconds": 2.6814075830043294,
       "witness": "brec333"
-    },
-    {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "cpu_seconds": 1.435166,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "line_depth": null,
-      "method": "feng22",
-      "pretimer_peak_rss_bytes": 54575104,
-      "process_peak_rss_bytes": 208453632,
-      "resource_limits": {
-        "max_atomic_checks": 10000000,
-        "max_color_lookups_per_round": null,
-        "max_edges": 8000000,
-        "max_recorded_histogram_entries": 4096,
-        "max_signature_bytes": 536870912,
-        "max_states": 5000000,
-        "max_vertices": 250000,
-        "memory_budget_mb": 2048
-      },
-      "seed": 101,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        9,
-        26
-      ],
-      "wall_seconds": 1.435382750001736,
-      "witness": "sts_complement"
     },
     {
       "backend": [
@@ -6632,40 +6454,6 @@
         4571
       ],
       "wall_seconds": 5.034093916998245,
-      "witness": "brec333"
-    },
-    {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "cpu_seconds": 2.075421,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "line_depth": null,
-      "method": "feng22",
-      "pretimer_peak_rss_bytes": 54247424,
-      "process_peak_rss_bytes": 330596352,
-      "resource_limits": {
-        "max_atomic_checks": 10000000,
-        "max_color_lookups_per_round": null,
-        "max_edges": 8000000,
-        "max_recorded_histogram_entries": 4096,
-        "max_signature_bytes": 536870912,
-        "max_states": 5000000,
-        "max_vertices": 250000,
-        "memory_budget_mb": 2048
-      },
-      "seed": 101,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        88,
-        172
-      ],
-      "wall_seconds": 2.101068291987758,
       "witness": "brec333"
     },
     {
@@ -6827,40 +6615,6 @@
       "witness": "brec333"
     },
     {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "cpu_seconds": 2.113686,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "line_depth": null,
-      "method": "feng22",
-      "pretimer_peak_rss_bytes": 54083584,
-      "process_peak_rss_bytes": 321634304,
-      "resource_limits": {
-        "max_atomic_checks": 10000000,
-        "max_color_lookups_per_round": null,
-        "max_edges": 8000000,
-        "max_recorded_histogram_entries": 4096,
-        "max_signature_bytes": 536870912,
-        "max_states": 5000000,
-        "max_vertices": 250000,
-        "memory_budget_mb": 2048
-      },
-      "seed": 102,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        88,
-        172
-      ],
-      "wall_seconds": 2.2020782910403796,
-      "witness": "brec333"
-    },
-    {
       "backend": [
         "atomic",
         "count",
@@ -6939,50 +6693,16 @@
       ],
       "wall_seconds": 2.051794750033878,
       "witness": "sts_complement"
-    },
-    {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "cpu_seconds": 1.432368,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "line_depth": null,
-      "method": "feng22",
-      "pretimer_peak_rss_bytes": 54394880,
-      "process_peak_rss_bytes": 208207872,
-      "resource_limits": {
-        "max_atomic_checks": 10000000,
-        "max_color_lookups_per_round": null,
-        "max_edges": 8000000,
-        "max_recorded_histogram_entries": 4096,
-        "max_signature_bytes": 536870912,
-        "max_states": 5000000,
-        "max_vertices": 250000,
-        "memory_budget_mb": 2048
-      },
-      "seed": 102,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        9,
-        26
-      ],
-      "wall_seconds": 1.4325140829896554,
-      "witness": "sts_complement"
     }
   ],
   "protocol": {
     "dataset_loading": "parent verifies full pinned dataset once; workers load only extracted graph edge lists",
     "excluded": "imports, common graph generation/loading/relabeling, correctness assertions, serialization",
-    "fixed_parameters": "root3FWL, Feng22, ILG endpoint r1 for complemented STS and r3 for BREC333",
+    "fixed_parameters": "root3FWL, ILG endpoint r1 for complemented STS and r3 for BREC333",
     "fresh_child_per_cell": true,
     "gpu_used": false,
-    "implementations": "FWL generic sorted signatures; Feng vectorized nested multisets; ILG exact adaptive counting",
-    "limits": "same ResourceLimits(max_color_lookups_per_round=None) for all core calls; other guards retained; Feng has its own exact uint64 palette guard",
+    "implementations": "FWL generic sorted signatures; ILG exact adaptive counting",
+    "limits": "same ResourceLimits(max_color_lookups_per_round=None) for all core calls; other guards retained",
     "measured_repetitions": 3,
     "parameter_search": "not timed; independent complete lower-depth checks included separately",
     "pythonhashseed": "0",
@@ -7000,17 +6720,6 @@
     "timeout_seconds": 60
   },
   "schema": "ilg-tower.adverse-local-cost.v1",
-  "source_sha256": {
-    "experiments/_provenance.py": "3114e5235d97cf1fde8321c8bfc34476f8adfdd12eb532396017f907f9cd0b73",
-    "experiments/brec/common.py": "f3d39fe796c5d2b6eaddf5748868052c0c0d320a0aa31eec34bd4fd2b84a99e5",
-    "experiments/complexity_tradeoff/benchmark_adverse_cost.py": "d8c4f97cab930c049436b450a3926241c8f332188a3ce3a475b0cd6e0650c347",
-    "experiments/complexity_tradeoff/benchmark_sts_cost.py": "1ae6f3b08be374fd4f92c158f82a4ed4d382d7973873a0bf628b58baaec178ab",
-    "experiments/complexity_tradeoff/run_feng22_witnesses.py": "11ec4d552e5bdc83e5c84217dc87449afc65bb5bc380083e049e5f852676de55",
-    "src/ilg_tower/coherent.py": "8db26b9bcdb14349b0b45a388fb580d9f29d411693a91f44d6f3e428a0db7caa",
-    "src/ilg_tower/exact.py": "0617b6e88afaee48883fda1e9e84d2af8373c3e525c798854a132d15572c4075",
-    "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be",
-    "src/ilg_tower/growth.py": "8598b2a22729aaa655b7253ecfdb6fc0913ad930d09b15dfd3cc6a357d29885f"
-  },
   "summary": [
     {
       "completed": 3,
@@ -7019,15 +6728,6 @@
       "median_peak_rss_bytes": 57884672,
       "median_wall_seconds": 2.050305666984059,
       "method": "fwl3",
-      "witness": "sts_complement"
-    },
-    {
-      "completed": 3,
-      "max_peak_rss_bytes": 208453632,
-      "median_cpu_seconds": 1.435166,
-      "median_peak_rss_bytes": 208437248,
-      "median_wall_seconds": 1.435382750001736,
-      "method": "feng22",
       "witness": "sts_complement"
     },
     {
@@ -7046,15 +6746,6 @@
       "median_peak_rss_bytes": 64159744,
       "median_wall_seconds": 5.034093916998245,
       "method": "fwl3",
-      "witness": "brec333"
-    },
-    {
-      "completed": 3,
-      "max_peak_rss_bytes": 350830592,
-      "median_cpu_seconds": 2.075421,
-      "median_peak_rss_bytes": 330596352,
-      "median_wall_seconds": 2.101068291987758,
-      "method": "feng22",
       "witness": "brec333"
     },
     {
@@ -7104,40 +6795,6 @@
         101
       ],
       "wall_seconds": 2.0545861669816077,
-      "witness": "sts_complement"
-    },
-    {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "cpu_seconds": 1.54688,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "line_depth": null,
-      "method": "feng22",
-      "pretimer_peak_rss_bytes": 54542336,
-      "process_peak_rss_bytes": 208470016,
-      "resource_limits": {
-        "max_atomic_checks": 10000000,
-        "max_color_lookups_per_round": null,
-        "max_edges": 8000000,
-        "max_recorded_histogram_entries": 4096,
-        "max_signature_bytes": 536870912,
-        "max_states": 5000000,
-        "max_vertices": 250000,
-        "memory_budget_mb": 2048
-      },
-      "seed": 990,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        9,
-        26
-      ],
-      "wall_seconds": 1.555981416022405,
       "witness": "sts_complement"
     },
     {
@@ -7216,40 +6873,6 @@
         4571
       ],
       "wall_seconds": 5.001421082997695,
-      "witness": "brec333"
-    },
-    {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "cpu_seconds": 2.067295,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "line_depth": null,
-      "method": "feng22",
-      "pretimer_peak_rss_bytes": 54181888,
-      "process_peak_rss_bytes": 336166912,
-      "resource_limits": {
-        "max_atomic_checks": 10000000,
-        "max_color_lookups_per_round": null,
-        "max_edges": 8000000,
-        "max_recorded_histogram_entries": 4096,
-        "max_signature_bytes": 536870912,
-        "max_states": 5000000,
-        "max_vertices": 250000,
-        "memory_budget_mb": 2048
-      },
-      "seed": 990,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        88,
-        172
-      ],
-      "wall_seconds": 2.0962818329571746,
       "witness": "brec333"
     },
     {

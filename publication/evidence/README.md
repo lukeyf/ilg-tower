@@ -27,7 +27,6 @@ cohorts use the first sufficient exact depth; no untested neural pass is imputed
 - `synthetic_cost_v1.json`: measured elapsed time on CPU and peak process memory across
   24 settings, five seeds and five methods, with all 600 runs completed.
   No per-process memory cap or time limit is imposed.
-- `feng22_incomparability_v1.json`: opposing exact witnesses.
 - `sts_local_cost_v1.json`, `adverse_local_cost_v1.json`: CPU timings and memory.
 
 The neural records include configurations, original runtime versions and data

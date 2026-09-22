@@ -37,33 +37,6 @@
       "wall_seconds": 5.1375011669588275
     },
     {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 2.210804,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": null,
-      "isomorphic_control": true,
-      "method": "feng22",
-      "mode": "fixed",
-      "pretimer_peak_rss_bytes": 54018048,
-      "process_peak_rss_bytes": 203538432,
-      "search_levels": null,
-      "seed": 991,
-      "status": "stable_equal",
-      "terminal_color_trace": [
-        3,
-        9,
-        17,
-        45,
-        45
-      ],
-      "wall_seconds": 2.2266978330444545
-    },
-    {
       "backend": [
         "atomic",
         "count",
@@ -172,31 +145,6 @@
       "wall_seconds": 2.0869442080147564
     },
     {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 1.339863,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "feng22",
-      "mode": "fixed",
-      "pretimer_peak_rss_bytes": 54018048,
-      "process_peak_rss_bytes": 207798272,
-      "search_levels": null,
-      "seed": 100,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        9,
-        26
-      ],
-      "wall_seconds": 1.349901832989417
-    },
-    {
       "backend": [
         "atomic",
         "count",
@@ -253,31 +201,6 @@
         101
       ],
       "wall_seconds": 2.071290499996394
-    },
-    {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "baseline_refinement_seconds": 0.0070654579903930426,
-      "cpu_seconds": 1.394463,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "feng22",
-      "mode": "search",
-      "pretimer_peak_rss_bytes": 53919744,
-      "process_peak_rss_bytes": 209321984,
-      "search_levels": null,
-      "seed": 100,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        9,
-        26
-      ],
-      "wall_seconds": 1.4004588749958202
     },
     {
       "backend": [
@@ -1427,31 +1350,6 @@
       "wall_seconds": 0.534343707957305
     },
     {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 1.366224,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "feng22",
-      "mode": "fixed",
-      "pretimer_peak_rss_bytes": 54018048,
-      "process_peak_rss_bytes": 207765504,
-      "search_levels": null,
-      "seed": 101,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        9,
-        26
-      ],
-      "wall_seconds": 1.376778874953743
-    },
-    {
       "backend": [
         "atomic",
         "count",
@@ -1508,31 +1406,6 @@
         101
       ],
       "wall_seconds": 2.058723333000671
-    },
-    {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "baseline_refinement_seconds": 0.007329332991503179,
-      "cpu_seconds": 1.381032,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "feng22",
-      "mode": "search",
-      "pretimer_peak_rss_bytes": 53903360,
-      "process_peak_rss_bytes": 209289216,
-      "search_levels": null,
-      "seed": 101,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        9,
-        26
-      ],
-      "wall_seconds": 1.3877153749926947
     },
     {
       "backend": [
@@ -2769,31 +2642,6 @@
       "wall_seconds": 2.160880166979041
     },
     {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "baseline_refinement_seconds": 0.00774541700957343,
-      "cpu_seconds": 1.361437,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "feng22",
-      "mode": "search",
-      "pretimer_peak_rss_bytes": 54067200,
-      "process_peak_rss_bytes": 209453056,
-      "search_levels": null,
-      "seed": 102,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        9,
-        26
-      ],
-      "wall_seconds": 1.3695799999986775
-    },
-    {
       "backend": [
         "atomic",
         "count",
@@ -3968,39 +3816,14 @@
         101
       ],
       "wall_seconds": 2.059057042002678
-    },
-    {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 1.373314,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "feng22",
-      "mode": "fixed",
-      "pretimer_peak_rss_bytes": 53936128,
-      "process_peak_rss_bytes": 207683584,
-      "search_levels": null,
-      "seed": 102,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        9,
-        26
-      ],
-      "wall_seconds": 1.3826243330258876
     }
   ],
   "protocol": {
     "excluded": "imports, common witness generation/relabeling, correctness assertions, serialization",
-    "fixed": "known sufficient k=3, t=2 or r=2; ILG uses production endpoint executor",
+    "fixed": "known sufficient k=3 or r=2; ILG uses production endpoint executor",
     "fresh_child_per_cell": true,
     "gpu_used": false,
-    "implementations": "FWL generic sorted signatures; Feng vectorized nested multisets; ILG exact adaptive count kernels; multiset sensitivity separate",
+    "implementations": "FWL generic sorted signatures; ILG exact adaptive count kernels; multiset sensitivity separate",
     "measured_repetitions": 3,
     "pythonhashseed": "0",
     "rss": "whole-process peak from getrusage; includes interpreter/imports/input; never subtract baseline",
@@ -4017,14 +3840,6 @@
     "timeout_seconds": 60
   },
   "schema": "ilg-tower.sts-local-cost.v1",
-  "source_sha256": {
-    "experiments/complexity_tradeoff/benchmark_sts_cost.py": "1ae6f3b08be374fd4f92c158f82a4ed4d382d7973873a0bf628b58baaec178ab",
-    "experiments/complexity_tradeoff/run_feng22_witnesses.py": "11ec4d552e5bdc83e5c84217dc87449afc65bb5bc380083e049e5f852676de55",
-    "src/ilg_tower/coherent.py": "8db26b9bcdb14349b0b45a388fb580d9f29d411693a91f44d6f3e428a0db7caa",
-    "src/ilg_tower/exact.py": "0617b6e88afaee48883fda1e9e84d2af8373c3e525c798854a132d15572c4075",
-    "src/ilg_tower/graphs.py": "54669c10a46c95a21a78891bb9eb0b06aa0477091ce5a5a2fb4f5f40a568a1be",
-    "src/ilg_tower/growth.py": "8598b2a22729aaa655b7253ecfdb6fc0913ad930d09b15dfd3cc6a357d29885f"
-  },
   "summary": [
     {
       "completed": 3,
@@ -4033,15 +3848,6 @@
       "median_peak_rss_bytes": 57114624,
       "median_wall_seconds": 2.0718266670010053,
       "method": "fwl3",
-      "mode": "fixed"
-    },
-    {
-      "completed": 3,
-      "max_peak_rss_bytes": 207798272,
-      "median_cpu_seconds": 1.366224,
-      "median_peak_rss_bytes": 207765504,
-      "median_wall_seconds": 1.376778874953743,
-      "method": "feng22",
       "mode": "fixed"
     },
     {
@@ -4060,15 +3866,6 @@
       "median_peak_rss_bytes": 58687488,
       "median_wall_seconds": 2.071290499996394,
       "method": "fwl3",
-      "mode": "search"
-    },
-    {
-      "completed": 3,
-      "max_peak_rss_bytes": 209453056,
-      "median_cpu_seconds": 1.381032,
-      "median_peak_rss_bytes": 209321984,
-      "median_wall_seconds": 1.3877153749926947,
-      "method": "feng22",
       "mode": "search"
     },
     {
@@ -4119,31 +3916,6 @@
         101
       ],
       "wall_seconds": 2.0557510830112733
-    },
-    {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "baseline_refinement_seconds": 0.0,
-      "cpu_seconds": 1.374895,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "feng22",
-      "mode": "fixed",
-      "pretimer_peak_rss_bytes": 54034432,
-      "process_peak_rss_bytes": 207814656,
-      "search_levels": null,
-      "seed": 990,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        9,
-        26
-      ],
-      "wall_seconds": 1.3847886670264415
     },
     {
       "backend": [
@@ -4202,31 +3974,6 @@
         101
       ],
       "wall_seconds": 2.0561290829791687
-    },
-    {
-      "backend": "exact-nested-multisets-numpy-unique",
-      "baseline_refinement_seconds": 0.00744108302751556,
-      "cpu_seconds": 1.348032,
-      "dependencies": {
-        "networkx": "3.6.1",
-        "numpy": "2.5.0",
-        "python": "3.12.14"
-      },
-      "first_separating_round": 2,
-      "isomorphic_control": false,
-      "method": "feng22",
-      "mode": "search",
-      "pretimer_peak_rss_bytes": 54116352,
-      "process_peak_rss_bytes": 209567744,
-      "search_levels": null,
-      "seed": 990,
-      "status": "separated",
-      "terminal_color_trace": [
-        3,
-        9,
-        26
-      ],
-      "wall_seconds": 1.3546379170147702
     },
     {
       "backend": [
