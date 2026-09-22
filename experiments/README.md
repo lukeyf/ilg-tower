@@ -88,6 +88,8 @@ It does not extrapolate timings across devices. Retained results are described i
 
 ```sh
 python -m experiments.brec.run_certificates
+python -m experiments.complexity_tradeoff.benchmark_synthetic_cost --cpu-model 'YOUR CPU' --output runs/cost/synthetic_cost.json
+python -m experiments.complexity_tradeoff.plot_synthetic_cost --input runs/cost/synthetic_cost.json
 python -m experiments.complexity_tradeoff.synthetic_growth
 python -m experiments.complexity_tradeoff.plot_synthetic_growth
 ```
@@ -100,4 +102,4 @@ an unfinished or resource-limited computation does not certify nonseparation.
 These exact computations can be much larger than the small cost study.
 
 See the [cost protocol](complexity_tradeoff/README.md) for the controlled graph
-families, appendix timing commands and scope of the comparison.
+families, time and memory limits, and appendix timing commands.

@@ -1,6 +1,26 @@
 # Expressivity and computational cost
 
-Compare increasing root WL dimension with increasing line depth using:
+Measure elapsed time and peak process memory for root WL and line refinement:
+
+```sh
+python -m experiments.complexity_tradeoff.benchmark_synthetic_cost --cpu-model 'YOUR CPU' --output runs/cost/synthetic_cost.json
+python -m experiments.complexity_tradeoff.plot_synthetic_cost --input runs/cost/synthetic_cost.json
+```
+
+The measurement grid has 27 settings and five graph seeds, comparing root
+3-WL/4-WL and line depths 1–3. Each fresh process performs indexing, line
+construction, initialization and one exact refinement round on a graph and a
+relabelled copy. The runner records seconds, whole-process peak RSS, construction
+and refinement time, and all budget-limited cases. It resumes its saved output.
+Defaults are a 15-second process limit and a sampled 384 MiB RSS stopping limit;
+minimum color-array exclusions are recorded separately. No estimated-memory
+guard is used. Curves summarize only settings where all five seeds complete.
+
+Recorded measurements are in `publication/evidence/synthetic_cost_v1.json` and
+the paper figure is `publication/figures/synthetic_cost.pdf`. These are measured
+refinement costs for the included implementations, not full separation searches.
+
+Reproduce the larger structural study in the appendix with:
 
 ```sh
 python -m experiments.complexity_tradeoff.synthetic_growth
