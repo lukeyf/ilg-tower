@@ -19,10 +19,10 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 METHODS = [
-    ("root3", "Root $3$-WL", "#AAAAAA"),
-    ("root4", "Root $4$-WL", "#333333"),
-    ("ilg1", "ILG, $r=1$", "#2B3A55"),
-    ("ilg2", "ILG, $r=2$", "#477C91"),
+    ("root3", "Root $3$-WL", "#666666", "o"),
+    ("root4", "Root $4$-WL", "#AA3377", "D"),
+    ("ilg1", "ILG, $r=1$", "#0077BB", "^"),
+    ("ilg2", "ILG, $r=2$", "#EE7733", "s"),
 ]
 
 
@@ -37,9 +37,6 @@ def draw(data: dict, output: Path) -> None:
     expected = len(seeds)
     selected_methods = [m for m in METHODS if m[0] in data["protocol"]["methods"]]
     records = data["records"]
-    completed_peaks = [r["peak_rss_bytes"] / 2**20 for r in records
-                       if r["status"] == "completed"]
-    memory_upper = max(completed_peaks, default=0) * 1.08
     expected_records = len(data["protocol"]["settings"]) * expected * len(selected_methods)
     if len(records) != expected_records:
         raise ValueError("Finish the measurement grid before rendering its publication figure")
@@ -60,13 +57,17 @@ def draw(data: dict, output: Path) -> None:
     xlabels = ["Vertices $n$", "Mean degree $2m/n$", r"Degree variance $\sigma_d^2$"]
     for col, sweep in enumerate(["size", "density", "variance"]):
         subset = [r for r in records if r["setting"]["sweep"] == sweep]
+        peaks = np.asarray([r["peak_rss_bytes"] / 2**20 for r in subset])
+        memory_padding = max(1.5, 0.06 * float(np.ptp(peaks)))
+        memory_lower = 2 * np.floor((peaks.min() - memory_padding) / 2)
+        memory_upper = 2 * np.ceil((peaks.max() + memory_padding) / 2)
         setting = subset[0]["setting"]
         subtitle = (f"Mean degree {setting['d']}" if col == 0 else
                     f"$n={setting['n']}$" if col == 1 else
                     f"$n={setting['n']}$; mean degree {setting['d']}")
         xs = sorted({xvalue(r, sweep) for r in subset})
         families = ["uniform_gnm", "random_regular"] if col < 2 else ["two_degree"]
-        for method, _, color in selected_methods:
+        for method, _, color, marker in selected_methods:
             for family in families:
                 groups = [
                     [r for r in subset if r["method"] == method
@@ -84,7 +85,7 @@ def draw(data: dict, output: Path) -> None:
                     ], dtype=float)
                     ax.plot(xs, quantiles[:, 1], color=color, linewidth=1.3,
                             linestyle=(0, (3, 2)) if regular else "-",
-                            marker="s" if regular else "o", markersize=2.5,
+                            marker=marker, markersize=3.1, markeredgewidth=0.8,
                             markerfacecolor="white" if regular else color)
                     if not regular:
                         ax.fill_between(xs, quantiles[:, 0], quantiles[:, 2],
@@ -104,15 +105,17 @@ def draw(data: dict, output: Path) -> None:
                 ax.set_title(titles[col], loc="left", fontsize=10.5, fontweight="bold", pad=25)
                 ax.text(0, 1.10, subtitle, transform=ax.transAxes, fontsize=9)
             else:
-                ax.set_ylim(0, memory_upper)
-                ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
+                ax.set_ylim(memory_lower, memory_upper)
+                ax.yaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 5, 10],
+                                                      integer=True))
                 ax.yaxis.set_minor_locator(NullLocator())
                 ax.set_xlabel(xlabels[col])
         if col == 0:
             axes[0, col].set_ylabel("Elapsed time (s)")
             axes[1, col].set_ylabel("Peak process memory (MiB)")
-    handles = [Line2D([0], [0], color=color, lw=1.6, label=label)
-               for _, label, color in selected_methods]
+    handles = [Line2D([0], [0], color=color, lw=1.6, marker=marker,
+                      markersize=4, label=label)
+               for _, label, color, marker in selected_methods]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.545, 0.99),
                ncol=4, frameon=False, handlelength=1.4, columnspacing=1.2)
     output.parent.mkdir(parents=True, exist_ok=True)

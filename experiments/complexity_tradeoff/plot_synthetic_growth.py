@@ -18,7 +18,9 @@ from matplotlib.ticker import LogLocator, NullLocator
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-COLORS = ["#2B3A55", "#477C91"]
+COLORS = ["#0077BB", "#EE7733"]
+MARKERS = ["^", "s"]
+ROOT_COLOR = "#AA3377"
 
 
 def draw(data: dict, output: Path, *, order: int, mean_degree: int) -> None:
@@ -70,14 +72,16 @@ def draw(data: dict, output: Path, *, order: int, mean_degree: int) -> None:
                     regular = family == "random_regular"
                     ax.plot(xs, quantiles[:, 1], color=color, linewidth=1.4,
                             linestyle=(0, (3, 2)) if regular else "-",
-                            marker=None if regular else "o", markersize=2.4,
+                            marker=MARKERS[depth - 1], markersize=3.1,
+                            markeredgewidth=0.8,
+                            markerfacecolor="white" if regular else color,
                             zorder=4 if regular else 3)
                     if not regular:
                         ax.fill_between(xs, quantiles[:, 0], quantiles[:, 2],
                                         color=color, alpha=0.15, linewidth=0)
             ns = np.asarray(xs, dtype=float) if col == 0 else np.full(len(xs), order, dtype=float)
             exponent = 3 if row == 0 else 4
-            ax.plot(xs, ns**exponent, color="#505050", linestyle=(0, (5, 3)),
+            ax.plot(xs, ns**exponent, color=ROOT_COLOR, linestyle=(0, (5, 3)),
                     linewidth=1.1, zorder=1)
             ax.set_yscale("log")
             ax.yaxis.set_major_locator(LogLocator(base=10, numticks=4))
@@ -101,9 +105,10 @@ def draw(data: dict, output: Path, *, order: int, mean_degree: int) -> None:
             if col == 0:
                 ax.set_ylabel(ylabel)
 
-    handles = [Line2D([0], [0], color=c, lw=1.6, label=rf"ILG, $r={r}$")
+    handles = [Line2D([0], [0], color=c, lw=1.6, marker=MARKERS[r - 1],
+                      markersize=4, label=rf"ILG, $r={r}$")
                for r, c in enumerate(COLORS, start=1)]
-    handles += [Line2D([0], [0], color="#505050", linestyle=(0, (5, 3)), label=r"Root $4$-WL")]
+    handles += [Line2D([0], [0], color=ROOT_COLOR, linestyle=(0, (5, 3)), label=r"Root $4$-WL")]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.54, 0.993),
                ncol=3, frameon=False, handlelength=1.5, columnspacing=1.3)
     output.parent.mkdir(parents=True, exist_ok=True)
