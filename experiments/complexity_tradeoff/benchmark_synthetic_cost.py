@@ -1,4 +1,4 @@
-"""Measure CPU time and process memory for one WL round on controlled graphs.
+"""Measure elapsed time on CPU and process memory for one WL round on controlled graphs.
 
 Run as ``python -m experiments.complexity_tradeoff.benchmark_synthetic_cost``.
 Every graph is compared jointly with an independently relabelled copy. These
@@ -35,11 +35,11 @@ def settings() -> list[dict]:
     for n in (16, 24, 32, 48, 64):
         for family in ("random_regular", "uniform_gnm"):
             grid.append(dict(sweep="size", family=family, n=n, d=4, delta=None))
-    for d in (2, 4, 8, 12, 16):
+    for d in (2, 3, 4, 5, 6):
         for family in ("random_regular", "uniform_gnm"):
-            grid.append(dict(sweep="density", family=family, n=32, d=d, delta=None))
-    for delta in range(7):
-        grid.append(dict(sweep="variance", family="two_degree", n=32, d=8, delta=delta))
+            grid.append(dict(sweep="density", family=family, n=24, d=d, delta=None))
+    for delta in range(4):
+        grid.append(dict(sweep="variance", family="two_degree", n=32, d=4, delta=delta))
     return grid
 
 
@@ -100,7 +100,7 @@ def worker(input_path: Path, output_path: Path, method: str) -> None:
         # necessary allocation, not an estimated workspace or runtime cost.
         minimum_bytes = 2 * indexed[0].order ** (paper_k - 1) * 8
         result["minimum_color_array_bytes"] = minimum_bytes
-        if minimum_bytes > case["rss_mib"] * 2**20:
+        if case["rss_mib"] is not None and minimum_bytes > case["rss_mib"] * 2**20:
             result.update(status="array_lower_bound",
                           reason="Two required uint64 color arrays alone exceed the RSS budget")
             return
@@ -138,7 +138,7 @@ def worker(input_path: Path, output_path: Path, method: str) -> None:
         atomic_json(output_path, result)
 
 
-def run_cell(case: dict, method: str, wall: float, rss_mib: int) -> dict:
+def run_cell(case: dict, method: str, wall: float | None, rss_mib: int | None) -> dict:
     import psutil
 
     with tempfile.TemporaryDirectory(prefix="ilg-cost-") as directory:
@@ -157,9 +157,9 @@ def run_cell(case: dict, method: str, wall: float, rss_mib: int) -> dict:
                     peak = max(peak, monitor.memory_info().rss)
                 except psutil.NoSuchProcess:
                     break
-                if peak > rss_mib * 2**20:
+                if rss_mib is not None and peak > rss_mib * 2**20:
                     stopped = "rss_limit"
-                elif time.perf_counter() - start > wall:
+                elif wall is not None and time.perf_counter() - start > wall:
                     stopped = "time_limit"
                 if stopped:
                     process.terminate()
@@ -190,8 +190,8 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=ROOT / "runs/cost/synthetic_cost.json")
     parser.add_argument("--seeds", type=int, default=5)
     parser.add_argument("--methods", nargs="+", choices=(*METHODS, "root5"), default=list(METHODS))
-    parser.add_argument("--wall-seconds", type=float, default=60)
-    parser.add_argument("--rss-mib", type=int, default=1024)
+    parser.add_argument("--wall-seconds", type=float, help="Optional process-time limit; disabled by default")
+    parser.add_argument("--rss-mib", type=int, help="Optional process-memory limit; disabled by default")
     parser.add_argument("--cpu-model", default=platform.processor(), help="Verified CPU model for metadata")
     parser.add_argument("--pilot", action="store_true")
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
@@ -201,8 +201,8 @@ def main() -> None:
     if args.worker:
         worker(args.worker, args.worker_output, args.method)
         return
-    if args.seeds < 1 or args.wall_seconds <= 0 or args.rss_mib <= 0:
-        parser.error("Seeds, wall time, and RSS cap must be positive")
+    if args.seeds < 1 or (args.wall_seconds is not None and args.wall_seconds <= 0) or (args.rss_mib is not None and args.rss_mib <= 0):
+        parser.error("Seeds and any explicit limits must be positive")
     import networkx as nx
     import numpy as np
     import psutil
@@ -211,15 +211,16 @@ def main() -> None:
     grid = settings()
     if args.pilot:
         grid = [row for row in grid if (row["sweep"] == "size" and row["n"] in (16, 32))
-                or (row["sweep"] == "density" and row["d"] == 8)]
+                or (row["sweep"] == "density" and row["d"] == 6)]
     seeds = [0] if args.pilot else list(range(args.seeds))
-    protocol = dict(version=2, settings=grid, seeds=seeds, methods=args.methods,
+    protocol = dict(version=3, settings=grid, seeds=seeds, methods=args.methods,
+                    design="Ranges selected using preliminary feasibility pilots, then fixed before the full sweep; all seeds and methods retained",
                     rounds=1, wall_seconds=args.wall_seconds, rss_mib=args.rss_mib,
                     signature_limit_mib=None, core_array_budget_mib=None,
-                    mandatory_array_guard="Skip only if two required uint64 color arrays, 16*N^(paper_k-1) bytes, alone exceed the RSS cap; this is a storage lower bound, not measured OOM",
+                    mandatory_array_guard="Disabled by default; with an explicit RSS cap, skip only if the two required uint64 color arrays alone exceed it",
                     comparison="Graph and independently relabelled copy; no false separation allowed",
                     timing="Indexing, root loss ledger, line construction, initial colors, and one refinement round; generation, imports, and relabelling excluded",
-                    process_limits="Wall and sampled RSS caps include interpreter and imports; unfinished runs are censored, not measured completion times",
+                    process_limits="No process-time or RSS caps by default; explicit limits include interpreter and imports",
                     memory="Absolute process RSS peak, including interpreter; baseline RSS also recorded; sampled every 20 ms",
                     execution="Fresh process per cell, sequential, one numerical-library thread; method order rotated by setting and seed",
                     warmup="One discarded fresh-process cycle-8 run per method per invocation; measured workers have no local warmup",

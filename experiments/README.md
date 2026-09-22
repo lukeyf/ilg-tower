@@ -102,4 +102,4 @@ an unfinished or resource-limited computation does not certify nonseparation.
 These exact computations can be much larger than the small cost study.
 
 See the [cost protocol](complexity_tradeoff/README.md) for the controlled graph
-families, time and memory limits, and appendix timing commands.
+families, measurement protocol, and appendix timing commands.

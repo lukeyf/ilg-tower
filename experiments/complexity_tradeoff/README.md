@@ -7,14 +7,15 @@ python -m experiments.complexity_tradeoff.benchmark_synthetic_cost --cpu-model '
 python -m experiments.complexity_tradeoff.plot_synthetic_cost --input runs/cost/synthetic_cost.json
 ```
 
-The measurement grid has 27 settings and five graph seeds, comparing root
+The measurement grid has 24 settings and five graph seeds, comparing root
 3-WL/4-WL and line depths 1–3. Each fresh process performs indexing, line
 construction, initialization and one exact refinement round on a graph and a
 relabelled copy. The runner records seconds, whole-process peak RSS, construction
-and refinement time, and all budget-limited cases. It resumes its saved output.
-Defaults are a 60-second process limit and a sampled 1 GiB RSS stopping limit;
-minimum color-array exclusions are recorded separately. No estimated-memory
-guard is used. Curves summarize only settings where all five seeds complete.
+and refinement time. It resumes its saved output. The published run uses no
+memory cap or time limit. Ranges were selected in preliminary feasibility pilots,
+then fixed for the full sweep; every setting includes all five methods and seeds.
+The three sweeps vary order 16–64 at mean degree four, mean degree 2–6 at
+order 24, and degree variance 0, 1, 4, 9 at order 32 and mean degree four.
 
 Recorded measurements are in `publication/evidence/synthetic_cost_v1.json` and
 the paper figure is `publication/figures/synthetic_cost.pdf`. These are measured

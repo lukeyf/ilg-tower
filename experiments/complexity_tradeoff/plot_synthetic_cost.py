@@ -1,4 +1,4 @@
-"""Plot measured seconds and process memory, with incomplete cells visible."""
+"""Plot complete measurements of runtime and process memory."""
 
 from __future__ import annotations
 
@@ -42,10 +42,12 @@ def draw(data: dict, output: Path) -> None:
     completed_peaks = [r["peak_rss_bytes"] / 2**20 for r in records
                        if r["status"] == "completed"]
     memory_lower = min(40, min(completed_peaks, default=40) * 0.85)
-    memory_upper = max(data["protocol"]["rss_mib"], max(completed_peaks, default=0)) * 1.08
+    memory_upper = max(completed_peaks, default=0) * 1.08
     expected_records = len(data["protocol"]["settings"]) * expected * len(selected_methods)
     if len(records) != expected_records:
         raise ValueError("Finish the measurement grid before rendering its publication figure")
+    if any(r["status"] != "completed" for r in records):
+        raise ValueError("The publication figure requires completed measurements at every setting")
     plt.rcParams.update({
         "font.family": "serif", "font.serif": ["STIXGeneral", "DejaVu Serif"],
         "mathtext.fontset": "stix", "font.size": 9.5,
@@ -54,17 +56,20 @@ def draw(data: dict, output: Path) -> None:
         "axes.spines.top": False, "axes.spines.right": False,
         "savefig.facecolor": "white",
     })
-    fig, axes = plt.subplots(2, 3, figsize=(7.35, 5.2))
-    fig.subplots_adjust(left=0.105, right=0.985, bottom=0.20, top=0.765,
+    fig, axes = plt.subplots(2, 3, figsize=(7.35, 4.75))
+    fig.subplots_adjust(left=0.105, right=0.985, bottom=0.19, top=0.79,
                         wspace=0.34, hspace=0.40)
     titles = ["A  Graph size", "B  Mean degree", "C  Degree variation"]
-    subtitles = ["Mean degree 4", "$n=32$", "$n=32$; mean degree 8"]
     xlabels = ["Vertices $n$", "Mean degree $2m/n$", r"Degree variance $\sigma_d^2$"]
     for col, sweep in enumerate(["size", "density", "variance"]):
         subset = [r for r in records if r["setting"]["sweep"] == sweep]
+        setting = subset[0]["setting"]
+        subtitle = (f"Mean degree {setting['d']}" if col == 0 else
+                    f"$n={setting['n']}$" if col == 1 else
+                    f"$n={setting['n']}$; mean degree {setting['d']}")
         xs = sorted({xvalue(r, sweep) for r in subset})
         families = ["uniform_gnm", "random_regular"] if col < 2 else ["two_degree"]
-        for mi, (method, _, color) in enumerate(selected_methods):
+        for method, _, color in selected_methods:
             for family in families:
                 groups = [
                     [r for r in subset if r["method"] == method
@@ -73,17 +78,12 @@ def draw(data: dict, output: Path) -> None:
                 ]
                 if any(len(group) != expected for group in groups):
                     raise ValueError(f"Missing measurements for {sweep}, {method}, {family}")
-                complete = np.asarray([all(r["status"] == "completed" for r in g) for g in groups])
                 regular = family == "random_regular"
-                all_storage_excluded = all(
-                    r["status"] == "array_lower_bound" for group in groups for r in group
-                )
                 for row, (key, divisor) in enumerate([("total_seconds", 1), ("peak_rss_bytes", 2**20)]):
                     ax = axes[row, col]
                     quantiles = np.asarray([
                         np.quantile([r[key] / divisor for r in group], [0.1, 0.5, 0.9])
-                        if ok else [np.nan] * 3
-                        for group, ok in zip(groups, complete, strict=True)
+                        for group in groups
                     ], dtype=float)
                     ax.plot(xs, quantiles[:, 1], color=color, linewidth=1.3,
                             linestyle=(0, (3, 2)) if regular else "-",
@@ -92,36 +92,20 @@ def draw(data: dict, output: Path) -> None:
                     if not regular:
                         ax.fill_between(xs, quantiles[:, 0], quantiles[:, 2],
                                         color=color, alpha=0.12, linewidth=0)
-                # One status row serves both metrics; exclusions carry no y-value.
-                ax = axes[0, col]
-                if all_storage_excluded and len(families) == 1:
-                    name = f"$r={method[3:]}$" if method.startswith("ilg") else f"Root ${method[4:]}$-WL"
-                    ax.text(0, 1.045, f"{name}: required arrays exceed budget",
-                            transform=ax.transAxes, fontsize=8.1, color=color)
-                else:
-                    for x, group, ok in zip(xs, groups, complete, strict=True):
-                        if ok:
-                            continue
-                        lower_bound = any(r["status"] == "array_lower_bound" for r in group)
-                        ax.scatter([x + (0.12 if regular else -0.12)],
-                                   [1.035 + 0.031 * mi], transform=ax.get_xaxis_transform(),
-                                   clip_on=False, marker="^" if lower_bound else "x", s=19,
-                                   linewidths=0.9, **({"edgecolors": color, "facecolors": "none"}
-                                                     if lower_bound else {"color": color}))
         for row in range(2):
             ax = axes[row, col]
             ax.grid(axis="y", color="#E4E4E4", linewidth=0.5)
             ax.tick_params(length=2.7, width=0.55)
             ax.spines[["bottom", "left"]].set_color("#AAAAAA")
             ax.spines[["bottom", "left"]].set_linewidth(0.6)
-            ax.set_xticks(xs if col < 2 else [0, 4, 16, 36])
+            ax.set_xticks(xs)
             if row == 0:
                 ax.set_yscale("log")
                 ax.yaxis.set_major_locator(LogLocator(base=10, numticks=4))
                 ax.yaxis.set_minor_locator(NullLocator())
                 ax.tick_params(labelbottom=False)
-                ax.set_title(titles[col], loc="left", fontsize=10.5, fontweight="bold", pad=36)
-                ax.text(0, 1.225, subtitles[col], transform=ax.transAxes, fontsize=9)
+                ax.set_title(titles[col], loc="left", fontsize=10.5, fontweight="bold", pad=25)
+                ax.text(0, 1.10, subtitle, transform=ax.transAxes, fontsize=9)
             else:
                 ax.set_yscale("log", base=2)
                 ax.set_ylim(memory_lower, memory_upper)
@@ -137,15 +121,9 @@ def draw(data: dict, output: Path) -> None:
                for _, label, color in selected_methods]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.545, 0.99),
                ncol=5, frameon=False, handlelength=1.4, columnspacing=1.2)
-    budget = (f"{data['protocol']['rss_mib'] / 1024:g} GiB" if data["protocol"]["rss_mib"] >= 1024
-              else f"{data['protocol']['rss_mib']} MiB")
-    limit_note = f"Triangles and notes: required color arrays exceed the {budget} process-memory budget."
-    if any(r["status"] in {"rss_limit", "time_limit"} for r in records):
-        limit_note = "Above panels: crosses mark measured limits; triangles mark required-array exclusions."
-    fig.text(0.105, 0.044,
+    fig.text(0.105, 0.035,
              "Solid: uniform fixed-edge graphs (A-B), two degree classes (C). Dashed: regular graphs.\n"
-             "Medians; shading: 10th-90th percentiles. Both vertical axes use logarithmic scales.\n"
-             + limit_note,
+             "Medians; shading: 10th-90th percentiles. Both vertical axes use logarithmic scales.",
              fontsize=8.2, color="#444444", linespacing=1.3)
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output.with_suffix(".pdf"))

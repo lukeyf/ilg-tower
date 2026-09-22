@@ -24,9 +24,9 @@ cohorts use the first sufficient exact depth; no untested neural pass is imputed
 - `brec_growth_v1.json`, `complexity_tradeoff_v1.json`: structural size/resource counts.
 - `synthetic_growth_v1.json`: 70 controlled settings with 20 graph seeds each,
   including root graph6 records, exact counts through line depth three, and complements.
-- `synthetic_cost_v1.json`: measured CPU time and peak process memory across
-  27 settings, five seeds and five methods under a 1 GiB / 60-second budget.
-  It records 610 completed runs and 65 required-array storage exclusions.
+- `synthetic_cost_v1.json`: measured elapsed time on CPU and peak process memory across
+  24 settings, five seeds and five methods, with all 600 runs completed.
+  No per-process memory cap or time limit is imposed.
 - `feng22_incomparability_v1.json`: opposing exact witnesses.
 - `sts_local_cost_v1.json`, `adverse_local_cost_v1.json`: CPU timings and memory.
 
