@@ -32,16 +32,59 @@ def xvalue(record: dict, sweep: str) -> float:
     return record["setting"]["n" if sweep == "size" else "d"]
 
 
+def aggregate_repetitions(data: dict) -> list[dict]:
+    """Validate the full grid and take technical medians within each graph.
+
+    Graph seeds remain separate observations for the plotted medians and
+    percentile bands. Older single-measurement data use repetition zero.
+    """
+    protocol = data["protocol"]
+    repetitions = protocol.get("repetitions", 1)
+    if type(repetitions) is not int or repetitions < 1:
+        raise ValueError("Repetitions must be a positive integer")
+    seeds, methods = protocol["seeds"], protocol["methods"]
+    if len(set(seeds)) != len(seeds) or len(set(methods)) != len(methods):
+        raise ValueError("The protocol must contain unique seeds and methods")
+    if not set(methods) <= {method for method, *_ in METHODS}:
+        raise ValueError("The protocol contains an unknown plotting method")
+    expected = {
+        (index, seed, method, repetition)
+        for index in range(len(protocol["settings"]))
+        for seed in seeds for method in methods for repetition in range(repetitions)
+    }
+    indexed = {}
+    for record in data["records"]:
+        key = (record["setting_index"], record["seed"], record["method"],
+               record.get("repetition", 0))
+        if key in indexed:
+            raise ValueError(f"Duplicate measurement: {key}")
+        if key not in expected:
+            raise ValueError(f"Measurement outside the requested grid: {key}")
+        if record["status"] != "completed":
+            raise ValueError("The publication figure requires completed measurements at every setting")
+        indexed[key] = record
+    if set(indexed) != expected:
+        raise ValueError("Finish the measurement grid before rendering its publication figure")
+    rows = []
+    for index in range(len(protocol["settings"])):
+        for seed in seeds:
+            for method in methods:
+                group = [indexed[index, seed, method, repetition]
+                         for repetition in range(repetitions)]
+                rows.append({
+                    **{key: group[0][key] for key in
+                       ("setting_index", "seed", "method", "setting", "graph_stats")},
+                    **{key: float(np.median([record[key] for record in group]))
+                       for key in ("total_seconds", "peak_rss_bytes")},
+                })
+    return rows
+
+
 def draw(data: dict, output: Path) -> None:
     seeds = data["protocol"]["seeds"]
     expected = len(seeds)
     selected_methods = [m for m in METHODS if m[0] in data["protocol"]["methods"]]
-    records = data["records"]
-    expected_records = len(data["protocol"]["settings"]) * expected * len(selected_methods)
-    if len(records) != expected_records:
-        raise ValueError("Finish the measurement grid before rendering its publication figure")
-    if any(r["status"] != "completed" for r in records):
-        raise ValueError("The publication figure requires completed measurements at every setting")
+    records = aggregate_repetitions(data)
     plt.rcParams.update({
         "font.family": "serif", "font.serif": ["STIXGeneral", "DejaVu Serif"],
         "mathtext.fontset": "stix", "font.size": 9.5,
@@ -57,7 +100,9 @@ def draw(data: dict, output: Path) -> None:
     xlabels = ["Vertices $n$", "Mean degree $2m/n$", r"Degree variance $\sigma_d^2$"]
     for col, sweep in enumerate(["size", "density", "variance"]):
         subset = [r for r in records if r["setting"]["sweep"] == sweep]
-        peaks = np.asarray([r["peak_rss_bytes"] / 2**20 for r in subset])
+        # Axis limits include every raw repetition, not just the plotted medians.
+        peaks = np.asarray([r["peak_rss_bytes"] / 2**20 for r in data["records"]
+                            if r["setting"]["sweep"] == sweep])
         memory_padding = max(1.5, 0.06 * float(np.ptp(peaks)))
         memory_lower = 2 * np.floor((peaks.min() - memory_padding) / 2)
         memory_upper = 2 * np.ceil((peaks.max() + memory_padding) / 2)

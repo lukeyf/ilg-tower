@@ -25,7 +25,8 @@ cohorts use the first sufficient exact depth; no untested neural pass is imputed
 - `synthetic_growth_v1.json`: 70 controlled settings with 20 graph seeds each,
   including root graph6 records, exact counts through line depth three, and complements.
 - `synthetic_cost_v1.json`: measured elapsed time on CPU and peak process memory across
-  24 settings, five seeds and four methods, with all 480 runs completed.
+  24 settings, five graph seeds, four methods and five repetitions, with all
+  2,400 runs completed. Raw repetitions and host-load diagnostics are retained.
   Both FWL dimensions use the same batched sorted-multiset implementation.
   No per-process memory cap or time limit is imposed.
 - `sts_local_cost_v1.json`, `adverse_local_cost_v1.json`: CPU timings and memory.

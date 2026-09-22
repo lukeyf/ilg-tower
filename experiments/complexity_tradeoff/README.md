@@ -8,7 +8,9 @@ python -m experiments.complexity_tradeoff.plot_synthetic_cost --input runs/cost/
 ```
 
 The measurement grid has 24 settings and five graph seeds, comparing root
-3-WL/4-WL and line depths 1–2. Each fresh process performs indexing, line
+3-WL/4-WL and line depths 1–2. Each graph/method has five independent
+fresh-process repetitions (`--repetitions 5`), giving 2,400 measurements.
+Each fresh process performs indexing, line
 construction, initialization and one exact refinement round on a graph and a
 relabelled copy. The runner records seconds, whole-process peak RSS, construction
 and refinement time. It resumes its saved output. The published run uses no
@@ -20,6 +22,10 @@ Root 3-WL and ILG use 2-FWL; root 4-WL uses 3-FWL. Both dimensions share
 batched atomic initialization, sorted-multiset refinement and the same workspace
 policy (`refinement_backend="shared-multiset"`). The separate production pair
 counting optimization is not used for these comparisons.
+Graph order is shuffled between repetitions and method order is rotated.
+All raw repetitions, worker CPU/wall time, page faults, context switches, and
+host CPU, memory and swapping diagnostics are saved. Plotting takes the median
+within each graph before reporting medians and percentile bands across graph seeds.
 
 Recorded measurements are in `publication/evidence/synthetic_cost_v1.json` and
 the paper figure is `publication/figures/synthetic_cost.pdf`. These are measured

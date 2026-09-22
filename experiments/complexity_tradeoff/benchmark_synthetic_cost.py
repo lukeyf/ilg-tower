@@ -22,12 +22,15 @@ from pathlib import Path
 
 # Apply before importing numerical libraries, including in fresh workers.
 for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
-              "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS"):
+              "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS", "BLIS_NUM_THREADS"):
     os.environ[_name] = "1"
+# The parent may already have started, but every fresh worker inherits this.
+os.environ["PYTHONHASHSEED"] = "0"
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 METHODS = ("root3", "root4", "ilg1", "ilg2")
+CASE_ORDER_SEED = 230923
 
 
 def settings() -> list[dict]:
@@ -54,6 +57,32 @@ def rss_peak() -> int:
     return int(value if sys.platform == "darwin" else value * 1024)
 
 
+def host_snapshot() -> dict:
+    """Cumulative host counters; unavailable platform counters remain null."""
+    import psutil
+
+    result = dict(cpu_times=None, available_memory_bytes=None, swap=None)
+    unavailable = (OSError, AttributeError, NotImplementedError, psutil.Error)
+    try:
+        cpu = psutil.cpu_times()
+        result["cpu_times"] = {name: getattr(cpu, name, 0.0)
+                               for name in ("user", "system", "nice")}
+    except unavailable:
+        pass
+    result["sampled_at_monotonic_seconds"] = time.perf_counter()
+    try:
+        result["available_memory_bytes"] = psutil.virtual_memory().available
+    except unavailable:
+        pass
+    try:
+        swap = psutil.swap_memory()
+        result["swap"] = {"used_bytes": swap.used, "in_bytes": swap.sin,
+                          "out_bytes": swap.sout}
+    except unavailable:
+        pass
+    return result
+
+
 def worker(input_path: Path, output_path: Path, method: str) -> None:
     import networkx as nx
     import psutil
@@ -74,8 +103,10 @@ def worker(input_path: Path, output_path: Path, method: str) -> None:
     result = dict(status="error", baseline_rss_bytes=psutil.Process().memory_info().rss,
                   baseline_peak_rss_bytes=rss_peak(), indexing_seconds=0.0,
                   construction_seconds=0.0, refinement_seconds=0.0)
+    usage_start = resource.getrusage(resource.RUSAGE_SELF)
     start, cpu_start = time.perf_counter(), time.process_time()
     end = cpu_end = measured_peak = None
+    usage_end = None
     phase = "indexing"
     phase_start = start
     try:
@@ -100,6 +131,7 @@ def worker(input_path: Path, output_path: Path, method: str) -> None:
                                 refinement_backend="shared-multiset",
                                 pair_vertex_endpoints=endpoints)
         end, cpu_end, measured_peak = time.perf_counter(), time.process_time(), rss_peak()
+        usage_end = resource.getrusage(resource.RUSAGE_SELF)
         result["refinement_seconds"] = end - phase_start
         if method.startswith("ilg") and ledgers[0] != ledgers[1]:
             raise AssertionError("Relabelling changed the root loss ledger")
@@ -120,10 +152,15 @@ def worker(input_path: Path, output_path: Path, method: str) -> None:
     finally:
         end = time.perf_counter() if end is None else end
         cpu_end = time.process_time() if cpu_end is None else cpu_end
+        usage_end = resource.getrusage(resource.RUSAGE_SELF) if usage_end is None else usage_end
         if result["status"] != "completed":
             result[phase + "_seconds"] = end - phase_start
         result.update(total_seconds=end - start, cpu_seconds=cpu_end - cpu_start,
-                      peak_rss_bytes=rss_peak() if measured_peak is None else measured_peak)
+                      peak_rss_bytes=rss_peak() if measured_peak is None else measured_peak,
+                      measured_region_resources=dict(
+                          minor_page_faults=usage_end.ru_minflt - usage_start.ru_minflt,
+                          major_page_faults=usage_end.ru_majflt - usage_start.ru_majflt,
+                          involuntary_context_switches=usage_end.ru_nivcsw - usage_start.ru_nivcsw))
         atomic_json(output_path, result)
 
 
@@ -137,6 +174,9 @@ def run_cell(case: dict, method: str) -> dict:
         command = [sys.executable, "-m", "experiments.complexity_tradeoff.benchmark_synthetic_cost",
                    "--worker", str(input_path), "--worker-output", str(output_path),
                    "--method", method]
+        before = host_snapshot()
+        child_before = resource.getrusage(resource.RUSAGE_CHILDREN)
+        supervisor_start = time.process_time()
         start, peak = time.perf_counter(), 0
         with (folder / "stderr.txt").open("w+") as errors:
             process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=errors)
@@ -149,14 +189,30 @@ def run_cell(case: dict, method: str) -> dict:
                 time.sleep(0.02)
             process.wait()
             elapsed = time.perf_counter() - start
+            supervisor_cpu = time.process_time() - supervisor_start
+            child_after = resource.getrusage(resource.RUSAGE_CHILDREN)
+            after = host_snapshot()
             if output_path.exists():
                 result = json.loads(output_path.read_text())
             else:
                 errors.seek(0)
                 result = dict(status="error", reason=errors.read()[-2000:],
                               returncode=process.returncode)
+        worker_cpu = ((child_after.ru_utime + child_after.ru_stime)
+                      - (child_before.ru_utime + child_before.ru_stime))
+        host_busy = None
+        if before["cpu_times"] is not None and after["cpu_times"] is not None:
+            host_busy = sum(after["cpu_times"].values()) - sum(before["cpu_times"].values())
+        host_window = after["sampled_at_monotonic_seconds"] - before["sampled_at_monotonic_seconds"]
         result.update(method=method, sampled_peak_rss_bytes=peak,
-                      process_elapsed_seconds=elapsed)
+                      process_elapsed_seconds=elapsed,
+                      host_activity=dict(
+                          before=before, after=after, window_seconds=host_window,
+                          system_busy_cpu_seconds=host_busy,
+                          worker_lifetime_cpu_seconds=worker_cpu,
+                          supervisor_cpu_seconds=supervisor_cpu,
+                          external_busy_cores=(None if host_busy is None else
+                              max(0.0, host_busy - worker_cpu - supervisor_cpu) / host_window)))
         return result
 
 
@@ -164,6 +220,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "runs/cost/synthetic_cost.json")
     parser.add_argument("--seeds", type=int, default=5)
+    parser.add_argument("--repetitions", type=int, default=5,
+                        help="Independent fresh-process measurements of each graph and method")
     parser.add_argument("--methods", nargs="+", choices=METHODS, default=list(METHODS))
     parser.add_argument("--cpu-model", default=platform.processor(), help="Verified CPU model for metadata")
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
@@ -175,6 +233,8 @@ def main() -> None:
         return
     if args.seeds < 1:
         parser.error("Seeds must be positive")
+    if args.repetitions < 1:
+        parser.error("Repetitions must be positive")
     if len(args.methods) != len(set(args.methods)):
         parser.error("Each method must be listed only once")
     import networkx as nx
@@ -184,14 +244,18 @@ def main() -> None:
 
     grid = settings()
     seeds = list(range(args.seeds))
-    protocol = dict(version=4, settings=grid, seeds=seeds, methods=args.methods,
+    protocol = dict(version=5, settings=grid, seeds=seeds, methods=args.methods,
+                    repetitions=args.repetitions, case_order_seed=CASE_ORDER_SEED,
+                    python_hash_seed=0,
                     design="Ranges fixed before measurement; all settings, seeds and methods retained",
                     rounds=1,
                     comparison="Graph and independently relabelled copy; no false separation allowed",
                     timing="Indexing, root loss ledger, line construction, initial colors, and one refinement round; generation, imports, and relabelling excluded",
                     process_limits="No process-time or memory limits",
                     memory="Absolute process RSS peak, including interpreter; baseline RSS also recorded; sampled every 20 ms",
-                    execution="Fresh process per cell, sequential, one numerical-library thread; method order rotated by setting and seed",
+                    execution="Fresh process per measurement, sequential, one numerical-library thread; repetitions outermost; graph cases shuffled with case_order_seed + repetition; method order rotated by setting index + graph seed + repetition",
+                    aggregation="Retain all raw repetitions; summarize each graph/method by its median before comparing graph seeds",
+                    host_monitoring="Host user/system/nice CPU, available memory and swap before and after each worker; subtract worker and supervisor CPU from host CPU to estimate external busy cores, not proof of no contention",
                     warmup="One discarded fresh-process cycle-8 run per method per invocation; measured workers have no local warmup",
                     scope="Fixed-round execution costs; not separation thresholds or stable-refinement times",
                     refinement_backend="shared-multiset",
@@ -207,9 +271,11 @@ def main() -> None:
     if records and not previous:
         parser.error("Checkpoint journal has no protocol summary; choose a new output path")
     records = [row for row in records if row["status"] == "completed"]
-    done = {(row["setting_index"], row["seed"], row["method"]) for row in records}
-    expected = {(index, seed, method) for index in range(len(grid))
-                for seed in seeds for method in args.methods}
+    done = {(row["setting_index"], row["seed"], row["method"], row["repetition"])
+            for row in records}
+    expected = {(index, seed, method, repetition) for index in range(len(grid))
+                for seed in seeds for method in args.methods
+                for repetition in range(args.repetitions)}
     if len(done) != len(records):
         parser.error("Checkpoint contains duplicate completed cells")
     if not done <= expected:
@@ -233,28 +299,38 @@ def main() -> None:
         result = run_cell(warmup, method)
         if result["status"] != "completed":
             raise RuntimeError(f"Warmup failed for {method}: {result}")
-    total = len(grid) * len(seeds) * len(args.methods)
+    cases = []
     for index, setting in enumerate(grid):
         for seed in seeds:
             graph = generate(setting, seed)
             stats, _ = counts(graph)
             case = dict(setting_index=index, setting=setting, seed=seed, graph_stats=stats,
                         graph6=nx.to_graph6_bytes(graph, header=False).decode().strip())
-            offset = (index + seed) % len(args.methods)
+            cases.append(case)
+    total = len(expected)
+    for repetition in range(args.repetitions):
+        ordered_cases = cases.copy()
+        random.Random(CASE_ORDER_SEED + repetition).shuffle(ordered_cases)
+        for graph_case in ordered_cases:
+            case = {**graph_case, "repetition": repetition}
+            index, seed = case["setting_index"], case["seed"]
+            offset = (index + seed + repetition) % len(args.methods)
             for method in args.methods[offset:] + args.methods[:offset]:
-                if (index, seed, method) in done:
+                if (index, seed, method, repetition) in done:
                     continue
                 result = {**case, **run_cell(case, method)}
                 with journal.open("a") as stream:
                     stream.write(json.dumps(result) + "\n")
                 records.append(result)
-                payload["status_counts"] = dict(Counter(row["status"] for row in records))
-                atomic_json(args.output, payload)
-                print(f"{len(records)}/{total} setting={index} seed={seed} {method} "
+                print(f"{len(records)}/{total} repetition={repetition} setting={index} seed={seed} {method} "
                       f"{result['status']} process={result['process_elapsed_seconds']:.2f}s", flush=True)
                 if result["status"] == "error":
+                    payload["status_counts"] = dict(Counter(row["status"] for row in records))
+                    atomic_json(args.output, payload)
                     raise RuntimeError(f"Benchmark error: {result.get('reason')}")
-    completed = {(row["setting_index"], row["seed"], row["method"])
+    payload["status_counts"] = dict(Counter(row["status"] for row in records))
+    atomic_json(args.output, payload)
+    completed = {(row["setting_index"], row["seed"], row["method"], row["repetition"])
                  for row in records if row["status"] == "completed"}
     if completed != expected or len(records) != len(expected):
         raise RuntimeError("Benchmark finished without exactly one completed result per cell")
