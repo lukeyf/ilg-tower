@@ -8,12 +8,12 @@ python -m experiments.complexity_tradeoff.plot_synthetic_cost --input runs/cost/
 ```
 
 The measurement grid has 24 settings and five graph seeds, comparing root
-3-WL/4-WL and line depths 1–3. Each fresh process performs indexing, line
+3-WL/4-WL and line depths 1–2. Each fresh process performs indexing, line
 construction, initialization and one exact refinement round on a graph and a
 relabelled copy. The runner records seconds, whole-process peak RSS, construction
 and refinement time. It resumes its saved output. The published run uses no
 memory cap or time limit. Ranges were selected in preliminary feasibility pilots,
-then fixed for the full sweep; every setting includes all five methods and seeds.
+then fixed for the full sweep; every setting includes all four methods and five seeds.
 The three sweeps vary order 16–64 at mean degree four, mean degree 2–6 at
 order 24, and degree variance 0, 1, 4, 9 at order 32 and mean degree four.
 
@@ -60,7 +60,6 @@ tradeoffs, not a universal speed ranking. Persistent color-table size, transient
 workspace and process memory are distinct quantities.
 
 Saved timings are in `publication/evidence/{sts_local_cost,adverse_local_cost}_v1.json`.
-The adverse-cost runner requires `.cache/brec/brec_nonGNN.npy` for BREC333.
 
 Reproduce the appendix's exact small witnesses and BREC size census with:
 
@@ -68,7 +67,7 @@ Reproduce the appendix's exact small witnesses and BREC size census with:
 python -m experiments.complexity_tradeoff.run_census
 ```
 
-This also requires the BREC file above. Its published counts and exact decisions
+This requires `.cache/brec/brec_nonGNN.npy`. Its published counts and exact decisions
 are in `publication/evidence/complexity_tradeoff_v1.json`.
 Runners write new results under `runs/cost/`; `publication/` contains the paper's
 recorded results and figures.

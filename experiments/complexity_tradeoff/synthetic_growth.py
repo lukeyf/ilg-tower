@@ -129,7 +129,7 @@ def record(setting: dict, seed: int) -> tuple[dict, int]:
         **stats,
         "root_wl": {
             str(k): {"stored_colors": n ** (k - 1), "replacement_tuples": n**k}
-            for k in range(3, 7)
+            for k in (3, 4)
         },
         "complement": complement_stats,
     }

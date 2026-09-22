@@ -18,7 +18,7 @@ from matplotlib.ticker import LogLocator, NullLocator
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-COLORS = ["#2B3A55", "#477C91", "#9A5548"]
+COLORS = ["#2B3A55", "#477C91"]
 
 
 def draw(data: dict, output: Path, *, order: int, mean_degree: int) -> None:
@@ -76,11 +76,9 @@ def draw(data: dict, output: Path, *, order: int, mean_degree: int) -> None:
                         ax.fill_between(xs, quantiles[:, 0], quantiles[:, 2],
                                         color=color, alpha=0.15, linewidth=0)
             ns = np.asarray(xs, dtype=float) if col == 0 else np.full(len(xs), order, dtype=float)
-            for k, color, style in [(4, "#505050", (0, (5, 3))),
-                                    (5, "#AAAAAA", (0, (1, 2)))]:
-                exponent = k - 1 if row == 0 else k
-                ax.plot(xs, ns**exponent, color=color, linestyle=style, linewidth=1.1,
-                        zorder=1)
+            exponent = 3 if row == 0 else 4
+            ax.plot(xs, ns**exponent, color="#505050", linestyle=(0, (5, 3)),
+                    linewidth=1.1, zorder=1)
             ax.set_yscale("log")
             ax.yaxis.set_major_locator(LogLocator(base=10, numticks=4))
             ax.yaxis.set_minor_locator(NullLocator())
@@ -105,10 +103,9 @@ def draw(data: dict, output: Path, *, order: int, mean_degree: int) -> None:
 
     handles = [Line2D([0], [0], color=c, lw=1.6, label=rf"ILG, $r={r}$")
                for r, c in enumerate(COLORS, start=1)]
-    handles += [Line2D([0], [0], color="#505050", linestyle=(0, (5, 3)), label=r"Root $4$-WL"),
-                Line2D([0], [0], color="#AAAAAA", linestyle=(0, (1, 2)), label=r"Root $5$-WL")]
+    handles += [Line2D([0], [0], color="#505050", linestyle=(0, (5, 3)), label=r"Root $4$-WL")]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.54, 0.993),
-               ncol=5, frameon=False, handlelength=1.5, columnspacing=1.3)
+               ncol=3, frameon=False, handlelength=1.5, columnspacing=1.3)
     fig.text(0.095, 0.038,
              "A–B: solid = uniform fixed-edge graphs; dashed colored = regular graphs.\n"
              "C: two degree classes. Solid curves show medians; bands show the 10th–90th percentiles.",

@@ -27,7 +27,7 @@ for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-METHODS = ("root3", "root4", "ilg1", "ilg2", "ilg3")
+METHODS = ("root3", "root4", "ilg1", "ilg2")
 
 
 def settings() -> list[dict]:

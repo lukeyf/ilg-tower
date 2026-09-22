@@ -14,7 +14,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.ticker import LogLocator, NullLocator, ScalarFormatter
+from matplotlib.ticker import LogLocator, MaxNLocator, NullLocator
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,7 +23,6 @@ METHODS = [
     ("root4", "Root $4$-WL", "#333333"),
     ("ilg1", "ILG, $r=1$", "#2B3A55"),
     ("ilg2", "ILG, $r=2$", "#477C91"),
-    ("ilg3", "ILG, $r=3$", "#9A5548"),
 ]
 
 
@@ -40,7 +39,6 @@ def draw(data: dict, output: Path) -> None:
     records = data["records"]
     completed_peaks = [r["peak_rss_bytes"] / 2**20 for r in records
                        if r["status"] == "completed"]
-    memory_lower = min(40, min(completed_peaks, default=40) * 0.85)
     memory_upper = max(completed_peaks, default=0) * 1.08
     expected_records = len(data["protocol"]["settings"]) * expected * len(selected_methods)
     if len(records) != expected_records:
@@ -106,11 +104,8 @@ def draw(data: dict, output: Path) -> None:
                 ax.set_title(titles[col], loc="left", fontsize=10.5, fontweight="bold", pad=25)
                 ax.text(0, 1.10, subtitle, transform=ax.transAxes, fontsize=9)
             else:
-                ax.set_yscale("log", base=2)
-                ax.set_ylim(memory_lower, memory_upper)
-                ax.set_yticks([2**p for p in range(int(np.ceil(np.log2(memory_lower))),
-                                                 int(np.log2(memory_upper)) + 1)])
-                ax.yaxis.set_major_formatter(ScalarFormatter())
+                ax.set_ylim(0, memory_upper)
+                ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
                 ax.yaxis.set_minor_locator(NullLocator())
                 ax.set_xlabel(xlabels[col])
         if col == 0:
@@ -119,10 +114,10 @@ def draw(data: dict, output: Path) -> None:
     handles = [Line2D([0], [0], color=color, lw=1.6, label=label)
                for _, label, color in selected_methods]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.545, 0.99),
-               ncol=5, frameon=False, handlelength=1.4, columnspacing=1.2)
+               ncol=4, frameon=False, handlelength=1.4, columnspacing=1.2)
     fig.text(0.105, 0.035,
              "Solid: uniform fixed-edge graphs (A-B), two degree classes (C). Dashed: regular graphs.\n"
-             "Medians; shading: 10th-90th percentiles. Both vertical axes use logarithmic scales.",
+             "Medians; shading: 10th-90th percentiles. Time uses a logarithmic scale; memory is linear.",
              fontsize=8.2, color="#444444", linespacing=1.3)
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output.with_suffix(".pdf"))

@@ -1,6 +1,6 @@
-"""Fresh-process exact CPU comparisons on two adverse ILG cost witnesses.
+"""Fresh-process exact CPU comparison on the dense Steiner complement.
 
-Use the complement of the STS(13) incidence pair and BREC333. Graph generation
+Use the complement of the STS(13) incidence pair. Graph generation
 and relabeling are excluded from timing; root indexing, initialization, exact
 refinement and line construction are included. No neural models or GPU are used.
 """
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 from experiments.complexity_tradeoff.benchmark_sts_cost import THREAD_ENV, rss_bytes  # noqa: E402
 
-DEPTHS = {"sts_complement": 1, "brec333": 3}
+DEPTHS = {"sts_complement": 1}
 CASES = [(witness, method) for witness in DEPTHS for method in ("fwl3", "ilg")]
 
 
@@ -134,16 +134,13 @@ def child(inputs, witness, method, seed, *, control=False, depth=None):
 
 
 def prepare_inputs():
-    # Dataset loading occurs once outside all benchmark workers and RSS records.
+    # Graph construction occurs outside all benchmark workers and RSS records.
     import networkx as nx
 
-    from experiments.brec.common import load_brec_artifact
     from experiments.complexity_tradeoff.steiner import sts_pair
 
-    dataset = load_brec_artifact(ROOT / ".cache/brec/brec_nonGNN.npy")
     pairs = {
         "sts_complement": tuple(nx.complement(g) for g in sts_pair()),
-        "brec333": tuple(dataset[333, side] for side in range(2)),
     }
     payload = {}
     for name, graphs in pairs.items():
@@ -161,9 +158,6 @@ def prepare_inputs():
         payload[name] = {"graphs": sides, "first_separating_line_depth": DEPTHS[name]}
     assert [(s["vertices"], s["edge_count"]) for s in payload["sts_complement"]["graphs"]] == [
         (39, 663)
-    ] * 2
-    assert [(s["vertices"], s["edge_count"]) for s in payload["brec333"]["graphs"]] == [
-        (46, 66)
     ] * 2
     return payload
 
@@ -261,12 +255,12 @@ def main(args):
                 "interpreter/imports/input; pretimer peak recorded but never "
                 "subtracted"
             ),
-            "dataset_loading": (
-                "parent loads full BREC dataset once; workers load only "
-                "extracted graph edge lists"
+            "input_preparation": (
+                "parent constructs the complemented Steiner pair; workers load "
+                "its graph edge lists"
             ),
             "fixed_parameters": (
-                "root3FWL and ILG endpoint r1 for complemented STS and r3 for BREC333"
+                "root3FWL and ILG endpoint r1 for complemented STS"
             ),
             "parameter_search": (
                 "not timed; independent complete lower-depth checks included separately"
