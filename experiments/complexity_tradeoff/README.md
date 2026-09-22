@@ -12,13 +12,15 @@ The measurement grid has 27 settings and five graph seeds, comparing root
 construction, initialization and one exact refinement round on a graph and a
 relabelled copy. The runner records seconds, whole-process peak RSS, construction
 and refinement time, and all budget-limited cases. It resumes its saved output.
-Defaults are a 15-second process limit and a sampled 384 MiB RSS stopping limit;
+Defaults are a 60-second process limit and a sampled 1 GiB RSS stopping limit;
 minimum color-array exclusions are recorded separately. No estimated-memory
 guard is used. Curves summarize only settings where all five seeds complete.
 
 Recorded measurements are in `publication/evidence/synthetic_cost_v1.json` and
 the paper figure is `publication/figures/synthetic_cost.pdf`. These are measured
 refinement costs for the included implementations, not full separation searches.
+The appendix's separate pair comparisons run until separation, including a
+Steiner incidence pair and its complement, where the runtime ranking reverses.
 
 Reproduce the larger structural study in the appendix with:
 

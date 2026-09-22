@@ -14,7 +14,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.ticker import LogLocator, MaxNLocator, NullLocator
+from matplotlib.ticker import LogLocator, NullLocator, ScalarFormatter
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,9 +39,10 @@ def draw(data: dict, output: Path) -> None:
     expected = len(seeds)
     selected_methods = [m for m in METHODS if m[0] in data["protocol"]["methods"]]
     records = data["records"]
-    completed_peaks = [r["peak_rss_bytes"] / 2**20 for r in records if r["status"] == "completed"]
-    memory_upper = max(data["protocol"]["rss_mib"] * 1.05,
-                       max(completed_peaks, default=0) * 1.08)
+    completed_peaks = [r["peak_rss_bytes"] / 2**20 for r in records
+                       if r["status"] == "completed"]
+    memory_lower = min(40, min(completed_peaks, default=40) * 0.85)
+    memory_upper = max(data["protocol"]["rss_mib"], max(completed_peaks, default=0)) * 1.08
     expected_records = len(data["protocol"]["settings"]) * expected * len(selected_methods)
     if len(records) != expected_records:
         raise ValueError("Finish the measurement grid before rendering its publication figure")
@@ -74,6 +75,9 @@ def draw(data: dict, output: Path) -> None:
                     raise ValueError(f"Missing measurements for {sweep}, {method}, {family}")
                 complete = np.asarray([all(r["status"] == "completed" for r in g) for g in groups])
                 regular = family == "random_regular"
+                all_storage_excluded = all(
+                    r["status"] == "array_lower_bound" for group in groups for r in group
+                )
                 for row, (key, divisor) in enumerate([("total_seconds", 1), ("peak_rss_bytes", 2**20)]):
                     ax = axes[row, col]
                     quantiles = np.asarray([
@@ -88,11 +92,22 @@ def draw(data: dict, output: Path) -> None:
                     if not regular:
                         ax.fill_between(xs, quantiles[:, 0], quantiles[:, 2],
                                         color=color, alpha=0.12, linewidth=0)
-                    # Limit symbols sit outside the data axes and carry no y-value.
-                    missing_x = [x + (0.12 if regular else -0.12) for x, ok in zip(xs, complete) if not ok]
-                    ax.scatter(missing_x, [1.035 + 0.031 * mi] * len(missing_x),
-                               transform=ax.get_xaxis_transform(), clip_on=False,
-                               marker="x", s=16, linewidths=0.9, color=color)
+                # One status row serves both metrics; exclusions carry no y-value.
+                ax = axes[0, col]
+                if all_storage_excluded and len(families) == 1:
+                    name = f"$r={method[3:]}$" if method.startswith("ilg") else f"Root ${method[4:]}$-WL"
+                    ax.text(0, 1.045, f"{name}: required arrays exceed budget",
+                            transform=ax.transAxes, fontsize=8.1, color=color)
+                else:
+                    for x, group, ok in zip(xs, groups, complete, strict=True):
+                        if ok:
+                            continue
+                        lower_bound = any(r["status"] == "array_lower_bound" for r in group)
+                        ax.scatter([x + (0.12 if regular else -0.12)],
+                                   [1.035 + 0.031 * mi], transform=ax.get_xaxis_transform(),
+                                   clip_on=False, marker="^" if lower_bound else "x", s=19,
+                                   linewidths=0.9, **({"edgecolors": color, "facecolors": "none"}
+                                                     if lower_bound else {"color": color}))
         for row in range(2):
             ax = axes[row, col]
             ax.grid(axis="y", color="#E4E4E4", linewidth=0.5)
@@ -108,8 +123,12 @@ def draw(data: dict, output: Path) -> None:
                 ax.set_title(titles[col], loc="left", fontsize=10.5, fontweight="bold", pad=36)
                 ax.text(0, 1.225, subtitles[col], transform=ax.transAxes, fontsize=9)
             else:
-                ax.set_ylim(0, memory_upper)
-                ax.yaxis.set_major_locator(MaxNLocator(nbins=4, integer=True))
+                ax.set_yscale("log", base=2)
+                ax.set_ylim(memory_lower, memory_upper)
+                ax.set_yticks([2**p for p in range(int(np.ceil(np.log2(memory_lower))),
+                                                 int(np.log2(memory_upper)) + 1)])
+                ax.yaxis.set_major_formatter(ScalarFormatter())
+                ax.yaxis.set_minor_locator(NullLocator())
                 ax.set_xlabel(xlabels[col])
         if col == 0:
             axes[0, col].set_ylabel("Elapsed time (s)")
@@ -118,9 +137,15 @@ def draw(data: dict, output: Path) -> None:
                for _, label, color in selected_methods]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.545, 0.99),
                ncol=5, frameon=False, handlelength=1.4, columnspacing=1.2)
+    budget = (f"{data['protocol']['rss_mib'] / 1024:g} GiB" if data["protocol"]["rss_mib"] >= 1024
+              else f"{data['protocol']['rss_mib']} MiB")
+    limit_note = f"Triangles and notes: required color arrays exceed the {budget} process-memory budget."
+    if any(r["status"] in {"rss_limit", "time_limit"} for r in records):
+        limit_note = "Above panels: crosses mark measured limits; triangles mark required-array exclusions."
     fig.text(0.105, 0.044,
-             "Solid: uniform fixed-edge graphs (A–B), two degree classes (C). Dashed: regular graphs.\n"
-             "Medians and 10th–90th percentiles. Crosses above axes mark incomplete settings.",
+             "Solid: uniform fixed-edge graphs (A-B), two degree classes (C). Dashed: regular graphs.\n"
+             "Medians; shading: 10th-90th percentiles. Both vertical axes use logarithmic scales.\n"
+             + limit_note,
              fontsize=8.2, color="#444444", linespacing=1.3)
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output.with_suffix(".pdf"))
