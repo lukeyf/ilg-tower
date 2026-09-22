@@ -53,8 +53,8 @@ def draw(data: dict, output: Path) -> None:
         "axes.spines.top": False, "axes.spines.right": False,
         "savefig.facecolor": "white",
     })
-    fig, axes = plt.subplots(2, 3, figsize=(7.35, 4.75))
-    fig.subplots_adjust(left=0.105, right=0.985, bottom=0.19, top=0.79,
+    fig, axes = plt.subplots(2, 3, figsize=(7.35, 4.25))
+    fig.subplots_adjust(left=0.105, right=0.985, bottom=0.11, top=0.77,
                         wspace=0.34, hspace=0.40)
     titles = ["A  Graph size", "B  Mean degree", "C  Degree variation"]
     xlabels = ["Vertices $n$", "Mean degree $2m/n$", r"Degree variance $\sigma_d^2$"]
@@ -115,10 +115,6 @@ def draw(data: dict, output: Path) -> None:
                for _, label, color in selected_methods]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.545, 0.99),
                ncol=4, frameon=False, handlelength=1.4, columnspacing=1.2)
-    fig.text(0.105, 0.035,
-             "Solid: uniform fixed-edge graphs (A-B), two degree classes (C). Dashed: regular graphs.\n"
-             "Medians; shading: 10th-90th percentiles. Time uses a logarithmic scale; memory is linear.",
-             fontsize=8.2, color="#444444", linespacing=1.3)
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output.with_suffix(".pdf"))
     fig.savefig(output.with_suffix(".png"), dpi=240)

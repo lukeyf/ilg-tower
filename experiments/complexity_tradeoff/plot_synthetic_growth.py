@@ -39,8 +39,8 @@ def draw(data: dict, output: Path, *, order: int, mean_degree: int) -> None:
         "axes.spines.top": False, "axes.spines.right": False,
         "savefig.facecolor": "white",
     })
-    fig, axes = plt.subplots(2, 3, figsize=(7.35, 4.95))
-    fig.subplots_adjust(left=0.095, right=0.988, bottom=0.20, top=0.80,
+    fig, axes = plt.subplots(2, 3, figsize=(7.35, 4.4))
+    fig.subplots_adjust(left=0.095, right=0.988, bottom=0.12, top=0.775,
                         wspace=0.34, hspace=0.26)
     titles = ["A  Graph size", "B  Mean degree", "C  Degree variation"]
     subtitles = [r"Mean degree $4$", rf"$n={order}$",
@@ -106,10 +106,6 @@ def draw(data: dict, output: Path, *, order: int, mean_degree: int) -> None:
     handles += [Line2D([0], [0], color="#505050", linestyle=(0, (5, 3)), label=r"Root $4$-WL")]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.54, 0.993),
                ncol=3, frameon=False, handlelength=1.5, columnspacing=1.3)
-    fig.text(0.095, 0.038,
-             "A–B: solid = uniform fixed-edge graphs; dashed colored = regular graphs.\n"
-             "C: two degree classes. Solid curves show medians; bands show the 10th–90th percentiles.",
-             fontsize=8.4, color="#444444", linespacing=1.3)
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output.with_suffix(".pdf"))
     fig.savefig(output.with_suffix(".png"), dpi=240)
