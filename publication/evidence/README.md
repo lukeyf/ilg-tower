@@ -22,6 +22,8 @@ cohorts use the first sufficient exact depth; no untested neural pass is imputed
 - `brec_pair354_*.json`: the depth-five/six certificate and its inputs.
 - `brec_cfi_backbone_manifest_v2.json`: BREC-to-CFI coordinate maps.
 - `brec_growth_v1.json`, `complexity_tradeoff_v1.json`: structural size/resource counts.
+- `synthetic_growth_v1.json`: 70 controlled settings with 20 graph seeds each,
+  including root graph6 records, exact counts through line depth three, and complements.
 - `feng22_incomparability_v1.json`: opposing exact witnesses.
 - `sts_local_cost_v1.json`, `adverse_local_cost_v1.json`: CPU timings and memory.
 

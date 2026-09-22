@@ -74,8 +74,9 @@ steps of 100; depth three uses seed 100. Later rounds evaluate the additional
 pairs assigned to that depth, rather than repeating all pairs. The remaining
 pair has an exact depth-six certificate; no neural depth-six result is reported.
 
-The cost comparison covers k-FWL, (2,2)-FWL and line graph 3-WL on opposing
-witnesses, with exact decisions, isomorphic controls, runtime and peak memory.
+The cost comparison varies graph order, density and degree variation across
+1,400 generated graph records, comparing root WL dimension with line depth.
+Exact storage and work counts are accompanied by CPU timings on separating pairs.
 See [the cost commands](experiments/complexity_tradeoff/README.md).
 
 ## Verify

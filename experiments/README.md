@@ -88,7 +88,8 @@ It does not extrapolate timings across devices. Retained results are described i
 
 ```sh
 python -m experiments.brec.run_certificates
-python -m experiments.complexity_tradeoff.run_all --cpu 'YOUR CPU' --ram-bytes YOUR_RAM_BYTES
+python -m experiments.complexity_tradeoff.synthetic_growth
+python -m experiments.complexity_tradeoff.plot_synthetic_growth
 ```
 
 Exact stages can be selected with `--stage lower`, `r3`, or `pair354`. The lower
@@ -98,5 +99,5 @@ nonseparation and depth-six positive certificate. Resource limits remain explici
 an unfinished or resource-limited computation does not certify nonseparation.
 These exact computations can be much larger than the small cost study.
 
-See the [cost protocol](complexity_tradeoff/README.md) for the three refinement
-families, timing boundaries and scope of the comparison.
+See the [cost protocol](complexity_tradeoff/README.md) for the controlled graph
+families, appendix timing commands and scope of the comparison.
