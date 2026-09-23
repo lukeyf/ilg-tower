@@ -25,7 +25,9 @@ cohorts use the first sufficient exact depth; no untested neural pass is imputed
 - `brec_pair354_*.json`: the depth-five/six certificate and its inputs. Their
   source lists also hash proof notes and a sanitizing script that are not
   distributed; the proofs appear in the paper appendix, and no validator reads
-  those paths.
+  those paths. A descriptive label in these records was reworded after
+  generation, and the content and file digests that depend on it were
+  recomputed.
 - `brec_cfi_backbone_manifest_v2.json`: BREC-to-CFI coordinate maps.
 - `brec_growth_v1.json`: BREC graph sizes and resource counts.
 - `cfi_k4_depth_two_v1.json`: the 28-vertex CFI construction, exact nonseparation

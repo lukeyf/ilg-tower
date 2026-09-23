@@ -7,7 +7,8 @@ import ILGTower.WL.SurvivingComponentTrace
 /-!
 # Backward transfer with the exact information lost by a line graph
 
-The connected companion theorem has only the triangle/claw ambiguity.
+The connected backward-transfer theorem of Yang (2026) has only the
+triangle/claw ambiguity.
 For disconnected graphs, components without an edge disappear as well.
 This module assembles connected transfer using exact finite component
 multiplicities; it does not assume a graph-specific descent principle.
@@ -33,7 +34,7 @@ local instance {A : Type w} [Finite A] (p : A → Prop) : Fintype {a // p a} :=
   Fintype.ofFinite _
 
 /-- Reassemble a matching of all component signatures, including repeated
-components, using the finalized companion's disjoint-sum congruence. -/
+components, using the disjoint-sum congruence of Yang (2026). -/
 theorem threeWLEquivalent_of_component_matching
     (G : FiniteSimpleGraph.{u}) (H : FiniteSimpleGraph.{v})
     (e : G.graph.ConnectedComponent ≃ H.graph.ConnectedComponent)

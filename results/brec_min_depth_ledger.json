@@ -17,7 +17,7 @@
       "historical_source_mismatch": 56
     }
   },
-  "content_sha256": "15aa0773b6b885f0708978e5907ad09d960d02e582def4a398e1beb71a00e851",
+  "content_sha256": "eaec273777ccf2eff0707fa68c1f7dfffae711fffe77e5e656d02d993d7d2392",
   "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
   "evidence": {
     "001844eb1e38eed287960239a4c7971d91e9cdf9296d724740fce82d972fd66c": {
@@ -2560,9 +2560,9 @@
       "source_live_status": "historical_source_mismatch",
       "source_sha256": "c6d5b99ea7618a0d10ef7f1f76fe45d73bbfbfae03212616fce8fda855170877"
     },
-    "96d58ae560ac36e8d0e0b7bea28600f39dde58588b3d6411b25fc58d781c2409": {
+    "a3ef65360748047bc2ea9a0e2c68da5210b45ec6cfcde7155a1c448976172013": {
       "bound": 6,
-      "content_sha256": "96d58ae560ac36e8d0e0b7bea28600f39dde58588b3d6411b25fc58d781c2409",
+      "content_sha256": "a3ef65360748047bc2ea9a0e2c68da5210b45ec6cfcde7155a1c448976172013",
       "depth": 6,
       "kind": "exact_minimum",
       "path": "publication/evidence/brec_pair354_exact_minimum_v1.json",
@@ -9027,8 +9027,8 @@
     {
       "category": "CFI",
       "evidence": {
-        "lower": "96d58ae560ac36e8d0e0b7bea28600f39dde58588b3d6411b25fc58d781c2409",
-        "upper": "96d58ae560ac36e8d0e0b7bea28600f39dde58588b3d6411b25fc58d781c2409"
+        "lower": "a3ef65360748047bc2ea9a0e2c68da5210b45ec6cfcde7155a1c448976172013",
+        "upper": "a3ef65360748047bc2ea9a0e2c68da5210b45ec6cfcde7155a1c448976172013"
       },
       "index": 354,
       "lower_bound": 6,
@@ -9638,7 +9638,7 @@
       "all_other_evidence_records_preserved": true,
       "all_other_pair_rows_preserved": true,
       "base_ledger_content_sha256": "7ba66d6e194d1a486c4f59c42a5693fd6ec8e6b0148bd330848eacf53eaa0ae2",
-      "evidence_content_sha256": "96d58ae560ac36e8d0e0b7bea28600f39dde58588b3d6411b25fc58d781c2409",
+      "evidence_content_sha256": "a3ef65360748047bc2ea9a0e2c68da5210b45ec6cfcde7155a1c448976172013",
       "index": 354,
       "mode": "retained_exact_minimum_only"
     }

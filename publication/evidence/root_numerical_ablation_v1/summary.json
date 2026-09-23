@@ -6820,8 +6820,8 @@
   "symbolic_reference": {
     "path": "publication/evidence/brec_min_depth_schedule_v1.json",
     "origin_path_base": "repository root",
-    "file_sha256": "8746d5eb139a6aead9f2c5cc7feeacba9c96ad056f8c291f7e88cee1389e95c1",
-    "content_sha256": "e448d87f043828d531ee56bc910e345d66171649c03f02feba9deaed00b6bf4e",
+    "file_sha256": "b499348bb7b4d644cdd226de1f156238d4d358cd239df5ef4927dda947b3945c",
+    "content_sha256": "fe772ea01e420b2ee625b02a6ea740c84b886bfb86c451a6eba3f782981787a7",
     "root_positive_pair_ids": [
       0,
       1,

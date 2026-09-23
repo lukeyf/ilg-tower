@@ -1,5 +1,5 @@
 {
-  "content_sha256": "207a48d948a8186c9c44c1936f78221c2bb8922ee819ffbb1cebadc58e13fc64",
+  "content_sha256": "a9b06f19c593a345dd105d6b5e95d7ab20296230a2f330f8f4385fa913f50c57",
   "publication_provenance": {
     "raw_content_sha256": "bd02ad62c3e6eb4c357634026aeef7f98bbe1335ad0ace0d60750a786441c59a",
     "raw_file_sha256": "8ddaaa40903295f75db7b9c02e27f4d3aa532ba7aa80d27b204c902715f4ca33",
@@ -1246,7 +1246,7 @@
         "proof_location": "PAIR354_R6_MACRO_SEPARATOR_CERTIFICATE.md, Section 5"
       },
       "stable_prefix_naturality": {
-        "imported_clause": "companion absolute reflection clause (P.4)",
+        "imported_clause": "root reconstruction of Yang (2026), Lemmas 11, 12 and 16",
         "lean_checked_components": {
           "stable_pair_converse": "ILGProof.BackwardTransfer.RecoveredConcreteRootTransport.residualExactGraphPairRefinementEquivalent",
           "stable_restriction": "ILGProof.BackwardTransfer.RecoveredConcreteRootTransport.stableRootLinearEquiv",

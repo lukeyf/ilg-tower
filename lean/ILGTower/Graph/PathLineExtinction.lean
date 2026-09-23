@@ -5,7 +5,7 @@ import ILGTower.Theorem.AllGraphBackwardTransfer
 
 The explicit path/line-path isomorphism and its converse identify exactly
 which component disappears at each depth.  The converse uses the checked
-connected companion theorem and path rigidity, rather than assuming a
+connected backward-transfer theorem of Yang (2026) and path rigidity, rather than assuming a
 general inverse-line-graph theorem.
 -/
 
@@ -139,7 +139,7 @@ theorem pathGraph_not_isomorphic_claw (n : Nat) :
 
 /-- The only connected root of a nonempty path line graph is the next
 longer path.  Path rigidity closes the ordinary-WL conclusion supplied by
-the connected companion theorem. -/
+the connected backward-transfer theorem of Yang (2026). -/
 theorem isomorphic_path_succ_of_lineGraph
     (G : FiniteSimpleGraph.{u}) (n : Nat) (hn : 0 < n)
     (hConnected : G.graph.Connected)

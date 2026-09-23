@@ -93,7 +93,7 @@ def _indexed_graph(graph: nx.Graph) -> IndexedGraph:
 def _stable_prefix_admissibility(
     sides: tuple[tuple[nx.Graph, list[dict[str, Any]]], ...],
 ) -> dict[str, Any]:
-    """Bind the elementary hypotheses for six absolute-reflection steps."""
+    """Bind the elementary hypotheses for six reconstruction steps."""
 
     root_checks: dict[str, Any] = {}
     for name, (graph, _records) in zip(("even", "odd"), sides, strict=True):
@@ -580,7 +580,7 @@ def audit(round_limit: int = 3) -> dict[str, Any]:
                 "proof_location": (
                     "PAIR354_R6_MACRO_SEPARATOR_CERTIFICATE.md, Lemma 2.1 and Corollary 2.2"
                 ),
-                "imported_clause": "companion absolute reflection clause (P.4)",
+                "imported_clause": "root reconstruction of Yang (2026), Lemmas 11, 12 and 16",
                 "lean_checked_components": {
                     "unsigned_compression": (
                         "ILGProof.BackwardTransfer.RecoveredConcreteRootTransport."
