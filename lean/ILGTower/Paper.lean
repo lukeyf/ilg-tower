@@ -4,7 +4,6 @@ import ILGTower.Theorem.RegularIdentification
 import ILGTower.Graph.ProlificGrowthReduction
 import ILGTower.Neural.GraphAdapter
 import ILGTower.Neural.FiniteQuotient
-import ILGTower.Neural.LayerNormalization
 import ILGTower.Theorem.ConnectedDepthHierarchy
 import ILGTower.Neural.Expressivity
 import ILGTower.Complexity.StructuralGrowth

@@ -228,7 +228,7 @@ class PPGNPlusPlusEncoder(nn.Module):
 
     All-layer readout concatenates summaries of the initial relation tensor and
     every layer. No normalization is used by default. Optional hidden LayerNorm
-    keeps family-level expressivity when widths can grow (paper appendix C).
+    acts on each feature vector separately, so it preserves the 3-WL upper bound.
     """
 
     def __init__(

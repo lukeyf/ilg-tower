@@ -23,7 +23,6 @@ and proof dependencies with `#print axioms`.
 | Connected order/top adapter | `Neural.GraphAdapter.orderTop_iff_cumulative` | Proved from family-level 3-WL equivalence and a nonempty parameter family; the connected graph criterion is supplied internally. |
 | Universal and strict adapter families | `Neural.GraphAdapter.universal_identification`, `strict_depth_improvement`, `connected_universal_identification`, `connected_strict_depth_improvement` | Deductions from the graph theorems and backbone-family equivalence, with the same published inputs. |
 | Weighted compressed execution | `Neural.FiniteQuotient.denseStep_eq_quotientStep`, `pairReadout_eq_weightedReadout` | Exact finite regrouping; not floating-point or implementation verification. |
-| Layer normalization | `Neural.LayerNormalization.decode_zero_anchor`, `decode_zero_one_anchors`, `decode_finite_code` | Algebraic decoder identities only; not the full finite-network interpolation theorem. |
 
 ## Main proof components
 

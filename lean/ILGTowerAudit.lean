@@ -164,24 +164,6 @@ namespace ILGTower.Neural.FiniteQuotient
 #print axioms pairReadout_eq_weightedReadout
 end ILGTower.Neural.FiniteQuotient
 
-namespace ILGTower.Neural.LayerNormalization
-/-- info: 'ILGTower.Neural.LayerNormalization.decode_zero_anchor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms decode_zero_anchor
-end ILGTower.Neural.LayerNormalization
-
-namespace ILGTower.Neural.LayerNormalization
-/-- info: 'ILGTower.Neural.LayerNormalization.decode_zero_one_anchors' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms decode_zero_one_anchors
-end ILGTower.Neural.LayerNormalization
-
-namespace ILGTower.Neural.LayerNormalization
-/-- info: 'ILGTower.Neural.LayerNormalization.decode_finite_code' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms decode_finite_code
-end ILGTower.Neural.LayerNormalization
-
 namespace ILGTower.Neural.UniversalAdapter
 /-- info: 'ILGTower.Neural.UniversalAdapter.rootTop_iff' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
