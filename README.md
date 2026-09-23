@@ -55,6 +55,13 @@ and the original vertex count. Dense execution supports arbitrary finite simple
 graphs; compressed execution requires an appropriate verified symmetry action.
 The expressivity guarantee concerns the model family, not every parameter setting.
 
+The encoder defaults are generic (width 32, four layers, ReLU). The paper's
+configuration (width 16, five layers, 16 outputs, FP64, sin(5x); hidden LayerNorm
+for PPGN++ and G²N²; output LayerNorm without hidden normalization for native ILG)
+is built by `construct_encoder` and `predict` in
+`experiments/neural/run_canonical_fourier.py`. The orbital backend needs the
+`orbital` extra (`pip install '.[orbital]'`), which provides pynauty.
+
 ## Reproduce the paper
 
 [Experiment instructions](experiments/README.md) give dataset setup, complete

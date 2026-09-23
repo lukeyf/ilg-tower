@@ -39,9 +39,11 @@ python -m experiments.neural.run_paper --stage r3 --models jointilg3
 
 The final profile uses **untrained** models with width 16, five layers, 16 outputs,
 FP64 and sin(5x). Native ILG uses no hidden normalization and parameter-free output
-LayerNorm; the other backbones use hidden LayerNorm. Native initialization uses
-reference order 1024 through depth two and is unscaled at depth three. The adapter
-encodes the selected final graph only. These are BREC evaluation runs, not the
+LayerNorm; the other backbones use hidden LayerNorm. Native initialization is
+configured with reference order 1024 through depth two, where every carrier is
+smaller, so the scale factor is one; depth three is unscaled. A superseded scaled
+depth-three run is summarized in `publication/evidence`. The adapter encodes the
+selected final graph only. These are BREC evaluation runs, not the
 benchmark's original training recipe.
 
 Recorded runs used PyTorch 2.5.1+cu124 on the V100 and 2.12.1+cu130 on the
@@ -141,12 +143,15 @@ python -m experiments.complexity_tradeoff.benchmark_synthetic_cost --cpu-model '
 python -m experiments.complexity_tradeoff.plot_synthetic_cost --input runs/cost/synthetic_cost.json
 ```
 
+Certificate records are written to `runs/certificates/` unless `--out` is given.
 Exact stages can be selected with `--stage lower`, `r3`, or `pair354`. The lower
 stage performs stable refinement through depth two; the depth-three stage supplies
 stable depth-two checks and depth-three positive certificates for the 39 CFI pairs. Pair 354 uses the separate depth-five
 nonseparation and depth-six positive certificate. Resource limits remain explicit;
 an unfinished or resource-limited computation does not certify nonseparation.
 These exact computations can be much larger than the small cost study.
+`experiments.brec.audit_exact_aligned_stability` is an optional exact verifier for
+a stable symmetry-compressed partition; the reported certificates do not need it.
 
 The growth audit records line-graph sizes and structural resource requirements
 for the BREC cohorts; it does not evaluate neural models.

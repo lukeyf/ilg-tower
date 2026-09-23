@@ -1,6 +1,19 @@
 {
-  "content_sha256": "c795e4b34a20045a9f20b9acaa19ea8ff9000e86059cc3ff84305c5cf8fbda43",
+  "content_sha256": "df7e1be124f93ac0bfd897f6fce092049b51d16ca8fcd6f71cedf73a848d29c4",
   "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
+  "publication_provenance": {
+    "raw_content_sha256": "c795e4b34a20045a9f20b9acaa19ea8ff9000e86059cc3ff84305c5cf8fbda43",
+    "raw_file_sha256": "f1b7269684dc0e84a6b9f2375b28e93af06b8ba234a1a26a206b02eecbcdb948",
+    "sanitization": {
+      "absolute_checkout_paths": "repository-relative",
+      "runtime_hostname": null,
+      "runtime_pid": null
+    },
+    "sanitizer": {
+      "path": "experiments/brec/promote_pair354_exact_minimum.py",
+      "sha256": "cd0840a2a87e329c3d53ed07c6f8166e0d84d9d11d2ce7d0ee784ea0c7eee883"
+    }
+  },
   "result": {
     "dataset_sha256": "f552abf6460408144a537d069c6c44ae9e0005959a93ffd255d375783dc1e208",
     "entries": [
@@ -61330,10 +61343,10 @@
       "vertex_formula": "4*|E(B)| + sum_v 2^(degree(v)-1)"
     },
     "runtime": {
-      "hostname": "Mac.mynet",
+      "hostname": null,
       "implementation": "CPython",
       "machine": "arm64",
-      "pid": 49985,
+      "pid": null,
       "platform": "macOS-26.5.1-arm64-arm-64bit",
       "python": "3.12.4"
     },

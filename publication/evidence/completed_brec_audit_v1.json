@@ -1,5 +1,5 @@
 {
-  "content_sha256": "b57390377e1b8894d3d6a0210974e9e0f0f97fd94ccb4c8a197192906062c1e3",
+  "content_sha256": "7257b1bd2ceaed1a631bbff7e53f00d92e43a3dbcd406a7d8395b082bb755aab",
   "depth_three": {
     "g2n2": {
       "cfi_3wl_hard_passed": 15,
@@ -10,238 +10,279 @@
           "cpu_main": 31611171634.754726,
           "cpu_own": 0.9890062013165135,
           "pair": 320,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.0004936137680566749
         },
         {
           "cpu_main": 85108573.05777806,
           "cpu_own": 1.5834160215716793,
           "pair": 321,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.004075253093072491
         },
         {
           "cpu_main": 966501682.9252195,
           "cpu_own": 0.6748862232249451,
           "pair": 322,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.0032046306583280158
         },
         {
           "cpu_main": 11546495064.741167,
           "cpu_own": 0.34786586566062194,
           "pair": 323,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.0008265380301124472
         },
         {
           "cpu_main": 0.8073050173607825,
           "cpu_own": 0.7821608928923833,
           "pair": 324,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 3.027691814317911
         },
         {
           "cpu_main": 2167477.003542444,
           "cpu_own": 1.2018679375312038,
           "pair": 325,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.14458179396429383
         },
         {
           "cpu_main": 9500061.879237616,
           "cpu_own": 1.1897877049865064,
           "pair": 326,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.013524961788928558
         },
         {
           "cpu_main": 6966727.96379479,
           "cpu_own": 0.9581304471472594,
           "pair": 327,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.04119028844598187
         },
         {
           "cpu_main": 42.639853499864486,
           "cpu_own": 0.6726826090003377,
           "pair": 328,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 1.8759011692676084
         },
         {
           "cpu_main": 7382351.987035982,
           "cpu_own": 1.0275822610789191,
           "pair": 329,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.04257543399811609
         },
         {
           "cpu_main": 15.977770899690768,
           "cpu_own": 0.8944801999501948,
           "pair": 330,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 2.2962130338530398
         },
         {
           "cpu_main": 114044.22889414686,
           "cpu_own": 0.8371025412332207,
           "pair": 331,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.19471468128350256
         },
         {
           "cpu_main": 3.3671528913098125,
           "cpu_own": 0.8824745053922893,
           "pair": 332,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 2.5048142077272337
         },
         {
           "cpu_main": 8.007023912255905e+18,
           "cpu_own": 1.0907589617186204,
           "pair": 333,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 3.568519138691574e-07
         },
         {
           "cpu_main": 678.2595503179523,
           "cpu_own": 0.9204434498483423,
           "pair": 334,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.2579650328669667
         },
         {
           "cpu_main": 3820741.737322529,
           "cpu_own": 1.8580926151653472,
           "pair": 335,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.06992394856864846
         },
         {
           "cpu_main": 6.6290132242619335e+19,
           "cpu_own": 0.9900446996123762,
           "pair": 336,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 2.580535757073783e-07
         },
         {
           "cpu_main": 1.266653158198031,
           "cpu_own": 0.5807631285395849,
           "pair": 337,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 2.5608313076985723
         },
         {
           "cpu_main": 14368.06398099448,
           "cpu_own": 2.424616667273625,
           "pair": 338,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.5985671932158091
         },
         {
           "cpu_main": 7781537.191297448,
           "cpu_own": 0.45564719786988417,
           "pair": 339,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.037073196036444565
         },
         {
           "cpu_main": 321.7217885792079,
           "cpu_own": 1.1034934555402964,
           "pair": 340,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 2.0953928177433845
         },
         {
           "cpu_main": 0.3054171379394584,
           "cpu_own": 0.3308666999292221,
           "pair": 341,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 2.3758879936921766
         },
         {
           "cpu_main": 1.5861385921322186,
           "cpu_own": 1.1007288920212757,
           "pair": 342,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 2.2886709776312215
         },
         {
           "cpu_main": 15820.733737330325,
           "cpu_own": 0.6609422735353947,
           "pair": 343,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.411014506267357
         },
         {
           "cpu_main": 8.396906611451815,
           "cpu_own": 1.6829021700663165,
           "pair": 344,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 2.147834751571864
         },
         {
           "cpu_main": 0.4168181251403732,
           "cpu_own": 1.1113715479631439,
           "pair": 345,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 2.3303561960411177
         },
         {
           "cpu_main": 28.215978936075526,
           "cpu_own": 0.9767036389123688,
           "pair": 346,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 2.3992926864671924
         },
         {
           "cpu_main": 0.31956655582207427,
           "cpu_own": 0.6299957241640521,
           "pair": 347,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 2.338105688482955
         },
         {
           "cpu_main": 118483724050.07074,
           "cpu_own": 0.8974753888893652,
           "pair": 348,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.0016869502274327625
         },
         {
           "cpu_main": 129.08251391371215,
           "cpu_own": 0.4355721193855487,
           "pair": 349,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.5467774051856127
         },
         {
           "cpu_main": 91478.34058134079,
           "cpu_own": 0.8384610983947809,
           "pair": 350,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.26260591316572135
         },
         {
           "cpu_main": 95.41035551817029,
           "cpu_own": 2.548770096325129,
           "pair": 351,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.982470405521096
         },
         {
           "cpu_main": 1.0743142357778528,
           "cpu_own": 0.8734261252258442,
           "pair": 352,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 2.5268284241196834
         },
         {
           "cpu_main": 1.049771772524469,
           "cpu_own": 0.6161752432951384,
           "pair": 353,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 2.0327313350288456
         },
         {
           "cpu_main": 581953269.1739008,
           "cpu_own": 0.920764250711386,
           "pair": 355,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.008583041030622185
         },
         {
           "cpu_main": 1.3899098292779613,
           "cpu_own": 0.7689618749530895,
           "pair": 356,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 2.454031685091981
         },
         {
           "cpu_main": 368645.13533438055,
           "cpu_own": 0.7059293748555935,
           "pair": 357,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.09852129970843136
         },
         {
           "cpu_main": 223274268.7766022,
           "cpu_own": 0.45338844171315706,
           "pair": 358,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 0.010821108810978078
         },
         {
           "cpu_main": 3.4250759502585737,
           "cpu_own": 1.330317956461393,
           "pair": 359,
-          "passed": false
+          "passed": false,
+          "relabeling_spread": 2.4507265973293975
         }
       ],
       "cumulative_through_depth_three": 384,
+      "max_relabeling_spread": 3.027691814317911,
+      "min_relabeling_spread_of_nonseparated": 1.8759011692676084,
       "nonseparated_pairs": [
         324,
         328,
@@ -271,238 +312,279 @@
           "cpu_main": 7.46539900089999e+19,
           "cpu_own": 0.9376162538974313,
           "pair": 320,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 4.200543581330519e-09
         },
         {
           "cpu_main": 1.879818716042431e+20,
           "cpu_own": 0.8383489330917655,
           "pair": 321,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 6.6260141361089074e-09
         },
         {
           "cpu_main": 6.082429885411964e+19,
           "cpu_own": 0.9341399192217068,
           "pair": 322,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 5.719222556026151e-09
         },
         {
           "cpu_main": 1.8440487727649857e+21,
           "cpu_own": 1.0860733847966912,
           "pair": 323,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 3.3261684259797833e-09
         },
         {
           "cpu_main": 1904776787138747.8,
           "cpu_own": 1.2964908290623498,
           "pair": 324,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 2.2495635610222205e-06
         },
         {
           "cpu_main": 2.451662111545835e+18,
           "cpu_own": 0.6546521574218787,
           "pair": 325,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 5.1101933997735857e-08
         },
         {
           "cpu_main": 4.195500058447609e+18,
           "cpu_own": 0.806619753501991,
           "pair": 326,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 2.1437931903191994e-08
         },
         {
           "cpu_main": 2.6458585441388083e+18,
           "cpu_own": 1.0064209448773909,
           "pair": 327,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 5.030749999588071e-08
         },
         {
           "cpu_main": 2.1659391555331597e+17,
           "cpu_own": 0.17949884559818585,
           "pair": 328,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 5.70031867710949e-07
         },
         {
           "cpu_main": 3.9029218812444544e+18,
           "cpu_own": 0.459257145713309,
           "pair": 329,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 4.533056513714524e-08
         },
         {
           "cpu_main": 8.636219233363475e+16,
           "cpu_own": 0.20998023622564688,
           "pair": 330,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.6399197366166578e-07
         },
         {
           "cpu_main": 9.038077650692941e+17,
           "cpu_own": 0.8450808762572706,
           "pair": 331,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 4.9070624178968734e-08
         },
         {
           "cpu_main": 622778069168208.2,
           "cpu_own": 0.668729029878449,
           "pair": 332,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 4.167457895170436e-06
         },
         {
           "cpu_main": 1.5269011400521095e+23,
           "cpu_own": 2.3206129813852385,
           "pair": 333,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 9.487253990521782e-11
         },
         {
           "cpu_main": 1.9415122537609738e+17,
           "cpu_own": 1.6347759606205727,
           "pair": 334,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.1235704403721871e-07
         },
         {
           "cpu_main": 1.7442121881899407e+18,
           "cpu_own": 1.460151831465737,
           "pair": 335,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 4.471830093198175e-08
         },
         {
           "cpu_main": 2.6640381152354864e+23,
           "cpu_own": 1.2234441979530857,
           "pair": 336,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.1515395329255532e-10
         },
         {
           "cpu_main": 2023174210014441.5,
           "cpu_own": 0.946679733082874,
           "pair": 337,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 4.407307936970507e-06
         },
         {
           "cpu_main": 2.0022452871426506e+17,
           "cpu_own": 0.6159926966340521,
           "pair": 338,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.2757461247114135e-07
         },
         {
           "cpu_main": 1.3680503186256983e+18,
           "cpu_own": 0.459795266682022,
           "pair": 339,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 4.800898416994674e-08
         },
         {
           "cpu_main": 5.108031662922319e+16,
           "cpu_own": 1.0961527227420902,
           "pair": 340,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 2.3301182162729802e-07
         },
         {
           "cpu_main": 756933588382621.8,
           "cpu_own": 1.1612612111625822,
           "pair": 341,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 6.544291855085281e-06
         },
         {
           "cpu_main": 1060983099901916.6,
           "cpu_own": 0.5034625309673402,
           "pair": 342,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 3.38574544778508e-06
         },
         {
           "cpu_main": 2.824694439490802e+19,
           "cpu_own": 0.19514741789881995,
           "pair": 343,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.4125581630265223e-08
         },
         {
           "cpu_main": 5.518975417420656e+17,
           "cpu_own": 0.7352439976791629,
           "pair": 344,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 2.695379503222935e-07
         },
         {
           "cpu_main": 17507728371533.643,
           "cpu_own": 0.7710668858742338,
           "pair": 345,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 2.0767700200528932e-05
         },
         {
           "cpu_main": 1.8620784463728685e+17,
           "cpu_own": 2.0876464488364945,
           "pair": 346,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.6267202005748848e-07
         },
         {
           "cpu_main": 455571853662774.0,
           "cpu_own": 1.4548604058212362,
           "pair": 347,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 4.6376090498070195e-06
         },
         {
           "cpu_main": 3.82549059997658e+19,
           "cpu_own": 1.1923528673069086,
           "pair": 348,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 4.208433913675996e-09
         },
         {
           "cpu_main": 1.852764023989979e+17,
           "cpu_own": 1.3325903980292537,
           "pair": 349,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 2.079607887387582e-07
         },
         {
           "cpu_main": 4.8586413178464205e+17,
           "cpu_own": 0.6185213179230686,
           "pair": 350,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 9.944626966565875e-08
         },
         {
           "cpu_main": 8.555264748586453e+16,
           "cpu_own": 1.0432511000162208,
           "pair": 351,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.5188588815406315e-07
         },
         {
           "cpu_main": 12133123256845.324,
           "cpu_own": 0.8204692678044694,
           "pair": 352,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 3.207518834961196e-05
         },
         {
           "cpu_main": 1116293808840576.4,
           "cpu_own": 1.0851887121789332,
           "pair": 353,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 3.5706163832985054e-06
         },
         {
           "cpu_main": 2.600367499765089e+20,
           "cpu_own": 1.7405626051637455,
           "pair": 355,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 8.02426895761148e-09
         },
         {
           "cpu_main": 5300527341507655.0,
           "cpu_own": 0.21156003117413036,
           "pair": 356,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.1517925725365694e-06
         },
         {
           "cpu_main": 5.679994358899991e+17,
           "cpu_own": 0.4350937409071207,
           "pair": 357,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 7.187788322387628e-08
         },
         {
           "cpu_main": 1.4141480570593595e+19,
           "cpu_own": 0.9728103492675473,
           "pair": 358,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 2.4430148044175847e-08
         },
         {
           "cpu_main": 1.4546639849760632e+16,
           "cpu_own": 0.4387724550833809,
           "pair": 359,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 4.149268456454329e-07
         }
       ],
       "cumulative_through_depth_three": 399,
+      "max_relabeling_spread": 3.207518834961196e-05,
+      "min_relabeling_spread_of_nonseparated": null,
       "nonseparated_pairs": [],
       "own_controls_passed": 39,
       "passed": 39
@@ -516,238 +598,279 @@
           "cpu_main": 9.212197110775526e+20,
           "cpu_own": 1.8838309572648897,
           "pair": 320,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 2.125033874167898e-09
         },
         {
           "cpu_main": 2.2476969492841996e+19,
           "cpu_own": 1.2035153320726848,
           "pair": 321,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 3.4563651470426083e-09
         },
         {
           "cpu_main": 1.981366423839456e+19,
           "cpu_own": 0.882474691175716,
           "pair": 322,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 4.09876186557647e-09
         },
         {
           "cpu_main": 1.548363224175514e+20,
           "cpu_own": 3.1471322690346435,
           "pair": 323,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.797919866173198e-09
         },
         {
           "cpu_main": 3644604158166759.0,
           "cpu_own": 0.5925347171361723,
           "pair": 324,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.1850768998533758e-06
         },
         {
           "cpu_main": 1.5631136450345605e+18,
           "cpu_own": 1.478404426943218,
           "pair": 325,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.6795490869099393e-08
         },
         {
           "cpu_main": 3.6802599166212194e+21,
           "cpu_own": 1.6259166182770919,
           "pair": 326,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.8245334768231874e-08
         },
         {
           "cpu_main": 6.860534494454317e+18,
           "cpu_own": 1.3418735239359827,
           "pair": 327,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 2.0909746161424758e-08
         },
         {
           "cpu_main": 1.381652880755262e+17,
           "cpu_own": 0.7617425341218891,
           "pair": 328,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 8.338023715752127e-08
         },
         {
           "cpu_main": 5.804401000760558e+17,
           "cpu_own": 1.0403313074840135,
           "pair": 329,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.7163553650623884e-08
         },
         {
           "cpu_main": 1.077830344652238e+17,
           "cpu_own": 1.2553333994651155,
           "pair": 330,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 9.038078892275836e-08
         },
         {
           "cpu_main": 3.63215935444144e+18,
           "cpu_own": 0.7105776637922068,
           "pair": 331,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.6993074419225305e-08
         },
         {
           "cpu_main": 746218898896856.0,
           "cpu_own": 1.4902133421767303,
           "pair": 332,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.1492676613520301e-06
         },
         {
           "cpu_main": 6.9913601373310626e+22,
           "cpu_own": 1.120263630624148,
           "pair": 333,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 6.067930848941184e-11
         },
         {
           "cpu_main": 2.1629660574567635e+17,
           "cpu_own": 1.1717226702809658,
           "pair": 334,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 6.238469351871838e-08
         },
         {
           "cpu_main": 8.065760740581887e+17,
           "cpu_own": 2.315226280668019,
           "pair": 335,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 2.9554840545037545e-08
         },
         {
           "cpu_main": 3.320553498804715e+23,
           "cpu_own": 0.6534533208873565,
           "pair": 336,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 5.3806803258720494e-11
         },
         {
           "cpu_main": 1308428758584353.8,
           "cpu_own": 0.6821651507326449,
           "pair": 337,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 9.239788494471373e-07
         },
         {
           "cpu_main": 1.0408221236296658e+17,
           "cpu_own": 0.8940217600816638,
           "pair": 338,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 5.237403666156014e-08
         },
         {
           "cpu_main": 1.4877096390696282e+19,
           "cpu_own": 0.7732864572417797,
           "pair": 339,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.4872460662966477e-08
         },
         {
           "cpu_main": 2.9297641655928845e+17,
           "cpu_own": 1.3049158513071486,
           "pair": 340,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.0245205050343616e-07
         },
         {
           "cpu_main": 1498375227722191.0,
           "cpu_own": 1.3373004889697204,
           "pair": 341,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.9619274296889017e-06
         },
         {
           "cpu_main": 1880193712442322.5,
           "cpu_own": 2.1049585932984485,
           "pair": 342,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.407527391346187e-06
         },
         {
           "cpu_main": 7.0793999848681734e+19,
           "cpu_own": 1.115971823882437,
           "pair": 343,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 4.740250474418277e-09
         },
         {
           "cpu_main": 7.232228735796998e+16,
           "cpu_own": 0.2227924691889187,
           "pair": 344,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.1430305884146801e-07
         },
         {
           "cpu_main": 15312149571272.482,
           "cpu_own": 1.0621185190472922,
           "pair": 345,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 7.409509159979394e-06
         },
         {
           "cpu_main": 1.8917617141846935e+18,
           "cpu_own": 1.295132277073491,
           "pair": 346,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 6.64698016786496e-08
         },
         {
           "cpu_main": 1122973289317638.6,
           "cpu_own": 1.5522801252926295,
           "pair": 347,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.108011123743395e-06
         },
         {
           "cpu_main": 2.4332970936459703e+20,
           "cpu_own": 0.5033638436521716,
           "pair": 348,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 2.731454056718767e-09
         },
         {
           "cpu_main": 1.486524047670881e+17,
           "cpu_own": 0.7552913595125017,
           "pair": 349,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 5.521298410077398e-08
         },
         {
           "cpu_main": 1.306491710494909e+17,
           "cpu_own": 1.944918565128674,
           "pair": 350,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 3.4306579919128175e-08
         },
         {
           "cpu_main": 1.5598107070219104e+17,
           "cpu_own": 0.27513144017870095,
           "pair": 351,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 5.296403493009033e-08
         },
         {
           "cpu_main": 238918473576795.12,
           "cpu_own": 3.658046996878351,
           "pair": 352,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 5.1948512420699674e-06
         },
         {
           "cpu_main": 6893706392582912.0,
           "cpu_own": 0.906255951546143,
           "pair": 353,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 9.570432425186252e-07
         },
         {
           "cpu_main": 1.3870370899411547e+20,
           "cpu_own": 2.019047985023157,
           "pair": 355,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 3.2930750968786526e-09
         },
         {
           "cpu_main": 1316336823480959.2,
           "cpu_own": 1.1753660183142465,
           "pair": 356,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 4.345492875779955e-07
         },
         {
           "cpu_main": 9.537177453165313e+17,
           "cpu_own": 0.579874341177834,
           "pair": 357,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 2.7003440965955382e-08
         },
         {
           "cpu_main": 8.715005940119142e+19,
           "cpu_own": 1.3427385571040515,
           "pair": 358,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 6.054019158289727e-09
         },
         {
           "cpu_main": 9012505919005114.0,
           "cpu_own": 0.3078564360776376,
           "pair": 359,
-          "passed": true
+          "passed": true,
+          "relabeling_spread": 1.889786615529391e-07
         }
       ],
       "cumulative_through_depth_three": 399,
+      "max_relabeling_spread": 7.409509159979394e-06,
+      "min_relabeling_spread_of_nonseparated": null,
       "nonseparated_pairs": [],
       "own_controls_passed": 39,
       "passed": 39
@@ -778,12 +901,12 @@
   "schema": "ilg-completed-brec-audit-v1",
   "scope": "CPU recomputation of all 117 depth-three decisions; original CUDA statistics remain the reported results. No new neural experiment.",
   "source": {
-    "experiments/neural/audit_completed_evidence.py": "1fd37287594f8afb4903f4a06fc47d52edf3f125ce90ee3fea90390044998bd6"
+    "experiments/neural/audit_completed_evidence.py": "1aca9694651388845fd39c84f937b71f8b4cb1a40395c9540036f142f4c2f431"
   },
   "total_cells": 13927,
   "verification_runtime": {
     "device": "cpu",
     "dtype": "float64",
-    "torch": "2.12.1"
+    "torch": "2.14.0"
   }
 }
