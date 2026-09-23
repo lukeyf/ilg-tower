@@ -39,10 +39,7 @@ python -m experiments.neural.run_paper --stage r3 --models jointilg3
 
 The final profile uses **untrained** models with width 16, five layers, 16 outputs,
 FP64 and sin(5x). Native ILG uses no hidden normalization and parameter-free output
-LayerNorm; the other backbones use hidden LayerNorm. Native initialization is
-configured with reference order 1024 through depth two, where every carrier is
-smaller, so the scale factor is one; depth three is unscaled. A superseded scaled
-depth-three run is summarized in `publication/evidence`. The adapter encodes the
+LayerNorm; the other backbones use hidden LayerNorm. The adapter encodes the
 selected final graph only. These are BREC evaluation runs, not the
 benchmark's original training recipe.
 

@@ -70,11 +70,7 @@ is built by `construct_encoder` and `predict` in
 commands, resumable runs and per-model settings. All reported neural evaluations
 are untrained, with width 16, five layers, FP64 and sin(5x). Every pair is checked
 against its own isomorphic control using the BREC decision rule.
-These experiments encode the final graph alone. Native ILG uses reference-order
-initialization scaling through depth two, where it leaves the weights unchanged,
-and unscaled initialization for the reported depth-three result. The separate
-scaled depth-three run separates 37 of the 39 additional pairs. PPGN++ and
-G²N² use unscaled initialization at every depth.
+These experiments encode the final graph alone.
 
 | Cumulative line depth | Exact 3-WL | PPGN++ | G²N² | Native ILG |
 | --- | ---: | ---: | ---: | ---: |

@@ -11,7 +11,6 @@ from torch.utils._pytree import tree_flatten
 from ilg_tower.graphs import index_graph
 from ilg_tower.neural import streaming_executor
 from ilg_tower.neural.backbones import G2N2Encoder, PPGNPlusPlusEncoder, PPGNPlusPlusLayer
-from ilg_tower.neural.cell_scale import apply_cell_scale
 from ilg_tower.neural.fourier_backend import build_fourier_backend
 from ilg_tower.neural.layers import Sine
 from ilg_tower.neural.matrix_backend import build_line_backend
@@ -48,16 +47,13 @@ def backend(kind="dense", empty=False):
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required")
 @pytest.mark.parametrize("dtype", [torch.float32, torch.float64])
-@pytest.mark.parametrize("scaled", [False, True])
-def test_cuda_cached_forward_matches_channel_one_bitwise(dtype, scaled):
+def test_cuda_cached_forward_matches_channel_one_bitwise(dtype):
     prepared = backend("fourier_relabel")
     torch.manual_seed(183)
     encoder = PPGNPlusPlusEncoder(4, 16, layers=3, normalization="layernorm").to(
         device="cuda", dtype=dtype
     )
     sine(encoder)
-    if scaled:
-        apply_cell_scale(encoder, carrier_order=2048)
     normal = StreamingEncoder(encoder, row_chunk_size=7)
     cached = StreamingEncoder(encoder, row_chunk_size=7, cache_ppgn_producers=True)
     with torch.no_grad():
@@ -222,10 +218,9 @@ def test_empty_graph_matches_baseline(readout):
     assert torch.equal(actual, expected)
 
 
-def test_scaled_profile_is_bitwise_and_cached_inference_never_enters_replay(monkeypatch):
+def test_cached_inference_is_bitwise_and_never_enters_replay(monkeypatch):
     encoder = PPGNPlusPlusEncoder(4, 16, layers=2, normalization="layernorm").double()
     sine(encoder)
-    apply_cell_scale(encoder, carrier_order=109156)
     prepared = backend("fourier_relabel")
     with torch.no_grad():
         expected = StreamingEncoder(encoder, row_chunk_size=7)(prepared)

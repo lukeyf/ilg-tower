@@ -109,7 +109,7 @@ def audit() -> dict:
     for model, filename, expected_passes in (
         ("ppgnpp", "completed_r3_backbones_20260914/ppgnpp.json", 39),
         ("g2n2", "completed_r3_backbones_20260914/g2n2.json", 24),
-        ("jointilg3", "native_ilg_unscaled_r3_20260914/results.json", 39),
+        ("jointilg3", "native_ilg_r3_20260914/results.json", 39),
     ):
         source = read(filename)
         seen, passed, rows = set(), [], []
@@ -134,7 +134,6 @@ def audit() -> dict:
                 frequency=5.0,
                 relabelings=32,
                 adapter="top-only",
-                scale_reference_order=None,
                 seed_policy="preceding-model-construction",
                 hidden_norm="none" if model == "jointilg3" else "layernorm",
                 output_layernorm=model == "jointilg3",

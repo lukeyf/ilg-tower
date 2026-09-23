@@ -178,7 +178,7 @@ def test_cached_producer_profile_requires_narrow_ppgn_inference():
 
 
 def test_untrained_profile_disables_training_and_requires_full_controls():
-    cfg = profile("g2n2", scale_reference_order=128)
+    cfg = profile("g2n2")
     assert cfg["training_mode"] == "untrained" and cfg["epochs"] == 0
     assert cfg["training_relabelings"] == 0 and cfg["training_comparison_indices"] == []
     assert cfg["relabelings"] == 32

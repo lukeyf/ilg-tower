@@ -1,5 +1,5 @@
 {
-  "content_sha256": "7257b1bd2ceaed1a631bbff7e53f00d92e43a3dbcd406a7d8395b082bb755aab",
+  "content_sha256": "4b93965fbc7f7174b4021951bf291d04604bd5e2bb1d8b318947100583eb6333",
   "depth_three": {
     "g2n2": {
       "cfi_3wl_hard_passed": 15,
@@ -878,10 +878,10 @@
   },
   "inputs": {
     "publication/evidence/completed_r3_backbones_20260914/g2n2.json": "ea49f7ef66f590a603eaf1777ad55480853acbe5ecd9363c49b2f541d1403562",
-    "publication/evidence/completed_r3_backbones_20260914/lower_depth_10seeds_summary.json": "e4a9535971f46b48b27e2a17fbb7f4574295f8960101ebbe892f9fab79b0688d",
-    "publication/evidence/completed_r3_backbones_20260914/lower_depth_all_cells.json": "9538ba45384b347c107438509781f6586c441af678677704d4c725b747bdeb50",
+    "publication/evidence/completed_r3_backbones_20260914/lower_depth_10seeds_summary.json": "dff3be9b0f108e27c5b57feded7f91381ca3805aa6b26a5cb1bc449e0784af0d",
+    "publication/evidence/completed_r3_backbones_20260914/lower_depth_all_cells.json": "fe1a3f177c59f6ee74e9ed07c66e63a40a037e6d88e28a9c79ec17256d8fd776",
     "publication/evidence/completed_r3_backbones_20260914/ppgnpp.json": "25290f0555dbd26c9aae63788f1805c012c7a200e7d420c29a3f4baf848e0a3a",
-    "publication/evidence/native_ilg_unscaled_r3_20260914/results.json": "57d99d9d166d63aea7b3816812cd4ec9f108e20cf2b89e1ff0e4c0326f0c2e72"
+    "publication/evidence/native_ilg_r3_20260914/results.json": "1ee90fde7f366921ef62bf288d7dc1f3b280b684e3021476f1f5f318518d9d90"
   },
   "lower_depth": {
     "all_cell_decisions_checked": true,
@@ -901,7 +901,7 @@
   "schema": "ilg-completed-brec-audit-v1",
   "scope": "CPU recomputation of all 117 depth-three decisions; original CUDA statistics remain the reported results. No new neural experiment.",
   "source": {
-    "experiments/neural/audit_completed_evidence.py": "1aca9694651388845fd39c84f937b71f8b4cb1a40395c9540036f142f4c2f431"
+    "experiments/neural/audit_completed_evidence.py": "7be8a66375ce1c9710d1391dd88d95d22e1770fffec0d0b68c432e90ede1c626"
   },
   "total_cells": 13927,
   "verification_runtime": {

@@ -12,7 +12,6 @@ from torch.nn import functional as F
 from experiments.neural import run_untrained_lower as runner
 from experiments.neural.common import checked_result
 from experiments.neural.run_canonical_fourier import construct_encoder
-from ilg_tower.neural.cell_scale import apply_cell_scale
 from ilg_tower.neural.matrix_backend import DensePairBackend, MatrixBackendLimits
 
 
@@ -69,7 +68,6 @@ def test_profile_and_initial_parameters_match_r3(model):
     assert cfg["relabelings"] == 32 and cfg["frequency"] == 5.0
     assert cfg["hidden_norm"] == ("none" if model == "jointilg3" else "layernorm")
     assert cfg["output_layernorm"] == (model == "jointilg3")
-    assert cfg["scale_reference_order"] == (1024 if model == "jointilg3" else None)
     torch.manual_seed(100)
     construct_encoder(model)
     reference = construct_encoder(model)
@@ -111,8 +109,6 @@ def test_all128_untrained_forwards_match_canonical_encoder_without_optimizer(mod
     torch.manual_seed(53)
     encoder = construct_encoder(model, hidden_dim=3, layers=2).double()
     cfg = runner.profile(model, 1, micro_batch=2)
-    if model == "jointilg3":
-        apply_cell_scale(encoder, carrier_order=6, reference_order=1024)
     reference = deepcopy(encoder)
     before = deepcopy(encoder.state_dict())
     seen = []

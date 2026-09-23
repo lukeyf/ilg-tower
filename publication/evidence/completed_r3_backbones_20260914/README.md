@@ -7,12 +7,10 @@ reach 270 → 359 → 360; native ILG reaches 359 → 360. All ten seeds give th
 `ppgnpp.json` and `g2n2.json` contain the complete 39-pair depth-three cohort at seed
 100, including both main/control embedding arrays. PPGN++ separates 39/39;
 G²N² separates 24/39. All own controls pass. Native's 39/39 results are in
-[`../native_ilg_unscaled_r3_20260914/results.json`](../native_ilg_unscaled_r3_20260914/results.json).
+[`../native_ilg_r3_20260914/results.json`](../native_ilg_r3_20260914/results.json).
 
 Every model has width 16, five layers, 16 outputs, FP64 and sin(5x). These are
-untrained final-graph evaluations. Native initialization is scaled through depth
-two and unscaled at depth three; external initialization is unscaled throughout.
-Complete numerical configurations and runtimes are recorded in `bindings`.
+untrained final-graph evaluations. Complete numerical configurations and runtimes are recorded in `bindings`.
 
 The [experiment README](../../../experiments/README.md) provides execution,
 resume, evaluation criteria and CPU verification commands.

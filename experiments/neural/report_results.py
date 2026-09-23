@@ -25,7 +25,7 @@ def retained_records(evidence=EVIDENCE):
     for name in (
         "completed_r3_backbones_20260914/ppgnpp.json",
         "completed_r3_backbones_20260914/g2n2.json",
-        "native_ilg_unscaled_r3_20260914/results.json",
+        "native_ilg_r3_20260914/results.json",
     ):
         records.extend(
             row.get("result", row) for row in json.loads((evidence / name).read_text())["records"]

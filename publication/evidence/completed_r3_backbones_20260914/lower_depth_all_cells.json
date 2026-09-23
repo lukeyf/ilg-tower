@@ -285703,7 +285703,7 @@
   "source_file_sha256": {
     "deployment/config.json": "89b1d0d72c12b9531c9d41f877e2d34d7105868f10234bc98dac847c451358d2",
     "lower-depth/verified-cells.json": "3e03ca1b623d612784cb8cd5656e0cd298c142de6f59cc952b1c0b975b38bb9a",
-    "publication/lower_depth_10seeds_summary.json": "e4a9535971f46b48b27e2a17fbb7f4574295f8960101ebbe892f9fab79b0688d",
+    "publication/lower_depth_10seeds_summary.json": "dff3be9b0f108e27c5b57feded7f91381ca3805aa6b26a5cb1bc449e0784af0d",
     "supervision/g2n2-r0-seed100.log": "7f6a00c944958a9f7ac12777b2d55097899807763705cbde86b79328ee0a3339",
     "supervision/g2n2-r0-seed1000.log": "fedaef16858b65e87f983c3d927ab8e31c36c9e8522512fdf032a164b09a8781",
     "supervision/g2n2-r0-seed200.log": "20d463a32e680dbd6fd67399a75b594cfdf095a79fefa9ec9d4f7ff91bce132f",

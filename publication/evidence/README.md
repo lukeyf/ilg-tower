@@ -14,14 +14,8 @@ cohorts use the first sufficient exact depth; no untested neural pass is imputed
 
 - `completed_r3_backbones_20260914/`: all lower-depth scores and the two external
   backbones' complete depth-three scores/embeddings.
-- `native_ilg_unscaled_r3_20260914/results.json`: complete native depth-three
-  results and embeddings under unscaled initialization.
-- `native_ilg_scaled_r3_20260913/summary.json`: the superseded native depth-three
-  run with reference-order scaling, which separates 37 of the 39 pairs (not 337
-  or 340). It is retained to disclose that configuration choice and is not part
-  of the reported counts. Through depth two every native carrier has at most 945
-  vertices, below the reference order 1024, so scaling leaves those initial
-  weights unchanged.
+- `native_ilg_r3_20260914/results.json`: complete native depth-three
+  results and embeddings.
 - `root_numerical_ablation_v1/`: trained root controls comparing activation
   and precision, including the PPGN reproduction and five-pair factorial study.
 - `brec_min_depth_schedule_v1.json`: the 400-pair exact-depth assignment. It and

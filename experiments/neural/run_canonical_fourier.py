@@ -38,7 +38,6 @@ from experiments.neural.common import (
     score_embeddings,
 )
 from ilg_tower.neural.backbones import G2N2Encoder, PPGNPlusPlusEncoder
-from ilg_tower.neural.cell_scale import apply_cell_scale
 from ilg_tower.neural.fourier_backend import build_fourier_backend, cfi_root_generators
 from ilg_tower.neural.joint_ilg3 import JointILG3Encoder
 from ilg_tower.neural.layers import Sine
@@ -217,7 +216,6 @@ def profile(
     *,
     evaluation_row_chunk_size=None,
     evaluation_channel_chunk_size=1,
-    scale_reference_order=None,
     evaluation_cache_ppgn_producers=False,
     evaluation_atomic_first_layer=False,
     evaluation_cache_joint_operands=False,
@@ -232,10 +230,6 @@ def profile(
         raise ValueError("cached joint operands require native ILG")
     if relabelings != 32:
         raise ValueError("BREC evaluation requires all 32 relabelings")
-    if scale_reference_order is not None and (
-        type(scale_reference_order) is not int or scale_reference_order < 1
-    ):
-        raise ValueError("scale reference order must be a positive integer")
     if evaluation_cache_ppgn_producers and (
         model != "ppgnpp" or evaluation_channel_chunk_size != 1
     ):
@@ -249,7 +243,6 @@ def profile(
         model=model,
         training_mode="untrained",
         hidden_dim=16,
-        scale_reference_order=scale_reference_order,
         evaluation_cache_ppgn_producers=evaluation_cache_ppgn_producers,
         evaluation_atomic_first_layer=evaluation_atomic_first_layer,
         evaluation_cache_joint_operands=evaluation_cache_joint_operands,
@@ -360,12 +353,6 @@ def main(argv=None):
     parser.add_argument("--evaluation-cache-ppgn-producers", action="store_true")
     parser.add_argument("--evaluation-atomic-first-layer", action="store_true")
     parser.add_argument("--evaluation-cache-joint-operands", action="store_true")
-    parser.add_argument(
-        "--scale-reference-order",
-        type=int,
-        default=None,
-        help="Optional carrier-order initialization scaling",
-    )
     parser.add_argument("--hard-device-gb", type=float, default=80)
     parser.add_argument("--cpu-plan-gb", type=float, default=64)
     parser.add_argument("--allow-estimate-over-budget", action="store_true")
@@ -374,7 +361,6 @@ def main(argv=None):
         not args.pairs
         or len(set(args.pairs)) != len(args.pairs)
         or any(p not in R3_PAIRS for p in args.pairs)
-        or (args.scale_reference_order is not None and args.scale_reference_order < 1)
         or (
             args.evaluation_cache_ppgn_producers
             and (args.model != "ppgnpp" or args.evaluation_channel_chunk_size != 1)
@@ -409,7 +395,6 @@ def main(argv=None):
         args.row_chunk_size,
         evaluation_row_chunk_size=args.evaluation_row_chunk_size,
         evaluation_channel_chunk_size=args.evaluation_channel_chunk_size,
-        scale_reference_order=args.scale_reference_order,
         evaluation_cache_ppgn_producers=args.evaluation_cache_ppgn_producers,
         evaluation_atomic_first_layer=args.evaluation_atomic_first_layer,
         evaluation_cache_joint_operands=args.evaluation_cache_joint_operands,
@@ -528,15 +513,6 @@ def main(argv=None):
         )
         if cuda and estimated > limits.hard_device_bytes and not args.allow_estimate_over_budget:
             raise MemoryError(f"estimated {estimated} bytes exceeds the allocator budget")
-        scale = (
-            apply_cell_scale(
-                encoder.double(),
-                carrier_order=max(receipt["base_carrier_orders"]),
-                reference_order=args.scale_reference_order,
-            )
-            if args.scale_reference_order is not None
-            else None
-        )
         model = StreamingEncoder(encoder, row_chunk_size=args.row_chunk_size, channel_chunk_size=1)
         model = model.to(device=device, dtype=torch.float64)
         preparation = time.monotonic() - started
@@ -570,7 +546,6 @@ def main(argv=None):
             part="CFI",
             finite=True,
             carrier_order=receipt["base_carrier_orders"][0],
-            cell_scale=scale.as_dict() if scale else None,
             pair_states=receipt["base_pair_states"],
             epochs=0,
             optimizer_steps=0,

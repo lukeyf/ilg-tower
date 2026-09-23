@@ -40,7 +40,6 @@ from experiments.neural.run_canonical_fourier import (
 from experiments.neural.run_canonical_fourier import (
     worker_sources as fourier_sources,
 )
-from ilg_tower.neural.cell_scale import apply_cell_scale
 from ilg_tower.neural.fast_joint_executor import jointilg3_forward
 from ilg_tower.neural.matrix_backend import (
     DensePairBackend,
@@ -85,7 +84,6 @@ def profile(model, depth, micro_batch=2):
         output_layernorm=model == "jointilg3",
         output_layernorm_eps=1e-5,
         adapter="top-only",
-        scale_reference_order=1024 if model == "jointilg3" else None,
         reduction="sine-factorized-ordinary-readout" if model == "jointilg3" else "dense-ordinary",
         mathematical_equivalence="real equations; not bitwise Fourier or sorted-dense equivalence",
         relabelings=32,
@@ -340,15 +338,6 @@ def main(argv=None):
         cohorts, receipt = prepare_cohorts(raw, pair, args.depth, limits)
         atomic_json(directory / "cohorts.json", receipt)
         encoder = encoder.to(device=device, dtype=torch.float64)
-        scale = (
-            apply_cell_scale(
-                encoder,
-                carrier_order=max(receipt["base_carrier_orders"]),
-                reference_order=config["scale_reference_order"],
-            )
-            if config["scale_reference_order"] is not None
-            else None
-        )
         if cuda:
             torch.cuda.synchronize(device)
         preparation = time.monotonic() - started
@@ -383,7 +372,6 @@ def main(argv=None):
             training_mode="untrained",
             part=category_for_index(pair),
             carrier_order=max(receipt["base_carrier_orders"]),
-            cell_scale=scale.as_dict() if scale else None,
             epochs=0,
             optimizer_steps=0,
             loss_history=[],

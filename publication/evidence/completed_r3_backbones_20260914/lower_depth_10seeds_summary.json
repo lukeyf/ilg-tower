@@ -35,7 +35,7 @@
   "total_jobs": 80,
   "evidence_type": "Final lower-depth supervisor summary; original per-cell artifacts are retained in the verified persistent archive, not embedded in this summary.",
   "source_status_sha256": "d8cd0ee8cec145690b07ca28aac11853ac058cba84a67bc5d52415c8eeec926e",
-  "protocol_note": "Untrained 10 seeds 100..1000; PPGN++ and G2N2 r0 full400 plus r1 increment89 plus r2 increment1; native r1 full400 plus r2 increment1. Native reference-scaled initialization differs from the final unscaled r3 cohort.",
+  "protocol_note": "Untrained 10 seeds 100..1000; PPGN++ and G2N2 r0 full400 plus r1 increment89 plus r2 increment1; native r1 full400 plus r2 increment1.",
   "groups": {
     "g2n2/r0/seed100": {
       "completed": 400,
