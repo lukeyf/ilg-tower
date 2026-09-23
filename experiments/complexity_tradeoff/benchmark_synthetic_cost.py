@@ -400,6 +400,23 @@ def main() -> None:
         parser.error(
             "Output uses different hardware or software metadata; choose a new output path"
         )
+    cases = []
+    for index, setting in enumerate(grid):
+        for seed in seeds:
+            graph = generate(setting, seed)
+            stats, _ = counts(graph)
+            cases.append(dict(
+                setting_index=index,
+                setting=setting,
+                seed=seed,
+                graph_stats=stats,
+                graph6=nx.to_graph6_bytes(graph, header=False).decode().strip(),
+            ))
+    case_lookup = {(case["setting_index"], case["seed"]): case for case in cases}
+    for record in records:
+        case = case_lookup[record["setting_index"], record["seed"]]
+        if any(record.get(field) != case[field] for field in ("setting", "graph6", "graph_stats")):
+            parser.error("Checkpoint graph identity disagrees with the requested setting and seed")
     journal_temporary = journal.with_suffix(".jsonl.tmp")
     journal_temporary.write_text("".join(json.dumps(row) + "\n" for row in records))
     journal_temporary.replace(journal)
@@ -412,19 +429,6 @@ def main() -> None:
         result = run_cell(warmup, method)
         if result["status"] != "completed":
             raise RuntimeError(f"Warmup failed for {method}: {result}")
-    cases = []
-    for index, setting in enumerate(grid):
-        for seed in seeds:
-            graph = generate(setting, seed)
-            stats, _ = counts(graph)
-            case = dict(
-                setting_index=index,
-                setting=setting,
-                seed=seed,
-                graph_stats=stats,
-                graph6=nx.to_graph6_bytes(graph, header=False).decode().strip(),
-            )
-            cases.append(case)
     total = len(expected)
     for repetition in range(args.repetitions):
         ordered_cases = cases.copy()

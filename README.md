@@ -16,7 +16,9 @@ Weisfeiler–Leman tests, the paper's BREC and cost experiments, and Lean proofs
 
 ## Install
 
-Use Python 3.11 or later; Python 3.12 is recommended.
+Use Python 3.11 or later; Python 3.12 is recommended. Installation requires
+NumPy 2.0 or later, including the population-count operation used by Fourier
+preparation.
 
 ```sh
 python -m venv .venv
@@ -32,7 +34,7 @@ examples run on CPU. The largest reported depth-three evaluations used an
 80 GB A800; the runners expose memory limits and block sizes.
 
 For only the graph algorithms, use `pip install .`; for neural models, use
-`pip install '.[neural]'`.
+`pip install '.[neural]'`. Neural execution requires PyTorch 2.4 or later.
 
 ## Use the adapter
 
@@ -68,6 +70,11 @@ is built by `construct_encoder` and `predict` in
 commands, resumable runs and per-model settings. All reported neural evaluations
 are untrained, with width 16, five layers, FP64 and sin(5x). Every pair is checked
 against its own isomorphic control using the BREC decision rule.
+These experiments encode the final graph alone. Native ILG uses reference-order
+initialization scaling through depth two, where it leaves the weights unchanged,
+and unscaled initialization for the reported depth-three result. The separate
+scaled depth-three run separates 37 of the 39 additional pairs. PPGN++ and
+G²N² use unscaled initialization at every depth.
 
 | Cumulative line depth | Exact 3-WL | PPGN++ | G²N² | Native ILG |
 | --- | ---: | ---: | ---: | ---: |

@@ -8,6 +8,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from experiments._provenance import file_sha256
+
 
 def atomic_json(path, value):
     path = Path(path)
@@ -60,8 +62,22 @@ def checked_result(out, pair, binding, *, require_pass=False):
     record = json.loads(path.read_text())
     if record.get("status") != "complete" or not compatible_binding(record["binding"], binding):
         raise ValueError(f"pair {pair}: incompatible completed result")
-    if record.get("pair") != pair or record.get("model") != binding["config"]["model"]:
+    if (
+        record.get("pair") != pair
+        or record["binding"].get("pair") != pair
+        or record.get("model") != binding["config"]["model"]
+        or record.get("depth") != binding["config"]["depth"]
+        or record.get("seed") != binding["seed"]
+    ):
         raise ValueError(f"pair {pair}: result identity mismatch")
+    artifacts = record.get("artifacts")
+    required_artifacts = ("weights.pt", "embeddings.npz", "cohorts.json")
+    if not isinstance(artifacts, dict) or not set(required_artifacts) <= artifacts.keys():
+        raise ValueError(f"pair {pair}: missing artifact receipts")
+    for name in required_artifacts:
+        artifact = directory / name
+        if not artifact.is_file() or file_sha256(artifact) != artifacts[name]:
+            raise ValueError(f"pair {pair}: missing or changed artifact {name}")
     with np.load(directory / "embeddings.npz", allow_pickle=False) as embeddings:
         for cohort in ("main", "reliability"):
             values = embeddings[cohort]

@@ -26,12 +26,12 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-dependencies = ["numpy>=1.26"]
+dependencies = ["numpy>=2.0"]
 
 [project.optional-dependencies]
-neural = ["torch>=2.2"]
+neural = ["torch>=2.4"]
 experiments = ["networkx>=3.2", "psutil>=5.9", "matplotlib>=3.8"]
-orbital = ["torch>=2.2", "networkx>=3.2", "pynauty>=2.8.8"]
+orbital = ["torch>=2.4", "networkx>=3.2", "pynauty>=2.8.8"]
 dev = [
   "build>=1.2",
   "networkx>=3.2",
@@ -39,7 +39,7 @@ dev = [
   "pytest-cov>=5.0",
   "ruff>=0.6",
 ]
-all = ["torch>=2.2", "networkx>=3.2", "pynauty>=2.8.8", "psutil>=5.9", "matplotlib>=3.8"]
+all = ["torch>=2.4", "networkx>=3.2", "pynauty>=2.8.8", "psutil>=5.9", "matplotlib>=3.8"]
 
 [project.urls]
 Repository = "https://github.com/lukeyf/ilg-tower"

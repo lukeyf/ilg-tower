@@ -32,11 +32,15 @@ def _require_int(name: str, value: object, *, minimum: int = 0) -> int:
 def _endpoint_array(values: object, *, copy: bool = True) -> np.ndarray:
     """Return an owned, normalized, read-only ``int64`` endpoint array."""
 
-    array = np.asarray(values, dtype=np.int64)
+    array = np.asarray(values)
     if array.size == 0:
         array = np.empty((0, 2), dtype=np.int64)
     if array.ndim != 2 or array.shape[1] != 2:
         raise ValueError("endpoints must have shape (edge_count, 2)")
+    if array.dtype.kind not in "iu":
+        raise ValueError("endpoints must contain integers; use index_graph for arbitrary labels")
+    if array.dtype.kind == "u" and array.size and int(array.max()) > np.iinfo(np.int64).max:
+        raise ValueError("endpoints must fit in int64")
     if copy or array.dtype != np.int64 or not array.flags.c_contiguous or array.flags.writeable:
         array = np.array(array, dtype=np.int64, order="C", copy=True)
         array.flags.writeable = False

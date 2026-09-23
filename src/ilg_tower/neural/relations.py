@@ -42,12 +42,23 @@ def relation_codes_from_adjacency(adjacency: Tensor) -> Tensor:
 
 
 def relation_codes_from_endpoints(endpoint_rows: Tensor) -> Tensor:
-    """Derive line-graph atomic relations from compact ``[N,2]`` parents."""
+    """Derive line-graph relations from ``[N,2]`` integer endpoint labels.
+
+    Rows represent distinct loopless edges; either endpoint orientation is
+    accepted. Floating labels must be indexed first, never truncated to ints.
+    """
 
     torch = _torch()
     if endpoint_rows.ndim != 2 or endpoint_rows.shape[1] != 2:
         raise ValueError("endpoint_rows must have shape [N, 2]")
+    if endpoint_rows.dtype not in (torch.uint8, torch.int8, torch.int16, torch.int32, torch.int64):
+        raise ValueError("endpoint_rows must contain integer endpoint labels")
     endpoint_rows = endpoint_rows.to(dtype=torch.long)
+    normalized = endpoint_rows.sort(dim=1).values
+    if bool((normalized[:, 0] == normalized[:, 1]).any()):
+        raise ValueError("loops are not supported")
+    if len(torch.unique(normalized, dim=0)) != len(normalized):
+        raise ValueError("duplicate edges are not allowed")
     left = endpoint_rows[:, None, :]
     right = endpoint_rows[None, :, :]
     incident = (left[..., :, None] == right[..., None, :]).any(dim=(-1, -2))

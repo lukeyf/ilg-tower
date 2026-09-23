@@ -38,6 +38,25 @@ def test_simple_graph_validation_rejects_loops_and_direct_duplicates() -> None:
         IndexedGraph(2, np.asarray([(1, 0)]))
 
 
+@pytest.mark.parametrize("endpoints", [[[0.9, 1.9]], [[0.0, 1.0]], [["0", "1"]], [[False, True]]])
+def test_indexed_graph_rejects_endpoint_coercion(endpoints) -> None:
+    # In particular 0.9--1.9 must not silently turn into the edge 0--1.
+    with pytest.raises(ValueError, match="integers"):
+        IndexedGraph(3, endpoints)
+
+
+def test_indexed_graph_rejects_unsigned_overflow_and_accepts_integer_storage() -> None:
+    with pytest.raises(ValueError, match="fit in int64"):
+        IndexedGraph(3, np.array([[0, 2**64 - 1]], dtype=np.uint64))
+    for dtype in (np.int32, np.int64, np.uint64):
+        graph = IndexedGraph(3, np.array([[1, 2], [0, 1]], dtype=dtype))
+        assert graph.endpoints.dtype == np.int64
+        assert list(graph.iter_edges()) == [(0, 1), (1, 2)]
+        assert not graph.endpoints.flags.writeable
+    # Arbitrary labels remain supported by the public indexing function.
+    assert list(index_graph([(0.9, 1.9), (1.1, 2.1)]).iter_edges()) == [(0, 1), (2, 3)]
+
+
 def test_endpoint_native_path_tower() -> None:
     path = index_graph([(0, 1), (1, 2), (2, 3)])
     levels = iterated_line_graph(path, 2)

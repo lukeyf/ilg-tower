@@ -280,5 +280,5 @@ def test_untrained_main_executes_128_views_without_optimizer_and_resumes_only_sa
     assert len(called) == 128
     embeddings.close()
     np.savez(directory / "embeddings.npz", main=np.zeros((1, 16)), reliability=np.zeros((64, 16)))
-    with pytest.raises(ValueError, match="invalid main embeddings"):
+    with pytest.raises(ValueError, match="changed artifact embeddings.npz"):
         worker.main(argv + ["--untrained"])

@@ -371,7 +371,13 @@ class _EncoderReplay(torch.autograd.Function):
         ctx.save_for_backward(*parameters)
         ctx.parameter_ids = tuple(id(parameter) for parameter in parameters)
         ctx.all_parameters = tuple(encoder.parameters())
-        ctx.parameter_versions = tuple(parameter._version for parameter in ctx.all_parameters)
+        # Inference tensors have no version counter and no backward replay.
+        # Models may legitimately be constructed inside inference_mode too.
+        ctx.parameter_versions = (
+            ()
+            if torch.is_inference_mode_enabled()
+            else tuple(parameter._version for parameter in ctx.all_parameters)
+        )
         prototype = next(encoder.parameters())
         ctx.empty_joint = _kind(encoder) == "jointilg3" and backend.order == 0
         if ctx.empty_joint:

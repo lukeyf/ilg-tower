@@ -3,6 +3,7 @@
 # ruff: noqa: E402
 from copy import deepcopy
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -174,6 +175,29 @@ def test_cache_binding_checksum_and_generator_basis(tmp_path):
     np.savez(path, **arrays)
     with pytest.raises(ValueError, match="payload digest"):
         build_fourier_backend(graph, actions, depth=2, cache_dir=tmp_path)
+
+
+@pytest.mark.parametrize("source", ["graphs.py", "neural/matrix_backend.py"])
+def test_cache_rebuilds_after_shared_preparation_source_edit(tmp_path, monkeypatch, source):
+    import ilg_tower
+
+    graph, actions = _k4()
+    original = build_fourier_backend(graph, actions, depth=2, cache_dir=tmp_path)
+    original_path = fourier_cache_path(tmp_path, graph, actions, depth=2)
+    edited = Path(ilg_tower.__file__).parent / source
+    read_bytes = Path.read_bytes
+
+    def source_bytes(path):
+        data = read_bytes(path)
+        return data + b"\n# preparation edit\n" if path == edited else data
+
+    # Simulate a source edit without modifying the installed package or checkout.
+    monkeypatch.setattr(Path, "read_bytes", source_bytes)
+    assert fourier_cache_path(tmp_path, graph, actions, depth=2) != original_path
+    rebuilt = build_fourier_backend(graph, actions, depth=2, cache_dir=tmp_path)
+    assert not rebuilt.cache_hit
+    assert build_fourier_backend(graph, actions, depth=2, cache_dir=tmp_path).cache_hit
+    np.testing.assert_array_equal(rebuilt.atomic, original.atomic)
 
 
 def test_unsupported_actions_and_resource_guards():

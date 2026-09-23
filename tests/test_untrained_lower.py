@@ -207,7 +207,7 @@ def test_completed_negative_is_resumed_and_tampering_rejected(tmp_path, monkeypa
     np.savez(
         out / "pair000" / "embeddings.npz", main=np.zeros((1, 16)), reliability=np.zeros((64, 16))
     )
-    with pytest.raises(ValueError, match="invalid main embeddings"):
+    with pytest.raises(ValueError, match="changed artifact embeddings.npz"):
         runner.main(argv)
 
 

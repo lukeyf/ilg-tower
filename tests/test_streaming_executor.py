@@ -139,6 +139,22 @@ def test_wrapper_replay_determinism_and_frozen_parameters():
     assert_gradients(original, reference, atol=1e-9, rtol=1e-9)
 
 
+@pytest.mark.parametrize("encoder_type", [PPGNPlusPlusEncoder, G2N2Encoder, JointILG3Encoder])
+@pytest.mark.parametrize("kind", ["dense", "fourier"])
+def test_model_created_in_inference_mode_matches_dense_reference(encoder_type, kind):
+    prepared = backend(kind)
+    dense = backend("dense")
+    with torch.inference_mode():
+        torch.manual_seed(940)
+        kwargs = {"activation_name": "sine"} if encoder_type is JointILG3Encoder else {}
+        model = encoder_type(3, 2, layers=2, **kwargs).double()
+        assert next(model.parameters()).is_inference()
+        expected = model(dense)
+        actual = execute_streaming(model, prepared, row_chunk_size=3, channel_chunk_size=2)
+        assert not actual.requires_grad
+        torch.testing.assert_close(actual, expected, atol=1e-10, rtol=1e-10)
+
+
 def test_joint_relabel_cache_matches_uncached_forward_and_all_gradients(monkeypatch):
     from ilg_tower.neural.relabel_fourier import FourierRelabelFamily
 

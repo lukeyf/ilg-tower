@@ -114,6 +114,22 @@ def test_resume_rejects_different_repetition_protocol(monkeypatch, small_run, ca
     assert "different experimental protocol" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("field,value", [
+    ("graph6", "G?????"),
+    ("setting", dict(sweep="size", family="random_regular", n=8, d=4, delta=None)),
+    ("graph_stats", dict(edges=16)),
+])
+def test_resume_rejects_changed_graph_identity(monkeypatch, small_run, capsys, field, value):
+    monkeypatch.setattr(benchmark, "run_cell", lambda case, method: result(method))
+    benchmark.main()
+    saved = json.loads(small_run.read_text())
+    saved["records"][0][field] = value
+    small_run.write_text(json.dumps(saved))
+    with pytest.raises(SystemExit):
+        benchmark.main()
+    assert "graph identity" in capsys.readouterr().err
+
+
 def test_host_snapshot_allows_unavailable_counters(monkeypatch):
     import psutil
 

@@ -168,14 +168,15 @@ def main(argv=None):
     report = summarize(records)
     atomic_json(args.output, report)
     print(
-        "| Model | Depth | Seed | Evaluated | Separated | Cumulative | Complete | Status counts |"
+        "| Model | Depth | Seed | Evaluated | Separated | Cumulative | Complete "
+        "| Source versions | Status counts |"
     )
-    print("|---|---:|---:|---:|---:|---:|---|---|")
+    print("|---|---:|---:|---:|---:|---:|---|---:|---|")
     for row in report["groups"]:
         print(
             f"| {row['model']} | {row['depth']} | {row['seed']} | {row['evaluated']} "
             f"| {row['separated']} | {row['cumulative']} | {row['complete']} "
-            f"| {row['status_counts']} |"
+            f"| {row['source_versions']} | {row['status_counts']} |"
         )
     print(json.dumps(report["depth_three_resources"], indent=2))
 

@@ -42,6 +42,28 @@ def test_endpoint_relation_codes() -> None:
     assert torch.equal(observed, expected)
 
 
+@pytest.mark.parametrize(
+    "endpoints, message",
+    [
+        (torch.tensor([[0.5, 1.5], [1.1, 2.1]]), "integer"),
+        (torch.tensor([[False, True]]), "integer"),
+        (torch.tensor([[1, 1]]), "loops"),
+        (torch.tensor([[0, 1], [1, 0]]), "duplicate"),
+    ],
+)
+def test_endpoint_relations_reject_inputs_that_change_the_simple_graph(endpoints, message):
+    with pytest.raises(ValueError, match=message):
+        relation_codes_from_endpoints(endpoints)
+
+
+def test_endpoint_relations_accept_integer_widths_orientations_and_empty_input():
+    expected = torch.tensor([[0, 1, 2], [1, 0, 2], [2, 2, 0]])
+    for dtype in (torch.uint8, torch.int16, torch.int32, torch.int64):
+        endpoints = torch.tensor([[1, 0], [1, 2], [4, 3]], dtype=dtype)
+        assert torch.equal(relation_codes_from_endpoints(endpoints), expected)
+        assert relation_codes_from_endpoints(torch.empty((0, 2), dtype=dtype)).shape == (0, 0)
+
+
 def test_adjacency_relation_codes() -> None:
     adjacency = torch.tensor([[False, True, False], [True, False, True], [False, True, False]])
     assert torch.equal(

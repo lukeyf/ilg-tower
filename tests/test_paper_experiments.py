@@ -1,11 +1,12 @@
 """Publication runners preserve cohort scope and distinguish partial reports."""
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from experiments.neural.report_results import summarize
+from experiments.neural.report_results import main, summarize
 from experiments.neural.run_paper import commands
 
 
@@ -66,6 +67,22 @@ def test_report_refuses_mixed_configurations_and_counts_source_versions():
         summarize([bound(333, 16, "a"), bound(334, 32, "a")])
     group = summarize([bound(333, 16, "a"), bound(334, 16, "b")])["groups"][0]
     assert group["source_versions"] == 2
+
+
+def test_cli_exposes_mixed_source_versions(tmp_path, capsys):
+    for pair, version in ((333, "original"), (334, "edited")):
+        directory = tmp_path / f"pair{pair}"
+        directory.mkdir()
+        record = _cell(pair=pair, binding=dict(
+            config=dict(model="ppgnpp", hidden_dim=16), source_manifest=version,
+        ))
+        (directory / "result.json").write_text(json.dumps(record))
+    output = tmp_path / "summary.json"
+    main(["--results", str(tmp_path), "--output", str(output)])
+    assert json.loads(output.read_text())["groups"][0]["source_versions"] == 2
+    lines = capsys.readouterr().out.splitlines()
+    column = lines[0].split("|").index(" Source versions ")
+    assert lines[2].split("|")[column].strip() == "2"
 
 
 def _arguments(**changes):

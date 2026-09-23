@@ -41,14 +41,21 @@ def _compiler():
 
 
 def _source_digest() -> str:
-    c = _compiler()
-    from ..symmetry import cfi
-
-    sources = (Path(__file__), Path(c.__file__), Path(cfi.__file__))
+    # The endpoint construction and shared backend also determine the cached
+    # carrier/metadata. Editing either must rebuild a plan, just like editing
+    # the character compiler; this is a cache key, not a frozen source lock.
+    package = Path(__file__).resolve().parents[1]
+    sources = (
+        "neural/fourier_backend.py",
+        "neural/matrix_backend.py",
+        "graphs.py",
+        "symmetry/characters.py",
+        "symmetry/cfi.py",
+    )
     digest = sha256(b"ilg-fourier-sources-v1\0")
-    for path in sources:
-        digest.update(path.name.encode())
-        digest.update(path.read_bytes())
+    for relative in sources:
+        digest.update(relative.encode())
+        digest.update((package / relative).read_bytes())
     return digest.hexdigest()
 
 
