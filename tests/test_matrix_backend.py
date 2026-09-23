@@ -237,6 +237,17 @@ def test_portable_plan_cache_roundtrip_and_factory_hit(tmp_path, monkeypatch, ki
         load_backend(path, expected_depth=depth + 1)
 
 
+def test_plan_cache_is_rebuilt_after_a_source_edit(tmp_path, monkeypatch):
+    import ilg_tower.neural.matrix_backend as module
+
+    graph = _cycle()
+    assert not build_line_backend(graph, depth=1, cache_dir=tmp_path).cache_hit
+    assert build_line_backend(graph, depth=1, cache_dir=tmp_path).cache_hit
+    monkeypatch.setattr(module, "_source_digest", lambda: "0" * 64)
+    assert not build_line_backend(graph, depth=1, cache_dir=tmp_path).cache_hit
+    assert len(list(tmp_path.glob("*.npz"))) == 2
+
+
 def test_cache_checksum_and_empty_carrier(tmp_path):
     path = tmp_path / "empty.npz"
     empty = OrbitalPairBackend.from_generators(index_graph([]), [])

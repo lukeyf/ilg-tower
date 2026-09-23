@@ -80,36 +80,3 @@ def jointilg3_forward(encoder, codes, use_checkpoint=False, sorted_readout=False
         summaries.append(pool(states, encoder.pair_readouts[0]))
     summaries.append(encoder.object_readout(objects).sum(dim=0).expand(batch, -1))
     return encoder.graph_readout(torch.cat(summaries, dim=-1))
-
-
-def reference_forward(encoder, codes):
-    """Evaluate the literal recurrence per graph to verify the batched executor."""
-    parameter = next(encoder.parameters())
-    outputs = []
-    for graph_codes in codes:
-        n = graph_codes.shape[-1]
-        objects = parameter.new_ones((n, 1))
-        states = encoder.pair_initialization(
-            torch.cat(
-                (
-                    objects[:, None, :].expand(n, n, 1),
-                    objects[None, :, :].expand(n, n, 1),
-                    encoder.initial_relation_embedding(graph_codes),
-                ),
-                dim=-1,
-            )
-        )
-        summaries = (
-            [encoder._pool(states, encoder.pair_readouts[0])]
-            if encoder.readout_layers == "all"
-            else []
-        )
-        for index, (layer, norm) in enumerate(zip(encoder.layers, encoder.norms, strict=True)):
-            states = norm(layer(states, objects, graph_codes))
-            if encoder.readout_layers == "all":
-                summaries.append(encoder._pool(states, encoder.pair_readouts[index + 1]))
-        if encoder.readout_layers == "last":
-            summaries.append(encoder._pool(states, encoder.pair_readouts[0]))
-        summaries.append(encoder.object_readout(objects).sum(dim=0))
-        outputs.append(encoder.graph_readout(torch.cat(summaries)))
-    return torch.stack(outputs)

@@ -59,6 +59,18 @@ def summarize(records):
             key[-1]: row for key, row in observed.items() if key[:3] == (model, depth, seed)
         }
         selected = {key[-1]: row for key, row in cells.items() if key[:3] == (model, depth, seed)}
+        # New runs record their binding; resume permits source edits, so report
+        # mixed source versions and refuse mixed model configurations.
+        bindings = [
+            row["binding"] for row in attempts.values() if isinstance(row.get("binding"), dict)
+        ]
+        if len({json.dumps(b.get("config"), sort_keys=True) for b in bindings}) > 1:
+            raise ValueError(f"{model}/r{depth}/seed{seed} mixes model configurations")
+        sources = {
+            json.dumps(b["source_manifest"], sort_keys=True)
+            for b in bindings
+            if "source_manifest" in b
+        }
         expected = set(allowed_pairs(model, depth) if depth < 3 else R3_PAIRS)
         if not set(attempts) <= expected:
             raise ValueError(f"unexpected pair in {model}/r{depth}/seed{seed}")
@@ -94,6 +106,7 @@ def summarize(records):
                     if row.get("status") != "complete"
                 },
                 complete=complete,
+                source_versions=len(sources) if bindings else None,
                 missing_pairs=sorted(expected - set(selected)),
                 valid_controls=bool(selected) and all(row["reliable"] for row in selected.values()),
                 separated=sum(bool(row["passed"]) for row in selected.values()),
@@ -145,9 +158,7 @@ def main(argv=None):
     parser.add_argument(
         "--results", type=Path, help="Read a new run directory instead of retained paper results"
     )
-    parser.add_argument(
-        "--output", type=Path, default=ROOT / "publication/tables/brec_summary.json"
-    )
+    parser.add_argument("--output", type=Path, default=ROOT / "runs/brec_summary.json")
     args = parser.parse_args(argv)
     records = (
         [json.loads(path.read_text()) for path in args.results.rglob("result.json")]

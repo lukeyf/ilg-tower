@@ -340,7 +340,7 @@ def main(argv=None):
     parser.add_argument(
         "--untrained",
         action="store_true",
-        help="Evaluate initialized weights on all 128 stored views; no training or optimizer",
+        help="Explicit marker for the untrained protocol; this runner never trains",
     )
     parser.add_argument("--relabelings", type=int, default=32)
     parser.add_argument("--row-chunk-size", type=int, default=131_072)

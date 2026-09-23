@@ -227,8 +227,8 @@ class PPGNPlusPlusEncoder(nn.Module):
     """An invariant PPGN++ encoder; ``forward(backend)`` returns ``[output_dim]``.
 
     All-layer readout concatenates summaries of the initial relation tensor and
-    every layer. No normalization is used by default. LayerNorm is an optional
-    practical variant, not part of the cited family-level expressivity argument.
+    every layer. No normalization is used by default. Optional hidden LayerNorm
+    keeps family-level expressivity when widths can grow (paper appendix C).
     """
 
     def __init__(

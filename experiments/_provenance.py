@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import os
 import platform
-import socket
 import sys
 import tempfile
 from collections.abc import Iterable, Mapping
@@ -58,14 +57,17 @@ def source_manifest(paths: Iterable[str | Path], *, root: str | Path) -> dict[st
 
 
 def runtime_metadata() -> dict[str, Any]:
-    """Capture stable-enough runtime facts useful when comparing measurements."""
+    """Capture runtime facts useful when comparing measurements.
+
+    Host names are not recorded, so released outputs do not identify machines.
+    """
 
     return {
         "python": sys.version.split()[0],
         "implementation": platform.python_implementation(),
         "platform": platform.platform(),
         "machine": platform.machine(),
-        "hostname": socket.gethostname(),
+        "hostname": None,
         "pid": os.getpid(),
     }
 

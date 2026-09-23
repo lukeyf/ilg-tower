@@ -1,7 +1,6 @@
-"""Trainable k=3 joint-message encoder for the universal line-depth adapter.
+"""Joint-message ILG encoder (k=3) for the universal line-depth adapter.
 
-This reuses the existing unrestricted joint recurrence in ``layers.py``. It
-does not import, reproduce, or change the historical ilg-wl sine experiment.
+This reuses the unrestricted joint recurrence in ``layers.py``.
 """
 
 from __future__ import annotations
@@ -186,7 +185,7 @@ class CheckpointedJointPairLayer(FactoredJointPairLayer):
 
 
 class JointILG3Encoder(nn.Module):
-    """New trained k=3 instantiation; ``forward(backend) -> [output_dim]``.
+    """Native ILG encoder for k=3; ``forward(backend) -> [output_dim]``.
 
     Primitive inputs are constant object features and the three atomic pair
     relations. Independent nonlinear sum readouts see initialization and each

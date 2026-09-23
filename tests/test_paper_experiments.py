@@ -57,6 +57,17 @@ def test_report_rejects_duplicate_cells():
         summarize([_cell(), _cell()])
 
 
+def test_report_refuses_mixed_configurations_and_counts_source_versions():
+    def bound(pair, width, source):
+        binding = dict(config=dict(model="ppgnpp", hidden_dim=width), source_manifest=source)
+        return _cell(pair=pair, binding=binding)
+
+    with pytest.raises(ValueError, match="configurations"):
+        summarize([bound(333, 16, "a"), bound(334, 32, "a")])
+    group = summarize([bound(333, 16, "a"), bound(334, 16, "b")])["groups"][0]
+    assert group["source_versions"] == 2
+
+
 def _arguments(**changes):
     return SimpleNamespace(
         **(

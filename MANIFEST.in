@@ -9,7 +9,7 @@ include results/brec_cfi_backbone_manifest.json
 
 recursive-include .github *.yml
 recursive-include configs *.toml
-recursive-include experiments *.md *.py *.json *.cpp *.hpp *.sh *.bib *.pdf *.png
+recursive-include experiments *.md *.py
 recursive-include lean *.json *.lean *.md *.sh *.toml
 recursive-include publication *.json *.jsonl *.md *.py *.pdf *.png
 include lean/.gitignore

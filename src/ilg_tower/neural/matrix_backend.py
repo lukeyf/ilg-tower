@@ -23,6 +23,7 @@ import json
 from collections import deque
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -1279,6 +1280,29 @@ def load_backend(
     )
 
 
+# Modules whose code determines a cached plan. Hashing their bytes (without
+# importing optional dependencies) makes a source edit rebuild the cache.
+_CACHE_SOURCES = (
+    "neural/matrix_backend.py",
+    "neural/line_input.py",
+    "neural/relations.py",
+    "graphs.py",
+    "exact.py",
+    "burnside.py",
+    "symmetry/orbital.py",
+)
+
+
+@lru_cache(maxsize=1)
+def _source_digest() -> str:
+    package = Path(__file__).resolve().parents[1]
+    digest = sha256(b"ilg-tower-matrix-backend-sources-v1\0")
+    for relative in _CACHE_SOURCES:
+        digest.update(relative.encode())
+        digest.update((package / relative).read_bytes())
+    return digest.hexdigest()
+
+
 def backend_cache_path(
     cache_dir: str | Path,
     graph: IndexedGraph,
@@ -1290,7 +1314,10 @@ def backend_cache_path(
     """The shared cache key used by preparation and experiment provenance."""
 
     strategy = f"-{orbital_preparation}" if kind == "orbital" else ""
-    return Path(cache_dir) / f"v1-{root_graph_digest(graph)}-r{depth}-{kind}{strategy}.npz"
+    return (
+        Path(cache_dir)
+        / f"v1-{root_graph_digest(graph)}-{_source_digest()[:16]}-r{depth}-{kind}{strategy}.npz"
+    )
 
 
 def build_line_backend(
@@ -1305,7 +1332,8 @@ def build_line_backend(
     """Build one root-bound carrier, optionally reusing a checksummed CPU plan.
 
     See ``_build_line_backend`` for representation details. The cache key
-    includes exact indexed-root digest, depth, backend kind and schema version.
+    includes exact indexed-root digest, depth, backend kind, schema version and
+    a digest of the preparation source files.
     Preprocessing depends only on the graph, and must be charged separately in
     performance reports. A cache hit does not rerun graph automorphism search.
     """

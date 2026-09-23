@@ -232,9 +232,7 @@ def main() -> None:
     parser.add_argument(
         "--input", type=Path, default=ROOT / "publication/evidence/synthetic_cost_v1.json"
     )
-    parser.add_argument(
-        "--output-prefix", type=Path, default=ROOT / "publication/figures/synthetic_cost"
-    )
+    parser.add_argument("--output-prefix", type=Path, default=ROOT / "runs/cost/synthetic_cost")
     args = parser.parse_args()
     draw(json.loads(args.input.read_text()), args.output_prefix)
 

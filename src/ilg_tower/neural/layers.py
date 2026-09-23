@@ -36,7 +36,7 @@ def _require_finite_number(name: str, value: object) -> float:
 
 
 class Sine(nn.Module):
-    """Elementwise sine activation used by the frozen BREC profile."""
+    """Elementwise sine activation ``sin(frequency * x)``, as in the BREC profile."""
 
     def __init__(self, frequency: float = 1.0) -> None:
         super().__init__()

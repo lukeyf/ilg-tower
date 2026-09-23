@@ -97,7 +97,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", choices=("all", "lower", "r3", "pair354"), default="all")
     parser.add_argument("--data", type=Path, default=Path(".cache/brec/brec_nonGNN.npy"))
-    parser.add_argument("--out", type=Path, default=Path("results"))
+    parser.add_argument("--out", type=Path, default=Path("runs/certificates"))
     parser.add_argument("--memory-mb", type=int, default=4096)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
