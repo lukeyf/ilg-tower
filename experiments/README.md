@@ -88,10 +88,9 @@ It does not extrapolate timings across devices. Retained results are described i
 
 ```sh
 python -m experiments.brec.run_certificates
+python -m experiments.complexity_tradeoff.reproduce_depth_two_witness
 python -m experiments.complexity_tradeoff.benchmark_synthetic_cost --cpu-model 'YOUR CPU' --output runs/cost/synthetic_cost.json
 python -m experiments.complexity_tradeoff.plot_synthetic_cost --input runs/cost/synthetic_cost.json
-python -m experiments.complexity_tradeoff.synthetic_growth
-python -m experiments.complexity_tradeoff.plot_synthetic_growth --input runs/cost/synthetic_growth.json
 ```
 
 Exact stages can be selected with `--stage lower`, `r3`, or `pair354`. The lower
@@ -101,5 +100,6 @@ nonseparation and depth-six positive certificate. Resource limits remain explici
 an unfinished or resource-limited computation does not certify nonseparation.
 These exact computations can be much larger than the small cost study.
 
-See the [cost protocol](complexity_tradeoff/README.md) for the controlled graph
-families, measurement protocol, and appendix timing commands.
+The depth-two witness command checks the 28-vertex CFI pair in the graph theory
+appendix without a BREC download. See the [cost protocol](complexity_tradeoff/README.md)
+for the controlled graph families and measurement settings.

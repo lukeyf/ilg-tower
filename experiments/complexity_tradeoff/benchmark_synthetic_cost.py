@@ -240,7 +240,7 @@ def main() -> None:
     import networkx as nx
     import numpy as np
     import psutil
-    from experiments.complexity_tradeoff.synthetic_growth import counts, generate
+    from experiments.complexity_tradeoff.graph_families import counts, generate
 
     grid = settings()
     seeds = list(range(args.seeds))

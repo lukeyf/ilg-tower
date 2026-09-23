@@ -67,8 +67,8 @@ def test_checkout_exposes_research_assets_and_experiment_modules() -> None:
         "experiments.brec.run_exact",
         "experiments.neural.run_canonical_fourier",
         "experiments.neural.run_untrained_lower",
-        "experiments.complexity_tradeoff.run_census",
-        "experiments.complexity_tradeoff.benchmark_adverse_cost",
+        "experiments.complexity_tradeoff.benchmark_synthetic_cost",
+        "experiments.complexity_tradeoff.reproduce_depth_two_witness",
     ):
         assert importlib.import_module(module).__name__ == module
 

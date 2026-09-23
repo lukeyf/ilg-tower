@@ -66,14 +66,14 @@ for Whitney reconstruction.
 | Second- and third-depth degree formulas | `Complexity.lineOrder_two`, `lineOrder_three`, `lineOrder_three_degree_moments` |
 | Mean and variance of root degrees | `Complexity.lineOrder_two_mean_variance`, `lineOrder_two_variance_difference` |
 | Fixed degree profile and edge degree products | `Complexity.lineOrder_three_of_same_degreeProfile` |
-| Direct tuple and replacement counts | `Complexity.fwlStates_eq_card`, `fwlReads_eq_card`, `fengReads_eq_card` |
-| Regular line/Feng count ratios | `Complexity.regular_one_step_states`, `regular_one_step_reads` |
+| Direct tuple and replacement counts | `Complexity.fwlStates_eq_card`, `fwlReads_eq_card` |
+| Regular one-step pair storage | `Complexity.regular_one_step_states` |
 | Total cubic work on regular prefixes | `Complexity.regular_cumulative_cubic_bound` |
-| Full-arity direct enumeration bound | `Complexity.full_arity_binary_bound`, `feng_full_arity_binary_bound` |
+| Full-arity direct enumeration bound | `Complexity.full_arity_binary_bound` |
 | Complement preservation and edge counts | `Counting.threeWL_complement_iff`, `Complexity.order_lineGraph_add_complement` |
 | Literal size at first separation | `Complexity.exists_unbounded_first_separation_cost` |
 
-The last theorem produces unbounded cubic pairs with actual first separating
+The last theorem produces unbounded 3-regular pairs with actual first separating
 depth `t`, `n≤3Ct`, and at least `2^(n²/(72C²))` vertices in each final line
 graph. It is a bound for literal representations, not compressed executors.
 The direct counts concern one refinement round and exclude sorting and the
@@ -91,6 +91,5 @@ arbitrarily long line prefixes is checked. These propositions are theorem
 arguments, not custom axioms. Axiom checks do not discharge theorem arguments.
 
 Coherent-term realization is noncomputable. The formalization gives no
-term-generation algorithm or term-size bound. Finite computational witnesses
-for the `(2,2)`-FWL comparison, measured runtimes, full neural interpolation,
+term-generation algorithm or term-size bound. Finite computational witnesses, measured runtimes, full neural interpolation,
 Fourier execution, and Python/CUDA behavior are outside the checked scope.

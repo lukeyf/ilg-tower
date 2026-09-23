@@ -306,14 +306,6 @@ end ILGTower.Neural.GraphAdapter
 #guard_msgs (whitespace := lax) in
 #print axioms ILGTower.Complexity.fwlReads_eq_card
 
-/-- info: 'ILGTower.Complexity.fengReads_eq_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ILGTower.Complexity.fengReads_eq_card
-
-/-- info: 'ILGTower.Complexity.feng_full_arity_binary_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ILGTower.Complexity.feng_full_arity_binary_bound
-
 /-- info: 'ILGTower.Complexity.exists_unbounded_first_separation_cost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ILGTower.Complexity.exists_unbounded_first_separation_cost

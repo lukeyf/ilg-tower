@@ -74,10 +74,10 @@ steps of 100; depth three uses seed 100. Later rounds evaluate the additional
 pairs assigned to that depth, rather than repeating all pairs. The remaining
 pair has an exact depth-six certificate; no neural depth-six result is reported.
 
-The cost comparison measures elapsed time on CPU and peak process memory across controlled
-graph families, comparing root WL dimension with line depth. A larger study of
-1,400 graph records gives exact counts; separate timings cover separating pairs.
-See [the cost commands](experiments/complexity_tradeoff/README.md).
+The cost comparison measures elapsed time on CPU and peak process memory across
+controlled graph families. Its 2,400 runs compare root 3-WL and 4-WL with line
+depths one and two, using the same refinement kernels. See
+[the cost commands](experiments/complexity_tradeoff/README.md).
 
 ## Verify
 
