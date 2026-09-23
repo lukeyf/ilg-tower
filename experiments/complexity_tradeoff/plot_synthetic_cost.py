@@ -19,10 +19,10 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 METHODS = [
-    ("root3", "Root $3$-WL", "#878B92", "o"),
-    ("root4", "Root $4$-WL", "#4F7C78", "D"),
-    ("ilg1", "ILG-$3$-WL", "#2B3A55", "^"),
-    ("ilg2", "ILG$^2$-$3$-WL", "#8C4A4A", "s"),
+    ("root3", "Root $3$-WL", "#666666", "o"),
+    ("root4", "Root $4$-WL", "#AA3377", "D"),
+    ("ilg1", "ILG-$3$-WL", "#0077BB", "^"),
+    ("ilg2", "ILG$^2$-$3$-WL", "#EE7733", "s"),
 ]
 
 
