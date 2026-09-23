@@ -10,6 +10,7 @@ private def sixEdge04 : UpperEdge 6 := ⟨(0, 4), by decide⟩
 
 -- Check cheap membership and coverage conditions before the degree profile.
 set_option maxHeartbeats 400000 in
+-- Kernel reduction of this finite classification exceeds the default budget on CI.
 private theorem no_compact_diamond_fin_six_000_without_04 :
     ∀ s : SixEdgeChunk false false false,
       sixEdge04 ∉ s.1.1 →
@@ -23,6 +24,7 @@ private theorem no_compact_diamond_fin_six_000_without_04 :
     decide +kernel
 
 set_option maxHeartbeats 400000 in
+-- Kernel reduction of this finite classification exceeds the default budget on CI.
 private theorem no_compact_diamond_fin_six_000_with_04 :
     ∀ s : SixEdgeChunk false false false,
       sixEdge04 ∈ s.1.1 →
