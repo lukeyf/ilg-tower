@@ -135,6 +135,7 @@ reported runs. Settings, pooling caveat and retained results are documented in t
 
 ```sh
 python -m experiments.brec.run_certificates
+python -m experiments.brec.audit_growth --config configs/brec_growth.toml
 python -m experiments.complexity_tradeoff.reproduce_depth_two_witness
 python -m experiments.complexity_tradeoff.benchmark_synthetic_cost --cpu-model 'YOUR CPU' --output runs/cost/synthetic_cost.json
 python -m experiments.complexity_tradeoff.plot_synthetic_cost --input runs/cost/synthetic_cost.json
@@ -146,6 +147,9 @@ stable depth-two checks and depth-three positive certificates for the 39 CFI pai
 nonseparation and depth-six positive certificate. Resource limits remain explicit;
 an unfinished or resource-limited computation does not certify nonseparation.
 These exact computations can be much larger than the small cost study.
+
+The growth audit records line-graph sizes and structural resource requirements
+for the BREC cohorts; it does not evaluate neural models.
 
 The depth-two witness command checks the 28-vertex CFI pair in the graph theory
 appendix without a BREC download. See the [cost protocol](complexity_tradeoff/README.md)

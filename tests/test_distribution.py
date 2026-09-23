@@ -24,6 +24,7 @@ REQUIRED_ROOT_FILES = {
     Path("README.md"),
     Path("pyproject.toml"),
     Path("requirements.txt"),
+    Path("results/brec_cfi_backbone_manifest.json"),
     Path("results/brec_min_depth_ledger.json"),
 }
 REQUIRED_TOOLCHAIN_FILES = {

@@ -40,8 +40,7 @@ FLOAT64_EXACT_INTEGER_MAX = 2**53
 UINT64_MAX = int(np.iinfo(np.uint64).max)
 UINT32_MAX = int(np.iinfo(np.uint32).max)
 
-# Conservative configurable default. Calibrate it for a target machine and
-# carrier regime with ``experiments.scaling.run_coherent``.
+# Conservative configurable threshold on the incoming number of colors.
 DEFAULT_COUNT_COLOR_LIMIT = 8
 
 # Bound the accumulator-sized output of one broadcasted count matmul.  This

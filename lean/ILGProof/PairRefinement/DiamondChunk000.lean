@@ -5,6 +5,8 @@ set_option autoImplicit false
 
 namespace ILGProof.PairRefinement
 
+set_option maxHeartbeats 400000 in
+-- This exhaustive chunk exceeds the default heartbeat limit in clean Linux builds.
 theorem no_compact_diamond_fin_six_000 :
     ∀ s : SixEdgeChunk false false false,
       CompactDiamondDegreeProfile s.1.1 →
