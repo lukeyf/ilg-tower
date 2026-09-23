@@ -1,11 +1,12 @@
 """Audit Boolean cycle-space compression for depth-three BREC CFI pairs.
 
-The script builds the exact cycle-flip action on the pinned BREC CFI mates,
-lifts its generators functorially through three line-graph vertex carriers,
-and computes the orbit/stabilizer statistics needed by a Walsh--Hadamard
-implementation of the deterministic coherent-count screen.  The default CLI
-is a cheap preflight; ``--evaluate`` runs the source-bound, resumable positive
-scan after strict memory/work gates.
+The script builds the exact cycle-flip action on the official BREC CFI pairs,
+lifts its generators through three iterated line graphs, and computes the
+orbit/stabilizer statistics for Walsh--Hadamard evaluation of modular coherent
+refinement. The default CLI reports the structural resource requirements;
+``--evaluate`` runs resumable positive-separation certification under explicit
+memory and work limits. Matching modular fingerprints do not certify
+nonseparation.
 
 For point orbits ``A/H_i`` of the elementary abelian cycle group ``A``, define
 ``I_chi = {i | chi vanishes on H_i}``.  The two central preflight quantities

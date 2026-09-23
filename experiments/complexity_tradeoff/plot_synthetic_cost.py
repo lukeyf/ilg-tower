@@ -13,9 +13,9 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.ticker import LogLocator, MaxNLocator, NullLocator
-import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 METHODS = [
@@ -50,18 +50,26 @@ def aggregate_repetitions(data: dict) -> list[dict]:
     expected = {
         (index, seed, method, repetition)
         for index in range(len(protocol["settings"]))
-        for seed in seeds for method in methods for repetition in range(repetitions)
+        for seed in seeds
+        for method in methods
+        for repetition in range(repetitions)
     }
     indexed = {}
     for record in data["records"]:
-        key = (record["setting_index"], record["seed"], record["method"],
-               record.get("repetition", 0))
+        key = (
+            record["setting_index"],
+            record["seed"],
+            record["method"],
+            record.get("repetition", 0),
+        )
         if key in indexed:
             raise ValueError(f"Duplicate measurement: {key}")
         if key not in expected:
             raise ValueError(f"Measurement outside the requested grid: {key}")
         if record["status"] != "completed":
-            raise ValueError("The publication figure requires completed measurements at every setting")
+            raise ValueError(
+                "The publication figure requires completed measurements at every setting"
+            )
         indexed[key] = record
     if set(indexed) != expected:
         raise ValueError("Finish the measurement grid before rendering its publication figure")
@@ -69,14 +77,21 @@ def aggregate_repetitions(data: dict) -> list[dict]:
     for index in range(len(protocol["settings"])):
         for seed in seeds:
             for method in methods:
-                group = [indexed[index, seed, method, repetition]
-                         for repetition in range(repetitions)]
-                rows.append({
-                    **{key: group[0][key] for key in
-                       ("setting_index", "seed", "method", "setting", "graph_stats")},
-                    **{key: float(np.median([record[key] for record in group]))
-                       for key in ("total_seconds", "peak_rss_bytes")},
-                })
+                group = [
+                    indexed[index, seed, method, repetition] for repetition in range(repetitions)
+                ]
+                rows.append(
+                    {
+                        **{
+                            key: group[0][key]
+                            for key in ("setting_index", "seed", "method", "setting", "graph_stats")
+                        },
+                        **{
+                            key: float(np.median([record[key] for record in group]))
+                            for key in ("total_seconds", "peak_rss_bytes")
+                        },
+                    }
+                )
     return rows
 
 
@@ -85,56 +100,92 @@ def draw(data: dict, output: Path) -> None:
     expected = len(seeds)
     selected_methods = [m for m in METHODS if m[0] in data["protocol"]["methods"]]
     records = aggregate_repetitions(data)
-    plt.rcParams.update({
-        "font.family": "serif", "font.serif": ["STIXGeneral", "DejaVu Serif"],
-        "mathtext.fontset": "stix", "font.size": 9.5,
-        "axes.labelsize": 9.5, "xtick.labelsize": 8.5, "ytick.labelsize": 8.5,
-        "legend.fontsize": 9, "pdf.fonttype": 42, "ps.fonttype": 42,
-        "axes.spines.top": False, "axes.spines.right": False,
-        "savefig.facecolor": "white",
-    })
+    plt.rcParams.update(
+        {
+            "font.family": "serif",
+            "font.serif": ["STIXGeneral", "DejaVu Serif"],
+            "mathtext.fontset": "stix",
+            "font.size": 9.5,
+            "axes.labelsize": 9.5,
+            "xtick.labelsize": 8.5,
+            "ytick.labelsize": 8.5,
+            "legend.fontsize": 9,
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "savefig.facecolor": "white",
+        }
+    )
     fig, axes = plt.subplots(2, 3, figsize=(7.35, 4.25))
-    fig.subplots_adjust(left=0.105, right=0.985, bottom=0.11, top=0.77,
-                        wspace=0.34, hspace=0.40)
+    fig.subplots_adjust(left=0.105, right=0.985, bottom=0.11, top=0.77, wspace=0.34, hspace=0.40)
     titles = ["A  Graph size", "B  Mean degree", "C  Degree variation"]
     xlabels = ["Vertices $n$", "Mean degree $2m/n$", r"Degree variance $\sigma_d^2$"]
     for col, sweep in enumerate(["size", "density", "variance"]):
         subset = [r for r in records if r["setting"]["sweep"] == sweep]
         # Axis limits include every raw repetition, not just the plotted medians.
-        peaks = np.asarray([r["peak_rss_bytes"] / 2**20 for r in data["records"]
-                            if r["setting"]["sweep"] == sweep])
+        peaks = np.asarray(
+            [r["peak_rss_bytes"] / 2**20 for r in data["records"] if r["setting"]["sweep"] == sweep]
+        )
         memory_padding = max(1.5, 0.06 * float(np.ptp(peaks)))
         memory_lower = 2 * np.floor((peaks.min() - memory_padding) / 2)
         memory_upper = 2 * np.ceil((peaks.max() + memory_padding) / 2)
         setting = subset[0]["setting"]
-        subtitle = (f"Mean degree {setting['d']}" if col == 0 else
-                    f"$n={setting['n']}$" if col == 1 else
-                    f"$n={setting['n']}$; mean degree {setting['d']}")
+        subtitle = (
+            f"Mean degree {setting['d']}"
+            if col == 0
+            else f"$n={setting['n']}$"
+            if col == 1
+            else f"$n={setting['n']}$; mean degree {setting['d']}"
+        )
         xs = sorted({xvalue(r, sweep) for r in subset})
         families = ["uniform_gnm", "random_regular"] if col < 2 else ["two_degree"]
         for method, _, color, marker in selected_methods:
             for family in families:
                 groups = [
-                    [r for r in subset if r["method"] == method
-                     and r["setting"]["family"] == family and xvalue(r, sweep) == x]
+                    [
+                        r
+                        for r in subset
+                        if r["method"] == method
+                        and r["setting"]["family"] == family
+                        and xvalue(r, sweep) == x
+                    ]
                     for x in xs
                 ]
                 if any(len(group) != expected for group in groups):
                     raise ValueError(f"Missing measurements for {sweep}, {method}, {family}")
                 regular = family == "random_regular"
-                for row, (key, divisor) in enumerate([("total_seconds", 1), ("peak_rss_bytes", 2**20)]):
+                for row, (key, divisor) in enumerate(
+                    [("total_seconds", 1), ("peak_rss_bytes", 2**20)]
+                ):
                     ax = axes[row, col]
-                    quantiles = np.asarray([
-                        np.quantile([r[key] / divisor for r in group], [0.1, 0.5, 0.9])
-                        for group in groups
-                    ], dtype=float)
-                    ax.plot(xs, quantiles[:, 1], color=color, linewidth=1.3,
-                            linestyle=(0, (3, 2)) if regular else "-",
-                            marker=marker, markersize=3.1, markeredgewidth=0.8,
-                            markerfacecolor="white" if regular else color)
+                    quantiles = np.asarray(
+                        [
+                            np.quantile([r[key] / divisor for r in group], [0.1, 0.5, 0.9])
+                            for group in groups
+                        ],
+                        dtype=float,
+                    )
+                    ax.plot(
+                        xs,
+                        quantiles[:, 1],
+                        color=color,
+                        linewidth=1.3,
+                        linestyle=(0, (3, 2)) if regular else "-",
+                        marker=marker,
+                        markersize=3.1,
+                        markeredgewidth=0.8,
+                        markerfacecolor="white" if regular else color,
+                    )
                     if not regular:
-                        ax.fill_between(xs, quantiles[:, 0], quantiles[:, 2],
-                                        color=color, alpha=0.12, linewidth=0)
+                        ax.fill_between(
+                            xs,
+                            quantiles[:, 0],
+                            quantiles[:, 2],
+                            color=color,
+                            alpha=0.12,
+                            linewidth=0,
+                        )
         for row in range(2):
             ax = axes[row, col]
             ax.grid(axis="y", color="#E4E4E4", linewidth=0.5)
@@ -151,18 +202,25 @@ def draw(data: dict, output: Path) -> None:
                 ax.text(0, 1.10, subtitle, transform=ax.transAxes, fontsize=9)
             else:
                 ax.set_ylim(memory_lower, memory_upper)
-                ax.yaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 5, 10],
-                                                      integer=True))
+                ax.yaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 5, 10], integer=True))
                 ax.yaxis.set_minor_locator(NullLocator())
                 ax.set_xlabel(xlabels[col])
         if col == 0:
             axes[0, col].set_ylabel("Elapsed time (s)")
             axes[1, col].set_ylabel("Peak process memory (MiB)")
-    handles = [Line2D([0], [0], color=color, lw=1.6, marker=marker,
-                      markersize=4, label=label)
-               for _, label, color, marker in selected_methods]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.545, 0.99),
-               ncol=4, frameon=False, handlelength=1.4, columnspacing=1.2)
+    handles = [
+        Line2D([0], [0], color=color, lw=1.6, marker=marker, markersize=4, label=label)
+        for _, label, color, marker in selected_methods
+    ]
+    fig.legend(
+        handles=handles,
+        loc="upper center",
+        bbox_to_anchor=(0.545, 0.99),
+        ncol=4,
+        frameon=False,
+        handlelength=1.4,
+        columnspacing=1.2,
+    )
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output.with_suffix(".pdf"))
     fig.savefig(output.with_suffix(".png"), dpi=240)
@@ -171,8 +229,12 @@ def draw(data: dict, output: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=ROOT / "publication/evidence/synthetic_cost_v1.json")
-    parser.add_argument("--output-prefix", type=Path, default=ROOT / "publication/figures/synthetic_cost")
+    parser.add_argument(
+        "--input", type=Path, default=ROOT / "publication/evidence/synthetic_cost_v1.json"
+    )
+    parser.add_argument(
+        "--output-prefix", type=Path, default=ROOT / "publication/figures/synthetic_cost"
+    )
     args = parser.parse_args()
     draw(json.loads(args.input.read_text()), args.output_prefix)
 

@@ -1,4 +1,4 @@
-"""ILG augmentations and the unaugmented root graph encoder.
+"""Line graph augmentation and the unaugmented root graph encoder.
 
 ``connected`` returns ``[encoder(L^r(G)), |V(G)|]`` on nonempty connected
 simple graphs. Root order distinguishes both the Whitney pair and short paths

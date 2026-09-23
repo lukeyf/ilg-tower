@@ -84,6 +84,53 @@ The report gives category counts, incomplete groups and measured GPU time/memory
 It does not extrapolate timings across devices. Retained results are described in
 [`publication/evidence/README.md`](../publication/evidence/README.md).
 
+## Root numerical ablation
+
+The appendix reports trained root-graph controls separately from the untrained
+main experiment. Use the same neural dataset and obtain the upstream PPGN source
+at the recorded revision (the other two models use the installed package):
+
+```sh
+git -C .cache/BREC fetch origin d09e8c349a8bbc0882d2932f7b37b2726f576ce9
+git -C .cache/BREC worktree add --detach ../BREC-ppgn d09e8c349a8bbc0882d2932f7b37b2726f576ce9
+export BREC_REPO=.cache/BREC-ppgn
+export BREC_DATASET=.cache/brec/brec_v3.npy
+ablation=publication/evidence/root_numerical_ablation_v1/source
+
+# 3 models × 2 numerical conditions × 10 seeds, each covering all 400 pairs.
+for model in ppgn ppgnpp g2n2; do
+  for seed in 100 200 300 400 500 600 700 800 900 1000; do
+    python "$ablation/brec_canonical.py" --model "$model" --seed "$seed" \
+      --pairs $(seq 0 399) --activation relu --frequency 1 --dtype float32 \
+      --out "runs/ablation/$model/relu-float32-seed$seed.jsonl"
+    python "$ablation/brec_canonical.py" --model "$model" --seed "$seed" \
+      --pairs $(seq 0 399) --activation sine --frequency 5 --dtype float64 \
+      --out "runs/ablation/$model/sine-float64-seed$seed.jsonl"
+  done
+done
+
+# PPGN activation × precision control: 20 epochs, without early stopping.
+for activation in relu sine; do
+  frequency=1
+  if [ "$activation" = sine ]; then frequency=5; fi
+  for dtype in float32 float64; do
+    python "$ablation/ppgn_canonical_es.py" --seed 100 \
+      --pairs 266 275 282 300 319 --activation "$activation" \
+      --frequency "$frequency" --dtype "$dtype" --loss-threshold -1 \
+      --out "runs/ablation/factorial/$activation-$dtype.json"
+  done
+done
+```
+
+Both harnesses accept `--brec-repo` and `--dataset` instead of the environment
+variables. Defaults are `.cache/BREC` and `.cache/brec/brec_v3.npy`. The full-cohort
+harness resumes per pair; the five-pair factorial command reruns its small group.
+Use a new output directory when changing model code. These harnesses preserve their
+own initialization stream; they do not reproduce the official DataLoader random
+sequence. Original PPGN retains the upstream FP64 pooling behavior used in the
+reported runs. Settings, pooling caveat and retained results are documented in the
+[ablation record](../publication/evidence/root_numerical_ablation_v1/README.md).
+
 ## Exact WL and cost comparisons
 
 ```sh

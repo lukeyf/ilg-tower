@@ -13,7 +13,9 @@ Each condition covers all 400 pairs at seeds 100, 200, …, 1000. Original PPGN 
 - `summary.json`: settings, per-seed/category counts and provenance.
 - `cells.jsonl`: all 24,000 per-pair records, including main/control statistics.
 - `factorial.json`: activation × precision study on pairs 266, 275, 282, 300, 319; seed 100; 20 epochs without early stopping. Counts are 0/5 (ReLU/FP32), 3/5 (ReLU/FP64), 3/5 (sine/FP32), 4/5 (sine/FP64).
-- `source/`: the two original runner snapshots, retaining their historical paths. Upstream PPGN source is [BREC d09e8c3](https://github.com/GraphPKU/BREC/tree/d09e8c349a8bbc0882d2932f7b37b2726f576ce9), under `ProvablyPowerfulGraphNetworks_torch`.
+- `source/`: portable training harnesses for reproducing these settings. Recorded metadata retains the original harness identity; the current files add configurable paths and resume validation without changing model or training equations. Upstream PPGN source is [BREC d09e8c3](https://github.com/GraphPKU/BREC/tree/d09e8c349a8bbc0882d2932f7b37b2726f576ce9), under `ProvablyPowerfulGraphNetworks_torch`.
+
+Run the commands in the [experiment guide](../../../experiments/README.md#root-numerical-ablation). CUDA is required.
 
 ## Protocol
 
