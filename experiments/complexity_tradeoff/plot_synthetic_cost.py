@@ -230,7 +230,7 @@ def draw(data: dict, output: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--input", type=Path, default=ROOT / "publication/evidence/synthetic_cost_v1.json"
+        "--input", type=Path, default=ROOT / "runs/cost/synthetic_cost.json"
     )
     parser.add_argument("--output-prefix", type=Path, default=ROOT / "runs/cost/synthetic_cost")
     args = parser.parse_args()

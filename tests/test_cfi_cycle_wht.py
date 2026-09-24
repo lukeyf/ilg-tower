@@ -1,13 +1,10 @@
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
 import networkx as nx
 import numpy as np
 import pytest
 
-from experiments.brec.audit_cfi_backbones import standard_cfi_with_coordinates
+from experiments.brec.audit_cfi_backbones import backbone_entry, standard_cfi_with_coordinates
 from experiments.brec.audit_cfi_cycle_wht import (
     cycle_basis_masks,
     fourier_work,
@@ -19,8 +16,6 @@ from experiments.brec.audit_cfi_cycle_wht import (
     root_cycle_permutation,
 )
 from experiments.brec.common import BREC_DEFAULT_PATH, load_brec_artifact
-
-REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _span(basis: tuple[int, ...]) -> set[int]:
@@ -177,11 +172,9 @@ def test_fourier_work_matches_pair_and_triple_stabilizer_rank_formulas() -> None
 
 @pytest.mark.skipif(not BREC_DEFAULT_PATH.is_file(), reason="pinned BREC artifact is unavailable")
 def test_pinned_pair_333_depth_three_preflight() -> None:
-    manifest = json.loads(
-        (REPO_ROOT / "results/brec_cfi_backbone_manifest.json").read_text(encoding="utf-8")
-    )
-    entry = next(row for row in manifest["result"]["entries"] if row["index"] == 333)
-    result = preflight_pair(load_brec_artifact(), entry)
+    dataset = load_brec_artifact()
+    entry = backbone_entry(dataset, 333)
+    result = preflight_pair(dataset, entry)
 
     assert result["index"] == 333
     assert result["cycle_dimension"] == 3

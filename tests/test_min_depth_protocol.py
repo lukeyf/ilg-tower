@@ -19,7 +19,6 @@ def test_exact_depth_profile_and_hard_cohorts():
     assert all(rows[index]["minimum_depth"] == 1 for index in [*range(110, 160), *range(360, 380)])
     assert rows[380]["minimum_depth"] == 2
     assert rows[354]["minimum_depth"] == 6
-    assert rows[354]["round_upper_bound"] is None
     assert [row["index"] for row in rows if row["minimum_depth"] == 3] == [
         index for index in range(320, 360) if index != 354
     ]

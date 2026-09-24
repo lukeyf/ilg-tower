@@ -270,7 +270,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path)
     parser.add_argument("--brec-path", type=Path, default=BREC_DEFAULT_PATH)
-    parser.add_argument("--output-dir", type=Path, default=Path("results/brec_exact"))
+    parser.add_argument("--output-dir", type=Path, default=Path("runs/certificates/brec_exact"))
     parser.add_argument("--paper-k", type=int, default=3)
     parser.add_argument("--line-depth", type=int, default=2)
     parser.add_argument("--signature", choices=("cumulative", "exact-depth"), default="cumulative")

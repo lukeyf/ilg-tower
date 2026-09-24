@@ -37,7 +37,7 @@ from experiments._provenance import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUTPUT = REPO_ROOT / "results/brec_pair354_r6_history_energy.json"
+DEFAULT_OUTPUT = REPO_ROOT / "runs/certificates/pair354_energy.json"
 SCHEMA = "ilg-tower-brec-pair354-r6-history-energy-v1"
 SOURCE_PATHS = (
     "experiments/_provenance.py",

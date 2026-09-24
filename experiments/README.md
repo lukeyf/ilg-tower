@@ -43,9 +43,9 @@ LayerNorm; the other backbones use hidden LayerNorm. The adapter encodes the
 selected final graph only. These are BREC evaluation runs, not the
 benchmark's original training recipe.
 
-Recorded runs used PyTorch 2.5.1+cu124 on the V100 and 2.12.1+cu130 on the
-A800, with NumPy 2.4.6 and NetworkX 3.6.1. The requirements allow compatible
-versions; use these recorded versions for the closest numerical reproduction.
+The paper's runs used PyTorch 2.5.1 and 2.12.1 with NumPy 2.4.6 and NetworkX 3.6.1.
+The requirements allow compatible versions; use these for the closest numerical
+reproduction.
 
 | Model | Full control | Further cohorts | Seeds |
 |---|---|---|---|
@@ -71,17 +71,14 @@ separate output/cache directories. Lower-depth defaults are 30 GB GPU and 8 GB
 host-plan budgets; depth three defaults to 80 GB and 64 GB. Fourier plans are cached
 on disk. The lower-level runners expose row/channel tiling options.
 
-Audit the retained results on CPU, or summarize a new run:
+Summarize a run:
 
 ```sh
-python -m experiments.neural.audit_completed_evidence --output runs/evidence_audit.json
-python -m experiments.neural.report_results
 python -m experiments.neural.report_results --results runs/brec --output runs/summary.json
 ```
 
 The report gives category counts, incomplete groups and measured GPU time/memory.
-It does not extrapolate timings across devices. Retained results are described in
-[`publication/evidence/README.md`](../publication/evidence/README.md).
+It does not extrapolate timings across devices.
 
 ## Root numerical ablation
 
@@ -94,7 +91,7 @@ git -C .cache/BREC fetch origin d09e8c349a8bbc0882d2932f7b37b2726f576ce9
 git -C .cache/BREC worktree add --detach ../BREC-ppgn d09e8c349a8bbc0882d2932f7b37b2726f576ce9
 export BREC_REPO=.cache/BREC-ppgn
 export BREC_DATASET=.cache/brec/brec_v3.npy
-ablation=publication/evidence/root_numerical_ablation_v1/source
+ablation=experiments/root_ablation
 
 # 3 models × 2 numerical conditions × 10 seeds, each covering all 400 pairs.
 for model in ppgn ppgnpp g2n2; do
@@ -126,9 +123,8 @@ variables. Defaults are `.cache/BREC` and `.cache/brec/brec_v3.npy`. The full-co
 harness resumes per pair; the five-pair factorial command reruns its small group.
 Use a new output directory when changing model code. These harnesses preserve their
 own initialization stream; they do not reproduce the official DataLoader random
-sequence. Original PPGN retains the upstream FP64 pooling behavior used in the
-reported runs. Settings, pooling caveat and retained results are documented in the
-[ablation record](../publication/evidence/root_numerical_ablation_v1/README.md).
+sequence. Original PPGN retains the upstream pooling, whose FP64 diagonal mask can admit
+diagonal entries into the off-diagonal maximum.
 
 ## Exact WL and cost comparisons
 

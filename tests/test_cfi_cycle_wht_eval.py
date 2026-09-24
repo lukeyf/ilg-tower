@@ -8,7 +8,12 @@ import numpy as np
 import pytest
 
 from experiments._provenance import atomic_write_json, canonical_sha256
-from experiments.brec.audit_cfi_backbones import CFI_BASE_GRAPH6, decode_graph6
+from experiments.brec.audit_cfi_backbones import (
+    CFI_BASE_GRAPH6,
+    backbone_entry,
+    decode_graph6,
+    manifest_payload,
+)
 from experiments.brec.audit_cfi_cycle_wht import (
     PAIR_SCHEMA,
     SEQUENTIAL_PAIR_SCHEMA,
@@ -86,10 +91,8 @@ from experiments.brec.audit_orbital_depth import (
     preflight_orbital_model,
 )
 from experiments.brec.audit_streamed_orbital_depth import _fingerprints, build_stream_model
-from experiments.brec.common import BREC_DEFAULT_PATH, load_brec_artifact
+from experiments.brec.common import BREC_ARTIFACT_SHA256, BREC_DEFAULT_PATH, load_brec_artifact
 from ilg_tower.graphs import index_graph
-
-REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.mark.parametrize("prime", (1_000_000_007, 1_000_000_009))
@@ -459,12 +462,16 @@ def test_gf2_coset_representative_is_basis_independent_coset_minimum() -> None:
         assert observed == {expected}
 
 
+def _write_pair_333_manifest(path: Path) -> Path:
+    entry = backbone_entry(load_brec_artifact(), 333)
+    result = {"dataset_sha256": BREC_ARTIFACT_SHA256, "entries": [entry]}
+    atomic_write_json(path, manifest_payload(result))
+    return path
+
+
 def _pair_333_side(side: str):
     dataset = load_brec_artifact()
-    manifest = json.loads(
-        (REPO_ROOT / "results/brec_cfi_backbone_manifest.json").read_text(encoding="utf-8")
-    )
-    entry = next(row for row in manifest["result"]["entries"] if row["index"] == 333)
+    entry = backbone_entry(dataset, 333)
     base = decode_graph6(CFI_BASE_GRAPH6[333])
     base_edges = tuple(
         tuple(int(vertex) for vertex in edge)
@@ -633,12 +640,10 @@ def test_pair_333_four_round_trace_matches_streamed_positive_scan() -> None:
     assert compressed["exact_positive_certificate"] is True
     assert compressed["first_coarsening_separating_round"] == 4
 
-    manifest = json.loads(
-        (REPO_ROOT / "results/brec_cfi_backbone_manifest.json").read_text(encoding="utf-8")
-    )
-    entry = next(row for row in manifest["result"]["entries"] if row["index"] == 333)
+    dataset = load_brec_artifact()
+    entry = backbone_entry(dataset, 333)
     rebuilt = cycle_joint_refinement_rebuilding(
-        load_brec_artifact(),
+        dataset,
         entry,
         round_limit=4,
     )
@@ -663,11 +668,9 @@ def test_pair_333_four_round_trace_matches_streamed_positive_scan() -> None:
 
 @pytest.mark.skipif(not BREC_DEFAULT_PATH.is_file(), reason="pinned BREC artifact is unavailable")
 def test_pair_333_prebuild_gate_matches_compiled_gate() -> None:
-    manifest = json.loads(
-        (REPO_ROOT / "results/brec_cfi_backbone_manifest.json").read_text(encoding="utf-8")
-    )
-    entry = next(row for row in manifest["result"]["entries"] if row["index"] == 333)
-    pair_preflight = preflight_pair(load_brec_artifact(), entry)
+    dataset = load_brec_artifact()
+    entry = backbone_entry(dataset, 333)
+    pair_preflight = preflight_pair(dataset, entry)
     prebuild = refinement_gate_from_preflight(
         pair_preflight,
         round_limit=4,
@@ -1684,6 +1687,8 @@ def test_evaluation_cli_writes_atomic_resource_record_and_resumes(
         "333",
         "--max-working-set-mb",
         "1",
+        "--manifest",
+        str(_write_pair_333_manifest(tmp_path / "manifest.json")),
         "--output-dir",
         str(tmp_path),
     ]
@@ -2056,6 +2061,8 @@ def test_sequential_cli_matches_simultaneous_control_and_revalidates_resume(
         "--max-working-set-mb",
         "896",
         "--no-resume",
+        "--manifest",
+        str(_write_pair_333_manifest(tmp_path / "manifest.json")),
     ]
     monkeypatch.setattr(
         sys,

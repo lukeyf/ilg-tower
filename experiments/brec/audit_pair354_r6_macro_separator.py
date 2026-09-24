@@ -42,9 +42,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PAIR_INDEX = 354
 LINE_DEPTH = 6
 SCHEMA = "ilg-tower-brec-pair354-r6-macro-separator-v2"
-DEFAULT_OUTPUT = REPO_ROOT / "results/brec_pair354_r6_macro_separator.json"
-R5_CERTIFICATE = REPO_ROOT / "publication/evidence/brec_pair354_r5_cfi_game_v1.json"
-ENERGY_CERTIFICATE = REPO_ROOT / "publication/evidence/brec_pair354_r6_history_energy_v1.json"
+DEFAULT_OUTPUT = REPO_ROOT / "runs/certificates/pair354_r6.json"
+R5_CERTIFICATE = REPO_ROOT / "runs/certificates/pair354_r5.json"
+ENERGY_CERTIFICATE = REPO_ROOT / "runs/certificates/pair354_energy.json"
 SOURCE_PATHS = (
     "experiments/_provenance.py",
     "experiments/brec/audit_cfi_backbones.py",

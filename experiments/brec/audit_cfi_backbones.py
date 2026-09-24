@@ -342,6 +342,95 @@ def _root_record(graph: Any) -> dict[str, int]:
     }
 
 
+def backbone_entry(dataset: Any, index: int) -> dict[str, Any]:
+    """Verify one CFI pair against its base graph and record the coordinate maps."""
+
+    encoded = CFI_BASE_GRAPH6[index]
+    base = decode_graph6(encoded)
+    _require(nx.is_connected(base), f"base {index} is disconnected")
+    predicted_order, predicted_size = cfi_order_and_size(base)
+    observed = [_root_record(dataset[index, side]) for side in (0, 1)]
+    expected = {"vertices": predicted_order, "edges": predicted_size}
+    _require(
+        observed == [expected, expected],
+        f"closed-form CFI size mismatch at BREC index {index}",
+    )
+    entry: dict[str, Any] = {
+        "index": index,
+        "base_graph6": encoded,
+        "base_vertices": base.number_of_nodes(),
+        "base_edges": base.number_of_edges(),
+        "base_degree_sequence": sorted(degree for _, degree in base.degree()),
+        "predicted_cfi_root": expected,
+        "observed_brec_roots": {"left": observed[0], "right": observed[1]},
+        "closed_form_size_matches_both_sides": True,
+        "exact_isomorphism_checked": True,
+    }
+    even, even_coordinates, base_edges = standard_cfi_with_coordinates(
+        base,
+        twisted=False,
+    )
+    odd, odd_coordinates, odd_base_edges = standard_cfi_with_coordinates(
+        base,
+        twisted=True,
+    )
+    _require(
+        even_coordinates == odd_coordinates and base_edges == odd_base_edges,
+        f"CFI mates use inconsistent coordinate systems at {index}",
+    )
+    matrix = {
+        "generated_even_to_brec_left": exact_isomorphic(even, dataset[index, 0]),
+        "generated_even_to_brec_right": exact_isomorphic(even, dataset[index, 1]),
+        "generated_odd_to_brec_left": exact_isomorphic(odd, dataset[index, 0]),
+        "generated_odd_to_brec_right": exact_isomorphic(odd, dataset[index, 1]),
+    }
+    expected_matrix = {
+        "generated_even_to_brec_left": True,
+        "generated_even_to_brec_right": False,
+        "generated_odd_to_brec_left": False,
+        "generated_odd_to_brec_right": True,
+    }
+    _require(matrix == expected_matrix, f"CFI parity orientation mismatch at {index}")
+
+    even_to_left = exact_isomorphism_bijection(even, dataset[index, 0])
+    odd_to_right = exact_isomorphism_bijection(odd, dataset[index, 1])
+    _require(even_to_left is not None, f"missing even-to-left map at {index}")
+    _require(odd_to_right is not None, f"missing odd-to-right map at {index}")
+    order = even.number_of_nodes()
+    entry["exact_isomorphism_matrix"] = matrix
+    entry["dataset_orientation"] = "left=even, right=one-edge-twisted-odd"
+    entry["coordinate_system"] = {
+        "base_edges_by_index": [list(edge) for edge in base_edges],
+        "odd_twist_base_edge_index": len(base_edges) - 1,
+        "odd_twist_base_edge": list(base_edges[-1]),
+        "generated_vertex_coordinates": even_coordinates,
+    }
+    entry["coordinate_bijections"] = {
+        "generated_even_to_brec_left": _indexed_bijection_record(
+            even_to_left,
+            order=order,
+        ),
+        "generated_odd_to_brec_right": _indexed_bijection_record(
+            odd_to_right,
+            order=order,
+        ),
+    }
+    entry["canonical_certificate_sha256"] = {
+        "generated_even": _canonical_certificate_sha256(even),
+        "brec_left": _canonical_certificate_sha256(dataset[index, 0]),
+        "generated_odd": _canonical_certificate_sha256(odd),
+        "brec_right": _canonical_certificate_sha256(dataset[index, 1]),
+    }
+    certificates = entry["canonical_certificate_sha256"]
+    _require(
+        certificates["generated_even"] == certificates["brec_left"]
+        and certificates["generated_odd"] == certificates["brec_right"]
+        and certificates["generated_even"] != certificates["generated_odd"],
+        f"canonical certificate parity mismatch at {index}",
+    )
+    return entry
+
+
 def audit(brec_path: Path) -> dict[str, Any]:
     dataset = load_brec_artifact(brec_path)
     _require(
@@ -350,90 +439,8 @@ def audit(brec_path: Path) -> dict[str, Any]:
     )
 
     entries: list[dict[str, Any]] = []
-    for index, encoded in CFI_BASE_GRAPH6.items():
-        base = decode_graph6(encoded)
-        _require(nx.is_connected(base), f"base {index} is disconnected")
-        predicted_order, predicted_size = cfi_order_and_size(base)
-        observed = [_root_record(dataset[index, side]) for side in (0, 1)]
-        expected = {"vertices": predicted_order, "edges": predicted_size}
-        _require(
-            observed == [expected, expected],
-            f"closed-form CFI size mismatch at BREC index {index}",
-        )
-        entry: dict[str, Any] = {
-            "index": index,
-            "base_graph6": encoded,
-            "base_vertices": base.number_of_nodes(),
-            "base_edges": base.number_of_edges(),
-            "base_degree_sequence": sorted(degree for _, degree in base.degree()),
-            "predicted_cfi_root": expected,
-            "observed_brec_roots": {"left": observed[0], "right": observed[1]},
-            "closed_form_size_matches_both_sides": True,
-            "exact_isomorphism_checked": True,
-        }
-        even, even_coordinates, base_edges = standard_cfi_with_coordinates(
-            base,
-            twisted=False,
-        )
-        odd, odd_coordinates, odd_base_edges = standard_cfi_with_coordinates(
-            base,
-            twisted=True,
-        )
-        _require(
-            even_coordinates == odd_coordinates and base_edges == odd_base_edges,
-            f"CFI mates use inconsistent coordinate systems at {index}",
-        )
-        matrix = {
-            "generated_even_to_brec_left": exact_isomorphic(even, dataset[index, 0]),
-            "generated_even_to_brec_right": exact_isomorphic(even, dataset[index, 1]),
-            "generated_odd_to_brec_left": exact_isomorphic(odd, dataset[index, 0]),
-            "generated_odd_to_brec_right": exact_isomorphic(odd, dataset[index, 1]),
-        }
-        expected_matrix = {
-            "generated_even_to_brec_left": True,
-            "generated_even_to_brec_right": False,
-            "generated_odd_to_brec_left": False,
-            "generated_odd_to_brec_right": True,
-        }
-        _require(matrix == expected_matrix, f"CFI parity orientation mismatch at {index}")
-
-        even_to_left = exact_isomorphism_bijection(even, dataset[index, 0])
-        odd_to_right = exact_isomorphism_bijection(odd, dataset[index, 1])
-        _require(even_to_left is not None, f"missing even-to-left map at {index}")
-        _require(odd_to_right is not None, f"missing odd-to-right map at {index}")
-        order = even.number_of_nodes()
-        entry["exact_isomorphism_matrix"] = matrix
-        entry["dataset_orientation"] = "left=even, right=one-edge-twisted-odd"
-        entry["coordinate_system"] = {
-            "base_edges_by_index": [list(edge) for edge in base_edges],
-            "odd_twist_base_edge_index": len(base_edges) - 1,
-            "odd_twist_base_edge": list(base_edges[-1]),
-            "generated_vertex_coordinates": even_coordinates,
-        }
-        entry["coordinate_bijections"] = {
-            "generated_even_to_brec_left": _indexed_bijection_record(
-                even_to_left,
-                order=order,
-            ),
-            "generated_odd_to_brec_right": _indexed_bijection_record(
-                odd_to_right,
-                order=order,
-            ),
-        }
-        entry["canonical_certificate_sha256"] = {
-            "generated_even": _canonical_certificate_sha256(even),
-            "brec_left": _canonical_certificate_sha256(dataset[index, 0]),
-            "generated_odd": _canonical_certificate_sha256(odd),
-            "brec_right": _canonical_certificate_sha256(dataset[index, 1]),
-        }
-        certificates = entry["canonical_certificate_sha256"]
-        _require(
-            certificates["generated_even"] == certificates["brec_left"]
-            and certificates["generated_odd"] == certificates["brec_right"]
-            and certificates["generated_even"] != certificates["generated_odd"],
-            f"canonical certificate parity mismatch at {index}",
-        )
-        entries.append(entry)
+    for index in CFI_BASE_GRAPH6:
+        entries.append(backbone_entry(dataset, index))
 
     return {
         "dataset_sha256": BREC_ARTIFACT_SHA256,
@@ -473,6 +480,19 @@ def audit(brec_path: Path) -> dict[str, Any]:
     }
 
 
+def manifest_payload(result: dict[str, Any]) -> dict[str, Any]:
+    """Wrap audit entries with the schema, dataset and source bindings."""
+
+    source = source_manifest(SOURCE_PATHS, root=REPO_ROOT)
+    return {
+        "schema": SCHEMA,
+        "dataset_sha256": BREC_ARTIFACT_SHA256,
+        "source": source,
+        "source_sha256": source["sha256"],
+        "result": result,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--brec-path", type=Path, default=BREC_DEFAULT_PATH)
@@ -483,15 +503,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    source = source_manifest(SOURCE_PATHS, root=REPO_ROOT)
-    payload = {
-        "schema": SCHEMA,
-        "dataset_sha256": BREC_ARTIFACT_SHA256,
-        "source": source,
-        "source_sha256": source["sha256"],
-        "result": audit(args.brec_path),
-    }
-    atomic_write_json(args.output, payload)
+    atomic_write_json(args.output, manifest_payload(audit(args.brec_path)))
     written = json.loads(args.output.read_text(encoding="utf-8"))
     _require(written["content_sha256"] == content_sha256(written), "content digest mismatch")
     print(

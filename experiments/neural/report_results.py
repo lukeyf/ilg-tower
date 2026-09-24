@@ -1,4 +1,4 @@
-"""Summarize the final BREC scores by category and measured depth-three cost."""
+"""Summarize BREC runs by category, with measured depth-three GPU cost."""
 
 from __future__ import annotations
 
@@ -14,23 +14,6 @@ from experiments.neural.run_canonical_fourier import R3_PAIRS
 from experiments.neural.run_untrained_lower import allowed_pairs
 
 ROOT = Path(__file__).resolve().parents[2]
-EVIDENCE = ROOT / "publication/evidence"
-
-
-def retained_records(evidence=EVIDENCE):
-    lower = json.loads(
-        (evidence / "completed_r3_backbones_20260914/lower_depth_all_cells.json").read_text()
-    )
-    records = list(lower["records"])
-    for name in (
-        "completed_r3_backbones_20260914/ppgnpp.json",
-        "completed_r3_backbones_20260914/g2n2.json",
-        "native_ilg_r3_20260914/results.json",
-    ):
-        records.extend(
-            row.get("result", row) for row in json.loads((evidence / name).read_text())["records"]
-        )
-    return records
 
 
 def summarize(records):
@@ -156,15 +139,13 @@ def summarize(records):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--results", type=Path, help="Read a new run directory instead of retained paper results"
+        "--results", type=Path, default=Path("runs/brec"), help="run_paper output directory"
     )
     parser.add_argument("--output", type=Path, default=ROOT / "runs/brec_summary.json")
     args = parser.parse_args(argv)
-    records = (
-        [json.loads(path.read_text()) for path in args.results.rglob("result.json")]
-        if args.results
-        else retained_records()
-    )
+    records = [json.loads(path.read_text()) for path in args.results.rglob("result.json")]
+    if not records:
+        raise SystemExit(f"no result.json files under {args.results}")
     report = summarize(records)
     atomic_json(args.output, report)
     print(

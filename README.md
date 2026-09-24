@@ -10,7 +10,7 @@ Weisfeiler–Leman tests, the paper's BREC and cost experiments, and Lean proofs
 | `src/ilg_tower/neural/` | Native ILG, PPGN++, G²N², line graph adapter and execution backends |
 | `src/ilg_tower/symmetry/` | Symmetry-based preparation for compressed execution |
 | `experiments/` | BREC evaluation, exact certificates and computational-cost comparisons |
-| `publication/evidence/` | Reported configurations, scores and measurements |
+| `configs/` | Exact-test settings and the per-pair BREC evaluation depths |
 | `lean/` | Formal proofs and their statement-to-paper map |
 | `tests/` | Correctness, numerical equivalence and experiment-protocol tests |
 
@@ -67,27 +67,22 @@ is built by `construct_encoder` and `predict` in
 ## Reproduce the paper
 
 [Experiment instructions](experiments/README.md) give dataset setup, complete
-commands, resumable runs and per-model settings. All reported neural evaluations
-are untrained, with width 16, five layers, FP64 and sin(5x). Every pair is checked
-against its own isomorphic control using the BREC decision rule.
-These experiments encode the final graph alone.
+commands, resumable runs and per-model settings. The repository contains the
+runners only; every result is regenerated into `runs/`.
 
-| Cumulative line depth | Exact 3-WL | PPGN++ | G²N² | Native ILG |
-| --- | ---: | ---: | ---: | ---: |
-| 0 | 270 | 270 | 270 | — |
-| 1 | 359 | 359 | 359 | 359 |
-| 2 | 360 | 360 | 360 | 360 |
-| 3 | 399 | 399 | 384 | 399 |
-
-Counts are out of 400 pairs. Lower depths use ten seeds, 100 through 1000 in
-steps of 100; depth three uses seed 100. Later rounds evaluate the additional
-pairs assigned to that depth, rather than repeating all pairs. The remaining
-pair has an exact depth-six certificate; no neural depth-six result is reported.
-
-The cost comparison measures elapsed time on CPU and peak process memory across
-controlled graph families. Its 2,400 runs compare root 3-WL and 4-WL with line
-depths one and two, using the same refinement kernels. See
-[the cost commands](experiments/complexity_tradeoff/README.md).
+- **Exact 3-WL depths.** `experiments.brec.run_certificates` computes the first
+  separating line depth of each BREC pair and the pair-354 depth-five and depth-six
+  certificates.
+- **Neural BREC evaluation.** `experiments.neural.run_paper` evaluates untrained
+  PPGN++, G²N² and native ILG (width 16, five layers, FP64, sin(5x)) at the depths
+  in `configs/brec_min_depth_schedule.json`, using ten seeds through depth two and
+  seed 100 at depth three. Every pair is checked against its own isomorphic
+  control using the BREC decision rule. These runs encode the final graph alone.
+- **Root numerical ablation.** The trained root-graph controls use the harnesses in
+  `experiments/root_ablation/`.
+- **Cost comparison.** `experiments.complexity_tradeoff` measures CPU time and peak
+  process memory for root 3-WL and 4-WL and line depths one and two on controlled
+  graph families. See [the cost commands](experiments/complexity_tradeoff/README.md).
 
 ## Verify
 

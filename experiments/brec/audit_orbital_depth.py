@@ -726,7 +726,7 @@ def _parse_indices(specification: str) -> tuple[int, ...]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--brec-path", type=Path, default=BREC_DEFAULT_PATH)
-    parser.add_argument("--output-dir", type=Path, default=Path("results/brec_orbital_exact"))
+    parser.add_argument("--output-dir", type=Path, default=Path("runs/brec_orbital_exact"))
     parser.add_argument("--indices", default="333")
     parser.add_argument("--depth", type=int, required=True)
     parser.add_argument("--preflight-only", action="store_true")

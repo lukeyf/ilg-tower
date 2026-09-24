@@ -7,4 +7,4 @@ start = 0
 end = 400
 max_depth = 3
 paper_k = [3, 4, 5]
-output = "results/brec_growth.json"
+output = "runs/brec_growth.json"

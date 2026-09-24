@@ -33,8 +33,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PAIR_INDEX = 354
 DEPTH = 5
 SCHEMA = "ilg-tower-brec-pair354-r5-cfi-three-pebble-certificate-v1"
-DEFAULT_BACKBONE_MANIFEST = REPO_ROOT / "results/brec_cfi_backbone_manifest.json"
-DEFAULT_OUTPUT = REPO_ROOT / "results/brec_pair354_r5_cfi_game_certificate.json"
+DEFAULT_BACKBONE_MANIFEST = REPO_ROOT / "runs/certificates/brec_cfi_backbone_manifest.json"
+DEFAULT_OUTPUT = REPO_ROOT / "runs/certificates/pair354_r5.json"
 SOURCE_PATHS = (
     "experiments/_provenance.py",
     "experiments/brec/audit_cfi_backbones.py",

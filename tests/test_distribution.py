@@ -13,7 +13,6 @@ PUBLICATION_TREES = (
     Path("configs"),
     Path("experiments"),
     Path("lean"),
-    Path("publication"),
     Path("src/ilg_tower"),
     Path("tests"),
 )
@@ -24,8 +23,6 @@ REQUIRED_ROOT_FILES = {
     Path("README.md"),
     Path("pyproject.toml"),
     Path("requirements.txt"),
-    Path("results/brec_cfi_backbone_manifest.json"),
-    Path("results/brec_min_depth_ledger.json"),
 }
 REQUIRED_TOOLCHAIN_FILES = {
     Path("lean/lake-manifest.json"),

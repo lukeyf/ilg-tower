@@ -1213,7 +1213,9 @@ def _result_path(output_dir: Path, mode: str, depth: int, index: int) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--brec-path", type=Path, default=BREC_DEFAULT_PATH)
-    parser.add_argument("--output-dir", type=Path, default=Path("results/brec_orbital_streamed"))
+    parser.add_argument(
+        "--output-dir", type=Path, default=Path("runs/certificates/brec_orbital_streamed")
+    )
     parser.add_argument("--indices", default="348")
     parser.add_argument("--depth", type=int, required=True)
     parser.add_argument("--mode", choices=("exact", "positive-scan"), default="positive-scan")

@@ -15,24 +15,13 @@ from experiments.brec.common import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_SCHEDULE = ROOT / "publication/evidence/brec_min_depth_schedule_v1.json"
-SCHEDULE_SCHEMA = "ilg-tower-brec-minimum-depth-schedule-v1"
-ROUND_SEMANTICS = {
-    "exact_first_round",
-    "exact_separating_round_upper_bound",
-    "not_certified_for_finite_layers",
-}
+DEFAULT_SCHEDULE = ROOT / "configs/brec_min_depth_schedule.json"
+SCHEDULE_SCHEMA = "ilg-tower-brec-minimum-depth-schedule-v2"
 
 
 def _require(condition, message):
     if not condition:
         raise ValueError(message)
-
-
-def _sha(value):
-    return (
-        isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
-    )
 
 
 def _indices(values, name, *, maximum=None):
@@ -66,19 +55,6 @@ def _validate_schedule(schedule):
         _require(
             row.get("subcategory") == subcategory_for_index(index),
             "schedule subcategory mismatch",
-        )
-        bound, semantics = row.get("round_upper_bound"), row.get("round_semantics")
-        _require(semantics in ROUND_SEMANTICS, "unknown round semantics")
-        if semantics == "not_certified_for_finite_layers":
-            _require(index == 354 and bound is None, "invalid uncertified round bound")
-        else:
-            _require(type(bound) is int and bound >= 0, "invalid certified round bound")
-        hashes = row.get("source_evidence_hashes")
-        _require(
-            isinstance(hashes, Mapping)
-            and set(hashes) == {"lower", "upper"}
-            and all(_sha(v) for v in hashes.values()),
-            "invalid source evidence hashes",
         )
     _require(
         dict(Counter(row["minimum_depth"] for row in pairs)) == {0: 270, 1: 89, 2: 1, 3: 39, 6: 1},

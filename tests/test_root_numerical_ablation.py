@@ -15,9 +15,8 @@ import pytest
 torch = pytest.importorskip("torch")
 from ilg_tower.neural.matrix_backend import DensePairBackend  # noqa: E402
 
-SOURCE = (
-    Path(__file__).resolve().parents[1] / "publication/evidence/root_numerical_ablation_v1/source"
-)
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SOURCE = REPO_ROOT / "experiments/root_ablation"
 spec = importlib.util.spec_from_file_location("ablation_harness", SOURCE / "brec_canonical.py")
 harness = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(harness)
@@ -63,7 +62,7 @@ def test_help_does_not_require_upstream_checkout_or_cuda(filename, tmp_path):
     completed = subprocess.run(
         [sys.executable, str(SOURCE / filename), "--help"],
         cwd=tmp_path,
-        env={**os.environ, "PYTHONPATH": str(SOURCE.parents[3] / "src")},
+        env={**os.environ, "PYTHONPATH": str(REPO_ROOT / "src")},
         check=True,
         text=True,
         capture_output=True,

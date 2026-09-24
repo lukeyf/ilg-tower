@@ -31,8 +31,8 @@ imposed. Repeat a command to resume completed measurements.
 
 The plot takes the median of the five repetitions for each graph, then shows
 medians and percentile bands across graph seeds. Raw repetitions and host-load
-diagnostics are saved in `publication/evidence/synthetic_cost_v1.json`; Figure 4
-is `publication/figures/synthetic_cost.pdf`. These are costs of one refinement
+diagnostics are saved in `runs/cost/synthetic_cost.json`, and the figure in
+`runs/cost/synthetic_cost.pdf`. These are costs of one refinement
 round, including preparation, rather than complete separation searches.
 
 The graph theory appendix's depth-two CFI witness is reproduced separately:
@@ -43,4 +43,4 @@ python -m experiments.complexity_tradeoff.reproduce_depth_two_witness
 
 This checks root 4-WL separation, stable 3-WL nonseparation at depths zero and
 one, and 3-WL separation at depth two by two exact pair-refinement routes.
-The graph edges and decisions are in `publication/evidence/cfi_k4_depth_two_v1.json`.
+The graph edges and decisions are written to `runs/exact/cfi_k4_depth_two.json`.

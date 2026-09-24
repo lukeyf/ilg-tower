@@ -4,14 +4,11 @@ include MANIFEST.in
 include README.md
 include pyproject.toml
 include requirements.txt
-include results/brec_min_depth_ledger.json
-include results/brec_cfi_backbone_manifest.json
 
 recursive-include .github *.yml
-recursive-include configs *.toml
+recursive-include configs *.json *.toml
 recursive-include experiments *.md *.py
 recursive-include lean *.json *.lean *.md *.sh *.toml
-recursive-include publication *.json *.jsonl *.md *.py *.pdf *.png
 include lean/.gitignore
 include lean/lean-toolchain
 recursive-include tests *.py

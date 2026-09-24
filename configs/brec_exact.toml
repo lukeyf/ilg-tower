@@ -21,4 +21,4 @@ memory_budget_mb = 2048
 pair_kernel = "adaptive"
 count_color_limit = 8
 pair_row_chunk_size = 32
-output_dir = "results/brec_exact"
+output_dir = "runs/certificates/brec_exact"

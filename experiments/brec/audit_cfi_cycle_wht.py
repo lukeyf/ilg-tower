@@ -72,7 +72,7 @@ from experiments.brec.common import (
 from ilg_tower.graphs import IndexedGraph, LineGraphLimits, index_graph, line_graph_once
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_MANIFEST = Path("results/brec_cfi_backbone_manifest.json")
+DEFAULT_MANIFEST = Path("runs/certificates/brec_cfi_backbone_manifest.json")
 SCHEMA = "ilg-tower-brec-cfi-cycle-wht-preflight-v1"
 PAIR_SCHEMA = "ilg-tower-brec-cfi-cycle-wht-pair-v1"
 REPORT_SCHEMA = "ilg-tower-brec-cfi-cycle-wht-report-v1"
@@ -90,8 +90,8 @@ DEFAULT_WORKING_SET_CAP = 768 * 1024 * 1024
 DEFAULT_PRODUCT_TERM_CAP = 20_000_000_000
 DEFAULT_IPC_DISK_CAP = 4 * 1024 * 1024 * 1024
 IPC_DISK_HEADROOM_BYTES = 64 * 1024 * 1024
-DEFAULT_OUTPUT_DIR = Path("results/brec_cfi_cycle_wht")
-DEFAULT_REFERENCE_DIR = Path("results/streamed_orbital_prototype/positive-scan/r3/pairs")
+DEFAULT_OUTPUT_DIR = Path("runs/certificates/brec_cfi_cycle_wht")
+DEFAULT_REFERENCE_DIR = Path("runs/certificates/brec_orbital_streamed/positive-scan/r3/pairs")
 UINT64_BLOCK_FIELDS = 8
 GEMM_LIMB_BITS = 13
 GEMM_LIMB_BASE = 1 << GEMM_LIMB_BITS
@@ -7671,8 +7671,6 @@ def main() -> None:
         parser.error(
             "required simultaneous-control parity needs sequential-rebuild mode and a control dir"
         )
-    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
-    entries = _entry_by_index(manifest)
     indices = tuple(range(320, 360)) if args.preflight_all else _parse_indices(args.indices)
     if args.evaluate and args.simultaneous_control_dir is not None:
         for index in indices:
@@ -7684,6 +7682,8 @@ def main() -> None:
                 parser.error(
                     "--simultaneous-control-dir and --output-dir resolve to the same pair path"
                 )
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    entries = _entry_by_index(manifest)
     spawned = args.execution_mode == "spawned-rebuild"
     dataset = None if spawned else load_brec_artifact(args.brec_path)
     cap = args.max_packed_payload_mb * 1024 * 1024
