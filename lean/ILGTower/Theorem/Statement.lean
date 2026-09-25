@@ -96,7 +96,7 @@ theorem allDepthThreeWLEquivalent_iff_all_cumulative
   · intro h r
     exact h r r (Nat.le_refl r)
 
-/-- Checked adapter to the vendored backward-transfer theorem: on connected
+/-- Checked adapter to the backward-transfer theorem of Yang (2026): on connected
 Whitney-general roots, paper-3-WL equivalence of the line graphs implies
 paper-3-WL equivalence of the roots. -/
 theorem threeWLEquivalent_of_lineGraph_of_whitneyGeneral

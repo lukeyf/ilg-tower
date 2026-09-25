@@ -4,7 +4,6 @@ message: "If you use this software, please cite this repository."
 type: software
 version: 0.1.0
 license: MIT
-repository-code: "https://github.com/lukeyf/ilg-tower"
 authors:
-  - family-names: "Yi"
-    given-names: "Luke"
+  - family-names: "Anonymous"
+    given-names: "Authors"

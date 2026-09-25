@@ -10,7 +10,6 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Luke Yi" }]
 keywords = [
   "Weisfeiler-Leman",
   "line graphs",
@@ -40,9 +39,6 @@ dev = [
   "ruff>=0.6",
 ]
 all = ["torch>=2.4", "networkx>=3.2", "pynauty>=2.8.8", "psutil>=5.9", "matplotlib>=3.8"]
-
-[project.urls]
-Repository = "https://github.com/lukeyf/ilg-tower"
 
 [project.scripts]
 ilg-tower = "ilg_tower.cli:main"

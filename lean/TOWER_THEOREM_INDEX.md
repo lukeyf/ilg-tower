@@ -48,8 +48,8 @@ arguments, never custom axioms.
 
 The pinned mathlib supplies line graphs and transport of an existing graph
 isomorphism to line graphs. It does not supply Whitney's inverse theorem,
-Hartke–Higgins growth, or the CFI construction. The vendored backward-transfer
-result concludes WL equivalence, not root isomorphism, and cannot substitute
+Hartke–Higgins growth, or the CFI construction. The backward-transfer result of
+Yang (2026) concludes WL equivalence, not root isomorphism, and cannot substitute
 for Whitney reconstruction.
 
 ## Complexity and logic

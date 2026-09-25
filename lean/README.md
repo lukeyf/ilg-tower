@@ -25,10 +25,10 @@ independent proof replay, run `bash scripts/leanchecker-sequential.sh`.
   worst-case size at the first separating depth.
 - `ILGTower/Neural`: adapter-family guarantees and exact weighted execution.
 - `ILGTower/Paper.lean`: paper-facing imports.
-- `ILGProof`: the published one-step ILG–WL proof foundation.
+- `ILGProof`: a formalization of the one-step backward-transfer theorem of
+  Yang (2026), used here as a published result.
 
 [Theorem map](TOWER_THEOREM_INDEX.md) lists the exact declarations and scope.
-[Provenance](VENDORED_PROVENANCE.md) identifies the reused source revisions.
 
 ## Verification scope
 
